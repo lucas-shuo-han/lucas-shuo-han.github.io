@@ -1,1042 +1,151 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Newton–Schulz: Where Does a Singular Value Go?</title>
-  <meta
-    name="description"
-    content="From Muon orthogonalization and GPU matrix multiplication to the infinite stripes between √3 and √5, and back to a two-line algorithm."
-  />
-
-  <!-- Fonts: Inter + JetBrains Mono -->
+  <title>Where Do Muon's Coefficients Come From? — Lucas Shuo Han</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-    rel="stylesheet"
-  />
-
-  <!-- KaTeX -->
-  <link
-    rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
-  />
-  <script
-    defer
-    src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
-  ></script>
-  <script
-    defer
-    src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
-  ></script>
-
-  <!-- AOS -->
-  <link
-    rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css"
-  />
-  <script
-    defer
-    src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"
-  ></script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
   <style>
-    /* ======================================================================
-       1. Design Tokens (Dark-Mode Studio x Manim Semantic Palette)
-       ====================================================================== */
     :root {
-      --bg-page: #111111;
-      --bg-surface: #161616;
-      --bg-surface-elevated: #1c1c1c;
-      --bg-nav: rgba(17, 17, 17, 0.84);
-
-      --border-subtle: #262626;
-      --border-strong: #383838;
-      --grid-line: rgba(255, 255, 255, 0.06);
-
-      --text-primary: #e5e7eb;
-      --text-heading: #f5f7fa;
-      --text-secondary: #9ca3af;
-      --text-muted: #6b7280;
-
-      /* Manim Semantic Colors */
-      --color-teal: #2dd4bf;
-      --color-teal-dim: rgba(45, 212, 191, 0.14);
-      --color-gold: #fbbf24;
-      --color-gold-dim: rgba(251, 191, 36, 0.14);
-      --color-red: #f87171;
-      --color-red-dim: rgba(248, 113, 113, 0.14);
-      --color-violet: #a78bfa;
-      --color-violet-dim: rgba(167, 139, 250, 0.15);
-
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-        sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco,
-        Consolas, monospace;
-
-      --prose-width: 700px;
-      --breakout-width: 920px;
-      --nav-height: 60px;
-      --radius-card: 10px;
-      --radius-pill: 999px;
+      --bg: #111111;
+      --surface: #181818;
+      --surface-2: #202020;
+      --border: #2a2a2a;
+      --text: #e6e6e6;
+      --muted: #9a9a9a;
+      --accent: #6ea8fe;
+      --accent-2: #f59e0b;
+      --danger: #ef4444;
+      --ok: #34d399;
+      --maxw: 740px;
     }
-
-    /* ======================================================================
-       2. Base Reset & Typography
-       ====================================================================== */
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      background-color: var(--bg-page);
-      color: var(--text-primary);
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      padding-top: var(--nav-height);
-      background-color: var(--bg-page);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      font-size: 16.5px;
-      line-height: 1.8;
-      text-rendering: optimizeLegibility;
-    }
-
-    a {
-      color: var(--color-teal);
-      text-decoration: none;
-      transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
-    }
-
-    a:hover {
-      color: #5eead4;
-    }
-
-    ::selection {
-      background: rgba(45, 212, 191, 0.25);
-      color: #ffffff;
-    }
-
-    /* ======================================================================
-       3. Fixed Top Navigation (Matches lucas-shuo-han.github.io)
-       ====================================================================== */
-    .site-nav {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 1000;
-      height: var(--nav-height);
-      background: var(--bg-nav);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .site-nav-inner {
-      max-width: var(--breakout-width);
-      height: 100%;
-      margin: 0 auto;
-      padding: 0 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .site-brand {
-      font-size: 0.95rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      color: var(--text-heading);
-      white-space: nowrap;
-    }
-
-    .site-brand:hover {
-      color: #ffffff;
-    }
-
-    .site-nav-links {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-
-    .site-nav-links a {
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-      padding: 4px 0;
-    }
-
-    .site-nav-links a:hover,
-    .site-nav-links a.active {
-      color: var(--text-heading);
-    }
-
-    .site-nav-links a.active {
-      position: relative;
-    }
-
-    .site-nav-links a.active::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -4px;
-      height: 1.5px;
-      background: var(--color-teal);
-      border-radius: 2px;
-    }
-
-    /* ======================================================================
-       4. Page Layout Shell (700px Prose / 920px Breakout)
-       ====================================================================== */
-    .page-shell {
-      max-width: var(--breakout-width);
-      margin: 0 auto;
-      padding: 48px 20px 96px;
-    }
-
-    .prose-col {
-      max-width: var(--prose-width);
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    /* ======================================================================
-       5. Hero Header, Intro & Quick Anchor TOC
-       ====================================================================== */
-    .article-header {
-      margin-bottom: 36px;
-    }
-
-    .article-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--color-teal);
-    }
-
-    .article-kicker-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--color-teal);
-    }
-
-    .article-title {
-      margin: 0 0 12px;
-      font-size: clamp(1.85rem, 3.8vw, 2.45rem);
-      font-weight: 700;
-      line-height: 1.2;
-      letter-spacing: -0.028em;
-      color: var(--text-heading);
-    }
-
-    .article-subtitle {
-      margin: 0 0 22px;
-      font-size: 1.08rem;
-      font-weight: 400;
-      line-height: 1.58;
-      color: var(--text-secondary);
-    }
-
-    .article-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px 16px;
-      margin-bottom: 24px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--border-subtle);
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .article-lead {
-      margin: 0 0 24px;
-      color: var(--text-primary);
-      font-size: 1.02rem;
-      line-height: 1.8;
-    }
-
-    .article-lead p {
-      margin: 0 0 0.95em;
-    }
-
-    .article-lead p:last-child {
-      margin-bottom: 0;
-    }
-
-    .toc-strip {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 22px;
-    }
-
-    .toc-chip {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding: 11px 13px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      color: var(--text-primary);
-      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
-    }
-
-    .toc-chip:hover {
-      border-color: var(--border-strong);
-      background: var(--bg-surface-elevated);
-      color: var(--text-heading);
-      transform: translateY(-1px);
-    }
-
-    .toc-chip-num {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--color-teal);
-    }
-
-    .toc-chip-title {
-      font-size: 0.83rem;
-      font-weight: 500;
-      line-height: 1.35;
-    }
-
-    /* ======================================================================
-       6. Top Embedded Video Dock (920px Breakout, Single Player + 3 Tabs)
-       ====================================================================== */
-    .video-dock {
-      margin: 32px auto 56px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-card);
-      overflow: hidden;
-    }
-
-    .video-dock-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border-subtle);
-      background: #141414;
-    }
-
-    .video-dock-label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.84rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-    }
-
-    .video-dock-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .video-tab {
-      appearance: none;
-      border: 1px solid var(--border-subtle);
-      background: transparent;
-      color: var(--text-secondary);
-      font-family: var(--font-sans);
-      font-size: 0.81rem;
-      font-weight: 500;
-      padding: 6px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-
-    .video-tab:hover {
-      color: var(--text-heading);
-      border-color: var(--border-strong);
-      background: rgba(255, 255, 255, 0.03);
-    }
-
-    .video-tab[aria-selected="true"] {
-      color: var(--color-teal);
-      border-color: rgba(45, 212, 191, 0.45);
-      background: var(--color-teal-dim);
-    }
-
-    .video-dock-toggle {
-      appearance: none;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: var(--font-sans);
-      font-size: 0.8rem;
-      cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 6px;
-    }
-
-    .video-dock-toggle:hover {
-      color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.04);
-    }
-
-    .video-stage-wrap {
-      padding: 16px;
-    }
-
-    .video-stage-wrap[hidden] {
-      display: none;
-    }
-
-    .video-stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: radial-gradient(circle at 30% 25%, #1d2629 0%, #121212 65%);
-      border-radius: 7px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    .video-stage iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-
-    .video-facade {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-      padding: 0;
-      background: transparent;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-heading);
-      text-align: center;
-    }
-
-    .video-facade-thumb {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0.55;
-      transition: opacity 0.2s ease, transform 0.35s ease;
-    }
-
-    .video-facade:hover .video-facade-thumb {
-      opacity: 0.72;
-      transform: scale(1.015);
-    }
-
-    .video-facade-scrim {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        to top,
-        rgba(17, 17, 17, 0.85) 0%,
-        rgba(17, 17, 17, 0.32) 55%,
-        rgba(17, 17, 17, 0.45) 100%
-      );
-    }
-
-    .video-facade-content {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      padding: 20px;
-      max-width: 560px;
-    }
-
-    .video-play-btn {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: rgba(17, 17, 17, 0.82);
-      border: 1.5px solid rgba(45, 212, 191, 0.65);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-      transition: transform 0.18s ease, background-color 0.18s ease;
-    }
-
-    .video-facade:hover .video-play-btn {
-      transform: scale(1.07);
-      background: rgba(45, 212, 191, 0.18);
-    }
-
-    .video-play-icon {
-      width: 0;
-      height: 0;
-      margin-left: 4px;
-      border-style: solid;
-      border-width: 10px 0 10px 18px;
-      border-color: transparent transparent transparent var(--color-teal);
-    }
-
-    .video-facade-ep {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--color-teal);
-    }
-
-    .video-facade-title {
-      font-size: 1.15rem;
-      font-weight: 600;
-      color: #ffffff;
-      line-height: 1.35;
-    }
-
-    .video-dock-footer {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 16px 12px;
-      border-top: 1px solid var(--border-subtle);
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    .video-dock-footer a {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-    }
-
-    /* ======================================================================
-       7. Sections, Headings & Section-Top Video Badges
-       ====================================================================== */
-    .blog-section {
-      margin-top: 4.25rem;
-      padding-top: 2.25rem;
-      border-top: 1px solid var(--border-subtle);
-      scroll-margin-top: 84px;
-    }
-
-    .blog-section:first-of-type {
-      margin-top: 2.5rem;
-    }
-
-    .section-header {
-      margin-bottom: 1.75rem;
-    }
-
-    .section-eyebrow-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .section-number {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    .video-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 11px;
-      border-radius: var(--radius-pill);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      font-size: 0.78rem;
-      font-weight: 500;
-    }
-
-    .video-badge:hover {
-      border-color: rgba(45, 212, 191, 0.45);
-      color: var(--color-teal);
-      background: var(--color-teal-dim);
-    }
-
-    .video-badge-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--color-teal);
-      flex-shrink: 0;
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: clamp(1.42rem, 2.6vw, 1.75rem);
-      font-weight: 700;
-      line-height: 1.28;
-      letter-spacing: -0.022em;
-      color: var(--text-heading);
-    }
-
-    /* ======================================================================
-       8. Prose Elements (Paragraphs, Subheadings, Math, Tables, Callouts)
-       ====================================================================== */
-    .prose p {
-      margin: 0 0 1.22em;
-    }
-
-    .prose h3 {
-      margin: 2.2em 0 0.75em;
-      font-size: 1.18rem;
-      font-weight: 600;
-      line-height: 1.38;
-      letter-spacing: -0.012em;
-      color: var(--text-heading);
-    }
-
-    .prose strong {
-      color: var(--text-heading);
-      font-weight: 600;
-    }
-
-    .prose ul,
-    .prose ol {
-      margin: 0 0 1.35em;
-      padding-left: 1.4em;
-    }
-
-    .prose li {
-      margin-bottom: 0.48em;
-    }
-
-    .prose code {
-      font-family: var(--font-mono);
-      font-size: 0.87em;
-      padding: 0.14em 0.4em;
-      border-radius: 5px;
-      background: var(--bg-surface-elevated);
-      border: 1px solid var(--border-subtle);
-      color: #f3f4f6;
-    }
-
-    .prose pre {
-      margin: 1.5em 0;
-      padding: 16px 18px;
-      overflow-x: auto;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      font-family: var(--font-mono);
-      font-size: 0.88rem;
-      line-height: 1.65;
-    }
-
-    .prose pre code {
-      padding: 0;
-      border: 0;
-      background: transparent;
-    }
-
-    .prose blockquote,
-    .callout {
-      margin: 1.6em 0;
-      padding: 14px 18px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-left: 3px solid var(--color-teal);
-      border-radius: 0 8px 8px 0;
-      color: var(--text-primary);
-    }
-
-    .callout.callout-gold {
-      border-left-color: var(--color-gold);
-    }
-
-    .callout.callout-violet {
-      border-left-color: var(--color-violet);
-    }
-
-    .callout p:last-child,
-    .prose blockquote p:last-child {
-      margin-bottom: 0;
-    }
-
-    .section-note {
-      margin-top: 1.5rem;
-      font-size: 0.9rem;
-      color: var(--text-secondary);
-    }
-
-    /* Inline semantic highlight helpers */
-    .hl-teal { color: var(--color-teal); font-weight: 500; }
-    .hl-gold { color: var(--color-gold); font-weight: 500; }
-    .hl-red { color: var(--color-red); font-weight: 500; }
-    .hl-violet { color: var(--color-violet); font-weight: 500; }
-
-    /* Data / Summary Tables */
-    .table-wrap {
-      margin: 1.75em 0;
-      overflow-x: auto;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-    }
-
-    .prose table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.92rem;
-      line-height: 1.58;
-    }
-
-    .prose th,
-    .prose td {
-      padding: 11px 14px;
-      text-align: left;
-      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(110,168,254,0.35); }
+    a:hover { border-bottom-color: var(--accent); }
+    main { max-width: var(--maxw); margin: 0 auto; padding: 56px 20px 96px; }
+    header { margin-bottom: 40px; border-bottom: 1px solid var(--border); padding-bottom: 22px; }
+    h1 { font-size: 32px; line-height: 1.25; letter-spacing: -0.02em; margin: 0 0 10px; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 14px; margin: 0; }
+    h2 {
+      font-size: 22px; line-height: 1.35; letter-spacing: -0.01em;
+      margin: 48px 0 14px; font-weight: 600;
+    }
+    h3 { font-size: 17px; margin: 28px 0 10px; font-weight: 600; }
+    p { margin: 0 0 16px; }
+    ul, ol { margin: 0 0 18px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88em; background: var(--surface-2);
+      padding: 2px 6px; border-radius: 4px;
+    }
+    pre {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 6px; padding: 14px 16px; overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.55;
+      margin: 0 0 20px;
+    }
+    pre code { background: none; padding: 0; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 20px 0 24px;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--border);
       vertical-align: top;
     }
-
-    .prose th {
-      font-weight: 600;
-      color: var(--text-heading);
-      background: #141414;
-      white-space: nowrap;
+    th { color: var(--muted); font-weight: 500; border-bottom: 1px solid #3a3a3a; }
+    .widget {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 16px; margin: 22px 0 24px;
     }
-
-    .prose tr:last-child td {
-      border-bottom: 0;
+    .widget-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    canvas {
+      width: 100%; height: auto; display: block;
+      background: #121212; border: 1px solid var(--border); border-radius: 6px;
     }
-
-    .mono-num {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center;
+      margin-top: 12px; font-size: 13px;
     }
-
-    /* KaTeX Tuning */
-    .katex {
-      font-size: 1.04em;
-      padding: 0 0.12em;
+    .control-group { display: flex; align-items: center; gap: 8px; }
+    .control-group label { color: var(--muted); white-space: nowrap; }
+    .step-badge { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--muted); }
+    .step-badge strong { color: var(--text); font-weight: 500; }
+    input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+    button {
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid #3a3a3a; border-radius: 5px;
+      padding: 5px 11px; font-size: 12.5px; font-family: inherit; cursor: pointer;
     }
-
-    .katex-display {
-      margin: 1.45em 0;
-      padding: 14px 16px;
-      overflow-x: auto;
-      overflow-y: hidden;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
+    button:hover { border-color: var(--accent); color: #fff; }
+    button.active { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 600; }
+    .readout {
+      margin-top: 10px; padding: 9px 12px;
+      background: #141414; border: 1px solid var(--border); border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--muted);
+      display: flex; flex-wrap: wrap; gap: 8px 18px;
     }
-
-    .katex-display > .katex {
-      padding: 0;
+    .readout strong { color: var(--text); font-weight: 500; }
+    .try-this {
+      margin-top: 12px; font-size: 13.5px; color: var(--muted);
+      border-left: 2px solid var(--accent); padding-left: 10px;
     }
-
-    /* ======================================================================
-       9. Unified Interactive Widget Shell (920px Breakout, Zero AOS)
-       ====================================================================== */
-    .widget-card {
-      margin: 2.25rem auto;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-card);
-      overflow: hidden;
+    .try-this strong { color: var(--text); }
+    details {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 6px; padding: 12px 16px; margin: 18px 0;
     }
-
-    .widget-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px 14px;
-      padding: 12px 16px;
-      background: #141414;
-      border-bottom: 1px solid var(--border-subtle);
+    summary { cursor: pointer; font-size: 14px; font-weight: 500; color: var(--text); }
+    /* KaTeX measures its own boxes; a global border-box breaks the √ vinculum and fraction bars */
+    .katex, .katex * { box-sizing: content-box; }
+    .katex-display { margin: 1.5em 0 1.6em; overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+    .katex { font-size: 1.08em; }
+    h3 .katex { font-size: 1em; }
+    #bs-map { cursor: default; }
+    .cw-cap {
+      margin-top: 10px; min-height: 52px; padding: 10px 12px;
+      background: #141414; border: 1px solid var(--border); border-radius: 6px;
+      font-size: 14px; color: var(--muted); line-height: 1.6;
     }
-
-    .widget-title {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--text-heading);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .widget-presets {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .widget-btn {
-      appearance: none;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-surface-elevated);
-      color: var(--text-secondary);
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      font-variant-numeric: tabular-nums;
-      padding: 4px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-
-    .widget-btn:hover {
-      color: var(--text-heading);
-      border-color: var(--border-strong);
-      background: #242424;
-    }
-
-    .widget-btn.active {
-      color: var(--color-teal);
-      border-color: rgba(45, 212, 191, 0.5);
-      background: var(--color-teal-dim);
-    }
-
-    .widget-btn.btn-gold.active {
-      color: var(--color-gold);
-      border-color: rgba(251, 191, 36, 0.5);
-      background: var(--color-gold-dim);
-    }
-
-    .widget-btn.btn-violet.active {
-      color: var(--color-violet);
-      border-color: rgba(167, 139, 250, 0.5);
-      background: var(--color-violet-dim);
-    }
-
-    .widget-body {
-      padding: 16px;
-    }
-
-    .widget-canvas-wrap {
-      position: relative;
-      width: 100%;
-      background: #111111;
-      border: 1px solid var(--border-subtle);
-      border-radius: 7px;
-      overflow: hidden;
-    }
-
-    .widget-canvas-wrap canvas,
-    .widget-canvas-wrap svg {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-
-    .widget-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 14px 20px;
-      margin-top: 14px;
-      padding: 12px 14px;
-      background: #131313;
-      border: 1px solid var(--border-subtle);
-      border-radius: 7px;
-    }
-
-    .control-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.82rem;
-      color: var(--text-secondary);
-    }
-
-    .control-value {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      color: var(--text-heading);
-      min-width: 4.2em;
-      text-align: right;
-    }
-
-    .widget-controls input[type="range"] {
-      accent-color: var(--color-teal);
-      cursor: pointer;
-    }
-
-    .widget-controls input[type="checkbox"] {
-      accent-color: var(--color-teal);
-      cursor: pointer;
-    }
-
-    .widget-readout {
-      margin-top: 12px;
-      padding: 10px 14px;
-      background: #121212;
-      border: 1px solid var(--border-subtle);
-      border-radius: 7px;
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-secondary);
-      overflow-x: auto;
-      white-space: nowrap;
-    }
-
-    .widget-hint {
-      padding: 10px 16px;
-      border-top: 1px solid var(--border-subtle);
-      background: #141414;
-      font-size: 0.81rem;
-      line-height: 1.55;
-      color: var(--text-muted);
-    }
-
-    .widget-placeholder {
-      padding: 36px 20px;
-      text-align: center;
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    /* ======================================================================
-       10. Closing Video Card & Footer
-       ====================================================================== */
-    .closing-card {
-      margin-top: 3rem;
-      padding: 20px 22px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-card);
-    }
-
-    .closing-card-title {
-      margin: 0 0 8px;
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--text-heading);
-    }
-
-    .closing-card-desc {
-      margin: 0 0 14px;
-      font-size: 0.9rem;
-      color: var(--text-secondary);
-    }
-
-    .closing-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .site-footer {
-      max-width: var(--prose-width);
-      margin: 64px auto 0;
-      padding-top: 24px;
-      border-top: 1px solid var(--border-subtle);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 0.84rem;
-      color: var(--text-muted);
-    }
-
-    /* ======================================================================
-       11. Responsive Rules
-       ====================================================================== */
-    @media (max-width: 760px) {
-      .site-nav-links {
-        gap: 14px;
-      }
-
-      .site-nav-links a {
-        font-size: 0.8rem;
-      }
-
-      .page-shell {
-        padding: 32px 16px 72px;
-      }
-
-      .toc-strip {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .video-dock-bar {
-        padding: 10px 12px;
-      }
-
-      .video-stage-wrap {
-        padding: 12px;
-      }
-
-      .video-facade-title {
-        font-size: 0.98rem;
-      }
-
-      .video-play-btn {
-        width: 52px;
-        height: 52px;
-      }
-
-      .widget-body {
-        padding: 12px;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .site-brand {
-        display: none;
-      }
-
-      .site-nav-inner {
-        justify-content: center;
-      }
-
-      .toc-strip {
-        grid-template-columns: 1fr;
-      }
+    .cw-cap b { color: var(--text); font-weight: 600; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+    .cw-cap .tag { color: var(--accent-2); font-weight: 600; margin-right: 8px; }
+    button:disabled { opacity: 0.4; cursor: default; }
+    .num { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; min-width: 36px; }
+    .ctl-label { color: var(--muted); }
+    .sep { width: 1px; height: 18px; background: var(--border); }
+    .site-nav { position: sticky; top: 0; z-index: 10; background: rgba(17,17,17,0.92); backdrop-filter: blur(6px); border-bottom: 1px solid var(--border); }
+    .site-nav-inner { max-width: var(--maxw); margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .site-nav a { border-bottom: none; }
+    .site-brand { color: var(--text); font-weight: 600; font-size: 15px; }
+    .site-nav-links { list-style: none; display: flex; gap: 18px; margin: 0; padding: 0; font-size: 14px; }
+    .site-nav-links li { margin: 0; }
+    .site-nav-links a { color: var(--muted); }
+    .site-nav-links a:hover, .site-nav-links a.active { color: var(--text); }
+    .back-link { display: inline-block; margin-top: 18px; }
+    footer {
+      margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border);
+      font-size: 13px; color: var(--muted);
     }
   </style>
 </head>
 <body>
-  <!-- ======================================================================
-       Fixed Top Navigation
-       ====================================================================== -->
   <header class="site-nav">
     <nav class="site-nav-inner" aria-label="Main navigation">
       <a class="site-brand" href="../../index.html">Lucas Shuo Han</a>
@@ -1049,816 +158,872 @@
       </ul>
     </nav>
   </header>
-
-  <main class="page-shell">
-    <!-- ====================================================================
-         Hero Header + Intro + Quick TOC
-         ==================================================================== -->
-    <header class="article-header prose-col" data-aos="fade-up">
-      <div class="article-kicker">
-        <span class="article-kicker-dot" aria-hidden="true"></span>
-        <span>CS 182 · Muon &amp; Dynamical Systems</span>
-      </div>
-
-      <h1 class="article-title">Newton–Schulz: Where Does a Singular Value Go?</h1>
-      <p class="article-subtitle">
-        From Muon orthogonalization and GPU matrix multiplies to the infinite stripes between $\sqrt{3}$ and $\sqrt{5}$
-      </p>
-
-      <div class="article-meta">
-        <span>3-part Manim video series · 5 interactive browser labs</span>
-        <span>·</span>
-        <span>~15 min read</span>
-      </div>
-
-      <div class="article-lead">
-        <p>
-          The Muon optimizer asks for an orthogonal update—a matrix whose every singular value is exactly $1$. Computing a full SVD on a GPU is slow, so instead we run a pure matrix-multiplication loop:
-          $$W \leftarrow \frac{3}{2}W - \frac{1}{2}W W^\top W$$
-          On each individual singular value, one matrix step applies the cubic polynomial $p(x) = \frac{3}{2}x - \frac{1}{2}x^3$.
-        </p>
-        <p>
-          This post—adapted from my three-part Manim video series embedded below—traces the entire story from first principles: how you could have invented $p(x)$ yourself from hardware constraints alone, what happens to any positive singular value when you iterate $p$ forever (including the surprising striped gap between $\sqrt{3}$ and $\sqrt{5}$), and why a single Frobenius-norm division turns all of that dynamics into a two-line algorithm.
-        </p>
-      </div>
-
-      <nav class="toc-strip" aria-label="Table of contents">
-        <a class="toc-chip" href="#part-1">
-          <span class="toc-chip-num">01 · Part 1</span>
-          <span class="toc-chip-title">You Could Have Invented It</span>
-        </a>
-        <a class="toc-chip" href="#part-2">
-          <span class="toc-chip-num">02 · Part 2</span>
-          <span class="toc-chip-title">Two Thresholds: $\sqrt{3}$ and $\sqrt{5}$</span>
-        </a>
-        <a class="toc-chip" href="#part-3">
-          <span class="toc-chip-num">03 · Part 3</span>
-          <span class="toc-chip-title">Infinite Stripes in the Gap</span>
-        </a>
-        <a class="toc-chip" href="#part-4">
-          <span class="toc-chip-num">04 · Part 3</span>
-          <span class="toc-chip-title">Back to the Matrix</span>
-        </a>
-      </nav>
+  <main>
+    <header>
+      <h1>Where Do Muon's Coefficients Come From?</h1>
+      <p class="subtitle">Lucas Shuo Han · November 2026</p>
     </header>
 
-    <!-- ====================================================================
-         Top Video Dock (920px Breakout, 3-Episode Tab Switcher)
-         ==================================================================== -->
-    <section class="video-dock" aria-label="Companion 3-part Manim video series" data-aos="fade-up">
-      <div class="video-dock-bar">
-        <div class="video-dock-label">
-          <span>Companion Manim Series</span>
-        </div>
+    <!-- SECTION 1 -->
+    <section id="s1">
+      <h2>1. What Muon Wants</h2>
+      <p>Muon turns a momentum matrix $G$ into its orthogonalized form using just five matrix multiplications. Why does this work, where does it fail, and why does the actual polynomial look the way it does?</p>
+      <p>In <a href="https://kellerjordan.github.io/posts/muon/" target="_blank" rel="noopener">Keller Jordan's Muon optimizer</a>, each 2D weight layer maintains a momentum matrix $G$. Standard optimizers update weights directly along $G$, which is typically ill-conditioned. A few large singular values dominate the step, while most directions barely move. Muon replaces $G = U\Sigma V^\top$ with $U\operatorname{sign}(\Sigma)V^\top$, flattening every nonzero singular value to $1$ while keeping zero singular values at $0$, so every active direction takes an equal step.</p>
+      <p>Geometrically, $G$ stretches a unit circle into a heavily stretched ellipse, and orthogonalization pulls that ellipse back into a circle.</p>
 
-        <div class="video-dock-tabs" role="tablist" aria-label="Select video episode">
-          <button
-            class="video-tab"
-            role="tab"
-            type="button"
-            aria-selected="true"
-            data-ep="1"
-          >
-            Part 1 · Inventing $p(x)$
-          </button>
-          <button
-            class="video-tab"
-            role="tab"
-            type="button"
-            aria-selected="false"
-            data-ep="2"
-          >
-            Part 2 · Two Thresholds
-          </button>
-          <button
-            class="video-tab"
-            role="tab"
-            type="button"
-            aria-selected="false"
-            data-ep="3"
-          >
-            Part 3 · Between $\sqrt{3}$ and $\sqrt{5}$
-          </button>
+      <div class="widget">
+        <div class="widget-title">Ellipse &amp; Orthogonalization Stepper</div>
+        <canvas id="c-ellipse" width="680" height="250"></canvas>
+        <div class="controls">
+          <div class="control-group">
+            <label for="el-s1">$\sigma_1$</label>
+            <input id="el-s1" type="range" min="0.2" max="1.6" step="0.05" value="1.45" />
+            <span id="el-s1-v">1.45</span>
+          </div>
+          <div class="control-group">
+            <label for="el-s2">$\sigma_2$</label>
+            <input id="el-s2" type="range" min="0.05" max="1.6" step="0.05" value="0.25" />
+            <span id="el-s2-v">0.25</span>
+          </div>
+          <button id="el-step">Step</button>
+          <button id="el-reset">Reset</button>
+          <span class="step-badge">Step: <strong id="el-step-v">0</strong></span>
         </div>
-
-        <button
-          class="video-dock-toggle"
-          type="button"
-          id="video-dock-toggle"
-          aria-expanded="true"
-        >
-          Collapse player
-        </button>
+        <div class="try-this"><strong>Try this.</strong> Drag $\sigma_1, \sigma_2$ to make a heavily stretched ellipse, then click <em>Step</em>. The orientation stays fixed while both axes converge to radius $1$.</div>
       </div>
 
-      <div class="video-stage-wrap" id="video-stage-wrap">
-        <div class="video-stage" id="video-stage">
-          <!-- Initialized by inline Video Dock script -->
-        </div>
-      </div>
-
-      <div class="video-dock-footer">
-        <span id="video-dock-caption">
-          Part 1: You Could Have Invented It — prefer reading? Scroll straight into the interactive essay below.
-        </span>
-        <a
-          id="video-dock-ext"
-          href="https://www.youtube.com/watch?v=7TDpQ26oPAA"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Open on YouTube ↗
-        </a>
-      </div>
+      <p>Computing an exact SVD on a GPU is slow and difficult to parallelize, whereas matrix multiplication is what GPUs do best. That leaves a clean mathematical question. <strong>Can we turn an ellipse into a circle using only matrix multiplications?</strong></p>
     </section>
 
-    <!-- ====================================================================
-         Section 1 · Part 1 (01 ellipse, 02 why_orthogonal, 03 why_p)
-         ==================================================================== -->
-    <section id="part-1" class="blog-section">
-      <header class="section-header prose-col" data-aos="fade-up">
-        <div class="section-eyebrow-row">
-          <span class="section-number">Section 01</span>
-          <a
-            class="video-badge"
-            href="https://www.youtube.com/watch?v=7TDpQ26oPAA"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span class="video-badge-dot" aria-hidden="true"></span>
-            <span>Watch Part 1: You Could Have Invented It ↗</span>
-          </a>
-        </div>
-        <h2 class="section-title">You Could Have Invented Newton–Schulz</h2>
-      </header>
+    <!-- SECTION 2 -->
+    <section id="s2">
+      <h2>2. Matrix Multiplication Only Touches Singular Values</h2>
+      <p>If we are only allowed to use matrix multiplication, the only ingredients we have are $X$ and its transpose $X^\top$. Write both in SVD form.</p>
+      $$
+      X = U\Sigma V^\top, \qquad X^\top = V\Sigma U^\top
+      $$
+      <p>Here $\Sigma$ is diagonal and holds the singular values $\sigma_i$. $U$ and $V$ have orthonormal columns, so $U^\top U = I$ and $V^\top V = I$.</p>
 
-      <div class="prose prose-col">
-        <h3>What a matrix does to a circle</h3>
-        <p>
-          Think of a matrix $W$. Feed every vector on the unit circle into $W$, and out comes an ellipse. The singular value decomposition (SVD) breaks that geometric action into three clean steps:
-          $$W = U \Sigma V^\top$$
-        </p>
-        <p>
-          First, $V^\top$ rotates the unit circle so its natural directions line up with the coordinate axes. Next, the diagonal matrix $\Sigma$ stretches each axis independently—say by $1.3$ along one axis and $0.5$ along the other—turning the circle into an ellipse. Finally, $U$ rotates that ellipse into place. Because rotations never change lengths, all the stretching lives inside $\Sigma$. The stretch factors $\sigma_1, \sigma_2, \dots$ are the half-axes of the ellipse: the <strong>singular values</strong>.
-        </p>
-        <p>
-          If every singular value were exactly $1$, only the two rotations would remain. Nothing gets stretched, nothing gets crushed, and $W$ is orthogonal. (When $W$ is rectangular rather than square, the exact phrase is <em>orthonormal columns</em>, or rows, depending on orientation—the geometric picture is identical, so we will keep calling it orthogonal.)
-        </p>
+      <h3>Multiplying by the transpose cancels the middle</h3>
+      <p>Multiply $X$ by its transpose, in either order. The two orthogonal factors that meet in the middle cancel, and only the outer ones remain.</p>
+      $$
+      \begin{aligned}
+      X^\top X &amp;= V\Sigma\,\underbrace{U^\top U}_{I}\,\Sigma V^\top = V\Sigma^2 V^\top \\[10pt]
+      X X^\top &amp;= U\Sigma\,\underbrace{V^\top V}_{I}\,\Sigma U^\top = U\Sigma^2 U^\top
+      \end{aligned}
+      $$
+      <p>Nothing stops us from continuing. As long as we keep alternating $X$ and $X^\top$, the dimensions always match, and every neighboring pair cancels in the same way. However long the product gets, everything inside collapses into a power of $\Sigma$. The only things left are the orthogonal matrix at the far left and the one at the far right.</p>
+      $$
+      X X^\top X
+      = U\Sigma\,\underbrace{V^\top V}_{I}\,\Sigma\,\underbrace{U^\top U}_{I}\,\Sigma V^\top
+      = U\Sigma^3 V^\top
+      $$
 
-        <h3>Why every direction has to survive</h3>
-        <p>
-          In deep learning, classic schemes like Xavier initialization guard a single aggregate number: they make sure the overall variance of activations and gradients neither explodes nor vanishes on average across the whole matrix.
-        </p>
-        <p>
-          A single average, however, says very little about any individual direction. The average scale can look completely healthy while one direction stretches too far and another gets squeezed to nothing. That is why the <strong>Muon</strong> optimizer asks for an orthogonal update—one where <em>every</em> singular value equals $1$. Nothing grows, nothing vanishes, every direction moves together, and the matrix stays well-conditioned step after step.
-        </p>
-      </div>
+      <h3>The two ends decide everything</h3>
+      <p>So the only real choice is what sits at the two ends. We want the result to look like $UV^\top$. The leftmost factor has to contribute $U$, so it must be $X$. The rightmost factor has to contribute $V^\top$, so it must also be $X$. An alternating product that starts with $X$ and ends with $X$ always has an odd number of factors, so odd powers come out on their own.</p>
+      $$
+      X,\quad X X^\top X,\quad X X^\top X X^\top X
+      \qquad\Longrightarrow\qquad
+      U\Sigma V^\top,\quad U\Sigma^3 V^\top,\quad U\Sigma^5 V^\top
+      $$
 
-      <!-- [WIDGET 1] SVD Ellipse & Orthogonalization Stepper (./js/ellipse.js) -->
-      <div id="widget-ellipse" class="widget-card" aria-label="SVD ellipse and orthogonalization stepper">
-        <div class="widget-placeholder">
-          [Widget 1 · SVD Ellipse &amp; Orthogonalization Stepper — mount #widget-ellipse · ./js/ellipse.js]
-        </div>
-      </div>
-
-      <div class="prose prose-col">
-        <h3>Replacing SVD with what GPUs actually like</h3>
-        <p>
-          Writing $W = U \Sigma V^\top$ already tells us the exact target we want: keep the two rotations $U$ and $V^\top$, replace every entry of $\Sigma$ with $1$, and you are left with $U V^\top$. The problem is practical—computing an SVD is a sequential, expensive procedure that runs poorly on a GPU.
-        </p>
-        <p>
-          What <em>can</em> a GPU do absurdly cheaply? Matrix multiplication. So let us see how far we can get using nothing else. The only matrix we have is $W$. The naive first attempt, $W \cdot W$, immediately runs into a shape problem: if $W$ is $3 \times 2$, you cannot even multiply $W$ by itself. Transposing swaps rows and columns, so $W^\top W$ always fits. Plug in the SVD, remembering that transposing reverses the order of a product ($W^\top = V \Sigma U^\top$):
-          $$W^\top W = (V \Sigma U^\top)(U \Sigma V^\top) = V \Sigma^2 V^\top$$
-        </p>
-        <p>
-          In the middle, $U^\top$ meets $U$. The transpose of a rotation is the same rotation run backwards, so the pair cancels to the identity. That is neat—except $U$ disappeared altogether, and our target $U V^\top$ needs $U$ on the left.
-        </p>
-        <p>
-          So bring $U$ back by multiplying by $W$ one more time on the left:
-          $$W W^\top W = (U \Sigma V^\top)(V \Sigma^2 V^\top) = U \Sigma^3 V^\top$$
-        </p>
-        <p>
-          Now $V^\top$ meets $V$ and cancels too. Both rotations survive in their original places, and the middle is diagonal, so multiplying $\Sigma$ by itself three times simply cubes each singular value on its own—$1.3$ becomes $1.3^3 \approx 2.2$, and $0.5$ becomes $0.125$. No direction interferes with another.
-        </p>
-        <p>
-          Attach another $W^\top W$ and the exact same cancellation happens again, yielding $U \Sigma^5 V^\top$. In short, <strong>odd powers</strong> of the form $W(W^\top W)^k$ always keep $U$ on the left, $V^\top$ on the right, and raise every singular value to the $(2k+1)$-th power.
-        </p>
-
-        <h3>Two wishes fix the whole formula</h3>
-        <p>
-          Because every odd product shares the exact same $U$ on the left and $V^\top$ on the right, taking a weighted sum of them factors cleanly:
-          $$a W + b W W^\top W + c W (W^\top W)^2 + \dots = U \, p(\Sigma) \, V^\top$$
-          where $p(\sigma) = a\sigma + b\sigma^3 + c\sigma^5 + \dots$ is an odd polynomial applied entrywise to the singular values. Turning $W$ into $U V^\top$ has collapsed into a one-dimensional question: <strong>can we choose an odd polynomial $p$ that sends every $\sigma$ to $1$?</strong>
-        </p>
-        <p>
-          No single step can do that for all $\sigma$: since $p$ consists purely of positive powers of $\sigma$, a tiny input always produces a tiny output. So we ask for less—one step only has to move $\sigma$ <em>closer</em> to $1$, and we will apply $p$ repeatedly.
-        </p>
-        <p>
-          Every extra term costs more matrix multiplications, so we want as few terms as possible. One term alone, $a\sigma$, just rescales the whole ellipse uniformly—it cannot turn an ellipse into a circle. The minimal working choice has two terms:
-          $$p(\sigma) = a\sigma + b\sigma^3$$
-        </p>
-        <p>
-          Two unknowns need two simple wishes about what happens at and near $\sigma = 1$:
-        </p>
-        <ol>
-          <li>
-            <strong>Wish 1 (stay at $1$):</strong> Once a singular value reaches $1$, it must stay there, or the iteration could never settle. Setting $\sigma = 1$ gives
-            $$p(1) = a + b = 1$$
-          </li>
-          <li>
-            <strong>Wish 2 (kill first-order error near $1$):</strong> Put $\sigma = 1 + e$ with a small error $e$ into $p$. Expanding $(1+e)^3 = 1 + 3e + 3e^2 + e^3$ and dropping the much smaller $e^2, e^3$ terms (just as $1.1^3 = 1.331 \approx 1.3$), we get
-            $$p(1+e) \approx a(1+e) + b(1+3e) = \underbrace{(a+b)}_{=\,1} + (a+3b)e$$
-            One step multiplies a small error $e$ by $(a+3b)$. To shrink the error as aggressively as possible, set that multiplier all the way to zero:
-            $$a + 3b = 0$$
-          </li>
-        </ol>
-        <p>
-          Two linear equations, two unknowns. The second gives $a = -3b$; substitute into the first to get $-2b = 1$, so $b = -\frac{1}{2}$ and $a = \frac{3}{2}$. Plug them back in, and out drops the Newton–Schulz iteration:
-          $$p(\sigma) = \frac{3}{2}\sigma - \frac{1}{2}\sigma^3, \qquad W \leftarrow \frac{3}{2}W - \frac{1}{2}W W^\top W$$
-        </p>
-      </div>
-
-      <!-- [WIDGET 2] "Two Wishes" Polynomial Tuner (./js/wish.js) -->
-      <div id="widget-wish" class="widget-card" aria-label="Two wishes polynomial tuner">
-        <div class="widget-placeholder">
-          [Widget 2 · “Two Wishes” Polynomial Tuner — mount #widget-wish · ./js/wish.js]
-        </div>
-      </div>
-
-      <div class="prose prose-col">
-        <p>
-          We designed $p$ entirely from what happens in a tiny neighborhood of $1$. A real matrix, however, can hand us a singular value starting <em>anywhere</em> on the positive real line—close to $0$, moderately above $1$, or huge. Feed an arbitrary positive $\sigma$ into $p$ over and over: where does it actually end up?
-        </p>
-      </div>
+      <h3>One polynomial for every singular value</h3>
+      <p>Add these products together with any coefficients. $U$ and $V^\top$ are shared by every term, so they factor out.</p>
+      $$
+      a\,X + b\,X X^\top X + c\,X X^\top X X^\top X
+      \;=\; U\left( a\Sigma + b\Sigma^3 + c\Sigma^5 \right) V^\top
+      $$
+      <p>The middle is still diagonal. Its $i$-th entry depends only on $\sigma_i$, and every singular value goes through the same polynomial.</p>
+      $$
+      \sigma_i \;\longmapsto\; p(\sigma_i) = a\sigma_i + b\sigma_i^3 + c\sigma_i^5
+      $$
+      <p>$U$ and $V$ never move. We now hold a polynomial that treats every singular value the same way, so the matrix problem becomes a 1D problem. One polynomial step will not land everything on $1$, so we apply $p$ again and again. This is polynomial iteration. <strong>Which $p$ drives every singular value to $1$ as fast as possible, and how do we even see what repeated iteration does?</strong></p>
     </section>
 
-    <!-- ====================================================================
-         Section 2 · Part 2 (04 try_numbers – 08 too_big)
-         ==================================================================== -->
-    <section id="part-2" class="blog-section">
-      <header class="section-header prose-col" data-aos="fade-up">
-        <div class="section-eyebrow-row">
-          <span class="section-number">Section 02</span>
-          <a
-            class="video-badge"
-            href="https://www.youtube.com/watch?v=1UUsAlOI8n4"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span class="video-badge-dot" aria-hidden="true"></span>
-            <span>Watch Part 2: Where Does a Singular Value Go? ↗</span>
-          </a>
-        </div>
-        <h2 class="section-title">Two Thresholds: Safe Below $\sqrt{3}$, Exploding Beyond $\sqrt{5}$</h2>
-      </header>
+    <!-- SECTION 3 -->
+    <section id="s3">
+      <h2>3. The Cubic Polynomial</h2>
+      <p>Start with the simplest odd polynomial, a linear map $p(\sigma) = a\sigma$. It fails immediately: if $a > 1$ every nonzero input explodes to infinity, if $a < 1$ everything vanishes to $0$, and if $a = 1$ nothing moves at all. So the smallest viable candidate is a cubic.</p>
+      $$p(\sigma) = a\sigma + b\sigma^3$$
+      <p>We want to apply $p$ again and again until every $\sigma$ lands on $1$. To watch that happen, draw a <strong>cobweb diagram</strong>. Put the curve $y = p(\sigma)$ and the diagonal $y = \sigma$ on the same picture. One iteration is two moves.</p>
+      <ol>
+        <li><strong>Go vertically to the curve.</strong> Starting above $\sigma$, the height where you hit the curve is $p(\sigma)$. This is the output.</li>
+        <li><strong>Go horizontally to the diagonal.</strong> On $y = \sigma$ the height equals the horizontal position. Sliding across turns the output $p(\sigma)$ into the next input.</li>
+      </ol>
+      <p>Then repeat from the new position.</p>
 
-      <div class="prose prose-col">
-        <h3>Try numbers first, then find the fixed points</h3>
-        <p>
-          Before reaching for any theory, just plug in a few starting values and watch $p(x) = \frac{3}{2}x - \frac{1}{2}x^3$ run:
-        </p>
-        <ul>
-          <li>
-            Start below $1$, at <span class="mono-num">0.5</span>: $\frac{3}{2}(0.5) - \frac{1}{2}(0.125) = 0.75 - 0.0625 = 0.6875$. Feed it back in and you get <span class="mono-num">0.69 → 0.87 → 0.98 → 0.999</span>. It locks onto <span class="hl-teal">$+1$</span>.
-          </li>
-          <li>
-            Start above $1$, at <span class="mono-num">1.3</span>: it drops below $1$ to <span class="mono-num">0.85</span>, then climbs right back up—<span class="mono-num">0.97 → 0.998</span>—again into <span class="hl-teal">$+1$</span>.
-          </li>
-          <li>
-            Start far away near zero, at <span class="mono-num">0.1</span>: <span class="mono-num">0.1 → 0.15 → 0.22 → 0.33 → …</span>. Slow at first, yet after eight steps it reaches <span class="hl-teal">$+1$</span> as well.
-          </li>
-        </ul>
-        <p>
-          Once a value reaches $1$, it stays put because $p(1) = 1$. Could a singular value get stuck somewhere else? Any input with $p(x) = x$ is a <strong>fixed point</strong>. Solving $\frac{3}{2}x - \frac{1}{2}x^3 = x$ rearranges and factors immediately:
-          $$\frac{1}{2}x(1 - x^2) = \frac{1}{2}x(1 - x)(1 + x) = 0 \implies x \in \{\, -1,\; 0,\; 1 \,\}$$
-        </p>
-        <p>
-          Those are all the fixed points there are. A singular value starts positive, so for a moment $-1$ looks like an irrelevant extra root on the list. Zero, however, matters right away: a singular value at exactly $0$ is stuck forever, yet $0.1$—right next door—walked straight away from $0$ all the way to $1$. To see why one fixed point attracts while another repels, we need a picture of the iteration.
-        </p>
-
-        <h3>Reading the cobweb picture</h3>
-        <p>
-          Plot the curve $y = p(x)$ alongside the diagonal line $y = x$. Start at $x_0 = 0.3$ on the horizontal axis and move straight up to the curve—that height is $p(0.3) \approx 0.44$. To feed $0.44$ back in as the next input, we need to turn a height into a horizontal position. Moving sideways until you hit the diagonal $y = x$ does exactly that, because every point on the diagonal has equal height and horizontal coordinate.
-        </p>
-        <p>
-          Repeat “vertical to the curve, horizontal to the diagonal,” and the iteration traces a staircase: $0.3 \to 0.44 \to 0.61 \to 0.80 \to 0.95 \to 1$. From $1.2$, the curve lies below the diagonal, so the first move drops down to $0.94$ and then climbs into $1$. The three crossings of the curve and the diagonal are our three fixed points—$-1$, $0$, and $+1$—and you can watch trajectories walking away from $0$ and into $+1$.
-        </p>
+      <div class="widget">
+        <div class="widget-title">Cobweb Diagram, One Move at a Time</div>
+        <div class="cw-root" id="cw-s3"></div>
+        <div class="try-this"><strong>Try this.</strong> Press <em>Next move</em> slowly from $\sigma_0 = 0.5$. Up to the curve, across to the diagonal, up to the curve again. The staircase climbs to $1$. Then try $1.5$ and $2.0$.</div>
       </div>
 
-      <!-- [WIDGET 3] Interactive Cobweb Explorer (./js/cobweb.js) -->
-      <div id="widget-cobweb" class="widget-card" aria-label="Interactive cobweb diagram explorer">
-        <div class="widget-placeholder">
-          [Widget 3 · Interactive Cobweb Explorer — mount #widget-cobweb · ./js/cobweb.js]
-        </div>
-      </div>
-
-      <div class="prose prose-col">
-        <h3>Why $\pm 1$ attract and $0$ repels</h3>
-        <p>
-          Near any fixed point, zooming in makes the curve look like a straight line, so each step multiplies a small offset $e$ by the <strong>slope</strong> of $p$ at that fixed point. If the slope has magnitude larger than $1$, offsets grow and the fixed point repels; if smaller than $1$, offsets shrink and it attracts.
-        </p>
-        <ul>
-          <li>
-            <strong>At $x = 0$:</strong> $p(e) = 1.5e - 0.5e^3 \approx 1.5e$. The slope is $1.5 \gt 1$, which is why $0.1 \to 0.15 \to 0.22 \to 0.33$ grew by roughly $1.5\times$ per step. Zero is an unstable hilltop: the slightest nudge sends you rolling off.
-          </li>
-          <li>
-            <strong>At $x = 1$ (and $-1$):</strong> Wish 2 specifically forced the slope to $0$, flattening the top of the hump. Restoring the higher-order terms we dropped earlier reveals why convergence near $1$ is so violently fast:
-            $$p(1+e) = \frac{3}{2}(1+e) - \frac{1}{2}(1 + 3e + 3e^2 + e^3) = 1 - \frac{3}{2}e^2 - \frac{1}{2}e^3$$
-            The linear $e$ term vanishes completely, leaving a new error of roughly $-\frac{3}{2}e^2$. Starting at $1.2$, the error drops from $0.2$ to $0.064$ to $0.006$—roughly squaring itself on every step (quadratic convergence)—and the minus sign explains why you always land just below $1$ regardless of which side you started on. Both $+1$ and $-1$ are deep, stable valleys.
-          </li>
-        </ul>
-
-        <h3>First failure: crossing $\sqrt{3}$</h3>
-        <p>
-          So far every positive start rolled into $+1$. What happens as we push $\sigma$ higher? At <span class="mono-num">1.5</span>, past the hump where the curve is already sloping down, the first step drops to <span class="mono-num">0.56</span>, which then climbs peacefully to $+1$.
-        </p>
-        <p>
-          Try <span class="mono-num">1.8</span>:
-          $$p(1.8) = \frac{3}{2}(1.8) - \frac{1}{2}(1.8)^3 = 2.7 - 2.916 = -0.216$$
-          It crossed below zero. And because $p$ contains only odd powers, flipping the sign of the input simply flips the sign of the output: $p(-x) = -p(x)$. Call this the <strong>mirror rule</strong>. Since $+0.216$ climbs toward $+1$, $-0.216$ mirrors it step for step—$-0.216 \to -0.32 \to \dots$—and settles at <span class="hl-gold">$-1$</span>. That supposedly irrelevant third fixed point just showed up: the singular value has the right magnitude, but its direction has been reversed.
-        </p>
-        <p>
-          To pinpoint where this first sign flip begins, factor out $\frac{x}{2}$:
-          $$p(x) = \frac{x}{2}(3 - x^2)$$
-          For $x \gt 0$, the sign of $p(x)$ is controlled entirely by $(3 - x^2)$, which switches from positive to negative at <span class="hl-violet">$x = \sqrt{3} \approx 1.732$</span>.
-        </p>
-        <div class="callout">
-          <p>
-            <strong>Why every $\sigma \in (0, \sqrt{3})$ is guaranteed safe:</strong> On $(0, \sqrt{3})$, the curve stays strictly above $0$ and reaches its maximum height of $1$ at the hump $x = 1$. So the very first step from anywhere in $(0, \sqrt{3})$ lands in $(0, 1]$. On $(0, 1]$, the curve sits above the diagonal $y = x$, meaning every subsequent step increases—yet it can never overshoot $1$. A sequence that climbs forever under a ceiling of $1$ must converge to a fixed point in $(0, 1]$, and the only one there is <span class="hl-teal">$+1$</span>.
-          </p>
-        </div>
-        <p>
-          Right at the boundary <span class="hl-violet">$x = \sqrt{3}$</span>, the second factor vanishes, so $p(\sqrt{3}) = 0$: it lands directly on the unstable fixed point at zero and stays frozen there forever.
-        </p>
-
-        <h3>Second failure: crossing $\sqrt{5}$</h3>
-        <p>
-          Past $\sqrt{3}$, the first step flips the sign. Does it always settle into $-1$ like $1.8$ did? Test $x_0 = 3$:
-          $$p(3) = 4.5 - 13.5 = -9, \qquad p(-9) = -p(9) = -(13.5 - 364.5) = +351$$
-          Every step flips the sign <em>and</em> grows larger. This start <span class="hl-red">explodes</span>.
-        </p>
-        <p>
-          Both $1.8$ and $3$ flipped sign; the difference is what happened to their <em>size</em> $|x|$. At $1.8$, the size shrank to $0.216$; at $2.0$, $p(2) = -1$, so size $2$ shrank to $1$; at $2.3$, $p(2.3) \approx -2.63$, so the size grew. Somewhere between $2.0$ and $2.3$, shrinking turns into growing.
-        </p>
-        <p>
-          The factored form gives the exact multiplier immediately. For $x \gt \sqrt{3}$,
-          $$|p(x)| = |x| \cdot \underbrace{\frac{x^2 - 3}{2}}_{\text{size factor}}$$
-          Check our test values: at $x = 2.0$, the size factor is $(4-3)/2 = 0.5 \lt 1$ (flip and shrink); at $x = 2.3$, it is $(5.29-3)/2 = 1.145 \gt 1$ (flip and grow). The turning point is where the size factor equals $1$:
-          $$\frac{x^2 - 3}{2} = 1 \implies x^2 = 5 \implies x = \sqrt{5} \approx 2.236$$
-        </p>
-        <p>
-          Beyond <span class="hl-violet">$\sqrt{5}$</span>, every step multiplies the size by a factor strictly greater than $1$, so the sequence alternates sign and diverges to infinity ($2.3 \to -2.63 \to 5.18 \to -61.8 \to \dots$). Right <em>at</em> $x = \sqrt{5}$, $p(\sqrt{5}) = -\sqrt{5}$ and by the mirror rule $p(-\sqrt{5}) = +\sqrt{5}$. On the cobweb plot, the trajectory locks into a closed square jumping back and forth forever—a <strong>period-two orbit</strong>.
-        </p>
-        <p class="section-note">
-          Want to see the period-two square and slope animations in motion? Jump to the end of
-          <a href="https://www.youtube.com/watch?v=1UUsAlOI8n4" target="_blank" rel="noopener noreferrer">Part 2 on YouTube ↗</a>.
-        </p>
-      </div>
+      <p>First, we need $1$ to stay put, so $p(1) = 1$. Second, because every iteration costs a matrix multiplication, we want points near $1$ to converge as fast as possible. Zoomed in near $(1, 1)$, any smooth polynomial looks like its tangent line. On a cobweb diagram, a tangent steeper than $45^\circ$ ($|p'(1)| > 1$) pushes points away, while a flatter tangent ($|p'(1)| < 1$) pulls them in. The fastest possible convergence happens when the tangent is completely horizontal, with slope $p'(1) = 0$. Then nearby errors shrink quadratically, $\epsilon \to O(\epsilon^2)$, so the number of correct digits roughly doubles every step.</p>
+      <p>Setting $p(1) = 1$ and $p'(1) = 0$ gives two equations.</p>
+      $$
+      a + b = 1, \qquad a + 3b = 0
+      $$
+      <p>They uniquely determine $a = \frac{3}{2}$ and $b = -\frac{1}{2}$, which gives</p>
+      $$p(\sigma) = \frac{3}{2}\sigma - \frac{1}{2}\sigma^3$$
+      <p>Now that we have the exact formula, let's analyze where every positive singular value actually goes under it.</p>
     </section>
 
-    <!-- ====================================================================
-         Section 3 · Part 3 First Half (09 the_gap – 13 summary)
-         ==================================================================== -->
-    <section id="part-3" class="blog-section">
-      <header class="section-header prose-col" data-aos="fade-up">
-        <div class="section-eyebrow-row">
-          <span class="section-number">Section 03</span>
-          <a
-            class="video-badge"
-            href="https://www.youtube.com/watch?v=O88QTn6Svjc"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span class="video-badge-dot" aria-hidden="true"></span>
-            <span>Watch Part 3: Between √3 and √5 ↗</span>
-          </a>
-        </div>
-        <h2 class="section-title">Inside the Gap: Infinite Stripes Between $\sqrt{3}$ and $\sqrt{5}$</h2>
-      </header>
+    <!-- SECTION 4 -->
+    <section id="s4">
+      <h2>4. The Safe Zone $(0, \sqrt{3})$</h2>
+      <p>Everything about this cubic can be read off from two factorizations.</p>
+      $$
+      p(\sigma) = \tfrac{1}{2}\,\sigma\,(3 - \sigma^2),
+      \qquad
+      p(\sigma) - \sigma = \tfrac{1}{2}\,\sigma\,(1 - \sigma)(1 + \sigma)
+      $$
+      <p>The first one says where the curve hits zero, at $0$ and $\pm\sqrt{3}$. The second one says where the curve meets the diagonal. These are the fixed points $-1$, $0$ and $1$. The slope is</p>
+      $$
+      p'(\sigma) = \tfrac{3}{2}\,(1 - \sigma^2),
+      \qquad
+      p'(0) = \tfrac{3}{2},
+      \qquad
+      p'(\pm 1) = 0 .
+      $$
+      <p>So $0$ pushes nearby points away, and $\pm 1$ pull nearby points in. We now prove that every $\sigma_0 \in (0, \sqrt{3})$ ends up at $1$.</p>
 
-      <div class="prose prose-col">
-        <h3>Counting flips in the gap</h3>
-        <p>
-          We now know everything below $\sqrt{3}$ (converges to $+1$) and everything beyond $\sqrt{5}$ (explodes). That leaves the gap $(\sqrt{3}, \sqrt{5})$. Inside this gap, $x^2$ lies between $3$ and $5$, so the size factor $\frac{x^2-3}{2}$ lies strictly between $0$ and $1$. Every step flips the sign <em>and</em> shrinks the size.
-        </p>
-        <p>
-          That gives us a clean strategy: follow a starting value as it shrinks until its size drops below $\sqrt{3}$. Once inside $(-\sqrt{3}, \sqrt{3})$, we already know the ending—positive lands at <span class="hl-teal">$+1$</span>, negative lands at <span class="hl-gold">$-1$</span>. All that matters is how many sign flips it took to get inside:
-        </p>
-        <ul>
-          <li>
-            <strong>$x_0 = 2.0$:</strong> $2.0 \to -1$. Inside on the first step, negative side $\implies$ <strong>1 flip</strong>, ends at <span class="hl-gold">$-1$</span>.
-          </li>
-          <li>
-            <strong>$x_0 = 2.2$:</strong> $2.2 \to -2.02$ (smaller, but still outside $\sqrt{3}$) $\to +1.11$ (inside, positive side) $\implies$ <strong>2 flips</strong>, ends at <span class="hl-teal">$+1$</span>.
-          </li>
-          <li>
-            <strong>$x_0 = 2.23$:</strong> $2.23 \to -2.20 \to +2.02 \to -1.10$ $\implies$ <strong>3 flips</strong>, ends at <span class="hl-gold">$-1$</span>.
-          </li>
-        </ul>
-        <p>
-          Color every starting point from $0$ to $2.4$ by its destination—<span class="hl-teal">teal for $+1$</span>, <span class="hl-gold">gold for $-1$</span>, <span class="hl-red">red for explosion</span>—and a striking pattern appears. Below $\sqrt{3}$ is solid teal. Right past $\sqrt{3}$ sits a wide gold stripe (1 flip), then a thinner teal stripe (2 flips), then an even thinner gold stripe (3 flips), piling up against $\sqrt{5}$.
-        </p>
+      <h3>Step 1. One step lands in $(0, 1]$</h3>
+      <p>Look at the gap between $1$ and the curve. It factors with a double root at $\sigma = 1$.</p>
+      $$
+      1 - p(\sigma) = \tfrac{1}{2}\left(\sigma^3 - 3\sigma + 2\right) = \tfrac{1}{2}\,(\sigma - 1)^2\,(\sigma + 2)
+      $$
+      <p>For $\sigma &gt; 0$ the right side is never negative, so $p(\sigma) \le 1$, with equality only at $\sigma = 1$. The curve touches the line $y = 1$ at a single point and never goes above it. The first factorization says $p(\sigma) &gt; 0$ whenever $0 &lt; \sigma &lt; \sqrt{3}$. Put together, one step sends all of $(0, \sqrt{3})$ into $(0, 1]$.</p>
 
-        <h3>Fold the curve to untangle size from sign</h3>
-        <p>
-          Watching the cobweb bounce back and forth across both halves of the plane gets tangled fast. The mirror rule lets us cleanly separate the two ingredients: <strong>size</strong> evolves under the folded curve $y = |p(x)|$ on the positive half-axis alone, while <strong>sign</strong> is just a tally of how many steps start outside $\sqrt{3}$.
-        </p>
-        <p>
-          Take the portion of $p(x)$ that dips below the $x$-axis for $x \gt \sqrt{3}$ and fold it upward. On $(\sqrt{3}, \sqrt{5})$, the folded curve is
-          $$|p(x)| = x \cdot \frac{x^2 - 3}{2}$$
-          As $x$ moves right across the gap, both $x$ and $\frac{x^2-3}{2}$ strictly increase, so $|p(x)|$ climbs monotonically from height $0$ (at $\sqrt{3}$) up to height $\sqrt{5}$ (at $\sqrt{5}$), sitting strictly below the diagonal $y = x$ the entire way.
-        </p>
-        <p>
-          Which starts get inside $\sqrt{3}$ in a single step? Exactly those where $|p(x)| \lt \sqrt{3}$. Draw the horizontal line $y = \sqrt{3}$: since the folded curve rises monotonically from $0$ to $\sqrt{5}$, it crosses that line at a single point—call it <span class="hl-violet">$b_1$</span> (for <em>boundary</em>):
-          $$b_1 \cdot \frac{b_1^2 - 3}{2} = \sqrt{3} \iff b_1^3 - 3b_1 = 2\sqrt{3} \approx 3.464$$
-          Testing values pins it down immediately ($2.1^3 - 3(2.1) \approx 2.96$, $2.2^3 - 3(2.2) \approx 4.05$), giving <span class="mono-num">$b_1 \approx 2.148$</span>, with $p(b_1) = -\sqrt{3}$. Every start in $(\sqrt{3}, b_1)$ drops below $\sqrt{3}$ in one flip and ends at <span class="hl-gold">$-1$</span>. That is the entire first gold stripe.
-        </p>
+      <h3>Step 2. Inside $(0, 1]$ the staircase only climbs</h3>
+      <p>For $0 &lt; \sigma &lt; 1$ every factor of $p(\sigma) - \sigma$ is positive, so $p(\sigma) &gt; \sigma$. Each step goes up, and Step 1 says it never goes above $1$.</p>
+      $$
+      \sigma_1 &lt; \sigma_2 &lt; \sigma_3 &lt; \cdots \le 1
+      $$
+      <p>An increasing sequence that is bounded above converges. Its limit $L$ must satisfy $p(L) = L$, and the only fixed point in $(0, 1]$ is $1$. So $\sigma_k \to 1$.</p>
+
+      <h3>Step 3. How fast</h3>
+      <p>Write the error as $\varepsilon_k = 1 - \sigma_k$. Substituting $\sigma = 1 - \varepsilon$ into the identity from Step 1 gives an exact recursion for the error.</p>
+      $$
+      \varepsilon_{k+1} = \tfrac{1}{2}\,\varepsilon_k^2\,(3 - \varepsilon_k) \;\le\; \tfrac{3}{2}\,\varepsilon_k^2
+      $$
+      <p>The new error is proportional to the square of the old one, so near $1$ the number of correct digits roughly doubles every step. This is the flat tangent from Section 3 at work. Far from $1$ the picture is different. Near $0$ we have $p(\sigma) \approx \tfrac{3}{2}\sigma$, so a tiny singular value only grows by a factor of $\tfrac{3}{2}$ per step. Section 6 comes back to this.</p>
+
+      <div class="widget">
+        <div class="widget-title">Cobweb Inside the Safe Zone</div>
+        <div class="cw-root" id="cw-s4"></div>
+        <div class="try-this"><strong>Try this.</strong> Start at $0.05$ and press <em>Jump 5 iterations</em> a few times. The staircase crawls away from $0$ at first, then snaps onto $1$. Start at $1.5$ and watch the first step drop under the ceiling $y = 1$ before the climb begins.</div>
       </div>
 
-      <!-- [WIDGET 4] Folded Curve + √5 Basin Microscope (./js/microscope.js) -->
-      <div id="widget-gap" class="widget-card" aria-label="Folded curve and basin of attraction microscope">
-        <div class="widget-placeholder">
-          [Widget 4 · Folded Curve + √5 Basin Microscope — mount #widget-gap · ./js/microscope.js]
-        </div>
-      </div>
-
-      <div class="prose prose-col">
-        <h3>Each stripe lands on the one before—and shrinks by $1/6$</h3>
-        <p>
-          What about starts above $b_1$? We do not need to trace them all the way to $1$: we only need to ask which starts land, in size, inside the first stripe $(\sqrt{3}, b_1)$. Those starts take one flip to enter the first stripe, and one more flip to get inside $\sqrt{3}$—two flips total, landing at <span class="hl-teal">$+1$</span>.
-        </p>
-        <p>
-          Read that band off the vertical axis of the folded graph: $|p(x)|$ enters the band $[\sqrt{3}, b_1]$ at $x = b_1$ and exits where $|p(x)| = b_1$. Call that exit point <span class="hl-violet">$b_2$</span>, so $p(b_2) = -b_1$. Repeat the exact same construction forever:
-          $$p(b_1) = -\sqrt{3}, \qquad p(b_2) = -b_1, \qquad p(b_3) = -b_2, \qquad \dots, \qquad p(b_n) = -b_{n-1}$$
-        </p>
-        <p>
-          One step maps each stripe $(b_{n-1}, b_n)$ onto the stripe before it with the sign flipped, so stripe $n$ takes exactly $n$ flips—odd $n$ ends at <span class="hl-gold">$-1$</span>, even $n$ ends at <span class="hl-teal">$+1$</span>. Numerically, the boundaries race toward $\sqrt{5} \approx 2.236$:
-          $$b_1 \approx 2.148, \qquad b_2 \approx 2.221, \qquad b_3 \approx 2.234, \qquad \dots$$
-        </p>
-        <p>
-          Why do the stripes thin out so rapidly? Look at how steep the folded curve becomes near $\sqrt{5}$. Moving the input by $0.03$ from $2.20$ to $2.23$ moves the output size from $2.02$ to $2.20$—a jump of $0.18$, six times as wide. Expand $p(\sqrt{5} + e)$ and drop $e^2, e^3$ terms to find the exact factor:
-          $$p(\sqrt{5} + e) = \frac{3}{2}(\sqrt{5} + e) - \frac{1}{2}\bigl(5\sqrt{5} + 15e + O(e^2)\bigr) = -\sqrt{5} - 6e + O(e^2)$$
-          Next to $\sqrt{5}$, one step stretches any tiny distance by a factor of <strong>exactly $6$</strong>. Because each stripe stretches to cover the stripe before it, every new stripe is asymptotically <strong>one-sixth as wide</strong> as the previous one.
-        </p>
-
-        <h3>Do the stripes fill the whole gap? And what happens to the edges?</h3>
-        <p>
-          One subtle question remains: could the boundaries $b_n$ stop short of $\sqrt{5}$, leaving an unexplored sliver right beside $\sqrt{5}$? Look at the folded graph: finding $b_1, b_2, b_3, \dots$ traces a reverse staircase wedged between the folded curve $|p(x)|$ and the diagonal $y = x$.
-        </p>
-        <ul>
-          <li>
-            <strong>Always below $\sqrt{5}$:</strong> The folded curve reaches height $\sqrt{5}$ only at $x = \sqrt{5}$. Since $b_0 = \sqrt{3} \lt \sqrt{5}$, each preimage $b_n$ is found strictly before $\sqrt{5}$.
-          </li>
-          <li>
-            <strong>Always increasing:</strong> Inside the gap, every step shrinks size, so $b_{n-1} = |p(b_n)| \lt b_n$.
-          </li>
-          <li>
-            <strong>Limit must be $\sqrt{5}$:</strong> An increasing sequence bounded above by $\sqrt{5}$ must converge to some limit $L \le \sqrt{5}$. Because $p$ is continuous and $|p(b_n)| = b_{n-1}$, taking $n \to \infty$ forces $|p(L)| = L$—meaning the size factor at $L$ is $1$, which gives $L^2 = 5$, so $L = \sqrt{5}$.
-          </li>
-        </ul>
-        <p>
-          Therefore the boundaries climb arbitrarily close to $\sqrt{5}$, and the alternating stripes fill the <em>entire</em> gap $(\sqrt{3}, \sqrt{5})$.
-        </p>
-        <p>
-          What about a boundary point $b_n$ itself? Since $p(b_1) = -\sqrt{3}$ and $p(-\sqrt{3}) = 0$, $b_1$ lands on $0$ in two steps and stays there forever. Inductively, every edge $b_n$ reaches $\pm\sqrt{3}$ in $n$ steps and then sits at <span class="hl-violet">$0$</span> forever—never reaching $+1$ or $-1$. In practice, each edge is an isolated point sitting atop the unstable hilltop: nudge it by the tiniest amount and it falls into a neighboring stripe and rolls down to $+1$ or $-1$.
-        </p>
-
-        <h3>The complete map of $(0, +\infty)$</h3>
-        <p>
-          Putting Parts 2 and 3 together gives the exact fate of every positive singular value $\sigma$ under repeated application of $p(x) = \frac{3}{2}x - \frac{1}{2}x^3$:
-        </p>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Initial singular value $\sigma$</th>
-                <th>Behavior under $p$</th>
-                <th>Final destination</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>$0 \lt \sigma \lt \sqrt{3}$</td>
-                <td>First step lands in $(0, 1]$, then climbs monotonically</td>
-                <td><span class="hl-teal">$+1$ (desired)</span></td>
-              </tr>
-              <tr>
-                <td>$\sigma = \sqrt{3}$</td>
-                <td>Maps directly to $0$ in one step</td>
-                <td><span class="hl-violet">$0$ (stuck)</span></td>
-              </tr>
-              <tr>
-                <td>$\sigma \in (b_{n-1}, b_n)$ in $(\sqrt{3}, \sqrt{5})$<br /><small style="color: var(--text-muted);">with $b_0 = \sqrt{3}$, $b_n \uparrow \sqrt{5}$</small></td>
-                <td>Flips sign and shrinks for $n$ steps until inside $\sqrt{3}$</td>
-                <td><span class="hl-gold">$-1$ (odd $n$, reversed)</span><br /><span class="hl-teal">$+1$ (even $n$)</span></td>
-              </tr>
-              <tr>
-                <td>$\sigma = b_n$ ($n \ge 1$)</td>
-                <td>Hits $\pm\sqrt{3}$ after $n$ steps, then $0$</td>
-                <td><span class="hl-violet">$0$ (unstable edge)</span></td>
-              </tr>
-              <tr>
-                <td>$\sigma = \sqrt{5}$</td>
-                <td>Alternates $\sqrt{5} \leftrightarrow -\sqrt{5}$ forever</td>
-                <td><span class="hl-violet">Period-2 orbit</span></td>
-              </tr>
-              <tr>
-                <td>$\sigma \gt \sqrt{5}$</td>
-                <td>Flips sign and grows every step (size factor $\gt 1$)</td>
-                <td><span class="hl-red">Explodes ($\pm\infty$)</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <p>Every $\sigma_0 \in (0, \sqrt{3})$ converges to $1$. At $\sqrt{3}$ the curve hits zero. <strong>What happens once a singular value crosses $\sqrt{3}$?</strong></p>
     </section>
 
-    <!-- ====================================================================
-         Section 4 · Part 3 Second Half (14 back_to_matrix + closing)
-         ==================================================================== -->
-    <section id="part-4" class="blog-section">
-      <header class="section-header prose-col" data-aos="fade-up">
-        <div class="section-eyebrow-row">
-          <span class="section-number">Section 04</span>
-          <a
-            class="video-badge"
-            href="https://www.youtube.com/watch?v=O88QTn6Svjc"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span class="video-badge-dot" aria-hidden="true"></span>
-            <span>Watch Part 3 Finale: Back to the Matrix ↗</span>
-          </a>
+    <!-- SECTION 5 -->
+    <section id="s5">
+      <h2>5. The Complete Map Beyond $\sqrt{3}$</h2>
+      <p>One more fact does most of the work here. $p$ is odd.</p>
+      $$
+      p(-\sigma) = -p(\sigma)
+      $$
+      <p>So the orbit of $-\sigma$ is the mirror image of the orbit of $\sigma$. Only $|\sigma|$ decides whether we converge, and the sign decides whether we land on $+1$ or $-1$. In particular every point of $(-\sqrt{3}, 0)$ converges to $-1$.</p>
+
+      <h3>Three special cases</h3>
+      <p><strong>At $\sigma_0 = \sqrt{3}$.</strong> $p(\sqrt{3}) = 0$, and $0$ is a fixed point. The singular value is stuck at $0$ forever.</p>
+      <p><strong>A cycle of period two.</strong> Ask which points get sent exactly to their own negative.</p>
+      $$
+      p(\sigma) = -\sigma
+      \;\iff\; \tfrac{1}{2}\,\sigma\,(3 - \sigma^2) = -\sigma
+      \;\iff\; \sigma^2 = 5
+      $$
+      <p>So $p(\sqrt{5}) = -\sqrt{5}$, and by oddness $p(-\sqrt{5}) = \sqrt{5}$. The point bounces between $\pm\sqrt{5}$ forever. The cycle is unstable, because $p'(\sqrt{5}) = \tfrac{3}{2}(1 - 5) = -6$ and any small error is multiplied by $6$ in size each step.</p>
+      <p><strong>Beyond $\sqrt{5}$.</strong> Compare the size of the output with the size of the input.</p>
+      $$
+      \frac{|p(\sigma)|}{\sigma} = \frac{\sigma^2 - 3}{2} \;&gt;\; 1
+      \quad\text{whenever}\quad \sigma &gt; \sqrt{5}
+      $$
+      <p>So $|\sigma_1| &gt; \sigma_0 &gt; \sqrt{5}$, the next point is also beyond $\sqrt{5}$, and the ratio only gets larger. With $r = \tfrac{1}{2}(\sigma_0^2 - 3) &gt; 1$ we get $|\sigma_k| \ge r^k \sigma_0 \to \infty$.</p>
+
+      <h3>The gap $(\sqrt{3}, \sqrt{5})$</h3>
+      <p>For $\sigma &gt; 1$ the slope $p'(\sigma)$ is negative, so $p$ is decreasing there. It goes from $p(\sqrt{3}) = 0$ down to $p(\sqrt{5}) = -\sqrt{5}$. So $p$ maps the gap one-to-one onto $(-\sqrt{5}, 0)$.</p>
+      $$
+      p\big( (\sqrt{3}, \sqrt{5}) \big) = (-\sqrt{5}, 0)
+      $$
+      <p>After one step the sign has flipped and $|\sigma_1| &lt; \sqrt{5}$. Now there are only two possibilities. If $|\sigma_1| &lt; \sqrt{3}$, we are in the safe zone on the negative side and converge to $-1$. If $|\sigma_1| &gt; \sqrt{3}$, we are back in the gap with the sign flipped, and the same argument applies again.</p>
+      <p>To keep track of this, cut the gap at the points $a_n$ defined by</p>
+      $$
+      a_1 = \sqrt{3},
+      \qquad
+      p(a_{n+1}) = -a_n
+      \quad\text{i.e.}\quad
+      \tfrac{1}{2}\,a_{n+1}\,(a_{n+1}^2 - 3) = a_n ,
+      $$
+      <p>and call the pieces $I_n = (a_n, a_{n+1})$. Since $p$ is decreasing on the gap, it sends the endpoints of $I_n$ to the endpoints of $-I_{n-1}$, and the first piece lands in the safe zone.</p>
+      $$
+      p(I_1) = (-\sqrt{3}, 0),
+      \qquad
+      p(I_n) = -I_{n-1} \quad (n \ge 2)
+      $$
+      <p>Every step moves a point down one piece and flips its sign. A point in $I_n$ needs $n$ steps to reach the safe zone and picks up $n$ sign flips on the way, so it converges to $(-1)^n$. The cut points themselves reach $\pm\sqrt{3}$ and then $0$, so they get stuck. The $a_n$ increase toward $\sqrt{5}$, because the limit $a$ must satisfy $\tfrac{1}{2}a(a^2-3) = a$, which gives $a = \sqrt{5}$. Near $\sqrt{5}$ the map stretches distances by $|p'(\sqrt{5})| = 6$, so going backwards each piece is about $6$ times narrower than the one before.</p>
+      $$
+      \sqrt{5} - a_{n+1} \;\approx\; \tfrac{1}{6}\left(\sqrt{5} - a_n\right)
+      $$
+
+      <div class="widget">
+        <div class="widget-title">The Pieces $I_n$ and Where One Step Sends Them</div>
+        <canvas id="bs-map" data-h="230"></canvas>
+        <div class="controls">
+          <button id="bs-apply" class="active">Apply $p$ once</button>
+          <button id="bs-reset">Start over</button>
+          <span class="ctl-label">Click a piece on the top row to start there.</span>
         </div>
-        <h2 class="section-title">Back to the Matrix: Why Two Lines Are Enough</h2>
-      </header>
-
-      <div class="prose prose-col">
-        <h3>Why you cannot just iterate on a raw matrix</h3>
-        <p>
-          Out of every case in the table above, only the very first row—$0 \lt \sigma \lt \sqrt{3}$—gives what we actually want. A real gradient or weight update $W$ can have singular values scattered anywhere on the positive line.
-        </p>
-        <p>
-          Suppose $W$ has singular values like <span class="mono-num">2.9, 1.8, 0.4, 0.3</span>. Run Newton–Schulz directly and two different things go wrong at once: the singular value at <span class="mono-num">2.9</span> sits beyond $\sqrt{5}$ and <span class="hl-red">explodes</span>, while the one at <span class="mono-num">1.8</span> sits inside the first gold stripe and converges silently to <span class="hl-gold">$-1$</span>, reversing its direction completely.
-        </p>
-        <p>
-          Before iterating, we have to pull every singular value safely below $\sqrt{3}$. Dividing the entire matrix $W$ by a positive scalar $s$ divides every singular value by $s$ while leaving $U$ and $V^\top$ completely untouched—our target $U V^\top$ does not change at all.
-        </p>
-
-        <h3>The cheap upper bound: Frobenius norm</h3>
-        <p>
-          Dividing by the largest singular value $\sigma_{\max}$ would be ideal, putting every singular value into $(0, 1]$. Finding $\sigma_{\max}$, however, requires the very SVD we are trying to avoid.
-        </p>
-        <p>
-          Instead, we use a stand-in that costs almost nothing: the <strong>Frobenius norm</strong>—square every entry of $W$, add them up, and take the square root:
-          $$\|W\|_F = \sqrt{\sum_{i,j} W_{ij}^2}$$
-        </p>
-        <p>
-          Why is $\|W\|_F$ guaranteed to be at least $\sigma_{\max}$? View the sum of squared entries as the sum of squared lengths of the columns of $W$. Multiplying on the left by a rotation $U$ turns every column without changing its length, so the sum is unchanged. Multiplying on the right by $V^\top$ does the same to the rows. Thus $W = U \Sigma V^\top$ has the exact same sum of squared entries as $\Sigma$ alone:
-          $$\|W\|_F^2 = \|\Sigma\|_F^2 = \sigma_1^2 + \sigma_2^2 + \dots + \sigma_r^2 \ge \sigma_{\max}^2 \implies \|W\|_F \ge \sigma_{\max}$$
-        </p>
-        <p>
-          For our example spectrum <span class="mono-num">[2.9, 1.8, 0.4, 0.3]</span>, the Frobenius norm comes out to $\sqrt{2.9^2 + 1.8^2 + 0.4^2 + 0.3^2} \approx 3.45$, comfortably above $\sigma_{\max} = 2.9$. Divide $W$ by $3.45$: $2.9$ drops to $0.84$, $1.8$ drops to $0.52$, and every singular value now sits inside $(0, 1]$—well inside the safe teal region $(0, \sqrt{3})$.
-        </p>
+        <div class="cw-cap" id="bs-readout"></div>
+        <div class="try-this"><strong>Try this.</strong> The top row is the positive axis, stretched near $\sqrt{5}$ so every piece gets the same width. Blue means a positive start there converges to $+1$, and amber means it converges to $-1$. The bottom row shows $|p(\sigma)|$. Click $I_3$ and apply $p$ three times. The highlight walks left one piece per step while the sign flips, and lands in the safe zone with sign $-$.</div>
       </div>
 
-      <!-- [WIDGET 5] Multi-Singular-Value Spectrum & Frobenius Normalization Simulator (./js/spectrum.js) -->
-      <!-- Default spectrum: [2.9, 1.8, 0.4, 0.3], Frobenius norm ≈ 3.45 -->
-      <div id="widget-matrix" class="widget-card" aria-label="Singular value spectrum and Frobenius normalization simulator">
-        <div class="widget-placeholder">
-          [Widget 5 · Multi-Singular-Value Spectrum &amp; Frobenius Normalization Simulator — mount #widget-matrix · ./js/spectrum.js]
-        </div>
+      <div class="widget">
+        <div class="widget-title">Cobweb Beyond $\sqrt{3}$</div>
+        <div class="cw-root" id="cw-s5"></div>
+        <div class="try-this"><strong>Try this.</strong> $1.9$ lies in $I_1$, so one step lands in $(-\sqrt{3}, 0)$ and it settles on $-1$. $2.2$ lies in $I_2$, so it flips twice and settles on $+1$. $\sqrt{5}$ bounces forever, and $2.3$ leaves the picture.</div>
       </div>
 
-      <div class="prose prose-col">
-        <h3>The entire algorithm in two lines</h3>
-        <p>
-          Now apply $W \leftarrow \frac{3}{2}W - \frac{1}{2}W W^\top W$ repeatedly. Every step uses nothing but matrix products, and every step sends each singular value once through $p$. The smaller singular values start out slowly—growing by roughly $1.5\times$ per step, just as $0.1$ did—before accelerating quadratically into $1$. The lone exception is a singular value of <em>exact</em> zero: $0$ is a fixed point, so it stays at $0$.
-        </p>
-        <p>
-          All along, $U$ and $V^\top$ never moved. When no singular value is zero, the middle matrix $\Sigma$ turns into all ones, $W$ becomes $U V^\top$, and the ellipse becomes a circle. Everything we uncovered reduces to two lines:
-        </p>
-        <pre><code>W = W / norm_frobenius(W)
-for _ in range(steps): W = 1.5 * W - 0.5 * (W @ W.T @ W)</code></pre>
-        <p>
-          And where does a singular value go? After that one Frobenius division, every non-zero singular value goes straight to <span class="hl-teal">$+1$</span>.
-        </p>
-      </div>
+      <table>
+        <thead>
+          <tr><th>Initial $\sigma_0 &gt; 0$</th><th>Long-term fate</th><th>Reason</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>$(0, \sqrt{3})$</td><td>Converges to $+1$</td><td>$p$ maps it into $(0, 1]$, where $p(\sigma) &gt; \sigma$</td></tr>
+          <tr><td>$\sqrt{3}$</td><td>Stuck at $0$</td><td>$p(\sqrt{3}) = 0$</td></tr>
+          <tr><td>$I_n$, $n$ odd</td><td>Converges to $-1$</td><td>$p(I_n) = -I_{n-1}$, $n$ sign flips</td></tr>
+          <tr><td>$I_n$, $n$ even</td><td>Converges to $+1$</td><td>$p(I_n) = -I_{n-1}$, $n$ sign flips</td></tr>
+          <tr><td>Cut points $a_n$</td><td>Stuck at $0$</td><td>Reach $\pm\sqrt{3}$, then $0$</td></tr>
+          <tr><td>$\sqrt{5}$</td><td>Cycles between $\pm\sqrt{5}$</td><td>$p(\sqrt{5}) = -\sqrt{5}$</td></tr>
+          <tr><td>$(\sqrt{5}, \infty)$</td><td>Diverges</td><td>$|p(\sigma)| / \sigma = \tfrac{1}{2}(\sigma^2 - 3) &gt; 1$</td></tr>
+        </tbody>
+      </table>
 
-      <!-- Closing Video Callout -->
-      <aside class="closing-card prose-col" aria-label="Full 3-part video series">
-        <h3 class="closing-card-title">Watch the Full 3-Part Manim Series</h3>
-        <p class="closing-card-desc">
-          This interactive post was adapted from three Manim videos made for UC Berkeley CS 182. Jump straight to any episode to watch the animated derivations and stripe zooms:
-        </p>
-        <div class="closing-links">
-          <a
-            class="video-badge"
-            href="https://www.youtube.com/watch?v=7TDpQ26oPAA"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span class="video-badge-dot" aria-hidden="true"></span>
-            <span>Part 1 · You Could Have Invented It ↗</span>
-          </a>
-          <a
-            class="video-badge"
-            href="https://www.youtube.com/watch?v=1UUsAlOI8n4"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span class="video-badge-dot" aria-hidden="true"></span>
-            <span>Part 2 · Where Does a Singular Value Go? ↗</span>
-          </a>
-          <a
-            class="video-badge"
-            href="https://www.youtube.com/watch?v=O88QTn6Svjc"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span class="video-badge-dot" aria-hidden="true"></span>
-            <span>Part 3 · Between √3 and √5 ↗</span>
-          </a>
-        </div>
-      </aside>
+      <p>In practice only $(0, \sqrt{3})$ is reliable. Past $\sqrt{3}$ a singular value can flip sign, get stuck at zero, or blow up. <strong>How can a real algorithm force every singular value of $G$ into $(0, \sqrt{3})$ without computing an SVD first?</strong></p>
     </section>
 
-    <footer class="site-footer">
-      <span><a href="../../blog.html">← Back to Blog</a></span>
-      <span><a href="#">Back to top ↑</a></span>
-    </footer>
+    <!-- SECTION 6 -->
+    <section id="s6">
+      <h2>6. Back to Matrices in Two Lines of Code</h2>
+      <p>Section 5 says only $(0, \sqrt{3})$ is reliable, and a raw momentum matrix does not care. Suppose $G$ has singular values $2.9$, $1.8$, $0.4$ and $0.3$. Since $2.9 &gt; \sqrt{5}$, that direction blows up. And $1.8$ lies in $I_1 = (\sqrt{3}, 2.148)$, so it converges to $-1$ and that direction is silently reversed.</p>
+      <p>Rescaling fixes this without changing the answer. Dividing $G$ by a number $s &gt; 0$ divides every $\sigma_i$ by $s$ and leaves $U$ and $V$ alone, so the target $UV^\top$ is the same. We only need $s$ to be at least as large as $\sigma_{\max}$. Finding $\sigma_{\max}$ exactly would need the SVD we are trying to avoid, so we use a cheap upper bound.</p>
+
+      <h3>The Frobenius norm bounds $\sigma_{\max}$</h3>
+      <p>The Frobenius norm is the square root of the sum of squared entries, which is also a trace. Plug in $G^\top G = V\Sigma^2 V^\top$ and use the fact that a trace does not change under $\operatorname{tr}(AB) = \operatorname{tr}(BA)$.</p>
+      $$
+      \|G\|_F^2
+      = \operatorname{tr}\!\left(G^\top G\right)
+      = \operatorname{tr}\!\left(V\Sigma^2 V^\top\right)
+      = \operatorname{tr}\!\left(\Sigma^2\, V^\top V\right)
+      = \sum_i \sigma_i^2
+      \;\ge\; \sigma_{\max}^2
+      $$
+      <p>So every singular value of $X_0 = G / \|G\|_F$ lies in $[0, 1]$, inside the safe zone. In the example $\|G\|_F = \sqrt{2.9^2 + 1.8^2 + 0.4^2 + 0.3^2} \approx 3.45$, and the singular values become $0.84$, $0.52$, $0.12$ and $0.09$. Computing $\|G\|_F$ takes one pass over the entries.</p>
+      <pre><code>X = G / (G.norm() + eps)
+for _ in range(steps):
+    X = 1.5 * X - 0.5 * X @ (X.T @ X)</code></pre>
+      <p>By Section 4 every nonzero singular value now converges to $1$. An exact zero stays at $0$, because $0$ is a fixed point. That is what we want, since $\operatorname{sign}(\Sigma)$ also keeps zero at zero.</p>
+
+      <h3>The price is a slow start</h3>
+      <p>Section 4 promises convergence but says nothing about how many steps it takes. Frobenius normalization is conservative. With $n$ singular values of similar size, $\|G\|_F \approx \sqrt{n}\,\sigma_{\max}$, so many of them start near $1/\sqrt{n}$ or lower. Near $0$ the cubic is never faster than $\tfrac{3}{2}$ per step.</p>
+      $$
+      p(\sigma) = \tfrac{3}{2}\sigma - \tfrac{1}{2}\sigma^3 \;\le\; \tfrac{3}{2}\sigma
+      \qquad\Longrightarrow\qquad
+      \sigma_k \;\le\; \left(\tfrac{3}{2}\right)^{k} \sigma_0
+      $$
+      <p>So reaching $0.7$ takes at least</p>
+      $$
+      k \;\ge\; \frac{\log(0.7/\sigma_0)}{\log(3/2)}
+      $$
+      <p>steps. Every factor of $10$ in $\sigma_0$ costs another $\log 10 / \log 1.5 \approx 5.7$ steps. The bound is nearly exact. For $\sigma_0 = 0.1$, $0.01$ and $0.001$ it gives $5$, $11$ and $17$, and the true counts are $6$, $11$ and $17$.</p>
+
+      <div class="widget">
+        <div class="widget-title">Multi-Singular-Value Spectrum &amp; Frobenius Normalization</div>
+        <canvas id="c-spec" width="680" height="210"></canvas>
+        <div class="controls">
+          <button id="sp-norm">1. Normalize by ‖G‖<sub>F</sub></button>
+          <button id="sp-step">2. Run 1 Cubic Step</button>
+          <button id="sp-step5">Run 5 Steps</button>
+          <button id="sp-reset">Reset</button>
+        </div>
+        <div class="readout" id="sp-readout"></div>
+        <div class="try-this"><strong>Try this.</strong> Click <em>Normalize</em>, then <em>Run 5 Steps</em>. The smallest singular value starts near $0.001$ and after 5 steps it has only reached about $0.0076$.</div>
+      </div>
+
+      <p>Frobenius normalization makes the cubic completely safe, but small singular values crawl at $\tfrac{3}{2}$ per step, and lifting $0.01$ to $0.7$ takes $11$ steps. <strong>Muon only runs 5 steps. How does it get away with that?</strong></p>
+    </section>
+
+    <!-- SECTION 7 -->
+    <section id="s7">
+      <h2>7. Muon Trades Exactness for Speed</h2>
+      <p>Section 6 shows that the bottleneck is the slope at $0$. A cubic has no room to change it, because $p(1) = 1$ and $p'(1) = 0$ already fix both coefficients and force $p'(0) = \tfrac{3}{2}$. So move to a quintic, keep the same two conditions, and see how large $a = p'(0)$ can get.</p>
+      $$
+      p(\sigma) = a\sigma + b\sigma^3 + c\sigma^5,
+      \qquad
+      p(1) = a + b + c = 1,
+      \qquad
+      p'(1) = a + 3b + 5c = 0
+      $$
+      <p>Solving for $b$ and $c$ leaves $a$ as the only free knob.</p>
+      $$
+      b = \tfrac{5}{2} - 2a,
+      \qquad
+      c = a - \tfrac{3}{2}
+      $$
+
+      <h3>A steeper start forces a bulge</h3>
+      <p>Look at the curvature at $\sigma = 1$.</p>
+      $$
+      p''(1) = 6b + 20c = 8a - 15
+      $$
+      <p>At $a = \tfrac{15}{8}$ the curvature vanishes, which is the textbook quintic Newton–Schulz. For $a &gt; \tfrac{15}{8}$ we have $p(1) = 1$, $p'(1) = 0$ and $p''(1) &gt; 0$, so $\sigma = 1$ is a local minimum of $p$. Points just to the left of $1$ are therefore sent above $1$. The curve has to bulge over the line $y = 1$ somewhere in $(0, 1)$.</p>
+
+      <h3>How high the bulge may go</h3>
+      <p>A bulge is harmless as long as it stays below the next fixed point. We already know $p(\sigma) - \sigma$ vanishes at $0$ and $\pm 1$, and the remaining factor follows by matching coefficients.</p>
+      $$
+      p(\sigma) - \sigma
+      = c\,\sigma\,(\sigma^2 - 1)\left(\sigma^2 - s_*^2\right),
+      \qquad
+      s_*^2 = \frac{a - 1}{a - \tfrac{3}{2}}
+      $$
+      <p>For $\sigma &gt; s_*$ every factor is positive, so $p(\sigma) &gt; \sigma$. The ratio $p(\sigma)/\sigma = 1 + c(\sigma^2 - 1)(\sigma^2 - s_*^2)$ also increases with $\sigma$, so anything that lands past $s_*$ grows faster and faster and diverges. As $a$ grows, the bulge rises while $s_* \to 1$ falls. Once the peak passes $s_*$, a small input that happens to climb onto the bulge gets thrown out.</p>
+
+      <table>
+        <thead>
+          <tr><th>$a = p'(0)$</th><th>$b$</th><th>$c$</th><th>Peak on $(0,1]$</th><th>$s_*$</th><th>Steps from $0.01$</th><th>Steps from $0.001$</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1.875</td><td>−1.250</td><td>0.375</td><td>1.00</td><td>1.528</td><td>8</td><td>12</td></tr>
+          <tr><td>2.500</td><td>−2.500</td><td>1.000</td><td>1.06</td><td>1.225</td><td>6</td><td>8</td></tr>
+          <tr><td>3.000</td><td>−3.500</td><td>1.500</td><td>1.16</td><td>1.155</td><td>7</td><td>Diverges</td></tr>
+          <tr><td>3.4445</td><td>−4.389</td><td>1.9445</td><td>1.27</td><td>1.121</td><td>7</td><td>Diverges</td></tr>
+        </tbody>
+      </table>
+      <p>Steps count until $|\sigma_k - 1| &lt; 0.1$. For $a = 3$ the peak $1.164$ already exceeds $s_* = 1.155$. Starting from $0.01$ the orbit happens to skip over the bulge, but from $0.001$ it lands on it and diverges.</p>
+
+      <h3>Muon drops the exact landing</h3>
+      <p>Muon's fix is to give up $p(1) = 1$ and $p'(1) = 0$ altogether. Its coefficients $(a, b, c) = (3.4445, -4.7750, 2.0315)$ keep the steep slope $p'(0) = 3.4445$ and pull the bulge down to $1.202$, below its own upper fixed point $1.264$. It also never flips a sign. As a quadratic in $\sigma^2$,</p>
+      $$
+      \frac{p(\sigma)}{\sigma} = 2.0315\,\sigma^4 - 4.7750\,\sigma^2 + 3.4445
+      $$
+      <p>has discriminant $4.775^2 - 4 \cdot 2.0315 \cdot 3.4445 \approx -5.2 &lt; 0$, so it is always positive. There are no roots, no sign flips and no stripes. The cost is that $p(1) \approx 0.701$, and both positive fixed points, $0.868$ with $p' \approx -1.58$ and $1.264$ with $p' \approx 6.47$, are repelling. The singular values never settle on $1$. They keep bouncing inside $[0.682, 1.134]$.</p>
+
+      <div class="widget">
+        <div class="widget-title">Quintic Polynomial Tuner</div>
+        <canvas id="c-quintic" width="680" height="300"></canvas>
+        <div class="controls">
+          <div class="control-group">
+            <label for="q-a">Constrained $a$</label>
+            <input id="q-a" type="range" min="1.875" max="3.4445" step="0.005" value="3.4445" />
+            <span id="q-a-v">3.4445</span>
+          </div>
+          <button id="q-mode" class="active">Overlay Muon (3.4445, −4.775, 2.0315)</button>
+          <button data-qa="1.875">a=1.875</button>
+          <button data-qa="2.5">a=2.5</button>
+          <button data-qa="3.0">a=3.0</button>
+          <button data-qa="3.4445">a=3.4445</button>
+        </div>
+        <div class="readout" id="q-readout"></div>
+        <div class="try-this"><strong>Try this.</strong> Slide $a$ from $1.875$ to $3.4445$ on the blue constrained curve. The bulge rises to $1.27$ and $0.001$ starts to diverge. The amber Muon curve has the same slope at $0$ but a lower peak of $1.202$, and in 5 steps it lifts $[0.001, 1]$ into $[0.47, 1.20]$.</div>
+      </div>
+
+      <p>By giving up exact convergence at $1$, Muon cuts the steps for $0.01 \to 0.7$ from $11$ to $4$, and maps $[0.01, 1]$ into $[0.68, 1.13]$ in 5 steps. Here are both polynomials side by side.</p>
+    </section>
+
+    <!-- SECTION 8 -->
+    <section id="s8">
+      <h2>8. Summary &amp; Reproducibility</h2>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Cubic $1.5\sigma - 0.5\sigma^3$</th><th>Muon Quintic $(3.4445, -4.7750, 2.0315)$</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>$p(1)$</td><td>$1$</td><td>$\approx 0.701$</td></tr>
+          <tr><td>$p'(0)$ (growth near $0$)</td><td>$1.5$</td><td>$3.4445$</td></tr>
+          <tr><td>Positive fixed points</td><td>$1$ (attracting, $p'=0$)</td><td>$0.868$ ($p'\approx -1.58$), $1.264$ ($p'\approx 6.47$), both repelling</td></tr>
+          <tr><td>Sign flips?</td><td>Yes ($\sigma > \sqrt{3}$)</td><td>No (no positive roots)</td></tr>
+          <tr><td>Safe zone</td><td>$(0, \sqrt{3}) \to 1$</td><td>$(0, 1.264) \to [0.682, 1.134]$</td></tr>
+          <tr><td>Steps from $0.1 / 0.01 / 0.001$ to $0.7$</td><td>$6 \;/\; 11 \;/\; 17$</td><td>$2 \;/\; 4 \;/\; 6$</td></tr>
+          <tr><td>$[0.001, 1]$ after 5 steps</td><td>$[0.0076, 1.0]$</td><td>$[0.47, 1.20]$ ($[0.68, 1.13]$ for $\sigma_0 \ge 0.01$)</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Three Takeaways</h3>
+      <ol>
+        <li><strong>Why orthogonalize.</strong> Momentum matrices are typically ill-conditioned; flattening nonzero singular values lets every active direction take an equal step.</li>
+        <li><strong>Why odd polynomials work.</strong> $X(X^\top X)^k = U\Sigma^{2k+1}V^\top$ leaves $U, V$ untouched and turns matrix orthogonalization into a 1D scalar iteration $p(\sigma)$.</li>
+        <li><strong>Why Muon looks weird.</strong> Keeping $p(1)=1, p'(1)=0$ while pushing $p'(0) > 1.875$ forces a bulge that destabilizes small inputs; Muon drops exact convergence to keep the bulge inside $(0, 1.264)$ and finish in 5 steps.</li>
+      </ol>
+
+      <details>
+        <summary>Reproducibility script in Python, which checks every number in this post</summary>
+        <pre><code>import numpy as np
+
+def cubic(s): return 1.5*s - 0.5*s**3
+def muon(s):  return 3.4445*s - 4.7750*s**3 + 2.0315*s**5
+
+def steps_to(fn, s0, thresh=0.7, max_k=50):
+    s = s0
+    for k in range(1, max_k + 1):
+        s = fn(s)
+        if s >= thresh: return k
+    return None
+
+for name, fn in [("Cubic", cubic), ("Muon ", muon)]:
+    res = [steps_to(fn, s0) for s0 in (0.1, 0.01, 0.001)]
+    grid = np.linspace(0.001, 1.0, 20000)
+    g5 = grid.copy()
+    for _ in range(5): g5 = fn(g5)
+    print(f"{name} | steps to 0.7: {res} | 5-step [0.001,1]: [{g5.min():.4f}, {g5.max():.4f}]")
+
+for a in (1.875, 2.5, 3.0, 3.4445):
+    b, c = 2.5 - 2*a, a - 1.5
+    fn = lambda s, a=a, b=b, c=c: a*s + b*s**3 + c*s**5
+    xs = np.linspace(0, 1, 10000)
+    peak = fn(xs).max()
+    def conv_steps(s0):
+        s = s0
+        for k in range(1, 100):
+            s = fn(s)
+            if abs(s) > 1e6: return "Diverges"
+            if abs(s - 1.0) < 0.1: return k
+        return ">100"
+    s_star = ((a - 1) / (a - 1.5)) ** 0.5
+    print(f"a={a:<6} b={b:<7.3f} c={c:<6.4f} peak={peak:.2f} s*={s_star:.3f} | 0.01:{conv_steps(0.01)} | 0.001:{conv_steps(0.001)}")</code></pre>
+      </details>
+
+      <h3>Companion Videos</h3>
+      <p>This post grew out of a three-part Manim series made for UC Berkeley CS 182.</p>
+      <ul>
+        <li><a href="https://www.youtube.com/watch?v=7TDpQ26oPAA" target="_blank" rel="noopener">Part 1 · You Could Have Invented It</a></li>
+        <li><a href="https://www.youtube.com/watch?v=1UUsAlOI8n4" target="_blank" rel="noopener">Part 2 · Where Does a Singular Value Go?</a></li>
+        <li><a href="https://www.youtube.com/watch?v=O88QTn6Svjc" target="_blank" rel="noopener">Part 3 · Between $\sqrt{3}$ and $\sqrt{5}$</a></li>
+      </ul>
+
+      <h3>References</h3>
+      <ul>
+        <li>Keller Jordan, <a href="https://kellerjordan.github.io/posts/muon/" target="_blank" rel="noopener"><em>Muon: An optimizer for hidden layers in neural networks</em></a> (2024).</li>
+        <li>Jeremy Bernstein &amp; Laker Newhouse, <em>Old Optimizer, New Norm: An Anthology</em> (2024).</li>
+        <li>Moonshot AI, <em>Muon is Scalable for LLM Training</em> (2025).</li>
+      </ul>
+    </section>
+
+    <p><a class="back-link" href="../../blog.html">← Back to Blog</a></p>
+    <footer>© 2026 Lucas Shuo Han · Built with static HTML, KaTeX, and vanilla Canvas.</footer>
   </main>
 
-  <!-- ======================================================================
-       Page Bootstrap: Video Dock + KaTeX + AOS
-       ====================================================================== -->
   <script>
-    (function () {
-      const EPISODES = {
-        1: {
-          id: '7TDpQ26oPAA',
-          tag: 'Part 1 of 3',
-          title: 'You Could Have Invented It',
-          caption: 'Part 1: You Could Have Invented It — deriving Newton–Schulz from GPU matrix multiplies and two wishes.'
-        },
-        2: {
-          id: '1UUsAlOI8n4',
-          tag: 'Part 2 of 3',
-          title: 'Where Does a Singular Value Go?',
-          caption: 'Part 2: Where Does a Singular Value Go? — cobweb plots, local slopes, and the √3 and √5 thresholds.'
-        },
-        3: {
-          id: 'O88QTn6Svjc',
-          tag: 'Part 3 of 3',
-          title: 'Between √3 and √5',
-          caption: 'Part 3: Between √3 and √5 — folded curves, 1/6 alternating stripes, and Frobenius normalization.'
-        }
-      };
+    // Canvas fonts draw "√" with no bar over the radicand, so draw the bar ourselves.
+    function drawSqrt(ctx, rad, x, y, tail = '') {
+      ctx.save(); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+      const sw = ctx.measureText('√').width, m = ctx.measureText(rad), rw = m.width;
+      ctx.fillText('√', x, y); ctx.fillText(rad, x + sw, y);
+      const top = y - (m.actualBoundingBoxAscent || 9) - 2;
+      ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x + sw - 1, top); ctx.lineTo(x + sw + rw + 1, top); ctx.stroke();
+      ctx.fillText(tail, x + sw + rw + 2, y);
+      ctx.restore();
+    }
+    const cubic = s => 1.5 * s - 0.5 * s * s * s;
+    const muon  = s => 3.4445 * s - 4.7750 * Math.pow(s, 3) + 2.0315 * Math.pow(s, 5);
 
-      const stage = document.getElementById('video-stage');
-      const stageWrap = document.getElementById('video-stage-wrap');
-      const captionEl = document.getElementById('video-dock-caption');
-      const extLink = document.getElementById('video-dock-ext');
-      const toggleBtn = document.getElementById('video-dock-toggle');
-      const tabs = document.querySelectorAll('.video-tab');
+    // 1. Ellipse & Orthogonalization Stepper
+    (() => {
+      const c = document.getElementById('c-ellipse'), ctx = c.getContext('2d');
+      const s1El = document.getElementById('el-s1'), s2El = document.getElementById('el-s2');
+      const s1V = document.getElementById('el-s1-v'), s2V = document.getElementById('el-s2-v');
+      const stepV = document.getElementById('el-step-v');
+      let s1 = 1.45, s2 = 0.25, step = 0, ang = -0.52;
 
-      let currentEp = '1';
-      let isIframeActive = false;
-
-      function renderFacade(epKey) {
-        const ep = EPISODES[epKey];
-        stage.innerHTML = '';
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'video-facade';
-        btn.setAttribute('aria-label', 'Play ' + ep.title);
-
-        const img = document.createElement('img');
-        img.className = 'video-facade-thumb';
-        img.alt = ep.title;
-        img.loading = 'lazy';
-        img.src = 'https://i.ytimg.com/vi/' + ep.id + '/maxresdefault.jpg';
-        img.onerror = function () {
-          if (this.dataset.fallback) {
-            this.style.display = 'none';
-            return;
-          }
-          this.dataset.fallback = '1';
-          this.src = 'https://i.ytimg.com/vi/' + ep.id + '/hqdefault.jpg';
-        };
-
-        const scrim = document.createElement('div');
-        scrim.className = 'video-facade-scrim';
-
-        const content = document.createElement('div');
-        content.className = 'video-facade-content';
-        content.innerHTML =
-          '<span class="video-play-btn" aria-hidden="true"><span class="video-play-icon"></span></span>' +
-          '<span class="video-facade-ep">' + ep.tag + '</span>' +
-          '<span class="video-facade-title">' + ep.title + '</span>';
-
-        btn.appendChild(img);
-        btn.appendChild(scrim);
-        btn.appendChild(content);
-        btn.addEventListener('click', function () {
-          mountIframe(epKey, true);
-        });
-
-        stage.appendChild(btn);
+      function draw() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        const cx = c.width / 2, cy = c.height / 2, R = 72;
+        ctx.strokeStyle = '#262626'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(c.width, cy); ctx.moveTo(cx, 0); ctx.lineTo(cx, c.height); ctx.stroke();
+        ctx.setLineDash([4, 4]); ctx.strokeStyle = '#555';
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
+        ctx.strokeStyle = '#6ea8fe'; ctx.fillStyle = 'rgba(110,168,254,0.12)'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(0, 0, Math.abs(s1) * R, Math.abs(s2) * R, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(s1 * R, 0); ctx.stroke();
+        ctx.strokeStyle = '#34d399';
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -s2 * R); ctx.stroke();
+        ctx.restore();
+        stepV.textContent = step;
       }
-
-      function mountIframe(epKey, autoplay) {
-        const ep = EPISODES[epKey];
-        isIframeActive = true;
-        stage.innerHTML = '';
-
-        const iframe = document.createElement('iframe');
-        iframe.src =
-          'https://www.youtube-nocookie.com/embed/' +
-          ep.id +
-          '?rel=0&modestbranding=1' +
-          (autoplay ? '&autoplay=1' : '');
-        iframe.title = ep.title;
-        iframe.allow =
-          'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-        iframe.allowFullscreen = true;
-        stage.appendChild(iframe);
-      }
-
-      function selectEpisode(epKey) {
-        currentEp = epKey;
-        const ep = EPISODES[epKey];
-
-        tabs.forEach(function (tab) {
-          tab.setAttribute('aria-selected', tab.dataset.ep === epKey ? 'true' : 'false');
-        });
-
-        captionEl.textContent = ep.caption;
-        extLink.href = 'https://www.youtube.com/watch?v=' + ep.id;
-
-        if (stageWrap.hidden) {
-          stageWrap.hidden = false;
-          toggleBtn.textContent = 'Collapse player';
-          toggleBtn.setAttribute('aria-expanded', 'true');
-        }
-
-        if (isIframeActive) {
-          mountIframe(epKey, false);
-        } else {
-          renderFacade(epKey);
-        }
-      }
-
-      tabs.forEach(function (tab) {
-        tab.addEventListener('click', function () {
-          selectEpisode(tab.dataset.ep);
-        });
-      });
-
-      toggleBtn.addEventListener('click', function () {
-        const willHide = !stageWrap.hidden;
-        stageWrap.hidden = willHide;
-        toggleBtn.textContent = willHide ? 'Expand player' : 'Collapse player';
-        toggleBtn.setAttribute('aria-expanded', String(!willHide));
-        if (willHide && isIframeActive) {
-          isIframeActive = false;
-          renderFacade(currentEp);
-        }
-      });
-
-      renderFacade(currentEp);
+      function reset() { s1 = +s1El.value; s2 = +s2El.value; step = 0; s1V.textContent = s1.toFixed(2); s2V.textContent = s2.toFixed(2); draw(); }
+      s1El.oninput = s2El.oninput = reset;
+      document.getElementById('el-step').onclick = () => { s1 = cubic(s1); s2 = cubic(s2); step++; draw(); };
+      document.getElementById('el-reset').onclick = reset;
+      draw();
     })();
 
-    window.addEventListener('DOMContentLoaded', function () {
-      if (typeof renderMathInElement === 'function') {
-        renderMathInElement(document.body, {
-          delimiters: [
-            { left: '$$', right: '$$', display: true },
-            { left: '$', right: '$', display: false }
-          ],
-          throwOnError: false
-        });
+    // Cobweb diagram, reusable. One "move" is half an iteration.
+    function makeCobweb(root, opt) {
+      const presets = opt.presets.map(([lab, v]) => `<button data-v="${v}">${lab}</button>`).join('');
+      root.innerHTML = `
+        <canvas data-h="${opt.h || 380}"></canvas>
+        <div class="cw-cap"></div>
+        <div class="controls">
+          <button class="cw-nx active">Next move</button>
+          ${opt.jump ? `<button class="cw-jp">Jump ${opt.jump} iterations</button>` : ''}
+          <button class="cw-rs">Start over</button>
+          <span class="sep"></span>
+          <span class="ctl-label">Start at</span>${presets}
+          <div class="control-group">
+            <input type="range" min="0.02" max="2.4" step="0.001" />
+            <span class="num"></span>
+          </div>
+        </div>`;
+      const cv = root.querySelector('canvas'), cap = root.querySelector('.cw-cap');
+      const s0El = root.querySelector('input'), s0V = root.querySelector('.num');
+      const nextBtn = root.querySelector('.cw-nx'), jumpBtn = root.querySelector('.cw-jp');
+      const R = 2.5, RY = opt.ry || 1.7, S5 = Math.sqrt(5);
+      const sub = n => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
+      const f = (x, d = 4) => x.toFixed(d).replace('-', '−');
+      let s0 = opt.start, m = 0, from = 0, anim = 1, raf = null, act = 'move';
+
+      // corners: (x0,0) → (x0,x1) → (x1,x1) → (x1,x2) → ...
+      // Exact points (0, ±√5) are snapped so rounding error does not fake an escape.
+      function path() {
+        const pts = [[s0, 0]], xs = [s0];
+        let x = s0;
+        for (let k = 0; k < 60; k++) {
+          let y = cubic(x);
+          if (Math.abs(y) < 1e-9) y = 0;
+          if (Math.abs(Math.abs(y) - S5) < 1e-9) y = Math.sign(y) * S5;
+          pts.push([x, y]); pts.push([y, y]); xs.push(y);
+          if (Math.abs(y) > R) break;
+          x = y;
+        }
+        return { pts, xs };
       }
 
-      if (window.AOS) {
-        AOS.init({
-          once: true,
-          duration: 400,
-          offset: 40
+      function draw() {
+        const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = +cv.dataset.h;
+        cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+        const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const u = Math.min((w - 40) / (2 * R), (h - 30) / (2 * RY)), ox = w / 2, oy = h / 2;
+        const X = x => ox + x * u, Y = y => oy - y * u;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.save(); ctx.beginPath(); ctx.rect(X(-R), Y(RY), 2 * R * u, 2 * RY * u); ctx.clip();
+        (opt.shade || []).forEach(([lo, hi, col, label]) => {
+          ctx.fillStyle = col; ctx.fillRect(X(lo), Y(RY), X(hi) - X(lo), 2 * RY * u);
+          if (label) { ctx.fillStyle = '#8a8a8a'; ctx.font = '11.5px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(label, (X(lo) + X(hi)) / 2, Y(RY) + 6); }
         });
+        ctx.strokeStyle = '#1d1d1d'; ctx.lineWidth = 1; ctx.beginPath();
+        for (let t = -2; t <= 2; t++) { ctx.moveTo(X(t), Y(RY)); ctx.lineTo(X(t), Y(-RY)); if (Math.abs(t) < RY) { ctx.moveTo(X(-R), Y(t)); ctx.lineTo(X(R), Y(t)); } }
+        ctx.stroke();
+        ctx.strokeStyle = '#3a3a3a'; ctx.beginPath();
+        ctx.moveTo(X(-R), Y(0)); ctx.lineTo(X(R), Y(0)); ctx.moveTo(X(0), Y(-RY)); ctx.lineTo(X(0), Y(RY)); ctx.stroke();
+        if (opt.ceiling) {
+          ctx.strokeStyle = 'rgba(52,211,153,0.55)'; ctx.setLineDash([3, 4]); ctx.beginPath();
+          ctx.moveTo(X(0), Y(1)); ctx.lineTo(X(R), Y(1)); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = 'rgba(52,211,153,0.85)'; ctx.font = '11.5px Inter'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+          ctx.fillText('ceiling y = 1', X(R) - 6, Y(1) - 3);
+        }
+        ctx.strokeStyle = '#777'; ctx.lineWidth = 1.4; ctx.setLineDash([6, 5]);
+        ctx.beginPath(); ctx.moveTo(X(-R), Y(-R)); ctx.lineTo(X(R), Y(R)); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = '#6ea8fe'; ctx.lineWidth = 2.6; ctx.beginPath();
+        for (let i = 0; i <= 400; i++) { const x = -R + 2 * R * i / 400; i ? ctx.lineTo(X(x), Y(cubic(x))) : ctx.moveTo(X(x), Y(cubic(x))); }
+        ctx.stroke();
+
+        const { pts } = path();
+        const shown = from + (m - from) * anim, full = Math.floor(shown), frac = shown - full;
+        for (let i = 0; i < Math.min(Math.ceil(shown), pts.length - 1); i++) {
+          const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
+          const t = i < full ? 1 : frac, fresh = i >= from || (act === 'move' && i === m - 1);
+          ctx.strokeStyle = fresh ? '#fbbf24' : 'rgba(245,158,11,0.45)';
+          ctx.lineWidth = fresh ? 2.4 : 1.6;
+          ctx.beginPath(); ctx.moveTo(X(ax), Y(ay)); ctx.lineTo(X(ax + (bx - ax) * t), Y(ay + (by - ay) * t)); ctx.stroke();
+        }
+        const settled = anim >= 1, cur = pts[m], onDiag = m % 2 === 0;
+        if (settled && onDiag && m > 0) {
+          ctx.strokeStyle = 'rgba(52,211,153,0.7)'; ctx.lineWidth = 1.2; ctx.setLineDash([2, 4]);
+          ctx.beginPath(); ctx.moveTo(X(cur[0]), Y(cur[1])); ctx.lineTo(X(cur[0]), Y(0)); ctx.stroke(); ctx.setLineDash([]);
+        }
+        ctx.restore();
+
+        ctx.fillStyle = '#6a6a6a'; ctx.font = '11px JetBrains Mono'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        for (let t = -2; t <= 2; t++) if (t) ctx.fillText(String(t).replace('-', '−'), X(t), Y(0) + 5);
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        for (let t = -1; t <= 1; t++) if (t) ctx.fillText(String(t).replace('-', '−'), X(0) - 6, Y(t));
+        ctx.font = '13px Inter'; ctx.textAlign = 'left';
+        ctx.fillStyle = '#9a9a9a'; ctx.fillText('y = σ', X(1.5) + 10, Y(1.5) + 6);
+        ctx.fillStyle = '#6ea8fe'; ctx.fillText('y = p(σ)', X(-1.75) + 10, Y(cubic(-1.75)));
+        ctx.fillStyle = '#e6e6e6'; ctx.beginPath(); ctx.arc(X(1), Y(1), 4, 0, 7); ctx.fill();
+
+        if (shown > 0) {
+          const i = Math.min(full, pts.length - 2), t = full >= pts.length - 1 ? 1 : frac;
+          const [ax, ay] = pts[i], [bx, by] = pts[Math.min(i + 1, pts.length - 1)];
+          const px = ax + (bx - ax) * t, py = ay + (by - ay) * t;
+          if (Math.abs(px) <= R && Math.abs(py) <= RY) { ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(X(px), Y(py), 5, 0, 7); ctx.fill(); }
+        }
+        if (settled && onDiag && Math.abs(cur[0]) <= R) {
+          ctx.fillStyle = '#34d399';
+          ctx.beginPath(); ctx.moveTo(X(cur[0]), Y(0) - 7); ctx.lineTo(X(cur[0]) + 6, Y(0)); ctx.lineTo(X(cur[0]), Y(0) + 7); ctx.lineTo(X(cur[0]) - 6, Y(0)); ctx.fill();
+          ctx.font = '12px JetBrains Mono'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+          ctx.fillText('σ' + sub(m / 2), X(cur[0]), Y(0) + 10);
+        }
       }
+
+      function fate(x) {
+        if (Math.abs(x) > R) return ' It has left the picture and keeps growing.';
+        if (x === 0) return ' It is stuck at 0.';
+        if (Math.abs(Math.abs(x) - S5) < 1e-9) return ' It keeps bouncing between ±√5.';
+        if (Math.abs(x - 1) < 1e-9) return ' It has settled on 1.';
+        if (Math.abs(x + 1) < 1e-9) return ' It has settled on −1.';
+        return '';
+      }
+      function caption() {
+        const { pts, xs } = path(), last = pts.length - 1;
+        nextBtn.disabled = m >= last; if (jumpBtn) jumpBtn.disabled = m >= last;
+        let t;
+        if (m === 0) t = `Start with the input <b>σ₀ = ${f(s0, 3)}</b> on the horizontal axis.`;
+        else if (act === 'jump') {
+          const k = Math.floor(m / 2);
+          t = `<span class="tag">Iteration ${k}</span>Now <b>σ${sub(k)} = ${f(xs[k], 6)}</b>.` + fate(xs[k]);
+        } else if (m % 2 === 1) {
+          const k = (m - 1) / 2, y = xs[k + 1];
+          t = `<span class="tag">Move ${m}, vertical</span>From σ${sub(k)} = ${f(xs[k])}, go ${y >= pts[m - 1][1] ? 'up' : 'down'} to the curve. The height there is the output <b>p(σ${sub(k)}) = ${f(y)}</b>.`;
+        } else {
+          const k = m / 2;
+          t = `<span class="tag">Move ${m}, horizontal</span>Slide across to the diagonal. There the height equals the position, so the output becomes the next input <b>σ${sub(k)} = ${f(xs[k])}</b>.` + fate(xs[k]);
+        }
+        cap.innerHTML = t;
+      }
+      function go(target, kind) {
+        cancelAnimationFrame(raf);
+        from = m; m = target; act = kind; anim = 0; caption();
+        const dur = kind === 'jump' ? 1100 : 450, t0 = performance.now();
+        const tick = now => { anim = Math.min(1, (now - t0) / dur); draw(); if (anim < 1) raf = requestAnimationFrame(tick); };
+        raf = requestAnimationFrame(tick);
+      }
+      function restart(x) { s0 = x; s0El.value = x; s0V.textContent = x.toFixed(3); cancelAnimationFrame(raf); m = from = 0; anim = 1; act = 'move'; caption(); draw(); }
+
+      nextBtn.onclick = () => go(m + 1, 'move');
+      if (jumpBtn) jumpBtn.onclick = () => { const last = path().pts.length - 1; go(Math.min(last, m + (m % 2) + 2 * opt.jump), 'jump'); };
+      root.querySelector('.cw-rs').onclick = () => restart(s0);
+      s0El.oninput = () => restart(+s0El.value);
+      root.querySelectorAll('[data-v]').forEach(b => b.onclick = () => restart(+b.dataset.v));
+      window.addEventListener('resize', draw);
+      restart(opt.start);
+    }
+
+    const SQ3 = Math.sqrt(3), SQ5 = Math.sqrt(5);
+    makeCobweb(document.getElementById('cw-s3'), {
+      start: 0.5, presets: [['0.5', 0.5], ['1.5', 1.5], ['2.0', 2.0]]
     });
-  </script>
+    makeCobweb(document.getElementById('cw-s4'), {
+      start: 0.05, jump: 5, ceiling: true,
+      presets: [['0.05', 0.05], ['0.5', 0.5], ['1.5', 1.5], ['1.7', 1.7]],
+      shade: [[0, SQ3, 'rgba(110,168,254,0.07)', 'safe zone']]
+    });
 
-  <!-- ======================================================================
-       Interactive Widget Modules (Placed under ./js/)
-       ====================================================================== -->
-  <script type="module" src="./js/ellipse.js"></script>
-  <script type="module" src="./js/wish.js"></script>
-  <script type="module" src="./js/cobweb.js"></script>
-  <script type="module" src="./js/microscope.js"></script>
-  <script type="module" src="./js/spectrum.js"></script>
+    // Stripe map: the pieces I_n of (√3, √5) and their image under one step
+    const STRIPES = (() => {
+      const a = [null, SQ3];
+      for (let n = 1; n < 10; n++) {
+        let lo = SQ3, hi = SQ5;
+        for (let i = 0; i < 100; i++) { const mid = (lo + hi) / 2; if (-cubic(mid) < a[n]) lo = mid; else hi = mid; }
+        a.push(lo);
+      }
+      return a;
+    })();
+    makeCobweb(document.getElementById('cw-s5'), {
+      start: 1.9, jump: 5, ry: 2.45, h: 500,
+      presets: [['1.9', 1.9], ['2.2', 2.2], ['$\\sqrt{3}$', SQ3], ['$\\sqrt{5}$', SQ5], ['2.3', 2.3]],
+      shade: [[SQ3, STRIPES[2], 'rgba(245,158,11,0.10)', 'I₁'], [STRIPES[2], STRIPES[3], 'rgba(110,168,254,0.12)', 'I₂']]
+    });
+
+    (() => {
+      const cv = document.getElementById('bs-map'), out = document.getElementById('bs-readout');
+      const a = STRIPES, NS = 6, OUT = 99;
+      const sub = n => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
+      const BLUE = '#6ea8fe', AMBER = '#f59e0b', RED = '#ef4444';
+      let start = 3, cur = 3, sign = 1, steps = 0, G = null;
+
+      const colorOf = k => k === 0 ? BLUE : k === OUT ? RED : (k % 2 ? AMBER : BLUE);
+      const name = k => k === 0 ? 'the safe zone (0, √3)' : k === OUT ? '(√5, ∞)' : 'I' + sub(k);
+      const range = k => k === 0 ? [0, SQ3] : k === OUT ? [SQ5, SQ5 + 1] : [a[k], a[k + 1]];
+
+      function geom(w) {
+        const L = 16, W = w - 32, w0 = W * 0.17, wr = W * 0.1, ws = W - w0 - wr;
+        const span = NS + 0.6;
+        const x = s => s <= SQ3 ? L + s / SQ3 * w0
+          : s < SQ5 ? L + w0 + Math.min(Math.log((SQ5 - SQ3) / (SQ5 - s)) / Math.log(6), span) / span * ws
+          : L + w0 + ws + Math.min(1, s - SQ5) * wr;
+        return { L, W, x };
+      }
+      const TOP = 46, BOT = 160, H = 30;
+
+      function block(ctx, x0, x1, y, col, alpha, label) {
+        ctx.globalAlpha = alpha; ctx.fillStyle = col; ctx.fillRect(x0 + 1, y, Math.max(1, x1 - x0 - 2), H); ctx.globalAlpha = 1;
+        if (label && x1 - x0 > 22) { ctx.fillStyle = '#111'; ctx.font = '600 12px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, (x0 + x1) / 2, y + H / 2); }
+      }
+      function row(ctx, g, y, dim) {
+        block(ctx, g.x(0), g.x(SQ3), y, BLUE, dim ? 0.25 : 0.85, 'safe');
+        for (let n = 1; n <= NS + 3; n++) block(ctx, g.x(a[n]), g.x(a[n + 1]), y, colorOf(n), dim ? 0.25 : 0.85, n <= NS ? 'I' + sub(n) : '');
+        block(ctx, g.x(SQ5 + 1e-9), g.x(SQ5 + 1), y, RED, dim ? 0.25 : 0.85, 'diverges');
+        ctx.strokeStyle = '#e6e6e6'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(g.x(SQ5), y - 4); ctx.lineTo(g.x(SQ5), y + H + 4); ctx.stroke();
+      }
+      function outline(ctx, k, y) {
+        const [lo, hi] = range(k), g = G;
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(g.x(lo) + 1, y - 1, g.x(hi) - g.x(lo) - 2, H + 2);
+      }
+      function image(k) { return k === 0 ? 0 : k === OUT ? OUT : k - 1; }
+
+      function draw() {
+        const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = +cv.dataset.h;
+        cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+        const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        const g = G = geom(w);
+
+        ctx.fillStyle = '#9a9a9a'; ctx.font = '12px Inter'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+        ctx.fillText(`σ${sub(steps)}, current position (absolute value)`, g.L, TOP - 8);
+        ctx.fillText(`|σ${sub(steps + 1)}| after one more step`, g.L, BOT - 8);
+        row(ctx, g, TOP, false); row(ctx, g, BOT, true);
+
+        // ticks under the top row
+        ctx.fillStyle = '#8a8a8a'; ctx.font = '11px JetBrains Mono'; ctx.textBaseline = 'alphabetic';
+        const ty = TOP + H + 15;
+        ctx.textAlign = 'left'; drawSqrt(ctx, '3', g.x(SQ3) - 10, ty);
+        [2, 3].forEach(n => { ctx.textAlign = 'center'; ctx.fillText(a[n].toFixed(3), g.x(a[n]), ty); });
+        drawSqrt(ctx, '5', g.x(SQ5) - 10, ty);
+
+        // ribbon from the current piece to its image
+        const k = cur, im = image(k);
+        const [lo, hi] = range(k);
+        let [ilo, ihi] = k === 0 ? [0, 1] : range(im);
+        const col = colorOf(k);
+        ctx.globalAlpha = 0.22; ctx.fillStyle = '#e6e6e6';
+        ctx.beginPath();
+        ctx.moveTo(g.x(lo), TOP + H); ctx.lineTo(g.x(hi), TOP + H);
+        ctx.lineTo(g.x(ihi), BOT); ctx.lineTo(g.x(ilo), BOT); ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 1;
+        block(ctx, g.x(ilo), g.x(ihi), BOT, colorOf(im), 0.95, '');
+        outline(ctx, k, TOP);
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(g.x(ilo) + 1, BOT - 1, g.x(ihi) - g.x(ilo) - 2, H + 2);
+        // label the image with its sign
+        const flip = k !== 0 && k !== OUT;
+        const lab = k === 0 ? '(0, 1]' : k === OUT ? 'even larger' : (k === 1 ? '−(0, √3)' : '−I' + sub(k - 1));
+        ctx.fillStyle = '#e6e6e6'; ctx.font = '600 12px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(lab + (flip ? '   sign flips' : ''), Math.min(w - 80, Math.max(60, (g.x(ilo) + g.x(ihi)) / 2)), BOT + H + 8);
+      }
+
+      function readout() {
+        const sgn = sign > 0 ? '+' : '−';
+        let t = `<span class="tag">Step ${steps}</span>Started in <b>${name(start)}</b>. `;
+        if (steps > 0) t += `After ${steps} step${steps > 1 ? 's' : ''}, |σ${sub(steps)}| is in <b>${name(cur)}</b> with sign <b>${sgn}</b>. `;
+        if (cur === 0) t += `This is the safe zone, so it converges to <b>${sgn}1</b>.`;
+        else if (cur === OUT) t += `Beyond √5 the size only grows, so it diverges.`;
+        else t += `One step sends ${name(cur)} onto ${cur === 1 ? '(−√3, 0)' : '−I' + sub(cur - 1)}.`;
+        out.innerHTML = t;
+        document.getElementById('bs-apply').disabled = cur === 0 || cur === OUT;
+      }
+      function set(k) { start = cur = k; sign = 1; steps = 0; draw(); readout(); }
+
+      cv.addEventListener('click', e => {
+        const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+        if (my < TOP - 4 || my > TOP + H + 4 || !G) return;
+        if (mx < G.x(SQ3)) return set(0);
+        if (mx > G.x(SQ5)) return set(OUT);
+        for (let n = 1; n <= NS + 3; n++) if (mx < G.x(a[n + 1])) return set(Math.min(n, NS));
+      });
+      cv.addEventListener('mousemove', e => {
+        const r = cv.getBoundingClientRect(), my = e.clientY - r.top;
+        cv.style.cursor = my > TOP - 4 && my < TOP + H + 4 ? 'pointer' : 'default';
+      });
+      document.getElementById('bs-apply').onclick = () => {
+        if (cur === 0 || cur === OUT) return;
+        cur -= 1; sign = -sign; steps++; draw(); readout();
+      };
+      document.getElementById('bs-reset').onclick = () => set(start);
+      window.addEventListener('resize', draw);
+      set(3);
+    })();
+
+    // 6. Multi-Singular-Value Spectrum Simulator
+    (() => {
+      const c = document.getElementById('c-spec'), ctx = c.getContext('2d');
+      const out = document.getElementById('sp-readout');
+      const init = [3.5, 1.2, 0.35, 0.037, 0.0037];
+      let vals = [...init], normed = false, steps = 0;
+      function draw() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        const pad = 40, W = c.width - 2*pad, H = c.height - 2*pad;
+        const maxV = normed ? 1.2 : 4.0;
+        const y1 = c.height - pad - (1.0 / maxV) * H;
+        ctx.strokeStyle = '#34d399'; ctx.setLineDash([4,4]);
+        ctx.beginPath(); ctx.moveTo(pad, y1); ctx.lineTo(c.width-pad, y1); ctx.stroke(); ctx.setLineDash([]);
+        const bw = W / vals.length * 0.55;
+        vals.forEach((v, i) => {
+          const x = pad + (i + 0.5) * (W / vals.length) - bw / 2;
+          const h = Math.min(1, v / maxV) * H;
+          ctx.fillStyle = v > 0.7 ? '#34d399' : '#6ea8fe';
+          ctx.fillRect(x, c.height - pad - h, bw, h);
+          ctx.fillStyle = '#e6e6e6'; ctx.font = '12px JetBrains Mono'; ctx.textAlign = 'center';
+          ctx.fillText(v < 0.01 ? v.toFixed(4) : v.toFixed(3), x + bw/2, c.height - pad - h - 6);
+        });
+        out.innerHTML = `<span>Normalized: <strong>${normed ? 'Yes' : 'No'}</strong></span><span>Cubic Steps: <strong>${steps}</strong></span><span>Min σ: <strong>${Math.min(...vals).toFixed(4)}</strong></span>`;
+      }
+      document.getElementById('sp-norm').onclick = () => {
+        if (normed) return;
+        const fn = Math.hypot(...vals);
+        vals = vals.map(v => v / fn); normed = true; draw();
+      };
+      document.getElementById('sp-step').onclick = () => { vals = vals.map(cubic); steps++; draw(); };
+      document.getElementById('sp-step5').onclick = () => { for (let k=0;k<5;k++) vals = vals.map(cubic); steps += 5; draw(); };
+      document.getElementById('sp-reset').onclick = () => { vals = [...init]; normed = false; steps = 0; draw(); };
+      draw();
+    })();
+
+    // 7. Quintic Polynomial Tuner
+    (() => {
+      const c = document.getElementById('c-quintic'), ctx = c.getContext('2d');
+      const aEl = document.getElementById('q-a'), aV = document.getElementById('q-a-v');
+      const modeBtn = document.getElementById('q-mode'), out = document.getElementById('q-readout');
+      let showMuon = true;
+      function draw() {
+        const a = +aEl.value, b = 2.5 - 2*a, cc = a - 1.5;
+        aV.textContent = a.toFixed(4);
+        const f = x => a*x + b*Math.pow(x,3) + cc*Math.pow(x,5);
+        ctx.clearRect(0, 0, c.width, c.height);
+        const pad = 36, W = c.width - 2*pad, H = c.height - 2*pad;
+        const X = x => pad + (x / 1.45) * W, Y = y => c.height - pad - (y / 1.5) * H;
+        ctx.strokeStyle = '#262626'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(pad, Y(0)); ctx.lineTo(c.width-pad, Y(0)); ctx.moveTo(X(0), pad); ctx.lineTo(X(0), c.height-pad); ctx.stroke();
+        ctx.strokeStyle = '#333'; ctx.setLineDash([4,4]);
+        ctx.beginPath(); ctx.moveTo(pad, Y(1)); ctx.lineTo(c.width-pad, Y(1)); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(1.45), Y(1.45)); ctx.stroke(); ctx.setLineDash([]);
+        let peak = 0;
+        ctx.strokeStyle = '#6ea8fe'; ctx.lineWidth = 2.4; ctx.beginPath();
+        for (let i = 0; i <= 240; i++) {
+          const x = 1.45 * i / 240, y = f(x);
+          if (x <= 1.0 && y > peak) peak = y;
+          i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y));
+        }
+        ctx.stroke();
+        if (showMuon) {
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.2; ctx.beginPath();
+          for (let i = 0; i <= 240; i++) {
+            const x = 1.45 * i / 240, y = muon(x);
+            i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y));
+          }
+          ctx.stroke();
+        }
+        let s = 0.001, div = false;
+        for (let k = 0; k < 25; k++) { s = f(s); if (Math.abs(s) > 100) { div = true; break; } }
+        out.innerHTML = `<span>p''(1) = <strong>${(8*a - 15).toFixed(2)}</strong></span><span>Constrained Peak: <strong>${peak.toFixed(3)}</strong></span><span>0.001 fate: <strong>${div ? 'Diverges' : 'Converges to 1'}</strong></span><span>Muon Peak: <strong>1.202</strong></span>`;
+      }
+      aEl.oninput = draw;
+      modeBtn.onclick = () => { showMuon = !showMuon; modeBtn.classList.toggle('active', showMuon); draw(); };
+      document.querySelectorAll('[data-qa]').forEach(btn => btn.onclick = () => { aEl.value = btn.dataset.qa; draw(); });
+      draw();
+    })();
+  </script>
 </body>
 </html>
