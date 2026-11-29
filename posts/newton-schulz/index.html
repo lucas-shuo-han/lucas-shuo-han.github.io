@@ -204,7 +204,7 @@
       $$
       <p>Here $\Sigma$ is diagonal and holds the singular values $\sigma_i$. $U$ and $V$ have orthonormal columns, so $U^\top U = I$ and $V^\top V = I$.</p>
 
-      <h3>Alternating $X$ and $X^	op$</h3>
+      <h3>Alternating $X$ and $X^\top$</h3>
       <p>Multiply $X$ by its transpose, in either order. The two orthogonal factors that meet in the middle cancel, and only the outer ones remain.</p>
       $$
       \begin{aligned}
@@ -279,7 +279,7 @@
       <div class="widget">
         <div class="widget-title">Slope 0.6 vs. Slope 0 Near $1$</div>
         <div class="cw-root" id="sl-root"></div>
-        <div class="try-this"><strong>Try this.</strong> Both curves pass through $(1, 1)$. Press <em>Next iteration</em> a few times with slope $0.6$, then switch to slope $0$ and do the same. The sloped curve shaves off a fixed fraction each time, while the flat one squares the error.</div>
+        <div class="try-this"><strong>Try this.</strong> Both curves pass through $(1, 1)$. Press <em>Next iteration</em> a few times with slope $0.6$, then switch to slope $0$ and do the same. The sloped curve shaves off a fixed fraction each time, while for the flat one the new error is proportional to the square of the old one.</div>
       </div>
 
       <p>Setting $p(1) = 1$ and $p'(1) = 0$ gives two equations.</p>
@@ -321,9 +321,9 @@
       <h3>Monotone convergence</h3>
       <p>For $0 &lt; \varepsilon &lt; 1$, divide the recursion by $\varepsilon_k$.</p>
       $$
-      \frac{\varepsilon_{k+1}}{\varepsilon_k} = \tfrac{1}{2}\,\varepsilon_k\,(3 - \varepsilon_k) \;&lt;\; \tfrac{1}{2}\cdot 1 \cdot 2 = 1
+      \frac{\varepsilon_{k+1}}{\varepsilon_k} = \tfrac{1}{2}\,\varepsilon_k\,(3 - \varepsilon_k) \;&lt;\; 1
       $$
-      <p>So $\varepsilon_k$ stays positive and strictly decreases, which is the monotone climb we saw. The ratio itself shrinks as $\varepsilon_k$ shrinks, so it is at most its first value $r = \tfrac{1}{2}\varepsilon_1(3 - \varepsilon_1) &lt; 1$, and $\varepsilon_k \le r^{k-1}\varepsilon_1 \to 0$. Hence $\sigma_k \to 1$.</p>
+      <p>The bound holds because $\varepsilon(3 - \varepsilon)$ increases on $[0, 1]$ and equals $2$ at $\varepsilon = 1$. If $\varepsilon_1 = 0$ we are already at $1$. Otherwise $\varepsilon_k$ stays positive and strictly decreases, which is the monotone climb we saw. The ratio itself shrinks as $\varepsilon_k$ shrinks, so it is at most its first value $r = \tfrac{1}{2}\varepsilon_1(3 - \varepsilon_1) &lt; 1$, and $\varepsilon_k \le r^{k-1}\varepsilon_1 \to 0$. Hence $\sigma_k \to 1$.</p>
 
       <h3>Rate</h3>
       <p>Since $3 - \varepsilon_k \le 3$,</p>
@@ -357,7 +357,7 @@
         <li><strong>$\sigma = \sqrt{5}$.</strong> The ratio is exactly $1$ and the sign flips, so $p(\sqrt{5}) = -\sqrt{5}$. The point bounces between $\pm\sqrt{5}$ forever.</li>
         <li><strong>$\sqrt{3} &lt; \sigma &lt; \sqrt{5}$.</strong> The ratio is below $1$. The point moves closer to the origin, but its sign flips.</li>
       </ul>
-      <p>So $\sqrt{5}$ is the real boundary. Beyond it nothing can be saved, and inside it every step pulls the point inward.</p>
+      <p>So $\sqrt{5}$ is the real boundary. Beyond it nothing can be saved, and between $\sqrt{3}$ and $\sqrt{5}$ every step pulls the point inward.</p>
 
       <h3>The interval $(\sqrt{3}, \sqrt{5})$</h3>
       <p>Start just to the right of $\sqrt{3}$. Since $p(\sqrt{3}) = 0$, one step lands just to the left of $0$, inside the negative safe zone $(-\sqrt{3}, 0)$, and the point converges to $-1$. Now slide the start to the right. For $\sigma &gt; 1$ the slope $p'(\sigma) = \tfrac{3}{2}(1 - \sigma^2)$ is negative, so the image moves steadily left, from $0$ at $\sigma = \sqrt{3}$ to $-\sqrt{5}$ at $\sigma = \sqrt{5}$. Along the way it must pass $-\sqrt{3}$ exactly once. Call that start $a_2$.</p>
@@ -450,7 +450,7 @@ for _ in range(steps):
       $$
       k \;\ge\; \frac{\log(0.7/\sigma_0)}{\log(3/2)}
       $$
-      <p>steps. Every factor of $10$ in $\sigma_0$ costs another $\log 10 / \log 1.5 \approx 5.7$ steps. The bound is nearly exact. For $\sigma_0 = 0.1$, $0.01$ and $0.001$ it gives $5$, $11$ and $17$, and the true counts are $6$, $11$ and $17$.</p>
+      <p>steps. Every factor of $10$ in $\sigma_0$ costs another $\log 10 / \log 1.5 \approx 5.7$ steps.</p>
 
       <div class="widget">
         <div class="widget-title">Frobenius Normalization</div>
@@ -471,57 +471,21 @@ for _ in range(steps):
     <!-- SECTION 7 -->
     <section id="s7">
       <h2>7. Muon's Quintic</h2>
-      <p>Section 6 shows that the bottleneck is the slope at $0$. A cubic has no room to change it, because $p(1) = 1$ and $p'(1) = 0$ already fix both coefficients and force $p'(0) = \tfrac{3}{2}$. So move to a quintic, keep the same two conditions, and see how large $a = p'(0)$ can get.</p>
+      <p>Section 6 shows that the bottleneck is the slope at $0$. A cubic has no room to change it, because $p(1) = 1$ and $p'(1) = 0$ already fix both coefficients and force $p'(0) = \tfrac{3}{2}$. So move to a quintic and keep the same two conditions.</p>
       $$
       p(\sigma) = a\sigma + b\sigma^3 + c\sigma^5,
       \qquad
-      p(1) = a + b + c = 1,
+      a + b + c = 1,
       \qquad
-      p'(1) = a + 3b + 5c = 0
+      a + 3b + 5c = 0
       $$
-      <p>Solving for $b$ and $c$ leaves $a$ as the only free knob.</p>
+      <p>Solving for $b$ and $c$ leaves the slope at zero, $a = p'(0)$, as the only free knob.</p>
       $$
       b = \tfrac{5}{2} - 2a,
       \qquad
       c = a - \tfrac{3}{2}
       $$
-
-      <h3>Slope at $0$ and the bulge</h3>
-      <p>Look at the curvature at $\sigma = 1$.</p>
-      $$
-      p''(1) = 6b + 20c = 8a - 15
-      $$
-      <p>At $a = \tfrac{15}{8}$ the curvature vanishes, which is the textbook quintic Newton–Schulz. For $a &gt; \tfrac{15}{8}$ we have $p(1) = 1$, $p'(1) = 0$ and $p''(1) &gt; 0$, so $\sigma = 1$ is a local minimum of $p$. Points just to the left of $1$ are therefore sent above $1$. The curve has to bulge over the line $y = 1$ somewhere in $(0, 1)$.</p>
-
-      <h3>Height of the bulge</h3>
-      <p>A bulge is harmless as long as it stays below the next fixed point. We already know $p(\sigma) - \sigma$ vanishes at $0$ and $\pm 1$, and the remaining factor follows by matching coefficients.</p>
-      $$
-      p(\sigma) - \sigma
-      = c\,\sigma\,(\sigma^2 - 1)\left(\sigma^2 - s_*^2\right),
-      \qquad
-      s_*^2 = \frac{a - 1}{a - \tfrac{3}{2}}
-      $$
-      <p>For $\sigma &gt; s_*$ every factor is positive, so $p(\sigma) &gt; \sigma$. The ratio $p(\sigma)/\sigma = 1 + c(\sigma^2 - 1)(\sigma^2 - s_*^2)$ also increases with $\sigma$, so anything that lands past $s_*$ grows faster and faster and diverges. As $a$ grows, the bulge rises while $s_* \to 1$ falls. Once the peak passes $s_*$, a small input that happens to climb onto the bulge gets thrown out.</p>
-
-      <table>
-        <thead>
-          <tr><th>$a = p'(0)$</th><th>$b$</th><th>$c$</th><th>Peak on $(0,1]$</th><th>$s_*$</th><th>Steps from $0.01$</th><th>Steps from $0.001$</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>1.875</td><td>−1.250</td><td>0.375</td><td>1.00</td><td>1.528</td><td>8</td><td>12</td></tr>
-          <tr><td>2.500</td><td>−2.500</td><td>1.000</td><td>1.06</td><td>1.225</td><td>6</td><td>8</td></tr>
-          <tr><td>3.000</td><td>−3.500</td><td>1.500</td><td>1.16</td><td>1.155</td><td>7</td><td>Diverges</td></tr>
-          <tr><td>3.4445</td><td>−4.389</td><td>1.9445</td><td>1.27</td><td>1.121</td><td>7</td><td>Diverges</td></tr>
-        </tbody>
-      </table>
-      <p>Steps count until $|\sigma_k - 1| &lt; 0.1$. For $a = 3$ the peak $1.164$ already exceeds $s_* = 1.155$. Starting from $0.01$ the orbit happens to skip over the bulge, but from $0.001$ it lands on it and diverges.</p>
-
-      <h3>Muon's coefficients</h3>
-      <p>Muon's fix is to give up $p(1) = 1$ and $p'(1) = 0$ altogether. Its coefficients $(a, b, c) = (3.4445, -4.7750, 2.0315)$ keep the steep slope $p'(0) = 3.4445$ and pull the bulge down to $1.202$, below its own upper fixed point $1.264$. It also never flips a sign. As a quadratic in $\sigma^2$,</p>
-      $$
-      \frac{p(\sigma)}{\sigma} = 2.0315\,\sigma^4 - 4.7750\,\sigma^2 + 3.4445
-      $$
-      <p>has discriminant $4.775^2 - 4 \cdot 2.0315 \cdot 3.4445 \approx -5.2 &lt; 0$, so it is always positive. There are no roots, no sign flips and no stripes. The cost is that $p(1) \approx 0.701$, and both positive fixed points, $0.868$ with $p' \approx -1.58$ and $1.264$ with $p' \approx 6.47$, are repelling. The singular values never settle on $1$. They keep bouncing inside $[0.682, 1.134]$.</p>
+      <p>The obvious move is to turn $a$ up as far as possible. Try it.</p>
 
       <div class="widget">
         <div class="widget-title">Quintic Coefficients</div>
@@ -539,73 +503,53 @@ for _ in range(steps):
           <button data-qa="3.4445">a=3.4445</button>
         </div>
         <div class="readout" id="q-readout"></div>
-        <div class="try-this"><strong>Try this.</strong> Slide $a$ from $1.875$ to $3.4445$ on the blue constrained curve. The bulge rises to $1.27$ and $0.001$ starts to diverge. The amber Muon curve has the same slope at $0$ but a lower peak of $1.202$, and in 5 steps it lifts $[0.001, 1]$ into $[0.47, 1.20]$.</div>
+        <div class="try-this"><strong>Try this.</strong> Slide $a$ from $1.875$ up on the blue curve. A bump appears above $y = 1$ and keeps growing, and around $a = 3$ an input of $0.001$ starts to diverge.</div>
       </div>
 
-      <p>By giving up exact convergence at $1$, Muon cuts the steps for $0.01 \to 0.7$ from $11$ to $4$, and maps $[0.01, 1]$ into $[0.68, 1.13]$ in 5 steps. Here are both polynomials side by side.</p>
+      <p>Two things happen as $a$ grows. The curve develops a bump above $1$, and past some point that bump throws small inputs out. Both can be read off from the polynomial.</p>
+
+      <h3>The bump</h3>
+      <p>Look at the curvature at $\sigma = 1$.</p>
+      $$
+      p''(1) = 6b + 20c = 8a - 15
+      $$
+      <p>For $a &gt; \tfrac{15}{8}$ this is positive. Together with $p(1) = 1$ and $p'(1) = 0$, that makes $\sigma = 1$ a local minimum of $p$, so points just to the left of $1$ are sent above $1$. The larger $a$ is, the higher the bump.</p>
+
+      <h3>The escape point</h3>
+      <p>Now ask where points start to grow without bound. The fixed points $0$ and $\pm 1$ give three factors of $p(\sigma) - \sigma$, and matching coefficients gives the last one.</p>
+      $$
+      p(\sigma) - \sigma
+      = c\,\sigma\,(\sigma^2 - 1)\left(\sigma^2 - s_*^2\right),
+      \qquad
+      s_*^2 = \frac{a - 1}{a - \tfrac{3}{2}}
+      $$
+      <p>Past $s_*$ every factor is positive, so $p(\sigma) &gt; \sigma$, and the ratio $p(\sigma)/\sigma$ only increases from there. A point past $s_*$ is pushed farther out each step and diverges. As $a$ grows the bump rises while $s_*$ falls toward $1$. Once the top of the bump passes $s_*$, a small input that climbs onto the bump is thrown out. For $a = 3$ the bump already reaches $1.164 &gt; s_* = 1.155$.</p>
+      <p>The top of the bump meets $s_*$ at about $a = 2.97$. If we keep $p(1) = 1$ and $p'(1) = 0$ and want every start in $(0, 1]$ to stay bounded, the slope at $0$ cannot go past that value.</p>
+
+      <h3>Muon's coefficients</h3>
+      <p>Muon drops both conditions. Its coefficients $(a, b, c) = (3.4445, -4.7750, 2.0315)$ keep the steep slope $p'(0) = 3.4445$ and hold the bump down to $1.202$, below its upper fixed point $1.264$, so nothing escapes. It also never flips a sign, because</p>
+      $$
+      \frac{p(\sigma)}{\sigma} = 2.0315\,\sigma^4 - 4.7750\,\sigma^2 + 3.4445
+      $$
+      <p>is a quadratic in $\sigma^2$ with discriminant $4.775^2 - 4 \cdot 2.0315 \cdot 3.4445 \approx -5.2 &lt; 0$, so it is always positive. The price is that $1$ is no longer a fixed point. The singular values never settle. They keep bouncing inside $[0.682, 1.134]$, which is a range found by iterating the polynomial numerically. Keller Jordan reports that errors up to about $0.3$ around $1$ do not hurt the training loss. In exchange, lifting $0.01$ to $0.7$ takes $4$ steps instead of $11$.</p>
+      <h3>Where the coefficients come from, and what came later</h3>
+      <p>Muon's three numbers are not derived. Keller Jordan's post describes tuning them with two goals. Make $a = p'(0)$ as large as possible, and make every start in $[0, 1]$ end up inside $[1 - \varepsilon, 1 + \varepsilon]$ as the number of steps goes to infinity, with $\varepsilon$ allowed to be about $0.3$. Everything above is a property of those numbers, not a reason for them.</p>
+      <p>Later work asked what the best polynomial actually is. The key observation is that nothing forces every step to use the same polynomial. Early steps should be steep to lift small singular values, and late steps should be flat at $1$ to converge exactly, which is exactly the tension this section ran into with a single $a$.</p>
+      <ul>
+        <li><strong>Polar Express</strong> (Amsel, Persson, Musco and Gower, 2025) chooses the polynomial of each step by solving a minimax problem. Given the interval the singular values currently lie in, it picks the odd polynomial whose worst-case distance from $1$ on that interval is as small as possible. The result is worst-case optimal both in the first steps and asymptotically, stays stable in bfloat16, and as a drop-in replacement in Muon it lowers validation loss when training GPT-2 on FineWeb.</li>
+        <li><strong>CANS</strong> (Grishina, Smirnov and Rakhuba, 2025) derives optimal Newton–Schulz coefficients from Chebyshev's alternation theorem, in closed form for the cubic and with the Remez algorithm for higher degrees. It also has a version aimed at Muon, which keeps the polynomial inside $[1 - \delta, 1 + \delta]$ for a chosen $\delta$ while making the slope near $0$ as large as possible. That is the same trade-off Muon's coefficients make by hand.</li>
+      </ul>
     </section>
 
     <!-- SECTION 8 -->
     <section id="s8">
-      <h2>8. Summary &amp; Reproducibility</h2>
-      <table>
-        <thead>
-          <tr><th>Property</th><th>Cubic $1.5\sigma - 0.5\sigma^3$</th><th>Muon Quintic $(3.4445, -4.7750, 2.0315)$</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>$p(1)$</td><td>$1$</td><td>$\approx 0.701$</td></tr>
-          <tr><td>$p'(0)$ (growth near $0$)</td><td>$1.5$</td><td>$3.4445$</td></tr>
-          <tr><td>Positive fixed points</td><td>$1$ (attracting, $p'=0$)</td><td>$0.868$ ($p'\approx -1.58$), $1.264$ ($p'\approx 6.47$), both repelling</td></tr>
-          <tr><td>Sign flips?</td><td>Yes ($\sigma > \sqrt{3}$)</td><td>No (no positive roots)</td></tr>
-          <tr><td>Safe zone</td><td>$(0, \sqrt{3}) \to 1$</td><td>$(0, 1.264) \to [0.682, 1.134]$</td></tr>
-          <tr><td>Steps from $0.1 / 0.01 / 0.001$ to $0.7$</td><td>$6 \;/\; 11 \;/\; 17$</td><td>$2 \;/\; 4 \;/\; 6$</td></tr>
-          <tr><td>$[0.001, 1]$ after 5 steps</td><td>$[0.0076, 1.0]$</td><td>$[0.47, 1.20]$ ($[0.68, 1.13]$ for $\sigma_0 \ge 0.01$)</td></tr>
-        </tbody>
-      </table>
-
+      <h2>8. Summary</h2>
       <h3>Takeaways</h3>
       <ol>
         <li><strong>Why orthogonalize.</strong> Momentum matrices are typically ill-conditioned; flattening nonzero singular values lets every active direction take an equal step.</li>
         <li><strong>Why odd polynomials work.</strong> $X(X^\top X)^k = U\Sigma^{2k+1}V^\top$ leaves $U, V$ untouched and turns matrix orthogonalization into a 1D scalar iteration $p(\sigma)$.</li>
-        <li><strong>Why Muon looks weird.</strong> Keeping $p(1)=1, p'(1)=0$ while pushing $p'(0) > 1.875$ forces a bulge that destabilizes small inputs; Muon drops exact convergence to keep the bulge inside $(0, 1.264)$ and finish in 5 steps.</li>
+        <li><strong>Why Muon looks weird.</strong> Keeping $p(1)=1, p'(1)=0$ while pushing $p'(0) > 1.875$ creates a bump above $1$, and past about $a = 2.97$ the bump makes some inputs diverge. Muon drops exact convergence at $1$ so that it can use a steeper slope at $0$.</li>
       </ol>
-
-      <details>
-        <summary>Reproducibility script in Python, which checks every number in this post</summary>
-        <pre><code>import numpy as np
-
-def cubic(s): return 1.5*s - 0.5*s**3
-def muon(s):  return 3.4445*s - 4.7750*s**3 + 2.0315*s**5
-
-def steps_to(fn, s0, thresh=0.7, max_k=50):
-    s = s0
-    for k in range(1, max_k + 1):
-        s = fn(s)
-        if s >= thresh: return k
-    return None
-
-for name, fn in [("Cubic", cubic), ("Muon ", muon)]:
-    res = [steps_to(fn, s0) for s0 in (0.1, 0.01, 0.001)]
-    grid = np.linspace(0.001, 1.0, 20000)
-    g5 = grid.copy()
-    for _ in range(5): g5 = fn(g5)
-    print(f"{name} | steps to 0.7: {res} | 5-step [0.001,1]: [{g5.min():.4f}, {g5.max():.4f}]")
-
-for a in (1.875, 2.5, 3.0, 3.4445):
-    b, c = 2.5 - 2*a, a - 1.5
-    fn = lambda s, a=a, b=b, c=c: a*s + b*s**3 + c*s**5
-    xs = np.linspace(0, 1, 10000)
-    peak = fn(xs).max()
-    def conv_steps(s0):
-        s = s0
-        for k in range(1, 100):
-            s = fn(s)
-            if abs(s) > 1e6: return "Diverges"
-            if abs(s - 1.0) < 0.1: return k
-        return ">100"
-    s_star = ((a - 1) / (a - 1.5)) ** 0.5
-    print(f"a={a:<6} b={b:<7.3f} c={c:<6.4f} peak={peak:.2f} s*={s_star:.3f} | 0.01:{conv_steps(0.01)} | 0.001:{conv_steps(0.001)}")</code></pre>
-      </details>
 
       <h3>Companion Videos</h3>
       <p>This post grew out of a three-part Manim series made for UC Berkeley CS 182.</p>
@@ -620,6 +564,8 @@ for a in (1.875, 2.5, 3.0, 3.4445):
         <li>Keller Jordan, <a href="https://kellerjordan.github.io/posts/muon/" target="_blank" rel="noopener"><em>Muon: An optimizer for hidden layers in neural networks</em></a> (2024).</li>
         <li>Jeremy Bernstein &amp; Laker Newhouse, <em>Old Optimizer, New Norm: An Anthology</em> (2024).</li>
         <li>Moonshot AI, <em>Muon is Scalable for LLM Training</em> (2025).</li>
+        <li>Noah Amsel, David Persson, Christopher Musco &amp; Robert M. Gower, <a href="https://arxiv.org/abs/2505.16932" target="_blank" rel="noopener"><em>The Polar Express: Optimal Matrix Sign Methods and Their Application to the Muon Algorithm</em></a> (2025).</li>
+        <li>Ekaterina Grishina, Matvey Smirnov &amp; Maxim Rakhuba, <a href="https://arxiv.org/abs/2506.10935" target="_blank" rel="noopener"><em>Accelerating Newton-Schulz Iteration for Orthogonalization via Chebyshev-type Polynomials</em></a> (2025).</li>
       </ul>
     </section>
 
@@ -923,7 +869,7 @@ for a in (1.875, 2.5, 3.0, 3.4445):
         nextBtn.disabled = m >= last || k >= 4;
         const errs = xs.slice(0, k + 1).map(x => x - 1);
         let t = 'Error ' + errs.map(e => `<b>${fe(e)}</b>`).join(' → ');
-        if (k >= 2) t += Math.abs(slope()) < 0.02 ? '. Each error is about the square of the one before.' : '. Each error is about 0.6 times the one before.';
+        if (k >= 2) t += Math.abs(slope()) < 0.02 ? '. The size of each error is about 1.5 times the square of the one before.' : '. Each error is about 0.6 times the one before.';
         cap.innerHTML = t;
       }
       function go(target) {
