@@ -172,7 +172,7 @@
       <p>Geometrically, $G$ stretches a unit circle into a heavily stretched ellipse, and orthogonalization pulls that ellipse back into a circle.</p>
 
       <div class="widget">
-        <div class="widget-title">Ellipse &amp; Orthogonalization Stepper</div>
+        <div class="widget-title">Orthogonalizing an Ellipse</div>
         <canvas id="c-ellipse" width="680" height="250"></canvas>
         <div class="controls">
           <div class="control-group">
@@ -197,14 +197,14 @@
 
     <!-- SECTION 2 -->
     <section id="s2">
-      <h2>2. Matrix Multiplication Only Touches Singular Values</h2>
+      <h2>2. Odd Matrix Polynomials</h2>
       <p>If we are only allowed to use matrix multiplication, the only ingredients we have are $X$ and its transpose $X^\top$. Write both in SVD form.</p>
       $$
       X = U\Sigma V^\top, \qquad X^\top = V\Sigma U^\top
       $$
       <p>Here $\Sigma$ is diagonal and holds the singular values $\sigma_i$. $U$ and $V$ have orthonormal columns, so $U^\top U = I$ and $V^\top V = I$.</p>
 
-      <h3>Multiplying by the transpose cancels the middle</h3>
+      <h3>Alternating $X$ and $X^	op$</h3>
       <p>Multiply $X$ by its transpose, in either order. The two orthogonal factors that meet in the middle cancel, and only the outer ones remain.</p>
       $$
       \begin{aligned}
@@ -219,7 +219,7 @@
       = U\Sigma^3 V^\top
       $$
 
-      <h3>The two ends decide everything</h3>
+      <h3>The two ends</h3>
       <p>So the only real choice is what sits at the two ends. We want the result to look like $UV^\top$. The leftmost factor has to contribute $U$, so it must be $X$. The rightmost factor has to contribute $V^\top$, so it must also be $X$. An alternating product that starts with $X$ and ends with $X$ always has an odd number of factors, so odd powers come out on their own.</p>
       $$
       X,\quad X X^\top X,\quad X X^\top X X^\top X
@@ -227,7 +227,7 @@
       U\Sigma V^\top,\quad U\Sigma^3 V^\top,\quad U\Sigma^5 V^\top
       $$
 
-      <h3>One polynomial for every singular value</h3>
+      <h3>Acting on singular values</h3>
       <p>Add these products together with any coefficients. $U$ and $V^\top$ are shared by every term, so they factor out.</p>
       $$
       a\,X + b\,X X^\top X + c\,X X^\top X X^\top X
@@ -253,7 +253,7 @@
       <p>Then repeat from the new position.</p>
 
       <div class="widget">
-        <div class="widget-title">Cobweb Diagram, One Move at a Time</div>
+        <div class="widget-title">Cobweb Diagram</div>
         <div class="cw-root" id="cw-s3"></div>
         <div class="try-this"><strong>Try this.</strong> Press <em>Next move</em> slowly from $\sigma_0 = 0.5$. Up to the curve, across to the diagonal, up to the curve again. The staircase climbs to $1$. Then try $1.5$ and $2.0$.</div>
       </div>
@@ -277,7 +277,7 @@
       <p>Now the error is squared instead of scaled. An error of $10^{-2}$ becomes about $10^{-4}$, then $10^{-8}$, so the number of correct digits roughly doubles every step. In the cobweb picture, $p'(1)$ is the slope of the curve at $(1, 1)$, and $p'(1) = 0$ means the curve is flat there, so a staircase that arrives nearby lands almost exactly on $1$.</p>
 
       <div class="widget">
-        <div class="widget-title">Zoom on $(1, 1)$: Flat Beats Sloped</div>
+        <div class="widget-title">Slope 0.6 vs. Slope 0 Near $1$</div>
         <div class="cw-root" id="sl-root"></div>
         <div class="try-this"><strong>Try this.</strong> Both curves pass through $(1, 1)$. Press <em>Next iteration</em> a few times with slope $0.6$, then switch to slope $0$ and do the same. The sloped curve shaves off a fixed fraction each time, while the flat one squares the error.</div>
       </div>
@@ -312,20 +312,20 @@
       $$
       <p>Everything follows from this one line.</p>
 
-      <h3>The first step lands below $1$</h3>
+      <h3>The first step</h3>
       <p>A start in $(0, \sqrt{3})$ means $\varepsilon_0 \in (1 - \sqrt{3},\, 1)$, so $3 - \varepsilon_0 &gt; 0$ and therefore $\varepsilon_1 \ge 0$. Also $p(\sigma) = \tfrac{1}{2}\sigma(3 - \sigma^2) &gt; 0$ on this interval, so $\varepsilon_1 &lt; 1$. After one step we have</p>
       $$
       0 \le \varepsilon_1 &lt; 1 .
       $$
 
-      <h3>After that the distance only shrinks</h3>
+      <h3>Monotone convergence</h3>
       <p>For $0 &lt; \varepsilon &lt; 1$, divide the recursion by $\varepsilon_k$.</p>
       $$
       \frac{\varepsilon_{k+1}}{\varepsilon_k} = \tfrac{1}{2}\,\varepsilon_k\,(3 - \varepsilon_k) \;&lt;\; \tfrac{1}{2}\cdot 1 \cdot 2 = 1
       $$
       <p>So $\varepsilon_k$ stays positive and strictly decreases, which is the monotone climb we saw. The ratio itself shrinks as $\varepsilon_k$ shrinks, so it is at most its first value $r = \tfrac{1}{2}\varepsilon_1(3 - \varepsilon_1) &lt; 1$, and $\varepsilon_k \le r^{k-1}\varepsilon_1 \to 0$. Hence $\sigma_k \to 1$.</p>
 
-      <h3>And at the end it is quadratic</h3>
+      <h3>Rate</h3>
       <p>Since $3 - \varepsilon_k \le 3$,</p>
       $$
       \varepsilon_{k+1} \;\le\; \tfrac{3}{2}\,\varepsilon_k^2 ,
@@ -337,16 +337,16 @@
 
     <!-- SECTION 5 -->
     <section id="s5">
-      <h2>5. The Complete Map Beyond $\sqrt{3}$</h2>
+      <h2>5. Beyond $\sqrt{3}$</h2>
 
-      <h3>Only the positive half matters</h3>
+      <h3>Symmetry</h3>
       <p>$p$ is odd.</p>
       $$
       p(-\sigma) = -p(\sigma)
       $$
       <p>So the orbit of $-\sigma$ is the mirror image of the orbit of $\sigma$. It is enough to study $\sigma &gt; 0$, and everything on the negative side follows by flipping signs. For example, every point of $(-\sqrt{3}, 0)$ converges to $-1$.</p>
 
-      <h3>When does it blow up? The boundary $\sqrt{5}$</h3>
+      <h3>Divergence beyond $\sqrt{5}$</h3>
       <p>$p$ is a cubic, so for large $\sigma$ the $\sigma^3$ term wins and the iteration should explode. The precise question is whether the distance to the origin grows. Compare it before and after one step.</p>
       $$
       \frac{|p(\sigma)|}{\sigma} = \frac{|3 - \sigma^2|}{2}
@@ -359,7 +359,7 @@
       </ul>
       <p>So $\sqrt{5}$ is the real boundary. Beyond it nothing can be saved, and inside it every step pulls the point inward.</p>
 
-      <h3>Between $\sqrt{3}$ and $\sqrt{5}$</h3>
+      <h3>The interval $(\sqrt{3}, \sqrt{5})$</h3>
       <p>Start just to the right of $\sqrt{3}$. Since $p(\sqrt{3}) = 0$, one step lands just to the left of $0$, inside the negative safe zone $(-\sqrt{3}, 0)$, and the point converges to $-1$. Now slide the start to the right. For $\sigma &gt; 1$ the slope $p'(\sigma) = \tfrac{3}{2}(1 - \sigma^2)$ is negative, so the image moves steadily left, from $0$ at $\sigma = \sqrt{3}$ to $-\sqrt{5}$ at $\sigma = \sqrt{5}$. Along the way it must pass $-\sqrt{3}$ exactly once. Call that start $a_2$.</p>
       $$
       p(a_2) = -\sqrt{3}
@@ -382,7 +382,7 @@
       $$
 
       <div class="widget">
-        <div class="widget-title">The Pieces $I_n$ and Where One Step Sends Them</div>
+        <div class="widget-title">The Pieces $I_n$ Under One Step</div>
         <canvas id="bs-map" data-h="230"></canvas>
         <div class="controls">
           <button id="bs-apply" class="active">Apply $p$ once</button>
@@ -419,11 +419,11 @@
 
     <!-- SECTION 6 -->
     <section id="s6">
-      <h2>6. Back to Matrices in Two Lines of Code</h2>
+      <h2>6. Normalization</h2>
       <p>Section 5 says only $(0, \sqrt{3})$ is reliable, and a raw momentum matrix does not care. Suppose $G$ has singular values $2.9$, $1.8$, $0.4$ and $0.3$. Since $2.9 &gt; \sqrt{5}$, that direction blows up. And $1.8$ lies in $I_1 = (\sqrt{3}, 2.148)$, so it converges to $-1$ and that direction is silently reversed.</p>
       <p>Rescaling fixes this without changing the answer. Dividing $G$ by a number $s &gt; 0$ divides every $\sigma_i$ by $s$ and leaves $U$ and $V$ alone, so the target $UV^\top$ is the same. We only need $s$ to be at least as large as $\sigma_{\max}$. Finding $\sigma_{\max}$ exactly would need the SVD we are trying to avoid, so we use a cheap upper bound.</p>
 
-      <h3>The Frobenius norm bounds $\sigma_{\max}$</h3>
+      <h3>Bounding $\sigma_{\max}$ by the Frobenius norm</h3>
       <p>The Frobenius norm is the square root of the sum of squared entries, which is also a trace. Plug in $G^\top G = V\Sigma^2 V^\top$ and use the fact that a trace does not change under $\operatorname{tr}(AB) = \operatorname{tr}(BA)$.</p>
       $$
       \|G\|_F^2
@@ -439,7 +439,7 @@ for _ in range(steps):
     X = 1.5 * X - 0.5 * X @ (X.T @ X)</code></pre>
       <p>By Section 4 every nonzero singular value now converges to $1$. An exact zero stays at $0$, because $0$ is a fixed point. That is what we want, since $\operatorname{sign}(\Sigma)$ also keeps zero at zero.</p>
 
-      <h3>The price is a slow start</h3>
+      <h3>Small singular values</h3>
       <p>Section 4 promises convergence but says nothing about how many steps it takes. Frobenius normalization is conservative. With $n$ singular values of similar size, $\|G\|_F \approx \sqrt{n}\,\sigma_{\max}$, so many of them start near $1/\sqrt{n}$ or lower. Near $0$ the cubic is never faster than $\tfrac{3}{2}$ per step.</p>
       $$
       p(\sigma) = \tfrac{3}{2}\sigma - \tfrac{1}{2}\sigma^3 \;\le\; \tfrac{3}{2}\sigma
@@ -453,7 +453,7 @@ for _ in range(steps):
       <p>steps. Every factor of $10$ in $\sigma_0$ costs another $\log 10 / \log 1.5 \approx 5.7$ steps. The bound is nearly exact. For $\sigma_0 = 0.1$, $0.01$ and $0.001$ it gives $5$, $11$ and $17$, and the true counts are $6$, $11$ and $17$.</p>
 
       <div class="widget">
-        <div class="widget-title">Multi-Singular-Value Spectrum &amp; Frobenius Normalization</div>
+        <div class="widget-title">Frobenius Normalization</div>
         <canvas id="c-spec" width="680" height="210"></canvas>
         <div class="controls">
           <button id="sp-norm">1. Normalize by ‖G‖<sub>F</sub></button>
@@ -470,7 +470,7 @@ for _ in range(steps):
 
     <!-- SECTION 7 -->
     <section id="s7">
-      <h2>7. Muon Trades Exactness for Speed</h2>
+      <h2>7. Muon's Quintic</h2>
       <p>Section 6 shows that the bottleneck is the slope at $0$. A cubic has no room to change it, because $p(1) = 1$ and $p'(1) = 0$ already fix both coefficients and force $p'(0) = \tfrac{3}{2}$. So move to a quintic, keep the same two conditions, and see how large $a = p'(0)$ can get.</p>
       $$
       p(\sigma) = a\sigma + b\sigma^3 + c\sigma^5,
@@ -486,14 +486,14 @@ for _ in range(steps):
       c = a - \tfrac{3}{2}
       $$
 
-      <h3>A steeper start forces a bulge</h3>
+      <h3>Slope at $0$ and the bulge</h3>
       <p>Look at the curvature at $\sigma = 1$.</p>
       $$
       p''(1) = 6b + 20c = 8a - 15
       $$
       <p>At $a = \tfrac{15}{8}$ the curvature vanishes, which is the textbook quintic Newton–Schulz. For $a &gt; \tfrac{15}{8}$ we have $p(1) = 1$, $p'(1) = 0$ and $p''(1) &gt; 0$, so $\sigma = 1$ is a local minimum of $p$. Points just to the left of $1$ are therefore sent above $1$. The curve has to bulge over the line $y = 1$ somewhere in $(0, 1)$.</p>
 
-      <h3>How high the bulge may go</h3>
+      <h3>Height of the bulge</h3>
       <p>A bulge is harmless as long as it stays below the next fixed point. We already know $p(\sigma) - \sigma$ vanishes at $0$ and $\pm 1$, and the remaining factor follows by matching coefficients.</p>
       $$
       p(\sigma) - \sigma
@@ -516,7 +516,7 @@ for _ in range(steps):
       </table>
       <p>Steps count until $|\sigma_k - 1| &lt; 0.1$. For $a = 3$ the peak $1.164$ already exceeds $s_* = 1.155$. Starting from $0.01$ the orbit happens to skip over the bulge, but from $0.001$ it lands on it and diverges.</p>
 
-      <h3>Muon drops the exact landing</h3>
+      <h3>Muon's coefficients</h3>
       <p>Muon's fix is to give up $p(1) = 1$ and $p'(1) = 0$ altogether. Its coefficients $(a, b, c) = (3.4445, -4.7750, 2.0315)$ keep the steep slope $p'(0) = 3.4445$ and pull the bulge down to $1.202$, below its own upper fixed point $1.264$. It also never flips a sign. As a quadratic in $\sigma^2$,</p>
       $$
       \frac{p(\sigma)}{\sigma} = 2.0315\,\sigma^4 - 4.7750\,\sigma^2 + 3.4445
@@ -524,7 +524,7 @@ for _ in range(steps):
       <p>has discriminant $4.775^2 - 4 \cdot 2.0315 \cdot 3.4445 \approx -5.2 &lt; 0$, so it is always positive. There are no roots, no sign flips and no stripes. The cost is that $p(1) \approx 0.701$, and both positive fixed points, $0.868$ with $p' \approx -1.58$ and $1.264$ with $p' \approx 6.47$, are repelling. The singular values never settle on $1$. They keep bouncing inside $[0.682, 1.134]$.</p>
 
       <div class="widget">
-        <div class="widget-title">Quintic Polynomial Tuner</div>
+        <div class="widget-title">Quintic Coefficients</div>
         <canvas id="c-quintic" width="680" height="300"></canvas>
         <div class="controls">
           <div class="control-group">
@@ -563,7 +563,7 @@ for _ in range(steps):
         </tbody>
       </table>
 
-      <h3>Three Takeaways</h3>
+      <h3>Takeaways</h3>
       <ol>
         <li><strong>Why orthogonalize.</strong> Momentum matrices are typically ill-conditioned; flattening nonzero singular values lets every active direction take an equal step.</li>
         <li><strong>Why odd polynomials work.</strong> $X(X^\top X)^k = U\Sigma^{2k+1}V^\top$ leaves $U, V$ untouched and turns matrix orthogonalization into a 1D scalar iteration $p(\sigma)$.</li>
@@ -1104,7 +1104,7 @@ for a in (1.875, 2.5, 3.0, 3.4445):
       draw();
     })();
 
-    // 7. Quintic Polynomial Tuner
+    // 7. Quintic Coefficients
     (() => {
       const c = document.getElementById('c-quintic'), ctx = c.getContext('2d');
       const aEl = document.getElementById('q-a'), aV = document.getElementById('q-a-v');
