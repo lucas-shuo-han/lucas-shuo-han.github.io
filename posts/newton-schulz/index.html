@@ -266,26 +266,20 @@
       $$
       e_{\text{new}} = p(1 + e) - 1 = p'(1)\,e + \tfrac{1}{2}\,p''(1)\,e^2 + \cdots
       $$
-      <p>When $e$ is small, $e^2$ is much smaller than $e$, so the first term dominates. Each step multiplies the error by about $p'(1)$.</p>
+      <p>When $e$ is small, $e^2$ is much smaller than $e$, so the first term dominates and each step multiplies the error by about $p'(1)$. We want the error to shrink as fast as possible, so the natural move is to make that coefficient vanish.</p>
       $$
-      e_k \approx p'(1)^k \, e_0
+      p'(1) = 0
       $$
-      <p>The cobweb picture shows the same thing. Near $(1, 1)$ the curve is almost its tangent line $y = 1 + p'(1)(\sigma - 1)$. Start on the diagonal at $1 + e$. Going vertically to the tangent reaches height $1 + p'(1)\,e$, and going horizontally back to the diagonal puts the next input at $1 + p'(1)\,e$. So the slope of the tangent is exactly the factor by which one staircase step shrinks the distance to $1$. That gives four cases.</p>
-      <ul>
-        <li><strong>$p'(1) &gt; 1$.</strong> The tangent is steeper than the diagonal. Every step lands farther from $1$, and the staircase walks away.</li>
-        <li><strong>$0 &lt; p'(1) &lt; 1$.</strong> The tangent is flatter than the diagonal. The staircase walks in, and the error shrinks by the same factor every step.</li>
-        <li><strong>$-1 &lt; p'(1) &lt; 0$.</strong> The tangent slopes down. The error changes sign every step, so the staircase turns into a spiral, but it still shrinks.</li>
-        <li><strong>$p'(1) = 0$.</strong> The tangent is flat. The linear term disappears and the next term takes over.</li>
-      </ul>
+      <p>The linear term is gone and the next term takes over.</p>
       $$
       e_{\text{new}} = \tfrac{1}{2}\,p''(1)\,e^2 + \cdots
       $$
-      <p>Now the error is squared instead of scaled. An error of $10^{-2}$ becomes about $10^{-4}$, then $10^{-8}$, so the number of correct digits roughly doubles every step. No constant factor can keep up with that, so a flat tangent is the best we can ask for.</p>
+      <p>Now the error is squared instead of scaled. An error of $10^{-2}$ becomes about $10^{-4}$, then $10^{-8}$, so the number of correct digits roughly doubles every step. In the cobweb picture, $p'(1)$ is the slope of the curve at $(1, 1)$, and $p'(1) = 0$ means the curve is flat there, so a staircase that arrives nearby lands almost exactly on $1$.</p>
 
       <div class="widget">
-        <div class="widget-title">Zoom on $(1, 1)$: the Slope Is the Shrink Factor</div>
+        <div class="widget-title">Zoom on $(1, 1)$: Flat Beats Sloped</div>
         <div class="cw-root" id="sl-root"></div>
-        <div class="try-this"><strong>Try this.</strong> The curve is $p(\sigma) = a\sigma + (1 - a)\sigma^3$, which always passes through $(1, 1)$ and has slope $p'(1) = 3 - 2a$. Click through the five slope presets and press <em>Jump 3 iterations</em>. The first ratios are off because the error starts large, but as the error shrinks the ratio settles on the slope. At slope $0$ there is no fixed ratio and the error collapses instead.</div>
+        <div class="try-this"><strong>Try this.</strong> Both curves pass through $(1, 1)$. Press <em>Next iteration</em> a few times with slope $0.6$, then switch to slope $0$ and do the same. The sloped curve shaves off a fixed fraction each time, while the flat one squares the error.</div>
       </div>
 
       <p>Setting $p(1) = 1$ and $p'(1) = 0$ gives two equations.</p>
@@ -300,42 +294,7 @@
     <!-- SECTION 4 -->
     <section id="s4">
       <h2>4. The Safe Zone $(0, \sqrt{3})$</h2>
-      <p>Everything about this cubic can be read off from two factorizations.</p>
-      $$
-      p(\sigma) = \tfrac{1}{2}\,\sigma\,(3 - \sigma^2),
-      \qquad
-      p(\sigma) - \sigma = \tfrac{1}{2}\,\sigma\,(1 - \sigma)(1 + \sigma)
-      $$
-      <p>The first one says where the curve hits zero, at $0$ and $\pm\sqrt{3}$. The second one says where the curve meets the diagonal. These are the fixed points $-1$, $0$ and $1$. The slope is</p>
-      $$
-      p'(\sigma) = \tfrac{3}{2}\,(1 - \sigma^2),
-      \qquad
-      p'(0) = \tfrac{3}{2},
-      \qquad
-      p'(\pm 1) = 0 .
-      $$
-      <p>So $0$ pushes nearby points away, and $\pm 1$ pull nearby points in. We now prove that every $\sigma_0 \in (0, \sqrt{3})$ ends up at $1$.</p>
-
-      <h3>Step 1. One step lands in $(0, 1]$</h3>
-      <p>Look at the gap between $1$ and the curve. It factors with a double root at $\sigma = 1$.</p>
-      $$
-      1 - p(\sigma) = \tfrac{1}{2}\left(\sigma^3 - 3\sigma + 2\right) = \tfrac{1}{2}\,(\sigma - 1)^2\,(\sigma + 2)
-      $$
-      <p>For $\sigma &gt; 0$ the right side is never negative, so $p(\sigma) \le 1$, with equality only at $\sigma = 1$. The curve touches the line $y = 1$ at a single point and never goes above it. The first factorization says $p(\sigma) &gt; 0$ whenever $0 &lt; \sigma &lt; \sqrt{3}$. Put together, one step sends all of $(0, \sqrt{3})$ into $(0, 1]$.</p>
-
-      <h3>Step 2. Inside $(0, 1]$ the staircase only climbs</h3>
-      <p>For $0 &lt; \sigma &lt; 1$ every factor of $p(\sigma) - \sigma$ is positive, so $p(\sigma) &gt; \sigma$. Each step goes up, and Step 1 says it never goes above $1$.</p>
-      $$
-      \sigma_1 &lt; \sigma_2 &lt; \sigma_3 &lt; \cdots \le 1
-      $$
-      <p>An increasing sequence that is bounded above converges. Its limit $L$ must satisfy $p(L) = L$, and the only fixed point in $(0, 1]$ is $1$. So $\sigma_k \to 1$.</p>
-
-      <h3>Step 3. How fast</h3>
-      <p>Write the error as $\varepsilon_k = 1 - \sigma_k$. Substituting $\sigma = 1 - \varepsilon$ into the identity from Step 1 gives an exact recursion for the error.</p>
-      $$
-      \varepsilon_{k+1} = \tfrac{1}{2}\,\varepsilon_k^2\,(3 - \varepsilon_k) \;\le\; \tfrac{3}{2}\,\varepsilon_k^2
-      $$
-      <p>The new error is proportional to the square of the old one, so near $1$ the number of correct digits roughly doubles every step. This is the flat tangent from Section 3 at work. Far from $1$ the picture is different. Near $0$ we have $p(\sigma) \approx \tfrac{3}{2}\sigma$, so a tiny singular value only grows by a factor of $\tfrac{3}{2}$ per step. Section 6 comes back to this.</p>
+      <p>We don't know yet what the cubic does to a singular value in $(0, \sqrt{3})$, so the first thing to do is try it. Pick a few starting points and follow the staircase.</p>
 
       <div class="widget">
         <div class="widget-title">Cobweb Inside the Safe Zone</div>
@@ -343,55 +302,81 @@
         <div class="try-this"><strong>Try this.</strong> Start at $0.05$ and press <em>Jump 5 iterations</em> a few times. The staircase crawls away from $0$ at first, then snaps onto $1$. Start at $1.5$ and watch the first step drop under the ceiling $y = 1$ before the climb begins.</div>
       </div>
 
+      <p>Every start behaves the same way. After at most one step the staircase sits below $1$, then it climbs toward $1$ without ever turning back, and the last few steps are extremely fast. So the guess is that the iteration converges to $1$, monotonically and very quickly. To prove it, we only need to track the distance to $1$. Write</p>
+      $$
+      \varepsilon_k = 1 - \sigma_k .
+      $$
+      <p>Substituting $\sigma = 1 - \varepsilon$ into $p(\sigma) = \tfrac{3}{2}\sigma - \tfrac{1}{2}\sigma^3$ and expanding gives an exact recursion.</p>
+      $$
+      \varepsilon_{k+1} = \tfrac{1}{2}\,\varepsilon_k^2\,(3 - \varepsilon_k)
+      $$
+      <p>Everything follows from this one line.</p>
+
+      <h3>The first step lands below $1$</h3>
+      <p>A start in $(0, \sqrt{3})$ means $\varepsilon_0 \in (1 - \sqrt{3},\, 1)$, so $3 - \varepsilon_0 &gt; 0$ and therefore $\varepsilon_1 \ge 0$. Also $p(\sigma) = \tfrac{1}{2}\sigma(3 - \sigma^2) &gt; 0$ on this interval, so $\varepsilon_1 &lt; 1$. After one step we have</p>
+      $$
+      0 \le \varepsilon_1 &lt; 1 .
+      $$
+
+      <h3>After that the distance only shrinks</h3>
+      <p>For $0 &lt; \varepsilon &lt; 1$, divide the recursion by $\varepsilon_k$.</p>
+      $$
+      \frac{\varepsilon_{k+1}}{\varepsilon_k} = \tfrac{1}{2}\,\varepsilon_k\,(3 - \varepsilon_k) \;&lt;\; \tfrac{1}{2}\cdot 1 \cdot 2 = 1
+      $$
+      <p>So $\varepsilon_k$ stays positive and strictly decreases, which is the monotone climb we saw. The ratio itself shrinks as $\varepsilon_k$ shrinks, so it is at most its first value $r = \tfrac{1}{2}\varepsilon_1(3 - \varepsilon_1) &lt; 1$, and $\varepsilon_k \le r^{k-1}\varepsilon_1 \to 0$. Hence $\sigma_k \to 1$.</p>
+
+      <h3>And at the end it is quadratic</h3>
+      <p>Since $3 - \varepsilon_k \le 3$,</p>
+      $$
+      \varepsilon_{k+1} \;\le\; \tfrac{3}{2}\,\varepsilon_k^2 ,
+      $$
+      <p>so once the error is small the number of correct digits roughly doubles every step. This is the flat tangent from Section 3 at work. The slow part is the beginning. Near $0$ we have $p(\sigma) \approx \tfrac{3}{2}\sigma$, so a tiny singular value only grows by a factor of $\tfrac{3}{2}$ per step. Section 6 comes back to this.</p>
+
       <p>Every $\sigma_0 \in (0, \sqrt{3})$ converges to $1$. At $\sqrt{3}$ the curve hits zero. <strong>What happens once a singular value crosses $\sqrt{3}$?</strong></p>
     </section>
 
     <!-- SECTION 5 -->
     <section id="s5">
       <h2>5. The Complete Map Beyond $\sqrt{3}$</h2>
-      <p>One more fact does most of the work here. $p$ is odd.</p>
+
+      <h3>Only the positive half matters</h3>
+      <p>$p$ is odd.</p>
       $$
       p(-\sigma) = -p(\sigma)
       $$
-      <p>So the orbit of $-\sigma$ is the mirror image of the orbit of $\sigma$. Only $|\sigma|$ decides whether we converge, and the sign decides whether we land on $+1$ or $-1$. In particular every point of $(-\sqrt{3}, 0)$ converges to $-1$.</p>
+      <p>So the orbit of $-\sigma$ is the mirror image of the orbit of $\sigma$. It is enough to study $\sigma &gt; 0$, and everything on the negative side follows by flipping signs. For example, every point of $(-\sqrt{3}, 0)$ converges to $-1$.</p>
 
-      <h3>Three special cases</h3>
-      <p><strong>At $\sigma_0 = \sqrt{3}$.</strong> $p(\sqrt{3}) = 0$, and $0$ is a fixed point. The singular value is stuck at $0$ forever.</p>
-      <p><strong>A cycle of period two.</strong> Ask which points get sent exactly to their own negative.</p>
+      <h3>When does it blow up? The boundary $\sqrt{5}$</h3>
+      <p>$p$ is a cubic, so for large $\sigma$ the $\sigma^3$ term wins and the iteration should explode. The precise question is whether the distance to the origin grows. Compare it before and after one step.</p>
       $$
-      p(\sigma) = -\sigma
-      \;\iff\; \tfrac{1}{2}\,\sigma\,(3 - \sigma^2) = -\sigma
-      \;\iff\; \sigma^2 = 5
+      \frac{|p(\sigma)|}{\sigma} = \frac{|3 - \sigma^2|}{2}
       $$
-      <p>So $p(\sqrt{5}) = -\sqrt{5}$, and by oddness $p(-\sqrt{5}) = \sqrt{5}$. The point bounces between $\pm\sqrt{5}$ forever. The cycle is unstable, because $p'(\sqrt{5}) = \tfrac{3}{2}(1 - 5) = -6$ and any small error is multiplied by $6$ in size each step.</p>
-      <p><strong>Beyond $\sqrt{5}$.</strong> Compare the size of the output with the size of the input.</p>
-      $$
-      \frac{|p(\sigma)|}{\sigma} = \frac{\sigma^2 - 3}{2} \;&gt;\; 1
-      \quad\text{whenever}\quad \sigma &gt; \sqrt{5}
-      $$
-      <p>So $|\sigma_1| &gt; \sigma_0 &gt; \sqrt{5}$, the next point is also beyond $\sqrt{5}$, and the ratio only gets larger. With $r = \tfrac{1}{2}(\sigma_0^2 - 3) &gt; 1$ we get $|\sigma_k| \ge r^k \sigma_0 \to \infty$.</p>
+      <p>For $\sigma &gt; \sqrt{3}$ this ratio is $\tfrac{1}{2}(\sigma^2 - 3)$, which increases with $\sigma$ and equals $1$ exactly at $\sigma = \sqrt{5}$. That splits the line into three cases.</p>
+      <ul>
+        <li><strong>$\sigma &gt; \sqrt{5}$.</strong> The ratio is above $1$, so the distance to the origin grows. The new point is even farther out, so the ratio grows too. With $r = \tfrac{1}{2}(\sigma_0^2 - 3) &gt; 1$ we get $|\sigma_k| \ge r^k \sigma_0 \to \infty$. It blows up.</li>
+        <li><strong>$\sigma = \sqrt{5}$.</strong> The ratio is exactly $1$ and the sign flips, so $p(\sqrt{5}) = -\sqrt{5}$. The point bounces between $\pm\sqrt{5}$ forever.</li>
+        <li><strong>$\sqrt{3} &lt; \sigma &lt; \sqrt{5}$.</strong> The ratio is below $1$. The point moves closer to the origin, but its sign flips.</li>
+      </ul>
+      <p>So $\sqrt{5}$ is the real boundary. Beyond it nothing can be saved, and inside it every step pulls the point inward.</p>
 
-      <h3>The gap $(\sqrt{3}, \sqrt{5})$</h3>
-      <p>For $\sigma &gt; 1$ the slope $p'(\sigma)$ is negative, so $p$ is decreasing there. It goes from $p(\sqrt{3}) = 0$ down to $p(\sqrt{5}) = -\sqrt{5}$. So $p$ maps the gap one-to-one onto $(-\sqrt{5}, 0)$.</p>
+      <h3>Between $\sqrt{3}$ and $\sqrt{5}$</h3>
+      <p>Start just to the right of $\sqrt{3}$. Since $p(\sqrt{3}) = 0$, one step lands just to the left of $0$, inside the negative safe zone $(-\sqrt{3}, 0)$, and the point converges to $-1$. Now slide the start to the right. For $\sigma &gt; 1$ the slope $p'(\sigma) = \tfrac{3}{2}(1 - \sigma^2)$ is negative, so the image moves steadily left, from $0$ at $\sigma = \sqrt{3}$ to $-\sqrt{5}$ at $\sigma = \sqrt{5}$. Along the way it must pass $-\sqrt{3}$ exactly once. Call that start $a_2$.</p>
       $$
-      p\big( (\sqrt{3}, \sqrt{5}) \big) = (-\sqrt{5}, 0)
+      p(a_2) = -\sqrt{3}
       $$
-      <p>After one step the sign has flipped and $|\sigma_1| &lt; \sqrt{5}$. Now there are only two possibilities. If $|\sigma_1| &lt; \sqrt{3}$, we are in the safe zone on the negative side and converge to $-1$. If $|\sigma_1| &gt; \sqrt{3}$, we are back in the gap with the sign flipped, and the same argument applies again.</p>
-      <p>To keep track of this, cut the gap at the points $a_n$ defined by</p>
+      <p>Starts in $I_1 = (\sqrt{3}, a_2)$ land in $(-\sqrt{3}, 0)$ and converge to $-1$. Starts just past $a_2$ land just past $-\sqrt{3}$, and by the mirror symmetry that is the same situation as before with the sign flipped. So the argument repeats. Define the cut points by</p>
       $$
       a_1 = \sqrt{3},
       \qquad
-      p(a_{n+1}) = -a_n
-      \quad\text{i.e.}\quad
-      \tfrac{1}{2}\,a_{n+1}\,(a_{n+1}^2 - 3) = a_n ,
+      p(a_{n+1}) = -a_n ,
       $$
-      <p>and call the pieces $I_n = (a_n, a_{n+1})$. Since $p$ is decreasing on the gap, it sends the endpoints of $I_n$ to the endpoints of $-I_{n-1}$, and the first piece lands in the safe zone.</p>
+      <p>and call the pieces $I_n = (a_n, a_{n+1})$. Because $p$ is decreasing here, it sends endpoints to endpoints.</p>
       $$
       p(I_1) = (-\sqrt{3}, 0),
       \qquad
       p(I_n) = -I_{n-1} \quad (n \ge 2)
       $$
-      <p>Every step moves a point down one piece and flips its sign. A point in $I_n$ needs $n$ steps to reach the safe zone and picks up $n$ sign flips on the way, so it converges to $(-1)^n$. The cut points themselves reach $\pm\sqrt{3}$ and then $0$, so they get stuck. The $a_n$ increase toward $\sqrt{5}$, because the limit $a$ must satisfy $\tfrac{1}{2}a(a^2-3) = a$, which gives $a = \sqrt{5}$. Near $\sqrt{5}$ the map stretches distances by $|p'(\sqrt{5})| = 6$, so going backwards each piece is about $6$ times narrower than the one before.</p>
+      <p>Every step moves a point down one piece and flips its sign. A point in $I_n$ needs $n$ steps to reach the safe zone and picks up $n$ sign flips on the way, so it converges to $(-1)^n$. The cut points themselves reach $\pm\sqrt{3}$ and then $0$, so they get stuck. The $a_n$ increase toward $\sqrt{5}$, because the limit $a$ must satisfy $p(a) = -a$, which gives $a = \sqrt{5}$. Near $\sqrt{5}$ the map stretches distances by $|p'(\sqrt{5})| = 6$, so going backwards each piece is about $6$ times narrower than the one before.</p>
       $$
       \sqrt{5} - a_{n+1} \;\approx\; \tfrac{1}{6}\left(\sqrt{5} - a_n\right)
       $$
@@ -856,27 +841,17 @@ for a in (1.875, 2.5, 3.0, 3.4445):
     (() => {
       const root = document.getElementById('sl-root');
       if (!root) return;
-      const PRE = [[0.5, '2'], [1.2, '0.6'], [1.5, '0'], [1.8, '−0.6'], [2.2, '−1.4']];
+      const PRE = [[1.2, 'p′(1) = 0.6'], [1.5, 'p′(1) = 0']];
       root.innerHTML = `
         <canvas data-h="360"></canvas>
         <div class="cw-cap"></div>
         <div class="controls">
-          <button class="sl-nx active">Next move</button>
-          <button class="sl-jp">Jump 3 iterations</button>
-          <button class="sl-rs">Start over</button>
-        </div>
-        <div class="controls">
-          <span class="ctl-label">Slope p′(1)</span>
           ${PRE.map(([a, l]) => `<button data-a="${a}">${l}</button>`).join('')}
-          <div class="control-group">
-            <span class="ctl-label">or set a</span>
-            <input type="range" min="0.4" max="2.4" step="0.01" />
-            <span class="num"></span>
-          </div>
+          <button class="sl-nx active">Next iteration</button>
+          <button class="sl-rs">Start over</button>
         </div>`;
       const cv = root.querySelector('canvas'), cap = root.querySelector('.cw-cap');
-      const aEl = root.querySelector('input'), aV = root.querySelector('.num');
-      const nextBtn = root.querySelector('.sl-nx'), jumpBtn = root.querySelector('.sl-jp');
+      const nextBtn = root.querySelector('.sl-nx');
       const HW = 0.5, E0 = 0.3;
       const sub = n => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
       const fe = x => (Math.abs(x) < 1e-3 && x !== 0 ? x.toExponential(1) : x.toFixed(3)).replace('-', '−');
@@ -914,10 +889,6 @@ for a in (1.875, 2.5, 3.0, 3.4445):
         // diagonal
         ctx.strokeStyle = '#777'; ctx.lineWidth = 1.4; ctx.setLineDash([6, 5]);
         ctx.beginPath(); ctx.moveTo(X(1 - HW), Y(1 - HW)); ctx.lineTo(X(1 + HW), Y(1 + HW)); ctx.stroke(); ctx.setLineDash([]);
-        // tangent
-        const s = slope();
-        ctx.strokeStyle = 'rgba(52,211,153,0.8)'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 4]);
-        ctx.beginPath(); ctx.moveTo(X(1 - 2 * HW), Y(1 - 2 * HW * s)); ctx.lineTo(X(1 + 2 * HW), Y(1 + 2 * HW * s)); ctx.stroke(); ctx.setLineDash([]);
         // curve
         ctx.strokeStyle = '#6ea8fe'; ctx.lineWidth = 2.6; ctx.beginPath();
         for (let i = 0; i <= 300; i++) { const x = 1 - HW + 2 * HW * i / 300; i ? ctx.lineTo(X(x), Y(p(x))) : ctx.moveTo(X(x), Y(p(x))); }
@@ -945,21 +916,14 @@ for a in (1.875, 2.5, 3.0, 3.4445):
         [0.6, 0.8, 1.2, 1.4].forEach(v => ctx.fillText(v.toFixed(1), X(1 - HW) - 6, Y(v)));
         ctx.font = '12.5px Inter'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
         ctx.fillStyle = '#9a9a9a'; ctx.fillText('y = σ', X(1 + HW) - 46, Y(1 + HW) + 16);
-        ctx.fillStyle = 'rgba(52,211,153,0.95)'; ctx.fillText('tangent, slope ' + s.toFixed(2).replace('-', '−'), X(1 - HW) + 8, Y(1 + HW) + 16);
       }
 
       function caption() {
         const { pts, xs } = path(), last = pts.length - 1, k = Math.floor(m / 2);
-        nextBtn.disabled = jumpBtn.disabled = m >= last;
+        nextBtn.disabled = m >= last || k >= 4;
         const errs = xs.slice(0, k + 1).map(x => x - 1);
-        let t = `<span class="tag">p′(1) = ${slope().toFixed(2).replace('-', '−')}</span>Errors ` +
-          errs.map((e, j) => `e${sub(j)} = <b>${fe(e)}</b>`).join(' → ');
-        if (errs.length >= 2) {
-          const r = errs[errs.length - 1] / errs[errs.length - 2];
-          if (Math.abs(errs[errs.length - 1]) > 2.5 * HW) t += '. It has left the picture.';
-          else if (Math.abs(slope()) < 0.02) t += '. Each error is about the square of the one before.';
-          else t += `. Latest ratio e${sub(k)} / e${sub(k - 1)} = <b>${r.toFixed(3).replace('-', '−')}</b>.`;
-        } else t += '. Press <em>Next move</em>.';
+        let t = 'Error ' + errs.map(e => `<b>${fe(e)}</b>`).join(' → ');
+        if (k >= 2) t += Math.abs(slope()) < 0.02 ? '. Each error is about the square of the one before.' : '. Each error is about 0.6 times the one before.';
         cap.innerHTML = t;
       }
       function go(target) {
@@ -969,11 +933,13 @@ for a in (1.875, 2.5, 3.0, 3.4445):
         const tick = now => { anim = Math.min(1, (now - t0) / dur); draw(); if (anim < 1) raf = requestAnimationFrame(tick); };
         raf = requestAnimationFrame(tick);
       }
-      function setA(v) { a = v; aEl.value = v; aV.textContent = v.toFixed(2); cancelAnimationFrame(raf); m = from = 0; anim = 1; caption(); draw(); }
-      nextBtn.onclick = () => go(m + 1);
-      jumpBtn.onclick = () => go(Math.min(path().pts.length - 1, m + (m % 2) + 6));
+      function setA(v) {
+        a = v; cancelAnimationFrame(raf); m = from = 0; anim = 1;
+        root.querySelectorAll('[data-a]').forEach(b => b.classList.toggle('active', +b.dataset.a === v));
+        caption(); draw();
+      }
+      nextBtn.onclick = () => go(Math.min(path().pts.length - 1, m + 2));
       root.querySelector('.sl-rs').onclick = () => setA(a);
-      aEl.oninput = () => setA(+aEl.value);
       root.querySelectorAll('[data-a]').forEach(b => b.onclick = () => setA(+b.dataset.a));
       window.addEventListener('resize', draw);
       setA(1.2);
