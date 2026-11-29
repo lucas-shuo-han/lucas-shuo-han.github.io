@@ -258,7 +258,36 @@
         <div class="try-this"><strong>Try this.</strong> Press <em>Next move</em> slowly from $\sigma_0 = 0.5$. Up to the curve, across to the diagonal, up to the curve again. The staircase climbs to $1$. Then try $1.5$ and $2.0$.</div>
       </div>
 
-      <p>First, we need $1$ to stay put, so $p(1) = 1$. Second, because every iteration costs a matrix multiplication, we want points near $1$ to converge as fast as possible. Zoomed in near $(1, 1)$, any smooth polynomial looks like its tangent line. On a cobweb diagram, a tangent steeper than $45^\circ$ ($|p'(1)| > 1$) pushes points away, while a flatter tangent ($|p'(1)| < 1$) pulls them in. The fastest possible convergence happens when the tangent is completely horizontal, with slope $p'(1) = 0$. Then nearby errors shrink quadratically, $\epsilon \to O(\epsilon^2)$, so the number of correct digits roughly doubles every step.</p>
+      <p>First, we need $1$ to stay put, so $p(1) = 1$. Second, every iteration costs a round of matrix multiplications, so points near $1$ should get there as fast as possible. To see what controls the speed, zoom in on the point $(1, 1)$ and write a nearby input as $\sigma = 1 + e$, where $e$ is a small error. Expanding $p$ around $1$ gives</p>
+      $$
+      p(1 + e) = p(1) + p'(1)\,e + \tfrac{1}{2}\,p''(1)\,e^2 + \cdots
+      $$
+      <p>Since $p(1) = 1$, the error after one step is</p>
+      $$
+      e_{\text{new}} = p(1 + e) - 1 = p'(1)\,e + \tfrac{1}{2}\,p''(1)\,e^2 + \cdots
+      $$
+      <p>When $e$ is small, $e^2$ is much smaller than $e$, so the first term dominates. Each step multiplies the error by about $p'(1)$.</p>
+      $$
+      e_k \approx p'(1)^k \, e_0
+      $$
+      <p>The cobweb picture shows the same thing. Near $(1, 1)$ the curve is almost its tangent line $y = 1 + p'(1)(\sigma - 1)$. Start on the diagonal at $1 + e$. Going vertically to the tangent reaches height $1 + p'(1)\,e$, and going horizontally back to the diagonal puts the next input at $1 + p'(1)\,e$. So the slope of the tangent is exactly the factor by which one staircase step shrinks the distance to $1$. That gives four cases.</p>
+      <ul>
+        <li><strong>$p'(1) &gt; 1$.</strong> The tangent is steeper than the diagonal. Every step lands farther from $1$, and the staircase walks away.</li>
+        <li><strong>$0 &lt; p'(1) &lt; 1$.</strong> The tangent is flatter than the diagonal. The staircase walks in, and the error shrinks by the same factor every step.</li>
+        <li><strong>$-1 &lt; p'(1) &lt; 0$.</strong> The tangent slopes down. The error changes sign every step, so the staircase turns into a spiral, but it still shrinks.</li>
+        <li><strong>$p'(1) = 0$.</strong> The tangent is flat. The linear term disappears and the next term takes over.</li>
+      </ul>
+      $$
+      e_{\text{new}} = \tfrac{1}{2}\,p''(1)\,e^2 + \cdots
+      $$
+      <p>Now the error is squared instead of scaled. An error of $10^{-2}$ becomes about $10^{-4}$, then $10^{-8}$, so the number of correct digits roughly doubles every step. No constant factor can keep up with that, so a flat tangent is the best we can ask for.</p>
+
+      <div class="widget">
+        <div class="widget-title">Zoom on $(1, 1)$: the Slope Is the Shrink Factor</div>
+        <div class="cw-root" id="sl-root"></div>
+        <div class="try-this"><strong>Try this.</strong> The curve is $p(\sigma) = a\sigma + (1 - a)\sigma^3$, which always passes through $(1, 1)$ and has slope $p'(1) = 3 - 2a$. Click through the five slope presets and press <em>Jump 3 iterations</em>. The first ratios are off because the error starts large, but as the error shrinks the ratio settles on the slope. At slope $0$ there is no fixed ratio and the error collapses instead.</div>
+      </div>
+
       <p>Setting $p(1) = 1$ and $p'(1) = 0$ gives two equations.</p>
       $$
       a + b = 1, \qquad a + 3b = 0
@@ -822,6 +851,133 @@ for a in (1.875, 2.5, 3.0, 3.4445):
       presets: [['0.05', 0.05], ['0.5', 0.5], ['1.5', 1.5], ['1.7', 1.7]],
       shade: [[0, SQ3, 'rgba(110,168,254,0.07)', 'safe zone']]
     });
+
+    // Zoomed cobweb at (1, 1) for p(σ) = aσ + (1 − a)σ³
+    (() => {
+      const root = document.getElementById('sl-root');
+      if (!root) return;
+      const PRE = [[0.5, '2'], [1.2, '0.6'], [1.5, '0'], [1.8, '−0.6'], [2.2, '−1.4']];
+      root.innerHTML = `
+        <canvas data-h="360"></canvas>
+        <div class="cw-cap"></div>
+        <div class="controls">
+          <button class="sl-nx active">Next move</button>
+          <button class="sl-jp">Jump 3 iterations</button>
+          <button class="sl-rs">Start over</button>
+        </div>
+        <div class="controls">
+          <span class="ctl-label">Slope p′(1)</span>
+          ${PRE.map(([a, l]) => `<button data-a="${a}">${l}</button>`).join('')}
+          <div class="control-group">
+            <span class="ctl-label">or set a</span>
+            <input type="range" min="0.4" max="2.4" step="0.01" />
+            <span class="num"></span>
+          </div>
+        </div>`;
+      const cv = root.querySelector('canvas'), cap = root.querySelector('.cw-cap');
+      const aEl = root.querySelector('input'), aV = root.querySelector('.num');
+      const nextBtn = root.querySelector('.sl-nx'), jumpBtn = root.querySelector('.sl-jp');
+      const HW = 0.5, E0 = 0.3;
+      const sub = n => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
+      const fe = x => (Math.abs(x) < 1e-3 && x !== 0 ? x.toExponential(1) : x.toFixed(3)).replace('-', '−');
+      let a = 1.2, m = 0, from = 0, anim = 1, raf = null;
+      const p = x => a * x + (1 - a) * x * x * x;
+      const slope = () => 3 - 2 * a;
+
+      // start on the diagonal at 1 + e0: (x0,x0) → (x0,x1) → (x1,x1) → ...
+      function path() {
+        const x0 = 1 + E0, pts = [[x0, x0]], xs = [x0];
+        let x = x0;
+        for (let k = 0; k < 30; k++) {
+          const y = p(x);
+          pts.push([x, y]); pts.push([y, y]); xs.push(y);
+          if (Math.abs(y - 1) > 2.5 * HW) break;
+          x = y;
+        }
+        return { pts, xs };
+      }
+
+      function draw() {
+        const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = +cv.dataset.h;
+        cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+        const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const u = Math.min((w - 50) / (2 * HW), (h - 30) / (2 * HW));
+        const X = x => w / 2 + (x - 1) * u, Y = y => h / 2 - (y - 1) * u;
+        ctx.clearRect(0, 0, w, h);
+        ctx.save(); ctx.beginPath(); ctx.rect(X(1 - HW), Y(1 + HW), 2 * HW * u, 2 * HW * u); ctx.clip();
+
+        ctx.strokeStyle = '#1d1d1d'; ctx.lineWidth = 1; ctx.beginPath();
+        for (let t = -4; t <= 4; t++) { const v = 1 + t / 10; ctx.moveTo(X(v), Y(1 - HW)); ctx.lineTo(X(v), Y(1 + HW)); ctx.moveTo(X(1 - HW), Y(v)); ctx.lineTo(X(1 + HW), Y(v)); }
+        ctx.stroke();
+        ctx.strokeStyle = '#333'; ctx.beginPath();
+        ctx.moveTo(X(1), Y(1 - HW)); ctx.lineTo(X(1), Y(1 + HW)); ctx.moveTo(X(1 - HW), Y(1)); ctx.lineTo(X(1 + HW), Y(1)); ctx.stroke();
+        // diagonal
+        ctx.strokeStyle = '#777'; ctx.lineWidth = 1.4; ctx.setLineDash([6, 5]);
+        ctx.beginPath(); ctx.moveTo(X(1 - HW), Y(1 - HW)); ctx.lineTo(X(1 + HW), Y(1 + HW)); ctx.stroke(); ctx.setLineDash([]);
+        // tangent
+        const s = slope();
+        ctx.strokeStyle = 'rgba(52,211,153,0.8)'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(X(1 - 2 * HW), Y(1 - 2 * HW * s)); ctx.lineTo(X(1 + 2 * HW), Y(1 + 2 * HW * s)); ctx.stroke(); ctx.setLineDash([]);
+        // curve
+        ctx.strokeStyle = '#6ea8fe'; ctx.lineWidth = 2.6; ctx.beginPath();
+        for (let i = 0; i <= 300; i++) { const x = 1 - HW + 2 * HW * i / 300; i ? ctx.lineTo(X(x), Y(p(x))) : ctx.moveTo(X(x), Y(p(x))); }
+        ctx.stroke();
+
+        const { pts } = path();
+        const shown = from + (m - from) * anim, full = Math.floor(shown), frac = shown - full;
+        for (let i = 0; i < Math.min(Math.ceil(shown), pts.length - 1); i++) {
+          const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
+          const t = i < full ? 1 : frac, fresh = i >= from || i === m - 1;
+          ctx.strokeStyle = fresh ? '#fbbf24' : 'rgba(245,158,11,0.45)';
+          ctx.lineWidth = fresh ? 2.4 : 1.6;
+          ctx.beginPath(); ctx.moveTo(X(ax), Y(ay)); ctx.lineTo(X(ax + (bx - ax) * t), Y(ay + (by - ay) * t)); ctx.stroke();
+        }
+        const i = Math.min(full, pts.length - 2), t = full >= pts.length - 1 ? 1 : frac;
+        const [ax, ay] = pts[i], [bx, by] = pts[Math.min(i + 1, pts.length - 1)];
+        ctx.fillStyle = '#fbbf24'; ctx.beginPath();
+        ctx.arc(X(m === 0 ? pts[0][0] : ax + (bx - ax) * t), Y(m === 0 ? pts[0][1] : ay + (by - ay) * t), 5, 0, 7); ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = '#e6e6e6'; ctx.beginPath(); ctx.arc(X(1), Y(1), 4, 0, 7); ctx.fill();
+        ctx.fillStyle = '#6a6a6a'; ctx.font = '11px JetBrains Mono'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        [0.6, 0.8, 1.0, 1.2, 1.4].forEach(v => ctx.fillText(v.toFixed(1), X(v), Y(1 - HW) + 6));
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        [0.6, 0.8, 1.2, 1.4].forEach(v => ctx.fillText(v.toFixed(1), X(1 - HW) - 6, Y(v)));
+        ctx.font = '12.5px Inter'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = '#9a9a9a'; ctx.fillText('y = σ', X(1 + HW) - 46, Y(1 + HW) + 16);
+        ctx.fillStyle = 'rgba(52,211,153,0.95)'; ctx.fillText('tangent, slope ' + s.toFixed(2).replace('-', '−'), X(1 - HW) + 8, Y(1 + HW) + 16);
+      }
+
+      function caption() {
+        const { pts, xs } = path(), last = pts.length - 1, k = Math.floor(m / 2);
+        nextBtn.disabled = jumpBtn.disabled = m >= last;
+        const errs = xs.slice(0, k + 1).map(x => x - 1);
+        let t = `<span class="tag">p′(1) = ${slope().toFixed(2).replace('-', '−')}</span>Errors ` +
+          errs.map((e, j) => `e${sub(j)} = <b>${fe(e)}</b>`).join(' → ');
+        if (errs.length >= 2) {
+          const r = errs[errs.length - 1] / errs[errs.length - 2];
+          if (Math.abs(errs[errs.length - 1]) > 2.5 * HW) t += '. It has left the picture.';
+          else if (Math.abs(slope()) < 0.02) t += '. Each error is about the square of the one before.';
+          else t += `. Latest ratio e${sub(k)} / e${sub(k - 1)} = <b>${r.toFixed(3).replace('-', '−')}</b>.`;
+        } else t += '. Press <em>Next move</em>.';
+        cap.innerHTML = t;
+      }
+      function go(target) {
+        cancelAnimationFrame(raf);
+        from = m; m = target; anim = 0; caption();
+        const dur = target - from > 1 ? 1000 : 450, t0 = performance.now();
+        const tick = now => { anim = Math.min(1, (now - t0) / dur); draw(); if (anim < 1) raf = requestAnimationFrame(tick); };
+        raf = requestAnimationFrame(tick);
+      }
+      function setA(v) { a = v; aEl.value = v; aV.textContent = v.toFixed(2); cancelAnimationFrame(raf); m = from = 0; anim = 1; caption(); draw(); }
+      nextBtn.onclick = () => go(m + 1);
+      jumpBtn.onclick = () => go(Math.min(path().pts.length - 1, m + (m % 2) + 6));
+      root.querySelector('.sl-rs').onclick = () => setA(a);
+      aEl.oninput = () => setA(+aEl.value);
+      root.querySelectorAll('[data-a]').forEach(b => b.onclick = () => setA(+b.dataset.a));
+      window.addEventListener('resize', draw);
+      setA(1.2);
+    })();
 
     // Stripe map: the pieces I_n of (√3, √5) and their image under one step
     const STRIPES = (() => {
