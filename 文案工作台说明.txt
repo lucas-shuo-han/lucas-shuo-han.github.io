@@ -4,8 +4,8 @@
 编辑：http://127.0.0.1:4173/editor.html
 
 修改文案
-左边修改姓名、简介、学校、联系方式、简历链接或导航文字，右边实时预览。
-大标题姓名保持一行；补充介绍留空时隐藏。使用「手机」切换预览。
+左边修改姓名、英文引文、署名、联系方式、简历链接或导航文字，右边实时预览。
+大标题姓名保持一行；中文书法使用已确认的原图。使用「手机」切换预览。
 点击「保存到网站」或按 Ctrl+S，更新 HTML_flie/content.json 和 index.html。
 「撤销未保存修改」恢复到最近保存的内容。
 未保存草稿在当前浏览器本地暂存；刷新后可恢复（网站版本没有变化时）。
@@ -16,8 +16,7 @@
 需要恢复时，可将相应备份中的 content.json 和 index.html 一起复制回 HTML_flie。
 网站仍是静态 HTML，不依赖工作台服务器，也不依赖外部字体和首页动画库。
 保存只更改本机文件，不会推送或部署网站。
-发布首页时需要 index.html、home.css、home-v2.css、site.css、home-preview.js、assets/mountain-journey.png，以及原有子页面和简历。
-工作台编辑首页文案；导航栏姓名、导航文字和简历链接会同步到全站。项目、博客、探索及所有详情页已统一纸色山景风格，正文内容保留。
+发布首页时需要 index.html、home.css、home-v2.css、site.css、home-preview.js、assets/mountain-journey.png、assets/qu-yuan-calligraphy.png，以及各页面引用的本地资源和简历。
+工作台编辑首页文案；导航栏姓名、导航文字和简历链接会同步到全站。项目、博客和探索各有按内容设计的阅读版式；这些正文直接维护在各 HTML 文件中。
 可直接编辑 content.json，之后在 HTML_flie 目录运行 node workbench.mjs --build 重新生成首页。
 服务只监听 127.0.0.1；重启电脑后再次双击启动文件即可。
-
