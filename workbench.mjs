@@ -7,7 +7,7 @@ import {render,validate} from './home-template.mjs';
 import {navigationUpdates} from './site-navigation.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const contentPath=path.join(root,'content.json'), indexPath=path.join(root,'index.html');
-const token=randomBytes(32).toString('hex'), port=Number(process.env.PORT||4173);
+const token=randomBytes(32).toString('hex'), port=Number(process.env.PORT||(process.argv.includes('--port')?process.argv[process.argv.indexOf('--port')+1]:4173));
 let saving=false;
 const revision=text=>createHash('sha256').update(text).digest('hex');
 const load=()=>{const raw=fs.readFileSync(contentPath,'utf8');return {content:JSON.parse(raw),revision:revision(raw)};};

@@ -9,7 +9,7 @@ document.querySelectorAll('[data-video]').forEach(button=>button.addEventListene
 }));
 document.querySelectorAll('.widget').forEach(widget=>{
  const title=widget.querySelector('.widget-title')?.textContent.trim();
- widget.querySelectorAll('canvas').forEach(canvas=>{canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title||'Interactive mathematical diagram');});
+ widget.querySelectorAll('canvas').forEach(canvas=>{if(!canvas.hasAttribute('role'))canvas.setAttribute('role','img');if(!canvas.hasAttribute('aria-label'))canvas.setAttribute('aria-label',title||'Interactive mathematical diagram');});
  widget.querySelectorAll('input[type=range]').forEach(input=>{if(!input.id)input.setAttribute('aria-label','Starting value for '+title);});
  widget.querySelectorAll('.cw-cap,.readout').forEach(caption=>caption.setAttribute('aria-live','polite'));
 });

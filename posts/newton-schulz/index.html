@@ -742,7 +742,7 @@ for _ in range(steps):
         cancelAnimationFrame(raf);
         from = from + (m - from) * anim; m = target; act = kind; anim = 0; caption();
         const dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : (kind === 'jump' ? 800 : 350), t0 = performance.now();
-        const tick = now => { anim = Math.min(1, (now - t0) / dur); draw(); if (anim < 1) raf = requestAnimationFrame(tick); };
+        const tick = now => { anim = Math.max(0, Math.min(1, (now - t0) / dur)); draw(); if (anim < 1) raf = requestAnimationFrame(tick); };
         raf = requestAnimationFrame(tick);
       }
       function restart(x) { s0 = x; s0El.value = x; s0V.textContent = x.toFixed(3); cancelAnimationFrame(raf); m = from = 0; anim = 1; act = 'move'; caption(); draw(); }
@@ -859,7 +859,7 @@ for _ in range(steps):
         cancelAnimationFrame(raf);
         from = from + (m - from) * anim; m = target; anim = 0; caption();
         const dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : (target - from > 1 ? 700 : 350), t0 = performance.now();
-        const tick = now => { anim = Math.min(1, (now - t0) / dur); draw(); if (anim < 1) raf = requestAnimationFrame(tick); };
+        const tick = now => { anim = Math.max(0, Math.min(1, (now - t0) / dur)); draw(); if (anim < 1) raf = requestAnimationFrame(tick); };
         raf = requestAnimationFrame(tick);
       }
       function setA(v) {
@@ -976,7 +976,18 @@ for _ in range(steps):
         out.innerHTML = t;
         document.getElementById('bs-apply').disabled = cur === 0 || cur === OUT;
       }
-      function set(k) { start = cur = k; sign = 1; steps = 0; draw(); readout(); }
+      function set(k) { start = cur = k; sign = 1; steps = 0; draw(); readout(); cv.setAttribute('aria-valuenow',String(k === OUT ? NS + 1 : k)); cv.setAttribute('aria-valuetext',name(k)); }
+      cv.tabIndex = 0;
+      cv.setAttribute('role','slider');
+      cv.setAttribute('aria-label','Starting interval; use Left and Right arrow keys');
+      cv.setAttribute('aria-valuemin','0'); cv.setAttribute('aria-valuemax',String(NS + 1));
+      cv.addEventListener('keydown', e => {
+        if (!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Home','End'].includes(e.key)) return;
+        e.preventDefault();
+        const current = start === OUT ? NS + 1 : start;
+        const next = e.key === 'Home' ? 0 : e.key === 'End' ? NS + 1 : Math.max(0,Math.min(NS+1,current+(['ArrowRight','ArrowUp'].includes(e.key)?1:-1)));
+        set(next === NS + 1 ? OUT : next);
+      });
 
       cv.addEventListener('click', e => {
         const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;

@@ -1,6 +1,6 @@
 const form = document.querySelector('form'), frame = document.querySelector('iframe');
 const status = document.querySelector('#status'), error = document.querySelector('#error'), save = document.querySelector('#save'), reset = document.querySelector('#reset');
-const draftKey = 'lucas-home-draft-v1';
+const draftKey = 'lucas-home-quote-draft-v2';
 let saved, revision, token, dirty = false, busy = false;
 const read = () => Object.fromEntries(new FormData(form));
 function preview(){ frame.contentWindow.postMessage({type:'homepage-preview',content:read()}, location.origin); }

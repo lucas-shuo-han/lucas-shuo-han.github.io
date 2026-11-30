@@ -1,94 +1,33 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Less Painful Math | Lucas Shuo Han</title>
-
-
-
-
-
-<link rel="stylesheet" href="site.css"><link rel="icon" href="data:,"></head>
-<body class="article-page"><img class="page-landscape" src="assets/mountain-journey.png" alt="">
-    <!-- Navigation -->
-    <header class="site-header"><a class="brand" href="index.html">Lucas Shuo Han</a><nav class="site-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="blog.html" aria-current="page">Blog</a><a href="research.html">Exploration</a><a href="resume.pdf">Resume</a></nav></header>
-
-    <!-- Main Content -->
-    <main class="main-content">
-        <a href="blog.html" class="back-link">Back to Blog</a>
-
-        <header class="blog-header">
-            <h1 class="blog-title">Less Painful Math</h1>
-        </header>
-
-        <article>
-            <div class="content-section">
-                <p>Many of us have experienced the peculiar sensation of studying advanced mathematics for months, only to later realize that measure theory is essentially a formalized version of the Venn diagrams we encountered in high school. Or that the concept of a function, which seemed so abstract in analysis class, suddenly clicked only after we learned to write our first Python programs. These moments of belated clarity reveal something profound about how human understanding works—and how traditional math education often gets it wrong.</p>
-                <p>Consider the 80/20 rule as a lens for learning: approximately 80% of understanding a new mathematical concept depends on connecting it to prior concrete experiences, while only 20% involves absorbing the new abstraction itself. The flaw in traditional "definition-theorem-proof" pedagogy is that it skips the crucial connection phase and presents abstract results directly, leaving students to reconstruct the missing bridge on their own.</p>
-                <p>This is the insight behind Less Painful Math, a platform designed to rebuild that bridge. Human understanding of new concepts is essentially a process of connecting them to existing concrete experiences. Our goal is not to complain about the current system but to construct tools that make mathematical discovery more natural, more intuitive, and yes—less painful.</p>
-            </div>
-
-            <div class="content-section">
-                <h2>Part I: The Allure and Trap of Abstraction</h2>
-                <p>The traditional "definition-theorem-proof" pattern has an undeniable elegance. It presents mathematics as a pristine edifice of pure logic, each brick carefully placed upon the last. This approach, often called the DTP (Definition-Theorem-Proof) method, has been the standard in university mathematics education for generations. But this elegance can become a barrier when it is not anchored in intuition.</p>
-                <p>I remember studying measure theory and feeling completely lost in the formal definitions of sigma-algebras and measurable sets. The symbols and theorems seemed to float in a void, disconnected from anything I could visualize or intuit. It was only much later, when I stumbled upon the connection to Venn diagrams, that the entire edifice suddenly made sense. The abstraction had been presented without the concrete foundation it was built upon.</p>
-                <p>Similarly, the epsilon-delta definition of limits remained opaque to me until I started drawing pictures and computing numerical examples. The formalism made sense only after the intuition was established through concrete exploration. As one learner reflected, the "essence of mathematical analysis" is the epsilon-delta language—but this essence becomes accessible only through hands-on experimentation, not through direct presentation of the formal definition.</p>
-                <p>The concept of a function provides another illuminating example. Many students struggle with the abstract definition in analysis courses, where a function is defined as a mapping between sets with certain properties. Yet the same students often grasp the idea immediately when they encounter it in programming, where a function is simply something that takes input and produces output. The concrete computational experience provides the missing anchor that makes the abstract definition comprehensible.</p>
-                <p>Interestingly, we see a parallel phenomenon in artificial intelligence. Large language models, when asked to solve complex reasoning problems directly, often fail—much like students asked to prove theorems without scaffolding. But when prompted with "chain-of-thought" techniques that require step-by-step reasoning, these same models show dramatic improvements. As shown in Wei et al. (2022), explicit intermediate reasoning steps transform AI performance, suggesting that structured decomposition is a universal requirement for complex problem-solving, whether human or artificial.</p>
-            </div>
-
-            <div class="content-section">
-                <h2>Part II: The Power of the Concrete</h2>
-                <p>Why do concrete experiences matter so much? The answer lies in how human cognition works. According to schema theory, first articulated by Piaget and developed by subsequent cognitive scientists, we understand new concepts by assimilating them into existing mental frameworks. When a new idea connects to something we already know, it becomes comprehensible; when it floats in isolation, it remains inert—technically present in memory but functionally unusable.</p>
-                <p>Visualizations work because they tap into our powerful spatial reasoning abilities, which evolved long before symbolic mathematics. The success of channels like 3Blue1Brown demonstrates that mathematical concepts, when presented visually, become accessible to a much broader audience. A Fourier transform is no longer just a formula with integrals and complex exponentials; it is a decomposition of signals into constituent frequencies, visible and intuitive when animated.</p>
-                <p>Immediate feedback is equally crucial. When learners can test their understanding immediately—through numerical experiments, code execution, or interactive visualizations—they receive the feedback signals needed to adjust their mental models. This is the educational equivalent of gradient descent in machine learning: each feedback signal nudges the learner toward a better understanding, gradually converging on comprehension.</p>
-                <p>The AI research community has discovered similar principles through different paths. Curriculum learning—training models on easier examples before harder ones—improves learning outcomes significantly (Bengio et al., 2009). Reinforcement learning systems optimize their policies through continuous feedback signals, adjusting actions based on rewards. These parallels suggest that effective learning, whether human or artificial, follows certain universal patterns: decomposition into manageable steps, scaffolding that bridges known and unknown, and iterative refinement based on feedback.</p>
-            </div>
-
-            <div class="content-section">
-                <h2>Part III: The Less Painful Math Solution</h2>
-                <p>The Less Painful Math platform implements these insights through four core mechanisms, organized into a four-stage learning flow that transforms the traditional DTP approach into what we call PDTP: Problem-Driven-Independent-Discovery. The stages are Problem Alchemy, Hypothesis Incubation, Scaffolding, and Formalization.</p>
-
-                <h3>Step-by-Step Decomposition</h3>
-                <p>Complex theorems are broken into 3-7 exploration steps, each building upon the previous. This mirrors the chain-of-thought approach that improves AI reasoning: instead of asking learners to grasp a complete proof at once, we guide them through a sequence of manageable discoveries. The Content Structuring Service parses textbook PDFs using OCR and LaTeX parsing, extracts theorems with their classifications, and the Problem Chain Generator—powered by large language models—transforms them into guided exploration sequences that follow the PDTP methodology.</p>
-
-                <h3>Visual Models and Numerical Experiments</h3>
-                <p>The Exploration Sandbox provides an interactive environment where learners can run numerical experiments, visualize functions, and test hypotheses. Built with Pyodide for client-side Python execution and integrated with Plotly for graphing, the sandbox allows immediate, hands-on exploration. Learners can see how changing parameters affects outcomes, building intuition through direct manipulation rather than passive reading. This addresses a key user story: students need an environment where they can discover mathematical patterns through hands-on investigation.</p>
-
-                <h3>Analogy Hints at Cognitive "Heartbeat" Moments</h3>
-                <p>When learners are stuck for more than three minutes, the system delivers minimal "heartbeat prompts" in the format "operational symbol | life analogy." These hints are designed to be just enough to unblock thinking without revealing the solution—like a gentle nudge rather than a detailed explanation. The format encourages analogical thinking, connecting abstract mathematical operations to concrete life experiences. This addresses the requirement that students receive minimal, well-timed hints when stuck, enabling them to overcome obstacles without having the solution handed to them.</p>
-
-                <h3>Immediate Feedback Through Automated Validation</h3>
-                <p>The Judgment Service validates answers using SymPy for symbolic mathematics and configurable tolerance for numerical comparisons. Learners receive immediate, non-revealing feedback: correct answers unlock the next step, while incorrect answers provide guidance on the magnitude of error without giving away the solution. This creates the feedback loop essential for iterative learning. All attempts are logged with timestamps for learning analytics, enabling the system to identify common struggle points and personalize future learning paths.</p>
-                <p>The technical architecture supports these features through a modular microservices design: PostgreSQL stores relational data like users and theorems, MongoDB handles flexible document data like problem chains and progress logs, Redis enables caching for performance, and the frontend provides a clean, distraction-free interface. The platform is designed to be extensible, with optional features like reinforcement learning optimization and Lean formalization support that can be added incrementally following the implementation plan.</p>
-                <p>The connection to AI goes deeper: the same approach used to scaffold human learning can be used to generate chain-of-thought datasets for training AI reasoning systems. By capturing the intermediate steps of human discovery, we create valuable training data that can improve artificial reasoning—a bidirectional flow of insights between human and machine learning.</p>
-            </div>
-
-            <div class="content-section">
-                <h2>Part IV: Mutual Inspiration</h2>
-                <p>The parallels between human and AI learning suggest a deeper principle: understanding is a designable process. Just as we can engineer better learning experiences for humans by respecting cognitive principles, we can engineer better reasoning architectures for AI—and insights from one domain can inform the other.</p>
-                <p>From human learning, AI research has borrowed chain-of-thought prompting, curriculum learning, and attention mechanisms that mimic human focus. The very architecture of transformer models, with their attention mechanisms, resembles how human cognition selectively focuses on relevant information. From AI, education can borrow the emphasis on feedback loops, the power of incremental progression, and the value of structured decomposition.</p>
-                <p>The vision is a future where understanding is not left to chance or individual brilliance, but is supported by carefully designed tools and processes. Whether we are teaching humans or training machines, the principles remain similar: start concrete, provide scaffolding, offer immediate feedback, and build gradually toward abstraction. The delayed revelation mechanism in our platform—where formal theorems appear only after exploration is complete—embodies this philosophy: understanding must be earned through discovery, not received through transmission.</p>
-            </div>
-
-            <div class="content-section">
-                <h2>Conclusion</h2>
-                <p>The goal of Less Painful Math is simple: to rebuild the bridge between the abstract and the concrete that traditional education often neglects. We believe that mathematical understanding is not about innate talent or suffering through confusion, but about having the right tools and the right process. The platform embodies a tool-rationality approach: we identify the gap between abstract presentation and concrete understanding, then construct scaffolding tools that bridge that gap.</p>
-                <p>The platform is built on a simple thesis: human understanding of new concepts is essentially a process of connecting them to existing concrete experiences. By respecting this process—by providing step-by-step decomposition, visual models, analogy hints, and immediate feedback—we can make mathematical discovery more accessible to more learners. The four-stage learning flow, the heartbeat prompt system, and the delayed revelation mechanism all serve this fundamental goal.</p>
-                <p>If these ideas resonate with you, feel free to build upon them—they are meant to be shared and evolved. The project is designed to be extensible, with clear architecture and modular components described in the design and requirements documents. Whether you are an educator looking to improve your teaching, a student seeking better ways to learn, or a developer interested in educational technology, the principles and tools described here are available for you to adapt and extend.</p>
-                <p>Mathematics need not be painful. With the right bridge between abstract and concrete, it can be a journey of discovery—one step at a time.</p>
-            </div>
-
-            <div class="references">
-                <h2>References</h2>
-                <p>Bengio, Y., Louradour, J., Collobert, R., & Weston, J. (2009). Curriculum learning. <em>Proceedings of the 26th Annual International Conference on Machine Learning</em>, 41-48.</p>
-                <p>Wei, J., Wang, X., Schuurmans, D., et al. (2022). Chain-of-thought prompting elicits reasoning in large language models. <em>Advances in Neural Information Processing Systems</em>, 35, 24824-24837.</p>
-            </div>
-        </article>
-    </main>
-
-
-
-<footer class="site-footer"><span>Lucas Shuo Han</span><a href="index.html">Home</a></footer></body>
-</html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Less Painful Math | Lucas Shuo Han</title><meta name="description" content="From concrete experience to abstract understanding"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="maker.css"><link rel="icon" href="data:,"></head><body class="essay-page"><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><a class="brand" href="index.html">Lucas Shuo Han</a><nav class="site-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="blog.html" aria-current="page">Blog</a><a href="research.html">Exploration</a><a href="resume.pdf">Resume</a></nav></header><main id="main" class="editorial-page"><header class="page-heading"><p class="date">March 2025</p><h1>Less Painful Math</h1><p class="subtitle"><em>From concrete experience to abstract understanding</em></p></header><article class="prose"><h2>When a definition finally makes sense</h2>
+<p>There is a familiar experience in learning mathematics: a definition that once seemed impenetrable suddenly becomes clear when we encounter the right example. The definition has not changed. What has changed is the set of ideas we can connect it to.</p>
+<p>Consider a function. Its set-theoretic definition is precise, but a learner who has written a small program that takes an input and returns an output already has a concrete starting point for understanding it. Venn diagrams can offer intuition for operations on sets before the more demanding ideas of sigma-algebras and measures enter the picture. These examples are not substitutes for the formal definitions. They help explain why the definitions are worth making.</p>
+<p>This is the intuition behind Less Painful Math: understanding a new abstraction often begins by finding a meaningful connection to something we already understand.</p>
+<h2>The problem with starting at the end</h2>
+<p>Mathematical writing often presents a subject as a sequence of definitions, theorems and proofs. This structure is excellent for organizing established knowledge. It makes assumptions explicit and lets a reader verify a logical argument. But the order in which mathematics is presented is not always the order in which a learner can most easily discover it.</p>
+<p>Take the epsilon-delta definition of a limit. Before confronting its quantifiers, it may help to draw a function near a point, choose a tolerance around the desired output, and ask how close the input must be to guarantee that tolerance. By changing the tolerance and trying different examples, the learner encounters the need for the formal statement.</p>
+<p>The definition then has a purpose. The formal proof is still necessary, but it is no longer a sequence of symbols detached from the problem it resolves.</p>
+<h2>A different order of learning</h2>
+<p>The educational design I wanted to explore starts with a problem rather than its finished theorem. It has four stages:</p>
+<figure class="learning-flow"><ol aria-label="Proposed learning flow"><li>Problem</li><li>Hypothesis</li><li>Scaffolding</li><li>Formalization</li></ol></figure>
+<p><strong>Problem.</strong> Introduce a concrete question that the learner can investigate. Choose examples that reveal a real difficulty or pattern, rather than simply restating the theorem.</p>
+<p><strong>Hypothesis.</strong> Give the learner space to guess what might be true, test simple cases, and encounter exceptions.</p>
+<p><strong>Scaffolding.</strong> Break the problem into useful intermediate steps. Offer diagrams, numerical experiments or carefully chosen hints when they help move the investigation forward.</p>
+<p><strong>Formalization.</strong> Return to the precise definition or theorem. Explain how the preceding examples motivate its structure, and distinguish what the examples suggest from what a proof establishes.</p>
+<p>This is not an argument against rigorous mathematics. It is an argument for making the path to rigor easier to see.</p>
+<h2>Tools for exploration</h2>
+<p>A learning environment built around this approach might provide three kinds of assistance.</p>
+<p>First, interactive visualizations and numerical experiments allow learners to manipulate a mathematical object rather than only read about it. Changing a parameter can reveal a pattern that is difficult to see in a static formula. It can also reveal when an intuitive guess is wrong.</p>
+<p>Second, hints can be small and timely. A learner who is stuck may need a different representation or a reminder of a familiar idea, not the full solution. An analogy is useful when it helps identify the mathematical operation involved; it is less useful when it hides the assumptions that make the operation valid.</p>
+<p>Third, feedback should help learners refine their reasoning without taking over the reasoning itself. A numerical answer can sometimes be checked automatically, and symbolic tools can help verify certain expressions. Neither guarantees that a proof is correct or that a learner understands why it works. The feedback should match the task and make its limitations clear.</p>
+<p>The proposed Less Painful Math learning flow puts these tools together: a problem chain, an exploration space, minimal hints and feedback, followed by the formal result. These are design ideas, not evidence of an implemented or evaluated learning platform.</p>
+<h2>A conversation between human and machine learning</h2>
+<p>There is an interesting parallel with research on AI. Curriculum learning investigates the order in which examples are presented during training, and chain-of-thought prompting studies how intermediate reasoning can affect the performance of language models on certain tasks. Both invite us to think about the structure of a learning or problem-solving process rather than only its final answer.</p>
+<p>The analogy has limits. A student's mathematical understanding is not the same thing as a model's benchmark performance, and a sequence of reasoning steps does not guarantee that either has acquired a reliable abstraction. Still, the parallel suggests worthwhile questions: when does decomposition help, what kind of feedback is useful, and when does a hint become a substitute for independent thinking?</p>
+<p>These questions matter for educational tools that use AI. The aim should be to support the learner's exploration, not merely to produce a correct-looking solution more quickly.</p>
+<h2>The bridge</h2>
+<p>Mathematics becomes more inviting when its abstractions are connected to the problems, examples and patterns that motivate them. We still need definitions, theorems and proofs. But we can also create opportunities to arrive at them through exploration.</p>
+<p>I would like mathematical learning to feel a little more like discovering why an idea is necessary, and a little less like memorizing an answer to a question we have never been given the chance to ask.</p>
+<h2>Further reading</h2>
+<p>Bengio, Y., Louradour, J., Collobert, R., &amp; Weston, J. (2009). <em>Curriculum learning</em>. Proceedings of the 26th Annual International Conference on Machine Learning, 41–48.</p>
+<p>Wei, J., Wang, X., Schuurmans, D., et al. (2022). <em>Chain-of-thought prompting elicits reasoning in large language models</em>. Advances in Neural Information Processing Systems, 35, 24824–24837.</p></article></main><footer class="site-footer"><span>Lucas Shuo Han</span><a href="blog.html">All articles</a></footer></body></html>
