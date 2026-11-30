@@ -2,3 +2,5 @@
 
 /* Keep the lazy cover within its viewport before PDF.js initializes. */
 .journal-spread:has(.journal-cover){width:100%}.journal-cover{max-width:100%}
+
+.exploration-intro{max-width:none;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:46px;padding-top:22px;border-top:1px solid #cfc5b2;margin-bottom:64px}.exploration-art{display:block;width:100%;height:auto}.exploration-intro p{max-width:36ch}.journal-reader{background:#eee5d3;padding:22px 24px}.journal-toolbar{border-bottom:1px solid #cfc5b2;margin-bottom:20px}.journal-stage{padding:10px 0 20px}.journal-toolbar button{background:#f8f0e3;border-color:#cfc5b2}.journal-links a{color:#974632;text-decoration:underline;text-underline-offset:4px}.exploration-notes{margin-top:64px;gap:46px}.exploration-notes p{max-width:40ch}@media(max-width:760px){.exploration-intro{grid-template-columns:1fr;gap:26px;margin-bottom:42px}.exploration-intro p{max-width:none}.journal-reader{padding:12px}.journal-toolbar{padding-bottom:14px;margin-bottom:12px}.exploration-notes{margin-top:42px;gap:30px}}@media(max-width:370px){.journal-reader{padding:8px}}
