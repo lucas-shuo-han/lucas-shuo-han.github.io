@@ -1,0 +1,1 @@
+{"name":"lucas-personal-homepage","private":true,"scripts":{"dev":"node workbench.mjs","build":"node workbench.mjs --build"}}

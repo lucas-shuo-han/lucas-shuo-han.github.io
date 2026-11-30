@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Where Do Muon's Coefficients Come From? — Lucas Shuo Han</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+
+
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
@@ -144,26 +144,17 @@
       font-size: 13px; color: var(--muted);
     }
   </style>
-</head>
-<body>
-  <header class="site-nav">
-    <nav class="site-nav-inner" aria-label="Main navigation">
-      <a class="site-brand" href="../../index.html">Lucas Shuo Han</a>
-      <ul class="site-nav-links">
-        <li><a href="../../index.html">Home</a></li>
-        <li><a href="../../projects.html">Projects</a></li>
-        <li><a href="../../blog.html" class="active">Blog</a></li>
-        <li><a href="../../research.html">Exploration</a></li>
-        <li><a href="../../resume.pdf">Resume</a></li>
-      </ul>
-    </nav>
-  </header>
+<link rel="stylesheet" href="../../site.css"><link rel="icon" href="data:,"><link rel="stylesheet" href="article-media.css"></head>
+<body class="reading-page"><img class="page-landscape" src="../../assets/mountain-journey.png" alt="">
+  <header class="site-header"><a class="brand" href="../../index.html">Lucas Shuo Han</a><nav class="site-nav" aria-label="Main navigation"><a href="../../index.html">Home</a><a href="../../projects.html">Projects</a><a href="../../blog.html" aria-current="page">Blog</a><a href="../../research.html">Exploration</a><a href="../../resume.pdf">Resume</a></nav></header>
   <main>
     <header>
       <h1>Where Do Muon's Coefficients Come From?</h1>
       <p class="subtitle">Lucas Shuo Han · November 2026</p>
     </header>
 
+<section class="video-series" aria-labelledby="video-heading"><h2 id="video-heading">Watch the series</h2><p class="video-intro">Three visual explanations, followed by the interactive article.</p><div class="video-frame"><iframe id="series-player" title="Newton–Schulz, Part 1: You Could Have Invented It" src="https://www.youtube-nocookie.com/embed/7TDpQ26oPAA?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+<div class="video-choices" role="group" aria-label="Choose a video"><button type="button" data-video="7TDpQ26oPAA" aria-pressed="true"><span>Part 1 · 10:46</span>You Could Have Invented It</button><button type="button" data-video="1UUsAlOI8n4" aria-pressed="false"><span>Part 2 · 18:37</span>Where Does a Singular Value Go?</button><button type="button" data-video="O88QTn6Svjc" aria-pressed="false"><span>Part 3 · 22:52</span>Between √3 and √5</button></div><div class="video-links"><a id="watch-external" href="https://www.youtube.com/watch?v=7TDpQ26oPAA" target="_blank" rel="noopener noreferrer">Watch on YouTube</a><a href="#s1">Read the article</a></div></section>
     <!-- SECTION 1 -->
     <section id="s1">
       <h2>1. What Muon Wants</h2>
@@ -551,14 +542,6 @@ for _ in range(steps):
         <li><strong>Why Muon looks weird.</strong> Keeping $p(1)=1, p'(1)=0$ while pushing $p'(0) > 1.875$ creates a bump above $1$, and past about $a = 2.97$ the bump makes some inputs diverge. Muon drops exact convergence at $1$ so that it can use a steeper slope at $0$.</li>
       </ol>
 
-      <h3>Companion Videos</h3>
-      <p>This post grew out of a three-part Manim series made for UC Berkeley CS 182.</p>
-      <ul>
-        <li><a href="https://www.youtube.com/watch?v=7TDpQ26oPAA" target="_blank" rel="noopener">Part 1 · You Could Have Invented It</a></li>
-        <li><a href="https://www.youtube.com/watch?v=1UUsAlOI8n4" target="_blank" rel="noopener">Part 2 · Where Does a Singular Value Go?</a></li>
-        <li><a href="https://www.youtube.com/watch?v=O88QTn6Svjc" target="_blank" rel="noopener">Part 3 · Between $\sqrt{3}$ and $\sqrt{5}$</a></li>
-      </ul>
-
       <h3>References</h3>
       <ul>
         <li>Keller Jordan, <a href="https://kellerjordan.github.io/posts/muon/" target="_blank" rel="noopener"><em>Muon: An optimizer for hidden layers in neural networks</em></a> (2024).</li>
@@ -599,16 +582,16 @@ for _ in range(steps):
       function draw() {
         ctx.clearRect(0, 0, c.width, c.height);
         const cx = c.width / 2, cy = c.height / 2, R = 72;
-        ctx.strokeStyle = '#262626'; ctx.lineWidth = 1;
+        ctx.strokeStyle = '#d6cebd'; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(c.width, cy); ctx.moveTo(cx, 0); ctx.lineTo(cx, c.height); ctx.stroke();
         ctx.setLineDash([4, 4]); ctx.strokeStyle = '#555';
         ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
         ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
-        ctx.strokeStyle = '#6ea8fe'; ctx.fillStyle = 'rgba(110,168,254,0.12)'; ctx.lineWidth = 2.2;
+        ctx.strokeStyle = '#52758a'; ctx.fillStyle = 'rgba(82,117,138,0.12)'; ctx.lineWidth = 2.2;
         ctx.beginPath(); ctx.ellipse(0, 0, Math.abs(s1) * R, Math.abs(s2) * R, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+        ctx.strokeStyle = '#a36d24'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(s1 * R, 0); ctx.stroke();
-        ctx.strokeStyle = '#34d399';
+        ctx.strokeStyle = '#52795a';
         ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -s2 * R); ctx.stroke();
         ctx.restore();
         stepV.textContent = step;
@@ -674,20 +657,20 @@ for _ in range(steps):
           ctx.fillStyle = col; ctx.fillRect(X(lo), Y(RY), X(hi) - X(lo), 2 * RY * u);
           if (label) { ctx.fillStyle = '#8a8a8a'; ctx.font = '11.5px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(label, (X(lo) + X(hi)) / 2, Y(RY) + 6); }
         });
-        ctx.strokeStyle = '#1d1d1d'; ctx.lineWidth = 1; ctx.beginPath();
+        ctx.strokeStyle = '#e5dccb'; ctx.lineWidth = 1; ctx.beginPath();
         for (let t = -2; t <= 2; t++) { ctx.moveTo(X(t), Y(RY)); ctx.lineTo(X(t), Y(-RY)); if (Math.abs(t) < RY) { ctx.moveTo(X(-R), Y(t)); ctx.lineTo(X(R), Y(t)); } }
         ctx.stroke();
-        ctx.strokeStyle = '#3a3a3a'; ctx.beginPath();
+        ctx.strokeStyle = '#b8b09e'; ctx.beginPath();
         ctx.moveTo(X(-R), Y(0)); ctx.lineTo(X(R), Y(0)); ctx.moveTo(X(0), Y(-RY)); ctx.lineTo(X(0), Y(RY)); ctx.stroke();
         if (opt.ceiling) {
-          ctx.strokeStyle = 'rgba(52,211,153,0.55)'; ctx.setLineDash([3, 4]); ctx.beginPath();
+          ctx.strokeStyle = 'rgba(82,121,90,0.55)'; ctx.setLineDash([3, 4]); ctx.beginPath();
           ctx.moveTo(X(0), Y(1)); ctx.lineTo(X(R), Y(1)); ctx.stroke(); ctx.setLineDash([]);
-          ctx.fillStyle = 'rgba(52,211,153,0.85)'; ctx.font = '11.5px Inter'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+          ctx.fillStyle = 'rgba(82,121,90,0.85)'; ctx.font = '11.5px Inter'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
           ctx.fillText('ceiling y = 1', X(R) - 6, Y(1) - 3);
         }
         ctx.strokeStyle = '#777'; ctx.lineWidth = 1.4; ctx.setLineDash([6, 5]);
         ctx.beginPath(); ctx.moveTo(X(-R), Y(-R)); ctx.lineTo(X(R), Y(R)); ctx.stroke(); ctx.setLineDash([]);
-        ctx.strokeStyle = '#6ea8fe'; ctx.lineWidth = 2.6; ctx.beginPath();
+        ctx.strokeStyle = '#52758a'; ctx.lineWidth = 2.6; ctx.beginPath();
         for (let i = 0; i <= 400; i++) { const x = -R + 2 * R * i / 400; i ? ctx.lineTo(X(x), Y(cubic(x))) : ctx.moveTo(X(x), Y(cubic(x))); }
         ctx.stroke();
 
@@ -696,13 +679,13 @@ for _ in range(steps):
         for (let i = 0; i < Math.min(Math.ceil(shown), pts.length - 1); i++) {
           const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
           const t = i < full ? 1 : frac, fresh = i >= from || (act === 'move' && i === m - 1);
-          ctx.strokeStyle = fresh ? '#fbbf24' : 'rgba(245,158,11,0.45)';
+          ctx.strokeStyle = fresh ? '#9c6230' : 'rgba(163,109,36,0.45)';
           ctx.lineWidth = fresh ? 2.4 : 1.6;
           ctx.beginPath(); ctx.moveTo(X(ax), Y(ay)); ctx.lineTo(X(ax + (bx - ax) * t), Y(ay + (by - ay) * t)); ctx.stroke();
         }
         const settled = anim >= 1, cur = pts[m], onDiag = m % 2 === 0;
         if (settled && onDiag && m > 0) {
-          ctx.strokeStyle = 'rgba(52,211,153,0.7)'; ctx.lineWidth = 1.2; ctx.setLineDash([2, 4]);
+          ctx.strokeStyle = 'rgba(82,121,90,0.7)'; ctx.lineWidth = 1.2; ctx.setLineDash([2, 4]);
           ctx.beginPath(); ctx.moveTo(X(cur[0]), Y(cur[1])); ctx.lineTo(X(cur[0]), Y(0)); ctx.stroke(); ctx.setLineDash([]);
         }
         ctx.restore();
@@ -713,17 +696,17 @@ for _ in range(steps):
         for (let t = -1; t <= 1; t++) if (t) ctx.fillText(String(t).replace('-', '−'), X(0) - 6, Y(t));
         ctx.font = '13px Inter'; ctx.textAlign = 'left';
         ctx.fillStyle = '#9a9a9a'; ctx.fillText('y = σ', X(1.5) + 10, Y(1.5) + 6);
-        ctx.fillStyle = '#6ea8fe'; ctx.fillText('y = p(σ)', X(-1.75) + 10, Y(cubic(-1.75)));
-        ctx.fillStyle = '#e6e6e6'; ctx.beginPath(); ctx.arc(X(1), Y(1), 4, 0, 7); ctx.fill();
+        ctx.fillStyle = '#52758a'; ctx.fillText('y = p(σ)', X(-1.75) + 10, Y(cubic(-1.75)));
+        ctx.fillStyle = '#30372f'; ctx.beginPath(); ctx.arc(X(1), Y(1), 4, 0, 7); ctx.fill();
 
         if (shown > 0) {
           const i = Math.min(full, pts.length - 2), t = full >= pts.length - 1 ? 1 : frac;
           const [ax, ay] = pts[i], [bx, by] = pts[Math.min(i + 1, pts.length - 1)];
           const px = ax + (bx - ax) * t, py = ay + (by - ay) * t;
-          if (Math.abs(px) <= R && Math.abs(py) <= RY) { ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(X(px), Y(py), 5, 0, 7); ctx.fill(); }
+          if (Math.abs(px) <= R && Math.abs(py) <= RY) { ctx.fillStyle = '#9c6230'; ctx.beginPath(); ctx.arc(X(px), Y(py), 5, 0, 7); ctx.fill(); }
         }
         if (settled && onDiag && Math.abs(cur[0]) <= R) {
-          ctx.fillStyle = '#34d399';
+          ctx.fillStyle = '#52795a';
           ctx.beginPath(); ctx.moveTo(X(cur[0]), Y(0) - 7); ctx.lineTo(X(cur[0]) + 6, Y(0)); ctx.lineTo(X(cur[0]), Y(0) + 7); ctx.lineTo(X(cur[0]) - 6, Y(0)); ctx.fill();
           ctx.font = '12px JetBrains Mono'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
           ctx.fillText('σ' + sub(m / 2), X(cur[0]), Y(0) + 10);
@@ -757,8 +740,8 @@ for _ in range(steps):
       }
       function go(target, kind) {
         cancelAnimationFrame(raf);
-        from = m; m = target; act = kind; anim = 0; caption();
-        const dur = kind === 'jump' ? 1100 : 450, t0 = performance.now();
+        from = from + (m - from) * anim; m = target; act = kind; anim = 0; caption();
+        const dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : (kind === 'jump' ? 800 : 350), t0 = performance.now();
         const tick = now => { anim = Math.min(1, (now - t0) / dur); draw(); if (anim < 1) raf = requestAnimationFrame(tick); };
         raf = requestAnimationFrame(tick);
       }
@@ -780,7 +763,7 @@ for _ in range(steps):
     makeCobweb(document.getElementById('cw-s4'), {
       start: 0.05, jump: 5, ceiling: true,
       presets: [['0.05', 0.05], ['0.5', 0.5], ['1.5', 1.5], ['1.7', 1.7]],
-      shade: [[0, SQ3, 'rgba(110,168,254,0.07)', 'safe zone']]
+      shade: [[0, SQ3, 'rgba(82,117,138,0.07)', 'safe zone']]
     });
 
     // Zoomed cobweb at (1, 1) for p(σ) = aσ + (1 − a)σ³
@@ -827,16 +810,16 @@ for _ in range(steps):
         ctx.clearRect(0, 0, w, h);
         ctx.save(); ctx.beginPath(); ctx.rect(X(1 - HW), Y(1 + HW), 2 * HW * u, 2 * HW * u); ctx.clip();
 
-        ctx.strokeStyle = '#1d1d1d'; ctx.lineWidth = 1; ctx.beginPath();
+        ctx.strokeStyle = '#e5dccb'; ctx.lineWidth = 1; ctx.beginPath();
         for (let t = -4; t <= 4; t++) { const v = 1 + t / 10; ctx.moveTo(X(v), Y(1 - HW)); ctx.lineTo(X(v), Y(1 + HW)); ctx.moveTo(X(1 - HW), Y(v)); ctx.lineTo(X(1 + HW), Y(v)); }
         ctx.stroke();
-        ctx.strokeStyle = '#333'; ctx.beginPath();
+        ctx.strokeStyle = '#b8b09e'; ctx.beginPath();
         ctx.moveTo(X(1), Y(1 - HW)); ctx.lineTo(X(1), Y(1 + HW)); ctx.moveTo(X(1 - HW), Y(1)); ctx.lineTo(X(1 + HW), Y(1)); ctx.stroke();
         // diagonal
         ctx.strokeStyle = '#777'; ctx.lineWidth = 1.4; ctx.setLineDash([6, 5]);
         ctx.beginPath(); ctx.moveTo(X(1 - HW), Y(1 - HW)); ctx.lineTo(X(1 + HW), Y(1 + HW)); ctx.stroke(); ctx.setLineDash([]);
         // curve
-        ctx.strokeStyle = '#6ea8fe'; ctx.lineWidth = 2.6; ctx.beginPath();
+        ctx.strokeStyle = '#52758a'; ctx.lineWidth = 2.6; ctx.beginPath();
         for (let i = 0; i <= 300; i++) { const x = 1 - HW + 2 * HW * i / 300; i ? ctx.lineTo(X(x), Y(p(x))) : ctx.moveTo(X(x), Y(p(x))); }
         ctx.stroke();
 
@@ -845,17 +828,17 @@ for _ in range(steps):
         for (let i = 0; i < Math.min(Math.ceil(shown), pts.length - 1); i++) {
           const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
           const t = i < full ? 1 : frac, fresh = i >= from || i === m - 1;
-          ctx.strokeStyle = fresh ? '#fbbf24' : 'rgba(245,158,11,0.45)';
+          ctx.strokeStyle = fresh ? '#9c6230' : 'rgba(163,109,36,0.45)';
           ctx.lineWidth = fresh ? 2.4 : 1.6;
           ctx.beginPath(); ctx.moveTo(X(ax), Y(ay)); ctx.lineTo(X(ax + (bx - ax) * t), Y(ay + (by - ay) * t)); ctx.stroke();
         }
         const i = Math.min(full, pts.length - 2), t = full >= pts.length - 1 ? 1 : frac;
         const [ax, ay] = pts[i], [bx, by] = pts[Math.min(i + 1, pts.length - 1)];
-        ctx.fillStyle = '#fbbf24'; ctx.beginPath();
+        ctx.fillStyle = '#9c6230'; ctx.beginPath();
         ctx.arc(X(m === 0 ? pts[0][0] : ax + (bx - ax) * t), Y(m === 0 ? pts[0][1] : ay + (by - ay) * t), 5, 0, 7); ctx.fill();
         ctx.restore();
 
-        ctx.fillStyle = '#e6e6e6'; ctx.beginPath(); ctx.arc(X(1), Y(1), 4, 0, 7); ctx.fill();
+        ctx.fillStyle = '#30372f'; ctx.beginPath(); ctx.arc(X(1), Y(1), 4, 0, 7); ctx.fill();
         ctx.fillStyle = '#6a6a6a'; ctx.font = '11px JetBrains Mono'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
         [0.6, 0.8, 1.0, 1.2, 1.4].forEach(v => ctx.fillText(v.toFixed(1), X(v), Y(1 - HW) + 6));
         ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
@@ -874,8 +857,8 @@ for _ in range(steps):
       }
       function go(target) {
         cancelAnimationFrame(raf);
-        from = m; m = target; anim = 0; caption();
-        const dur = target - from > 1 ? 1000 : 450, t0 = performance.now();
+        from = from + (m - from) * anim; m = target; anim = 0; caption();
+        const dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : (target - from > 1 ? 700 : 350), t0 = performance.now();
         const tick = now => { anim = Math.min(1, (now - t0) / dur); draw(); if (anim < 1) raf = requestAnimationFrame(tick); };
         raf = requestAnimationFrame(tick);
       }
@@ -904,14 +887,14 @@ for _ in range(steps):
     makeCobweb(document.getElementById('cw-s5'), {
       start: 1.9, jump: 5, ry: 2.45, h: 500,
       presets: [['1.9', 1.9], ['2.2', 2.2], ['$\\sqrt{3}$', SQ3], ['$\\sqrt{5}$', SQ5], ['2.3', 2.3]],
-      shade: [[SQ3, STRIPES[2], 'rgba(245,158,11,0.10)', 'I₁'], [STRIPES[2], STRIPES[3], 'rgba(110,168,254,0.12)', 'I₂']]
+      shade: [[SQ3, STRIPES[2], 'rgba(163,109,36,0.10)', 'I₁'], [STRIPES[2], STRIPES[3], 'rgba(82,117,138,0.12)', 'I₂']]
     });
 
     (() => {
       const cv = document.getElementById('bs-map'), out = document.getElementById('bs-readout');
       const a = STRIPES, NS = 6, OUT = 99;
       const sub = n => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
-      const BLUE = '#6ea8fe', AMBER = '#f59e0b', RED = '#ef4444';
+      const BLUE = '#52758a', AMBER = '#a36d24', RED = '#b54434';
       let start = 3, cur = 3, sign = 1, steps = 0, G = null;
 
       const colorOf = k => k === 0 ? BLUE : k === OUT ? RED : (k % 2 ? AMBER : BLUE);
@@ -930,17 +913,17 @@ for _ in range(steps):
 
       function block(ctx, x0, x1, y, col, alpha, label) {
         ctx.globalAlpha = alpha; ctx.fillStyle = col; ctx.fillRect(x0 + 1, y, Math.max(1, x1 - x0 - 2), H); ctx.globalAlpha = 1;
-        if (label && x1 - x0 > 22) { ctx.fillStyle = '#111'; ctx.font = '600 12px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, (x0 + x1) / 2, y + H / 2); }
+        if (label && x1 - x0 > 22) { ctx.fillStyle = '#fff8ec'; ctx.font = '600 12px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, (x0 + x1) / 2, y + H / 2); }
       }
       function row(ctx, g, y, dim) {
         block(ctx, g.x(0), g.x(SQ3), y, BLUE, dim ? 0.25 : 0.85, 'safe');
         for (let n = 1; n <= NS + 3; n++) block(ctx, g.x(a[n]), g.x(a[n + 1]), y, colorOf(n), dim ? 0.25 : 0.85, n <= NS ? 'I' + sub(n) : '');
         block(ctx, g.x(SQ5 + 1e-9), g.x(SQ5 + 1), y, RED, dim ? 0.25 : 0.85, 'diverges');
-        ctx.strokeStyle = '#e6e6e6'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(g.x(SQ5), y - 4); ctx.lineTo(g.x(SQ5), y + H + 4); ctx.stroke();
+        ctx.strokeStyle = '#30372f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(g.x(SQ5), y - 4); ctx.lineTo(g.x(SQ5), y + H + 4); ctx.stroke();
       }
       function outline(ctx, k, y) {
         const [lo, hi] = range(k), g = G;
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(g.x(lo) + 1, y - 1, g.x(hi) - g.x(lo) - 2, H + 2);
+        ctx.strokeStyle = '#30372f'; ctx.lineWidth = 2; ctx.strokeRect(g.x(lo) + 1, y - 1, g.x(hi) - g.x(lo) - 2, H + 2);
       }
       function image(k) { return k === 0 ? 0 : k === OUT ? OUT : k - 1; }
 
@@ -968,18 +951,18 @@ for _ in range(steps):
         const [lo, hi] = range(k);
         let [ilo, ihi] = k === 0 ? [0, 1] : range(im);
         const col = colorOf(k);
-        ctx.globalAlpha = 0.22; ctx.fillStyle = '#e6e6e6';
+        ctx.globalAlpha = 0.22; ctx.fillStyle = '#30372f';
         ctx.beginPath();
         ctx.moveTo(g.x(lo), TOP + H); ctx.lineTo(g.x(hi), TOP + H);
         ctx.lineTo(g.x(ihi), BOT); ctx.lineTo(g.x(ilo), BOT); ctx.closePath(); ctx.fill();
         ctx.globalAlpha = 1;
         block(ctx, g.x(ilo), g.x(ihi), BOT, colorOf(im), 0.95, '');
         outline(ctx, k, TOP);
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(g.x(ilo) + 1, BOT - 1, g.x(ihi) - g.x(ilo) - 2, H + 2);
+        ctx.strokeStyle = '#30372f'; ctx.lineWidth = 2; ctx.strokeRect(g.x(ilo) + 1, BOT - 1, g.x(ihi) - g.x(ilo) - 2, H + 2);
         // label the image with its sign
         const flip = k !== 0 && k !== OUT;
         const lab = k === 0 ? '(0, 1]' : k === OUT ? 'even larger' : (k === 1 ? '−(0, √3)' : '−I' + sub(k - 1));
-        ctx.fillStyle = '#e6e6e6'; ctx.font = '600 12px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillStyle = '#30372f'; ctx.font = '600 12px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
         ctx.fillText(lab + (flip ? '   sign flips' : ''), Math.min(w - 80, Math.max(60, (g.x(ilo) + g.x(ihi)) / 2)), BOT + H + 8);
       }
 
@@ -1026,26 +1009,29 @@ for _ in range(steps):
         const pad = 40, W = c.width - 2*pad, H = c.height - 2*pad;
         const maxV = normed ? 1.2 : 4.0;
         const y1 = c.height - pad - (1.0 / maxV) * H;
-        ctx.strokeStyle = '#34d399'; ctx.setLineDash([4,4]);
+        ctx.strokeStyle = '#52795a'; ctx.setLineDash([4,4]);
         ctx.beginPath(); ctx.moveTo(pad, y1); ctx.lineTo(c.width-pad, y1); ctx.stroke(); ctx.setLineDash([]);
         const bw = W / vals.length * 0.55;
         vals.forEach((v, i) => {
           const x = pad + (i + 0.5) * (W / vals.length) - bw / 2;
           const h = Math.min(1, v / maxV) * H;
-          ctx.fillStyle = v > 0.7 ? '#34d399' : '#6ea8fe';
+          ctx.fillStyle = v > 0.7 ? '#52795a' : '#52758a';
           ctx.fillRect(x, c.height - pad - h, bw, h);
-          ctx.fillStyle = '#e6e6e6'; ctx.font = '12px JetBrains Mono'; ctx.textAlign = 'center';
+          ctx.fillStyle = '#30372f'; ctx.font = '12px JetBrains Mono'; ctx.textAlign = 'center';
           ctx.fillText(v < 0.01 ? v.toFixed(4) : v.toFixed(3), x + bw/2, c.height - pad - h - 6);
         });
         out.innerHTML = `<span>Normalized: <strong>${normed ? 'Yes' : 'No'}</strong></span><span>Cubic Steps: <strong>${steps}</strong></span><span>Min σ: <strong>${Math.min(...vals).toFixed(4)}</strong></span>`;
+        document.getElementById('sp-norm').disabled = normed;
+        document.getElementById('sp-step').disabled = !normed;
+        document.getElementById('sp-step5').disabled = !normed;
       }
       document.getElementById('sp-norm').onclick = () => {
         if (normed) return;
         const fn = Math.hypot(...vals);
         vals = vals.map(v => v / fn); normed = true; draw();
       };
-      document.getElementById('sp-step').onclick = () => { vals = vals.map(cubic); steps++; draw(); };
-      document.getElementById('sp-step5').onclick = () => { for (let k=0;k<5;k++) vals = vals.map(cubic); steps += 5; draw(); };
+      document.getElementById('sp-step').onclick = () => { if (!normed) return; vals = vals.map(cubic); steps++; draw(); };
+      document.getElementById('sp-step5').onclick = () => { if (!normed) return; for (let k=0;k<5;k++) vals = vals.map(cubic); steps += 5; draw(); };
       document.getElementById('sp-reset').onclick = () => { vals = [...init]; normed = false; steps = 0; draw(); };
       draw();
     })();
@@ -1063,12 +1049,12 @@ for _ in range(steps):
         ctx.clearRect(0, 0, c.width, c.height);
         const pad = 36, W = c.width - 2*pad, H = c.height - 2*pad;
         const X = x => pad + (x / 1.45) * W, Y = y => c.height - pad - (y / 1.5) * H;
-        ctx.strokeStyle = '#262626'; ctx.lineWidth = 1;
+        ctx.strokeStyle = '#d6cebd'; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(pad, Y(0)); ctx.lineTo(c.width-pad, Y(0)); ctx.moveTo(X(0), pad); ctx.lineTo(X(0), c.height-pad); ctx.stroke();
-        ctx.strokeStyle = '#333'; ctx.setLineDash([4,4]);
+        ctx.strokeStyle = '#b8b09e'; ctx.setLineDash([4,4]);
         ctx.beginPath(); ctx.moveTo(pad, Y(1)); ctx.lineTo(c.width-pad, Y(1)); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(1.45), Y(1.45)); ctx.stroke(); ctx.setLineDash([]);
         let peak = 0;
-        ctx.strokeStyle = '#6ea8fe'; ctx.lineWidth = 2.4; ctx.beginPath();
+        ctx.strokeStyle = '#52758a'; ctx.lineWidth = 2.4; ctx.beginPath();
         for (let i = 0; i <= 240; i++) {
           const x = 1.45 * i / 240, y = f(x);
           if (x <= 1.0 && y > peak) peak = y;
@@ -1076,7 +1062,7 @@ for _ in range(steps):
         }
         ctx.stroke();
         if (showMuon) {
-          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.2; ctx.beginPath();
+          ctx.strokeStyle = '#a36d24'; ctx.lineWidth = 2.2; ctx.beginPath();
           for (let i = 0; i <= 240; i++) {
             const x = 1.45 * i / 240, y = muon(x);
             i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y));
@@ -1093,5 +1079,5 @@ for _ in range(steps):
       draw();
     })();
   </script>
-</body>
+<script src="article-media.js"></script></body>
 </html>

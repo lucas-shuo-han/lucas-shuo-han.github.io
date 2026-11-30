@@ -1,2 +1,6 @@
 posts/newton-schulz/_work/
 posts/newton-schulz/DESIGN-LOG.md
+
+# Local editor artifacts
+.claude/
+*.tmp
