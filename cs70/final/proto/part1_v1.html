@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counting · Part 1 — focus-first prototype</title>
+<!-- EVAL-002 r2 prototype. Structure & motion: GPT design (m1_eval/e2/design_a1.md). Visible original text: Gemini
+     (run 20261209070135-ea72). Exam problem: verbatim from quiz_counting_l1 core_content. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap">
+<script>
+window.MathJax = { tex: { inlineMath: [["$", "$"]], displayMath: [["$$", "$$"]] }, svg: { fontCache: "global" },
+  startup: { pageReady: () => MathJax.startup.defaultPageReady().then(() => document.documentElement.classList.add("math-ready")) } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<style>
+:root{--ink:#1d1d1b;--muted:#6b6a66;--paper:#faf9f6;--surface:#f1efe9;--accent:#a86f1a;
+  --ease:cubic-bezier(0.22,1,0.36,1);--dur:420ms}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 20px/1.5 "IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{padding:0 32px}
+.beat{min-height:76svh;padding:10svh 0;display:flex;align-items:center;justify-content:center}
+.stage{width:100%;max-width:760px}
+.beat.problem .stage{max-width:680px}
+.eyebrow{font:500 13px/1.2 "IBM Plex Sans";letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font:500 44px/1.15 "Source Serif 4",Georgia,serif;margin:0 0 28px;letter-spacing:-.01em}
+.principle{margin:0 0 32px}
+.formula{display:flex;justify-content:center;align-items:center;gap:.35em;font-size:42px;margin:8px 0 32px;min-height:64px}
+.condition{font-size:16px;color:var(--muted);margin:0;max-width:600px}
+/* problem: one coherent exam prompt on a restrained surface; text untouched */
+.prompt{background:var(--surface);border-radius:14px;padding:32px 36px;font-size:20px;line-height:1.55}
+.prompt p{margin:0 0 14px}
+.prompt p:first-child{font:500 13px/1.2 "IBM Plex Sans";letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
+.prompt p:first-child strong{font-weight:500}
+.prompt ul{list-style:none;padding:0;margin:6px 0 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.prompt li{border-top:1px solid rgba(0,0,0,.12);padding-top:10px;font-size:17px}
+.prompt p:last-child{margin:0}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:0 0 36px}
+.choice .n{display:block;font:500 32px/1.1 "Source Serif 4",serif;margin-bottom:6px}
+.choice .l{font-size:15px;color:var(--muted)}
+.connector{margin:0 0 28px;font-size:18px}
+.eq{display:flex;justify-content:center;align-items:baseline;gap:.4em;font-size:38px;min-height:80px}
+.eq .res{font-size:48px;color:var(--ink)}
+/* focus: active beat full, previous settles to .72, distant subordinate. No blur, no shrink, no movement of read content */
+.beat{transition:opacity 600ms var(--ease)}
+.beat.seen:not(.active){opacity:.72}
+.beat:not(.seen){opacity:.35}
+/* entrance (motion enhancement only) */
+.m .in-el{opacity:0;transform:translateY(12px);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.m .on{opacity:1;transform:none}
+@media (max-width:600px){
+  body{font-size:17px} main{padding:0 22px}
+  .beat{min-height:auto;padding:36px 0;align-items:flex-start}
+  .beat.principle{padding-top:28px}
+  h1{font-size:32px} .formula{font-size:29px} .eq{font-size:28px} .eq .res{font-size:36px}
+  .prompt{padding:24px 20px;font-size:17px}
+  .prompt ul{grid-template-columns:1fr;gap:8px}
+  .choices{grid-template-columns:1fr;gap:14px}
+  .choice{display:flex;align-items:baseline;gap:16px}
+  .choice .n{min-width:1.4em;margin:0}
+}
+main .tail{height:30svh}
+@media (max-width:600px){main .tail{height:12svh}}
+@media (prefers-reduced-motion: reduce){
+  .beat,.beat:not(.seen),.beat.seen:not(.active){opacity:1;transition:none}
+}
+.tbl,.widget,.dm,.beat table{position:relative}.beat pre{overflow-x:auto;max-width:100%}.widget{max-width:100%}.fig{margin:1em 0;text-align:center}.fig svg{max-width:100%;height:auto}.fig text{font-family:"Times New Roman",serif}.beat details.hint{margin:.6em 0;border:1px solid var(--line,#e1e4ea);border-radius:8px;padding:.35em .9em;background:#fafbfc}.beat details.hint summary{cursor:pointer;color:#5f6775;font-size:.92em}.beat details.hint[open] summary{margin-bottom:.3em}</style></head>
+<body>
+<main>
+  <section class="beat principle" data-beat="1"><div class="stage">
+    <p class="eyebrow in-el" data-g="0">Part 1</p>
+    <h1 class="in-el" data-g="0">Independent choices</h1>
+    <p class="principle in-el" data-g="1">When an outcome is uniquely determined by a sequence of choices, the total number of distinct outcomes is the product of the number of available options at each step.</p>
+    <div class="formula" aria-label="n sub 1 times n sub 2 times dot dot dot times n sub k">
+      <span class="in-el term">$n_1$</span><span class="in-el term">$\times$</span><span class="in-el term">$n_2$</span><span class="in-el term">$\times$</span><span class="in-el term">$\cdots$</span><span class="in-el term">$\times$</span><span class="in-el term">$n_k$</span>
+    </div>
+    <p class="condition in-el" data-g="3">Every option in each category must pair validly with every option in the others, so earlier choices never restrict later counts.</p>
+  </div></section>
+
+  <section class="beat problem" data-beat="2"><div class="stage">
+    <div class="prompt in-el" data-g="0"><p><strong>[Fa26 Quiz 7 – 10am]</strong></p>
+<p>A problem bank contains:</p><ul><li>6 first-rule-of-counting problems;</li><li>3 second-rule-of-counting problems;</li><li>7 stars-and-bars problems.</li></ul>
+<p>A quiz must contain exactly one problem of each type. How many different quizzes can be created?</p></div>
+  </div></section>
+
+  <section class="beat solve" data-beat="3"><div class="stage">
+    <div class="choices">
+      <div class="choice in-el ch"><span class="n">6</span><span class="l">First-rule-of-counting problem</span></div>
+      <div class="choice in-el ch"><span class="n">3</span><span class="l">Second-rule-of-counting problem</span></div>
+      <div class="choice in-el ch"><span class="n">7</span><span class="l">Stars-and-bars problem</span></div>
+    </div>
+    <p class="connector in-el cn">Each quiz is uniquely determined by one independent selection from each category, so the counts multiply.</p>
+    <div class="eq"><span class="in-el f">$6 \times 3 \times 7$</span><span class="in-el r res">$= \boxed{126}$</span></div>
+  </div></section>
+  <div class="tail"></div>
+</main>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const beats = [...document.querySelectorAll(".beat")];
+  if (!reduce && "IntersectionObserver" in window) document.documentElement.classList.add("m");
+  const show = (el, d) => setTimeout(() => el.classList.add("on"), d);
+  const choreo = {
+    1: b => { b.querySelectorAll('[data-g="0"]').forEach(e => show(e, 0)); b.querySelectorAll('[data-g="1"]').forEach(e => show(e, 120));
+              b.querySelectorAll(".term").forEach((e, i) => show(e, 320 + i * 60)); b.querySelectorAll('[data-g="3"]').forEach(e => show(e, 320 + 7 * 60 + 160)); },
+    2: b => { show(b.querySelector(".prompt"), 0); },
+    3: b => { b.querySelectorAll(".ch").forEach((e, i) => show(e, i * 90)); show(b.querySelector(".cn"), 3 * 90 + 120);
+              show(b.querySelector(".f"), 3 * 90 + 380); show(b.querySelector(".r"), 3 * 90 + 380 + 420 + 180); }
+  };
+  // entrance: once per beat, when it first enters the lower part of the viewport
+  const enter = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return;
+    const b = e.target; enter.unobserve(b); b.classList.add("seen"); choreo[b.dataset.beat](b); }), { rootMargin: "0px 0px -18% 0px" });
+  // focus: the beat crossing the central band of the viewport is active
+  const focus = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { beats.forEach(x => x.classList.toggle("active", x === e.target)); e.target.classList.add("seen"); } }),
+    { rootMargin: "-38% 0px -38% 0px" });
+  beats.forEach(b => { enter.observe(b); focus.observe(b); });
+  if (reduce) beats.forEach(b => { b.classList.add("seen", "active"); b.querySelectorAll(".in-el").forEach(e => e.classList.add("on")); });
+  addEventListener("beforeprint", () => document.querySelectorAll(".in-el").forEach(e => e.classList.add("on")));
+})();
+</script>
+</body></html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capability Drill: Approximation &amp; Bounding</title>
+<!-- Built by harness from the shared Design System (harness/ds), extracted from Counting L1. -->
+<script>
+window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"], ["\\[", "\\]"]] }, svg: { fontCache: "global" },
+  startup: { pageReady: () => MathJax.startup.defaultPageReady().then(() => document.documentElement.classList.add("math-ready")) } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<style>
+:root{--ink:#1d1d1b;--muted:#6b6a66;--paper:#faf9f6;--surface:#f1efe9;--accent:#a86f1a;--rule:rgba(0,0,0,.12);
+  --serif:"Times New Roman",Times,serif;--ease:cubic-bezier(0.22,1,0.36,1);--dur:420ms}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.5 var(--serif);-webkit-font-smoothing:antialiased}
+main{padding:0 32px}
+.beat{min-height:60svh;padding:9svh 0;display:flex;align-items:center;justify-content:center}
+.stage{width:100%;max-width:720px}
+.beat.pstart{padding-top:16svh}
+.eyebrow{font:400 13px/1.2 var(--serif);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h2{font:400 38px/1.15 var(--serif);margin:0 0 24px;letter-spacing:-.005em}
+.intro h2{font-size:44px}
+.stage p{margin:0 0 18px}
+.stage .q{font-style:italic;margin:26px 0 0;font-size:19px}
+.stage .q strong{font-style:normal}
+.prompt{background:var(--surface);border-radius:14px;padding:30px 34px;font-size:19px;line-height:1.55;margin:0 0 4px}
+.prompt p{margin:0 0 12px}
+.prompt p:first-child{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+.prompt p:first-child strong{font-weight:400}
+.prompt ul{list-style:none;padding:0;margin:6px 0 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.prompt li{border-top:1px solid var(--rule);padding-top:10px;font-size:17px}
+.prompt p:last-child{margin:0}
+.choices{display:grid;gap:24px;margin:8px 0 30px}
+.choices.n2{grid-template-columns:repeat(2,1fr)} .choices.n3{grid-template-columns:repeat(3,1fr)}
+.choice .n{display:block;font:400 24px/1.1 var(--serif);margin-bottom:6px}
+.choice .l{font-size:15px;color:var(--muted)}
+.dm{display:flex;justify-content:center;align-items:baseline;gap:.35em;font-size:21px;margin:6px 0 22px;overflow-x:auto}
+.dm.res{margin-top:-8px}
+.dm mjx-container[display="true"]{margin:0!important}
+.dm.terms{overflow:visible;padding:4px 0}
+.ans{margin-top:22px}
+/* focus: active beat full, previous settles to .72 (v1) */
+.beat{transition:opacity 600ms var(--ease)}
+.beat.seen:not(.active){opacity:.72}
+.beat:not(.seen){opacity:.35}
+/* entrance (v1 motion) */
+.m .in-el{opacity:0;transform:translateY(12px);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.m .on{opacity:1;transform:none}
+/* question-first: an answer occupies its place but stays invisible until revealed (no layout shift) */
+.ans:not(.shown) .in-el{opacity:0!important;transform:translateY(12px)}
+main .tail{height:45svh}
+@media (max-width:600px){
+  body{font-size:17px} main{padding:0 20px}
+  .beat{min-height:auto;padding:34px 0;align-items:flex-start} .beat.pstart{padding-top:56px}
+  h2{font-size:29px} .intro h2{font-size:32px} .dm{font-size:19px}
+  .prompt{padding:22px 18px;font-size:17px} .prompt ul{grid-template-columns:1fr;gap:8px}
+  .choices.n2,.choices.n3{grid-template-columns:1fr;gap:12px}
+  .choice{display:flex;align-items:baseline;gap:16px} .choice .n{min-width:1.6em;margin:0}
+  main .tail{height:40svh}
+}
+@media (prefers-reduced-motion: reduce){
+  .beat,.beat:not(.seen),.beat.seen:not(.active){opacity:1;transition:none}
+  .ans:not(.shown) .in-el{transform:none}
+}
+
+/* ===== DS extensions (same tokens; for module types beyond Counting L1) ===== */
+.stage h3{font:400 24px/1.25 var(--serif);margin:28px 0 12px}
+.stage ol,.stage ul{margin:0 0 18px;padding-left:1.3em}.stage li{margin:0 0 8px}
+.defn,.thm{border-left:2px solid var(--accent);padding:4px 0 4px 22px;margin:8px 0 22px}
+.defn>.k,.thm>.k{display:block;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.steps{list-style:none;padding:0;margin:0 0 22px;counter-reset:st}
+.steps>li{counter-increment:st;position:relative;padding:0 0 12px 2.2em;border-bottom:1px solid var(--rule);margin-bottom:12px}
+.steps>li::before{content:counter(st);position:absolute;left:0;top:0;color:var(--accent);font-size:15px}
+.note{color:var(--muted);font-size:16px}
+.stage table{border-collapse:collapse;margin:6px 0 22px;font-size:17px;width:100%}
+.stage th,.stage td{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+.stage th{font-weight:400;color:var(--muted);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.tbl{overflow-x:auto}
+.widget{margin:14px 0 26px;padding:22px 24px;border:1px solid var(--rule);border-radius:14px;background:transparent}
+.widget button{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:6px 16px;cursor:pointer}
+.widget button:focus-visible,.widget input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.widget input[type=range]{accent-color:var(--accent);width:100%}
+.widget .out{font-size:22px;margin-top:12px}
+.stage details{border-top:1px solid var(--rule);padding:10px 0;margin:0 0 14px}
+.stage summary{cursor:pointer;color:var(--accent);font-size:16px;letter-spacing:.06em}
+@media (max-width:600px){.stage h3{font-size:21px}.widget{padding:16px 14px}}
+/* DS fixes found by the harness (counting_l2 @375px): wide math in choice numbers and long inline formulas */
+.choice .n mjx-container{max-width:100%}
+.stage mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;scrollbar-width:none}
+@media (max-width:600px){.choice .n{min-width:auto;flex:none;font-size:21px}}
+.stage mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.stage mjx-container::-webkit-scrollbar{display:none}
+@media (max-width:600px){.choice .n{flex:0 0 auto;min-width:max-content}}
+.fig{margin:1em 0;text-align:center}.fig svg{max-width:100%;height:auto}.fig text{font-family:"Times New Roman",serif}
+
+.tbl,.widget,.dm,.beat table{position:relative}.beat pre{overflow-x:auto;max-width:100%}.widget{max-width:100%}.beat details.hint{margin:.6em 0;border:1px solid var(--line,#e1e4ea);border-radius:8px;padding:.35em .9em;background:#fafbfc}.beat details.hint summary{cursor:pointer;color:#5f6775;font-size:.92em}.beat details.hint[open] summary{margin-bottom:.3em}</style></head>
+<body>
+<main>
+<section class="beat intro" data-id="s1-intro"><div class="stage">
+<p class="eyebrow in-el">Orientation &amp; Scope</p>
+<h2 class="in-el">Approximation &amp; Bounding</h2>
+<p class="in-el"><strong>Approximation &amp; Bounding</strong> focuses on selecting, applying, and justifying the strongest appropriate probability statement—matching available hypotheses to the right tool without mistaking an approximation for a mathematical guarantee.</p>
+</div></section>
+<section class="beat explain" data-id="s1-checklist"><div class="stage">
+<p class="eyebrow in-el">Reference</p>
+<h2 class="in-el">Recognition Checklist</h2>
+<p class="in-el">Match hypotheses to tools and separate guaranteed upper bounds from approximations:</p>
+<div class="tbl in-el"><table>
+<thead><tr><th>Tool</th><th>Formula</th><th>Required hypotheses</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td><strong>Union Bound</strong></td><td>$\Pr[\bigcup_{i=1}^m A_i] \le \sum_{i=1}^m \Pr[A_i]$</td><td>None (no independence needed)</td><td><strong>Guaranteed upper bound</strong></td></tr>
+<tr><td><strong>Markov</strong></td><td>$\Pr[X \ge a] \le \mathbb{E}[X]/a$</td><td>$X \ge 0$, $a &gt; 0$</td><td><strong>Guaranteed upper bound</strong></td></tr>
+<tr><td><strong>Chebyshev</strong></td><td>$\Pr[\lvert X - \mu \rvert \ge t] \le \text{Var}(X)/t^2$</td><td>Finite $\mu, \text{Var}(X)$, $t &gt; 0$</td><td><strong>Guaranteed upper bound</strong></td></tr>
+<tr><td><strong>Exponential bound</strong></td><td>$1 - x \le e^{-x}$</td><td>Any real $x \in \mathbb{R}$</td><td><strong>Guaranteed ($\le$ only)</strong></td></tr>
+<tr><td><strong>Poisson approx</strong></td><td>$\text{Bin}(n,p) \approx \text{Pois}(np)$</td><td>Large $n$, small $p$, moderate $np$</td><td><em>Approximation only</em></td></tr>
+<tr><td><strong>CLT</strong></td><td>$\frac{S_n - n\mu}{\sigma\sqrt{n}} \approx \mathcal{N}(0,1)$</td><td>Many i.i.d. RVs, finite positive variance ($0 &lt; \sigma^2 &lt; \infty$), bulk regime</td><td><em>Approximation only</em></td></tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat encounter pstart" data-id="s1-ex1-encounter"><div class="stage">
+<p class="eyebrow in-el">Encounter</p>
+<h2 class="in-el">Worked Example 1. Comparing Three Tools</h2>
+<div class="prompt in-el"><p><strong>[Variant of Note 19 &amp; Note 24]</strong></p><p>Flip a fair coin $n = 100$ times; let $X$ be the number of Heads. Bound or estimate $\Pr[X \ge 65]$ using (a) Markov, (b) Chebyshev, and (c) CLT.</p></div>
+<p class="q in-el" id="q-s1-ex1">Find all three values and identify which are guaranteed upper bounds versus an approximation before scrolling.</p>
+</div></section>
+<section class="beat solve" data-id="s1-ex1-solve"><div class="stage">
+<div class="ans" data-qref="q-s1-ex1">
+<p class="eyebrow in-el">Discover &amp; Understand</p>
+<h2 class="in-el">Bounds vs. Approximation</h2>
+<p class="in-el">Here $\mu = 50$, $\sigma^2 = 25$, $\sigma = 5$:</p>
+<ol class="steps in-el">
+<li><strong>(a) Markov (guaranteed upper bound, loose):</strong> $\Pr[X \ge 65] \le \frac{50}{65} = \frac{10}{13} \approx 0.769$.</li>
+<li><strong>(b) Chebyshev (guaranteed upper bound, tighter):</strong> $\Pr[X \ge 65] \le \Pr[\lvert X - 50 \rvert \ge 15] \le \frac{25}{15^2} = \frac{1}{9} \approx 0.111$. By symmetry of $\text{Bin}(100, 1/2)$ around $50$, $\Pr[X \ge 65] = \frac{1}{2}\Pr[\lvert X - 50 \rvert \ge 15] \le \frac{1}{18} \approx 0.056$.</li>
+<li><strong>(c) CLT (approximation only, NOT a guaranteed bound):</strong> $\Pr[X \ge 65] = \Pr\left[\frac{X - 50}{5} \ge 3\right] \approx 1 - \Phi(3) \approx 0.00135$.</li>
+</ol>
+<p class="in-el">Far in the tail ($t = 15 = 3\sigma$), Chebyshev ($\le 0.111$) beats Markov ($\le 0.769$) nearly sevenfold, though knowing $\sigma^2$ does not automatically make Chebyshev tighter at every threshold. Both are hard ceilings; CLT ($\approx 0.00135$) is much smaller, yet carries no bound guarantee.</p>
+<div class="tbl in-el"><table>
+<tr><th>Tool</th><th>$\Pr[X \ge 65]$</th><th>What it is</th></tr>
+<tr><td>Markov</td><td>$\le 0.769$</td><td>guaranteed upper bound</td></tr>
+<tr><td>Chebyshev</td><td>$\le 0.111$</td><td>guaranteed upper bound</td></tr>
+<tr><td>Chebyshev + symmetry</td><td>$\le 0.056$</td><td>guaranteed upper bound</td></tr>
+<tr><td>CLT</td><td>$\approx 0.00135$</td><td>approximation, no guarantee</td></tr>
+</table></div>
+</div>
+</div></section>
+<section class="beat encounter pstart" data-id="s2-guided"><div class="stage"><p class="eyebrow in-el">Guided Recognition</p><h2 class="in-el">Identify the regime first</h2><div class="prompt in-el"><p><strong>[AI-written]</strong></p><p>Exercise 1 (Regime Triage). Select a valid tool and compute the requested value.</p><p>(a) Nonnegative $X$ has $\mathbb{E}[X]=4$ (variance and distribution unknown). Give a guaranteed upper bound on $\Pr[X\ge 20]$.</p><p>(b) Of $n=500$ independent packets, each is corrupted with probability $p=0.004$. Estimate $\Pr[X\ge 2]$ for corrupted packets $X$.</p></div><p class="q in-el" id="q-s2-ab">Identify (1) guaranteed bound vs. estimate, (2) usable hypotheses, and (3) the matching tool for (a) and (b).</p></div></section>
+<section class="beat solve" data-id="s2-guided-sol"><div class="stage"><div class="ans" data-qref="q-s2-ab"><p class="eyebrow in-el">Guided Solution</p><h2 class="in-el">Match hypotheses to conclusion</h2><ol class="steps in-el"><li><strong>(a) Markov's inequality:</strong> Guaranteed bound requested; given only $X\ge 0$ and $\mathbb{E}[X]=4$. Thus $\Pr[X\ge 20]\le 4/20=0.2$.</li><li><strong>(b) Poisson approximation:</strong> Estimate requested for $\text{Bin}(500,0.004)$ in the rare-event regime ($n=500$, $p=0.004$, $\lambda=np=2$). Using $\text{Pois}(2)$, $\Pr[X\ge 2]\approx 1-3e^{-2}\approx 0.594$.</li></ol></div></div></section>
+<section class="beat practice" data-id="s2-independent"><div class="stage"><p class="eyebrow in-el">Independent Selection</p><h2 class="in-el">Triage two harder scenarios</h2><div class="prompt in-el"><p><strong>[AI-written]</strong></p><p>(c) Runtime $T$ has mean $\mu=50\text{ ms}$ and SD $\sigma=5\text{ ms}$ (distribution unknown). Give a guaranteed upper bound on $\Pr[|T-50|\ge 15]$.</p><p>(d) Let $S_{100}=\sum_{i=1}^{100} X_i$ be the sum of $100$ dependent indicators with $\mathbb{E}[X_i]=0.1$. Give a guaranteed upper bound on $\Pr[S_{100}\ge 25]$.</p></div><p class="q in-el" id="q-s2-cd">Select a valid tool and compute the bound for (c) and (d).</p></div></section>
+<section class="beat solve" data-id="s2-independent-sol"><div class="stage"><div class="ans" data-qref="q-s2-cd"><p class="eyebrow in-el">Independent Solution</p><h2 class="in-el">Verify every hypothesis first</h2><ol class="steps in-el"><li><strong>(c) Chebyshev's inequality:</strong> Guaranteed bound requested; $\mu=50$ and $\text{Var}(T)=25$ are known (distribution unknown). Thus $\Pr[|T-50|\ge 15]\le 25/15^2=1/9$.</li><li><strong>(d) Linearity + Markov:</strong> Guaranteed bound requested; the $X_i$ are dependent with unknown variance, so the classical i.i.d. CLT is not justified by the supplied information. Since $S_{100}\ge 0$ and $\mathbb{E}[S_{100}]=10$, Markov gives $\Pr[S_{100}\ge 25]\le 10/25=0.4$.</li></ol></div></div></section>
+<section class="beat encounter pstart" data-id="s3-pstart"><div class="stage"><p class="eyebrow in-el">Encounter</p><h2 class="in-el">Worked example. Many estimates, one guarantee</h2><div class="prompt in-el"><p><strong>[Variant of Note 19]</strong></p><p>$m$ load balancers each independently estimate an unknown probability $p \in [0,1]$ by averaging $n$ i.i.d. $\text{Bernoulli}(p)$ probes ($\hat{p}_i$). How large must $n$ be to guarantee $\Pr[\forall i,\, |\hat{p}_i - p| &lt; \epsilon] \ge 1 - \delta$?</p></div><p class="q in-el" id="q-s3-a">How large must $n$ be? Work out the chain of inequalities that delivers the guarantee and the sample size it forces before you scroll.</p></div></section>
+<section class="beat solve" data-id="s3-chain"><div class="stage"><div class="ans" data-qref="q-s3-a"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">Chaining Union Bound over Chebyshev</h2><p class="in-el">Negate the desired success event: it fails exactly when at least one estimate is off by $\epsilon$ or more. For balancer $i$, call that bad event $B_i = \{|\hat{p}_i - p| \ge \epsilon\}$:</p><div class="dm in-el">$$\Pr\left[\forall i,\, |\hat{p}_i - p| &lt; \epsilon\right] \ge 1 - \delta \;\Longleftrightarrow\; \Pr\left[\bigcup_{i=1}^m B_i\right] \le \delta$$</div><p class="in-el">The Union Bound replaces the union with $m$ separate one-balancer questions:</p><div class="dm in-el">$$\Pr\left[\bigcup_{i=1}^m B_i\right] \le \sum_{i=1}^m \Pr[B_i]$$</div><p class="note in-el">The Union Bound never assumed independence between balancers: it holds for arbitrary, overlapping bad events.</p><p class="in-el">Independence of the $n$ probes within one average is what establishes $\mathrm{Var}(\hat{p}_i) = \frac{p(1-p)}{n} \le \frac{1}{4n}$, and Chebyshev turns that into a bound on each bad event:</p><div class="dm in-el">$$\Pr[B_i] = \Pr\left[|\hat{p}_i - p| \ge \epsilon\right] \le \frac{\mathrm{Var}(\hat{p}_i)}{\epsilon^2} \le \frac{1}{4n\epsilon^2}$$</div><p class="in-el">Every $B_i$ obeys the same bound, so the completed chain reads:</p><div class="dm terms"><span class="in-el term">$\Pr\left[\bigcup_{i=1}^m B_i\right]$</span><span class="in-el term">$\le$</span><span class="in-el term">$\sum_{i=1}^m \Pr[B_i]$</span><span class="in-el term">$\le$</span><span class="in-el term">$\frac{m}{4n\epsilon^2}$</span></div><div class="dm terms"><span class="in-el term">$\le$</span><span class="in-el term">$\delta$</span></div><p class="in-el">Every link holds for any $n$; the guarantee goes through once $\frac{m}{4n\epsilon^2} \le \delta$. Since $n$ is a sample size, the sufficient condition becomes an integer threshold:</p><div class="dm res in-el r">$$\boxed{\,n \ge \left\lceil \frac{m}{4\epsilon^2 \delta} \right\rceil\,}$$</div></div></div></section>
+<section class="beat encounter pstart" data-id="s4-encounter"><div class="stage"><p class="eyebrow in-el">Encounter</p><h2 class="in-el">Transfer: Repair an invalid probability argument</h2><div class="prompt in-el"><p><strong>[AI-written]</strong></p><p>Suppose $m$ balls are thrown independently and uniformly at random into $n$ bins. Let $E_i$ be the event that bin $i$ is empty ($i = 1, \dots, n$). A student proposes the following lower bound on $\Pr[\text{no bin is empty}]$:</p><p>(1) By independence of the balls, $\Pr[E_i] = \left(1 - \frac{1}{n}\right)^m \le e^{-m/n}$.</p><p>(2) Taking complements, $\Pr[E_i^c] = 1 - \Pr[E_i] \ge 1 - e^{-m/n}$.</p><p>(3) Multiplying across bins, $\Pr[\text{no bin is empty}] = \Pr\left[\bigcap_{i=1}^n E_i^c\right] = \prod_{i=1}^n \Pr[E_i^c] \ge \left(1 - e^{-m/n}\right)^n$.</p><p>Identify which steps are valid, explain where the argument fails, and repair the chain to obtain a valid lower bound.</p></div><p class="q in-el" id="q-s4-repair">Audit steps (1)–(3) for validity and work out a repaired lower bound before scrolling.</p></div></section>
+<section class="beat solve" data-id="s4-solve"><div class="stage"><div class="ans" data-qref="q-s4-repair"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">Audit each transition, then rebuild via Union Bound</h2><div class="tbl in-el"><table><thead><tr><th>Step</th><th>Status</th><th>Diagnosis</th></tr></thead><tbody><tr><td>(1)</td><td>Valid</td><td>Independent throws give $\Pr[E_i] = (1 - 1/n)^m$, and $1 - x \le e^{-x}$ yields $\Pr[E_i] \le e^{-m/n}$.</td></tr><tr><td>(2)</td><td>Valid</td><td>Complementing $\Pr[E_i] \le e^{-m/n}$ properly reverses the inequality to $\Pr[E_i^c] \ge 1 - e^{-m/n}$.</td></tr><tr><td>(3)</td><td>Invalid</td><td>Events $E_1^c, \dots, E_n^c$ are dependent: balls are fixed in number, so non-empty bins leave fewer balls for others (for $m &lt; n$, $\Pr[\text{no bin empty}] = 0$ while $(1 - e^{-m/n})^n &gt; 0$).</td></tr></tbody></table></div><p class="in-el">To repair the bound without assuming independence, rewrite the target intersection via its complement, apply the Union Bound, and substitute $1 - \frac{1}{n} \le e^{-1/n}$:</p><div class="dm in-el">$$\Pr\left[\bigcap_{i=1}^n E_i^c\right] = 1 - \Pr\left[\bigcup_{i=1}^n E_i\right] \ge 1 - \sum_{i=1}^n \Pr[E_i] = 1 - n\left(1 - \frac{1}{n}\right)^m \ge 1 - n e^{-m/n}$$</div><p class="in-el">Because probabilities are nonnegative and $1 - n e^{-m/n} &lt; 0$ whenever $n e^{-m/n} &gt; 1$, truncate trivial negative bounds at zero:</p><div class="dm in-el">$$\Pr[\text{no bin is empty}] \ge \max\!\left(0,\, 1 - n e^{-m/n}\right)$$</div></div></div></section>
+<section class="beat generalize" data-id="s4-generalize"><div class="stage"><p class="eyebrow in-el">Abstract &amp; Transfer</p><h2 class="in-el">Inequality direction is necessary, not sufficient</h2><p class="in-el">In the student's argument, every inequality pointed the right way, yet the proof failed on a false equality. Checking inequality directions alone never guarantees validity—every event identity, set decomposition, and independence factorization must also be justified.</p><p class="in-el">Notice the same compositional move from Section 3: convert an all-good intersection $\bigcap E_i^c$ into $1 - \Pr[\bigcup E_i]$ via the Union Bound, then chain a single-event upper bound—now transferred from concentration inequalities to combinatorial occupancy.</p></div></section>
+<section class="beat encounter pstart" data-id="s5-exercise"><div class="stage"><p class="eyebrow in-el">Exercise 5</p><h2 class="in-el">Asymptotic Regime Boundaries</h2><div class="prompt in-el"><p><strong>[AI-written]</strong></p><p>Let $X_n \sim \text{Binomial}(n, p_n)$ as $n \to \infty$. Identify each regime (Poisson, CLT, or degenerate) from mean and variance scaling, and answer:</p><p>(a) $p_n = \lambda/n$ ($\lambda &gt; 0$ fixed): find the limiting distribution of $X_n$.</p><p>(b) $p_n = 1/\sqrt{n}$: bound $\Pr[X_n = 0]$ and explain why bulk CLT does not justify this estimate.</p><p>(c) $p_n = 1/n^2$: bound $\Pr[X_n \ge 1]$.</p></div><p class="q in-el" id="q-s5-ex5">Classify all three regimes and derive the bounds in (b) and (c) before scrolling.</p></div></section>
+<section class="beat solve" data-id="s5-regimes"><div class="stage"><div class="ans" data-qref="q-s5-ex5"><p class="eyebrow in-el">Solution</p><h2 class="in-el">Regime Scaling and Tail Bounds</h2><div class="tbl in-el"><table><thead><tr><th>Poisson</th><th>CLT</th><th>Degenerate</th></tr></thead><tbody><tr><td>Finite limiting mean ($\mu_n \to \lambda$)</td><td>Diverging variance ($\sigma_n^2 \to \infty$)</td><td>Vanishing mean ($\mu_n \to 0$)</td></tr><tr><td>$X_n \xrightarrow{d} \text{Poisson}(\lambda)$</td><td>$(X_n - \mu_n)/\sigma_n \xrightarrow{d} \mathcal{N}(0,1)$</td><td>$X_n \xrightarrow{d} 0$</td></tr></tbody></table></div><ol class="steps in-el"><li><strong>(a) Finite limiting mean:</strong> $\mu_n = \lambda$ and $\sigma_n^2 = \lambda(1-\lambda/n) \to \lambda$, so $X_n \xrightarrow{d} \text{Poisson}(\lambda)$.</li><li><strong>(b) Diverging variance:</strong> $\mu_n = \sqrt{n} \to \infty$ and $\sigma_n^2 = \sqrt{n}(1-n^{-1/2}) \to \infty$ (CLT regime). Since $\{X_n = 0\}$ lies $\mu_n/\sigma_n \approx n^{1/4}$ standard deviations below the mean (far tail), bulk CLT neither applies nor gives a guaranteed bound. Using $1 - x \le e^{-x}$, $\Pr[X_n = 0] = (1-n^{-1/2})^n \le e^{-\sqrt{n}}$.</li><li><strong>(c) Vanishing mean:</strong> $\mu_n = n/n^2 = 1/n \to 0$ (degenerate regime). Writing $X_n = \sum_{i=1}^n I_i$, Union Bound gives $\Pr[X_n \ge 1] \le \sum_{i=1}^n \Pr[I_i = 1] = 1/n$.</li></ol></div></div></section>
+<section class="beat synth" data-id="s5-synthesis"><div class="stage"><p class="eyebrow in-el">Summary</p><h2 class="in-el">Module Checkpoints</h2><ol class="steps in-el"><li>Classify the requested conclusion (guaranteed bound vs. asymptotic approximation).</li><li>Verify hypotheses before applying any inequality or limit theorem.</li><li>Compose valid inequalities with every link oriented the same way.</li><li>Recognize approximation boundaries via mean and variance scaling.</li></ol><details class="in-el"><summary>Feynman Prompt</summary><p class="in-el">Explain why identifying a CLT regime does not establish a guaranteed bound or accurate approximation for every tail event.</p></details></div></section>
+<section class="beat encounter pstart" data-id="s6-encounter"><div class="stage"><p class="eyebrow in-el">Extension — Optional Exercise 4</p><h2 class="in-el">Amplify Confidence by Composing Bounds</h2><div class="prompt in-el"><p><strong>[Variant of Note 19]</strong></p><p>Let $X_1, X_2, \dots$ be i.i.d. with mean $\mu$, variance $\sigma^2 &gt; 0$, tolerance $\epsilon &gt; 0$, and failure probability $\delta \in (0, 1)$.</p><p>(a) Using a single sample average $\bar{X}_n = \frac{1}{n}\sum_{i=1}^n X_i$ and Chebyshev's inequality, find an integer sample size $n$ guaranteeing $\Pr[|\bar{X}_n - \mu| \ge \epsilon] \le \delta$.</p><p>(b) Partition $N = km$ i.i.d. samples into $k$ independent batches of integer size $m$, and let $\hat{\mu}$ be the median of the batch averages. Combine Chebyshev's inequality with the Union Bound to achieve $\Pr[|\hat{\mu} - \mu| \ge \epsilon] \le \delta$ using $N = O\!\left(\frac{\sigma^2}{\epsilon^2}\log\frac{1}{\delta}\right)$ samples.</p></div><p class="q in-el" id="q-s6-a">What integer sample size $n$ does Chebyshev's inequality require for the single sample average in part (a)?</p></div></section>
+<section class="beat solve" data-id="s6-solve-a"><div class="stage"><div class="ans" data-qref="q-s6-a"><p class="eyebrow in-el">Part (a) — Baseline</p><h2 class="in-el">Ordinary averaging scales as $1/\delta$</h2><p class="in-el">Since $\mathbb{E}[\bar{X}_n] = \mu$ and $\operatorname{Var}(\bar{X}_n) = \sigma^2/n$, Chebyshev's inequality gives $\Pr[|\bar{X}_n - \mu| \ge \epsilon] \le \frac{\sigma^2}{n\epsilon^2}$. Setting this at most $\delta$ and rounding upward gives:</p><div class="dm res in-el r">$$n = \left\lceil \frac{\sigma^2}{\epsilon^2 \delta} \right\rceil$$</div><p class="in-el">Because $n$ scales as $1/\delta$, reaching $\delta = 10^{-6}$ costs a million-fold sample increase.</p></div><p class="q in-el" id="q-s6-b1">For part (b), let $B_j = \{|\bar{Y}_j - \mu| \ge \epsilon\}$ be the event that batch $j$ fails. What subset of batches must fail when $|\hat{\mu} - \mu| \ge \epsilon$?</p></div></section>
+<section class="beat solve" data-id="s6-solve-b1"><div class="stage"><div class="ans" data-qref="q-s6-b1"><p class="eyebrow in-el">Part (b) — Step 1</p><h2 class="in-el">Median failure requires a failing subset</h2><p class="in-el">If fewer than $\lceil k/2 \rceil$ batches fail, strictly more than $k/2$ batch averages lie inside $(\mu - \epsilon, \mu + \epsilon)$, forcing their median $\hat{\mu}$ inside $(\mu - \epsilon, \mu + \epsilon)$. Thus median failure implies some subset $S \subseteq \{1, \dots, k\}$ of size $\lceil k/2 \rceil$ fails jointly:</p><div class="dm in-el">$$\{|\hat{\mu} - \mu| \ge \epsilon\} \subseteq \bigcup_{|S| = \lceil k/2 \rceil} \bigcap_{j \in S} B_j$$</div></div><p class="q in-el" id="q-s6-b2">Set integer batch size $m = \lceil 8\sigma^2/\epsilon^2 \rceil$ so each $\Pr[B_j] \le 1/8$. How do independence and the Union Bound turn this inclusion into $N = O\!\left(\frac{\sigma^2}{\epsilon^2}\log\frac{1}{\delta}\right)$ samples?</p></div></section>
+<section class="beat solve" data-id="s6-solve-b2"><div class="stage"><div class="ans" data-qref="q-s6-b2"><p class="eyebrow in-el">Part (b) — Step 2</p><h2 class="in-el">Independence and Union Bound amplify confidence</h2><ol class="steps in-el"><li><strong>Batch bound:</strong> With $m = \lceil 8\sigma^2/\epsilon^2 \rceil$, Chebyshev gives $\Pr[B_j] \le \frac{\sigma^2}{m\epsilon^2} \le \frac{1}{8}$.</li><li><strong>Independence:</strong> Because the $k$ batches use disjoint samples, events $B_j$ are independent, so for each $S$ with $|S| = \lceil k/2 \rceil$, $\Pr\!\left[\bigcap_{j \in S} B_j\right] = \prod_{j \in S} \Pr[B_j] \le \left(\frac{1}{8}\right)^{\lceil k/2 \rceil} \le 2^{-3k/2}$.</li><li><strong>Union Bound:</strong> Summing over all $\binom{k}{\lceil k/2 \rceil} \le 2^k$ subsets gives $\Pr[|\hat{\mu} - \mu| \ge \epsilon] \le 2^k \cdot 2^{-3k/2} = 2^{-k/2}$.</li></ol><p class="in-el">Requiring $2^{-k/2} \le \delta$ and rounding upward yields $k = \lceil 2\log_2(1/\delta) \rceil$, improving the $\delta$-dependence from $1/\delta$ to $\log_2(1/\delta)$:</p><div class="dm res in-el r">$$N = km = \left\lceil 2\log_2\frac{1}{\delta} \right\rceil \left\lceil \frac{8\sigma^2}{\epsilon^2} \right\rceil = O\!\left(\frac{\sigma^2}{\epsilon^2}\log\frac{1}{\delta}\right)$$</div></div></div></section>
+<div class="tail"></div>
+</main>
+<script>
+window.DS = window.DS || {};
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const beats = [...document.querySelectorAll(".beat")];
+  if (!reduce && "IntersectionObserver" in window) document.documentElement.classList.add("m");
+  const show = (el, d) => reduce ? el.classList.add("on") : setTimeout(() => el.classList.add("on"), d);
+  // choreography in reading order (v1 timing): ordinary elements 80ms apart; product terms 60ms;
+  // choice cards 90ms, then +120ms; a boxed result waits 420+180ms after its expression.
+  const play = (els) => { let t = 0, prev = null;
+    els.forEach(e => {
+      if (e.classList.contains("term")) { t += prev && prev.classList.contains("term") ? 60 : 120; }
+      else if (e.classList.contains("ch")) { t += prev && prev.classList.contains("ch") ? 90 : 80; }
+      else if (e.classList.contains("r")) { t += 600; }
+      else if (prev && prev.classList.contains("ch")) { t += 120 + 260; }
+      else if (prev) { t += 80; }
+      show(e, t); prev = e; }); };
+  const own = (root) => [...root.querySelectorAll(".in-el")].filter(e => !e.closest(".ans") || e.closest(".ans") === root);
+  const enter = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return;
+    const b = e.target; enter.unobserve(b); b.classList.add("seen"); play([...b.querySelectorAll(".in-el")].filter(x => !x.closest(".ans"))); if (b.querySelector(".ans.shown")) tick(); }),
+    { rootMargin: "0px 0px -18% 0px" });
+  const focus = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { beats.forEach(x => x.classList.toggle("active", x === e.target)); e.target.classList.add("seen"); } }),
+    { rootMargin: "-38% 0px -38% 0px" });
+  beats.forEach(b => { enter.observe(b); focus.observe(b); });
+  if (reduce) beats.forEach(b => { b.classList.add("seen", "active"); b.querySelectorAll(".in-el").forEach(e => { if (!e.closest(".ans")) e.classList.add("on"); }); });
+
+  // CD r6 reveal rule: arm when >=50% of the question is visible (record scroll position); reveal once when the student
+  // has scrolled down a further 28vh (24vh on phones) AND the answer's top edge is above 62% of the viewport.
+  const items = [...document.querySelectorAll(".ans")].map(a => ({ a, q: a.dataset.qref ? document.getElementById(a.dataset.qref) : a.previousElementSibling, y0: null }));
+  const need = () => innerHeight * (innerWidth <= 600 ? 0.24 : 0.28);
+  const reveal = it => { it.a.classList.add("shown"); play(own(it.a)); };
+  const tick = () => items.forEach(it => { if (it.a.classList.contains("shown")) return;
+    const r = it.q.getBoundingClientRect(), vis = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+    if (it.y0 === null && vis >= r.height * 0.5) it.y0 = scrollY;
+    if (it.y0 !== null && scrollY - it.y0 >= need() && it.a.getBoundingClientRect().top <= innerHeight * 0.62) reveal(it); });
+  addEventListener("scroll", tick, { passive: true }); addEventListener("resize", tick); tick();
+  addEventListener("beforeprint", () => { items.forEach(it => it.a.classList.add("shown")); document.querySelectorAll(".in-el").forEach(e => e.classList.add("on")); });
+})();
+
+/* DS helper: typeset math a widget writes at runtime. */
+window.DS.typeset = (el) => (window.MathJax && MathJax.typesetPromise) ? MathJax.typesetPromise([el]) : Promise.resolve();
+
+</script>
+</body></html>

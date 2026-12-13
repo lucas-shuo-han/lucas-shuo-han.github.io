@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probability Spaces — Level 2: Understanding</title>
+<!-- Built by harness from the shared Design System (harness/ds), extracted from Counting L1. -->
+<script>
+window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"], ["\\[", "\\]"]] }, svg: { fontCache: "global" },
+  startup: { pageReady: () => MathJax.startup.defaultPageReady().then(() => document.documentElement.classList.add("math-ready")) } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<style>
+:root{--ink:#1d1d1b;--muted:#6b6a66;--paper:#faf9f6;--surface:#f1efe9;--accent:#a86f1a;--rule:rgba(0,0,0,.12);
+  --serif:"Times New Roman",Times,serif;--ease:cubic-bezier(0.22,1,0.36,1);--dur:420ms}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.5 var(--serif);-webkit-font-smoothing:antialiased}
+main{padding:0 32px}
+.beat{min-height:60svh;padding:9svh 0;display:flex;align-items:center;justify-content:center}
+.stage{width:100%;max-width:720px}
+.beat.pstart{padding-top:16svh}
+.eyebrow{font:400 13px/1.2 var(--serif);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h2{font:400 38px/1.15 var(--serif);margin:0 0 24px;letter-spacing:-.005em}
+.intro h2{font-size:44px}
+.stage p{margin:0 0 18px}
+.stage .q{font-style:italic;margin:26px 0 0;font-size:19px}
+.stage .q strong{font-style:normal}
+.prompt{background:var(--surface);border-radius:14px;padding:30px 34px;font-size:19px;line-height:1.55;margin:0 0 4px}
+.prompt p{margin:0 0 12px}
+.prompt p:first-child{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+.prompt p:first-child strong{font-weight:400}
+.prompt ul{list-style:none;padding:0;margin:6px 0 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.prompt li{border-top:1px solid var(--rule);padding-top:10px;font-size:17px}
+.prompt p:last-child{margin:0}
+.choices{display:grid;gap:24px;margin:8px 0 30px}
+.choices.n2{grid-template-columns:repeat(2,1fr)} .choices.n3{grid-template-columns:repeat(3,1fr)}
+.choice .n{display:block;font:400 24px/1.1 var(--serif);margin-bottom:6px}
+.choice .l{font-size:15px;color:var(--muted)}
+.dm{display:flex;justify-content:center;align-items:baseline;gap:.35em;font-size:21px;margin:6px 0 22px;overflow-x:auto}
+.dm.res{margin-top:-8px}
+.dm mjx-container[display="true"]{margin:0!important}
+.dm.terms{overflow:visible;padding:4px 0}
+.ans{margin-top:22px}
+/* focus: active beat full, previous settles to .72 (v1) */
+.beat{transition:opacity 600ms var(--ease)}
+.beat.seen:not(.active){opacity:.72}
+.beat:not(.seen){opacity:.35}
+/* entrance (v1 motion) */
+.m .in-el{opacity:0;transform:translateY(12px);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.m .on{opacity:1;transform:none}
+/* question-first: an answer occupies its place but stays invisible until revealed (no layout shift) */
+.ans:not(.shown) .in-el{opacity:0!important;transform:translateY(12px)}
+main .tail{height:45svh}
+@media (max-width:600px){
+  body{font-size:17px} main{padding:0 20px}
+  .beat{min-height:auto;padding:34px 0;align-items:flex-start} .beat.pstart{padding-top:56px}
+  h2{font-size:29px} .intro h2{font-size:32px} .dm{font-size:19px}
+  .prompt{padding:22px 18px;font-size:17px} .prompt ul{grid-template-columns:1fr;gap:8px}
+  .choices.n2,.choices.n3{grid-template-columns:1fr;gap:12px}
+  .choice{display:flex;align-items:baseline;gap:16px} .choice .n{min-width:1.6em;margin:0}
+  main .tail{height:40svh}
+}
+@media (prefers-reduced-motion: reduce){
+  .beat,.beat:not(.seen),.beat.seen:not(.active){opacity:1;transition:none}
+  .ans:not(.shown) .in-el{transform:none}
+}
+
+/* ===== DS extensions (same tokens; for module types beyond Counting L1) ===== */
+.stage h3{font:400 24px/1.25 var(--serif);margin:28px 0 12px}
+.stage ol,.stage ul{margin:0 0 18px;padding-left:1.3em}.stage li{margin:0 0 8px}
+.defn,.thm{border-left:2px solid var(--accent);padding:4px 0 4px 22px;margin:8px 0 22px}
+.defn>.k,.thm>.k{display:block;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.steps{list-style:none;padding:0;margin:0 0 22px;counter-reset:st}
+.steps>li{counter-increment:st;position:relative;padding:0 0 12px 2.2em;border-bottom:1px solid var(--rule);margin-bottom:12px}
+.steps>li::before{content:counter(st);position:absolute;left:0;top:0;color:var(--accent);font-size:15px}
+.note{color:var(--muted);font-size:16px}
+.stage table{border-collapse:collapse;margin:6px 0 22px;font-size:17px;width:100%}
+.stage th,.stage td{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+.stage th{font-weight:400;color:var(--muted);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.tbl{overflow-x:auto}
+.widget{margin:14px 0 26px;padding:22px 24px;border:1px solid var(--rule);border-radius:14px;background:transparent}
+.widget button{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:6px 16px;cursor:pointer}
+.widget button:focus-visible,.widget input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.widget input[type=range]{accent-color:var(--accent);width:100%}
+.widget .out{font-size:22px;margin-top:12px}
+.stage details{border-top:1px solid var(--rule);padding:10px 0;margin:0 0 14px}
+.stage summary{cursor:pointer;color:var(--accent);font-size:16px;letter-spacing:.06em}
+@media (max-width:600px){.stage h3{font-size:21px}.widget{padding:16px 14px}}
+/* DS fixes found by the harness (counting_l2 @375px): wide math in choice numbers and long inline formulas */
+.choice .n mjx-container{max-width:100%}
+.stage mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;scrollbar-width:none}
+@media (max-width:600px){.choice .n{min-width:auto;flex:none;font-size:21px}}
+.stage mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.stage mjx-container::-webkit-scrollbar{display:none}
+@media (max-width:600px){.choice .n{flex:0 0 auto;min-width:max-content}}
+
+.fig{margin:1em 0;text-align:center}.fig svg{max-width:100%;height:auto}.fig text{font-family:"Times New Roman",serif}.tbl,.widget,.dm,.beat table{position:relative}.beat pre{overflow-x:auto;max-width:100%}.widget{max-width:100%}.beat details.hint{margin:.6em 0;border:1px solid var(--line,#e1e4ea);border-radius:8px;padding:.35em .9em;background:#fafbfc}.beat details.hint summary{cursor:pointer;color:#5f6775;font-size:.92em}.beat details.hint[open] summary{margin-bottom:.3em}</style></head>
+<body>
+<main>
+<section class="beat intro" data-id="s1-overview"><div class="stage"><p class="eyebrow in-el">Orientation &amp; Scope</p><h2 class="in-el">Uniformity and the Consistency Invariant</h2><p class="in-el">Counting formulas are simple; the real difficulty is choosing the right elementary outcomes. Here, you will justify when a counting model yields a valid probability space, align numerator and denominator, and avoid common modeling traps.</p><div class="defn in-el"><span class="k">Definition</span> <strong>Uniform Probability Space</strong> — If every elementary outcome in a finite sample space $\Omega$ is equally likely, $P(E) = |E|/|\Omega|$. Two invariants govern this ratio: all outcomes in $\Omega$ must share the same probability, and $E$ and $\Omega$ must use the same counting convention.</div></div></section>
+<section class="beat explain" data-id="s1-baseline"><div class="stage"><p class="eyebrow in-el">Baseline</p><h2 class="in-el">Why independence justifies a product space</h2><div class="prompt in-el"><p><strong>[Fa26 Quiz 7 – 10am]</strong></p><p>Gary the Snail and Andy the Ant each roll a fair six-sided die. What is the probability that both roll a 1?</p></div><p class="q in-el" id="q-s1-dice">What is $\Omega$, why are its outcomes equally likely, and what is $P$?</p><div class="ans" data-qref="q-s1-dice"><p class="in-el">Take ordered pairs $\Omega = \{(a,b) : a,b \in \{1,\dots,6\}\}$. Because the dice are fair and independent, all $|\Omega| = 6^2 = 36$ pairs are equally likely, and only $(1,1)$ is favorable:</p><div class="dm res in-el r">$$P = \boxed{\frac{1}{36}}$$</div><p class="in-el">Next, we test the two questions where intuition fails: when is a counting model actually uniform, and when does order matter?</p></div></div></section>
+<section class="beat encounter pstart" data-id="s2-unordered-encounter"><div class="stage"><p class="eyebrow in-el">Encounter</p><h2 class="in-el">Unordered selection without replacement</h2><div class="prompt in-el"><p><strong>[Fa26 Quiz 7 – 1pm]</strong></p>
+<p>Ten cards numbered 1 through 10 are shuffled. Three distinct cards are selected uniformly at random without replacement.
+Find the probability that at least one selected card is prime.</p></div><p class="q in-el" id="q-s2-primes">Choose a uniform sample space of 3-card subsets and compute the probability via its complement before scrolling.</p></div></section>
+<section class="beat solve" data-id="s2-unordered-solve"><div class="stage"><div class="ans" data-qref="q-s2-primes"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">Match the space to unordered subsets</h2><p class="in-el">There are $4$ primes ($2,3,5,7$) and $6$ nonprimes. Since the event ignores draw order, take $\Omega$ to be all $\binom{10}{3}$ equally likely 3-card subsets; $\binom{6}{3}$ of them contain no prime.</p><div class="dm in-el">$$P(\text{at least one prime}) = 1 - \frac{\binom{6}{3}}{\binom{10}{3}} = 1 - \frac{20}{120}$$</div><div class="dm res in-el r">$$= \boxed{\frac{5}{6}}$$</div></div></div></section>
+<section class="beat encounter pstart" data-id="s2-ordered-encounter"><div class="stage"><p class="eyebrow in-el">Encounter</p><h2 class="in-el">Ordered draws without replacement</h2><div class="prompt in-el"><p><strong>[Fa26 Quiz 7 – 12pm]</strong></p>
+<p>A standard deck has 52 cards, of which 28 have odd numerical ranks. Three cards are drawn in order without replacement.
+Find the probability that all three cards are odd.</p></div><p class="q in-el" id="q-s2-odd">Solve this using ordered draws, then check whether switching to unordered subsets changes the answer.</p></div></section>
+<section class="beat solve" data-id="s2-ordered-solve"><div class="stage"><div class="ans" data-qref="q-s2-odd"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">Why order cancels when both sides match</h2><p class="in-el">Without replacement, both numerator and denominator decrease by $1$ on each draw:</p><div class="dm in-el">$$P(\text{all } 3 \text{ odd}) = \frac{28 \cdot 27 \cdot 26}{52 \cdot 51 \cdot 50}$$</div><ol class="steps in-el"><li><strong>Ordered space:</strong> $52 \cdot 51 \cdot 50$ equally likely 3-card sequences, of which $28 \cdot 27 \cdot 26$ are all odd.</li><li><strong>Unordered space:</strong> divide both counts by $3!$ to collapse permutations into subsets:</li></ol><div class="dm in-el">$$\frac{\binom{28}{3}}{\binom{52}{3}} = \frac{(28 \cdot 27 \cdot 26)/3!}{(52 \cdot 51 \cdot 50)/3!} = \frac{28 \cdot 27 \cdot 26}{52 \cdot 51 \cdot 50}$$</div><div class="dm res in-el r">$$= \boxed{\frac{28 \cdot 27 \cdot 26}{52 \cdot 51 \cdot 50}}$$</div><p class="in-el"><strong>Consistency invariant:</strong> For any order-invariant event, ordered and unordered spaces give the same probability because $k!$ cancels. Mixing an ordered numerator ($28 \cdot 27 \cdot 26$) with an unordered denominator ($\binom{52}{3}$) breaks this invariant and inflates the answer by $3! = 6$.</p></div></div></section>
+<section class="beat encounter pstart" data-id="s3-encounter"><div class="stage">
+<p class="eyebrow in-el">Encounter</p>
+<h2 class="in-el">Uniform integer solutions</h2>
+<div class="prompt in-el"><p><strong>[Fa26 Quiz 7 – 10am]</strong></p>
+<p>Every nonnegative integer solution to $x_1+x_2+x_3+x_4=20$ is equally likely.
+Find the probability that all four variables are positive.</p></div>
+<p class="q in-el" id="q-s3-stars">Why is stars-and-bars valid for the sample space here, and how does the positivity requirement change the numerator? Commit to your ratio before scrolling.</p>
+</div></section>
+<section class="beat solve" data-id="s3-solve"><div class="stage">
+<div class="ans" data-qref="q-s3-stars">
+<p class="eyebrow in-el">Discover &amp; Understand</p>
+<h2 class="in-el">Counting solutions and shifting by one</h2>
+<p class="in-el">The problem explicitly makes every nonnegative tuple $(x_1,x_2,x_3,x_4)$ equally likely, so stars-and-bars gives a uniform sample space. Placing $3$ bars among $20$ stars yields $\binom{20+4-1}{4-1}=\binom{23}{3}$ outcomes.</p>
+<p class="in-el">For $x_i \ge 1$, pre-assign $1$ unit to each variable, leaving $16$ units to distribute freely as $y_i = x_i - 1 \ge 0$:</p>
+<div class="dm in-el">$$|\Omega| = \binom{23}{3}, \qquad |E| = \binom{16+4-1}{4-1} = \binom{19}{3}$$</div>
+<div class="dm res in-el r">$$= \boxed{\frac{\binom{19}{3}}{\binom{23}{3}}}$$</div>
+<p class="note in-el">In general, $\sum_{i=1}^k x_i = n$ has $\binom{n+k-1}{k-1}$ nonnegative solutions and $\binom{n-1}{k-1}$ positive solutions.</p>
+</div>
+</div></section>
+<section class="beat generalize" data-id="s3-trap"><div class="stage">
+<p class="eyebrow in-el">Abstract &amp; Transfer</p>
+<h2 class="in-el">The uniformity trap: physical ball-tossing</h2>
+<div class="prompt in-el"><p><strong>[AI-written]</strong></p>
+<p>Twenty balls are tossed independently and uniformly at random into four labeled bins. Let $(x_1, x_2, x_3, x_4)$ record the bin counts. Can we still use $\binom{19}{3}/\binom{23}{3}$ for the probability that no bin is empty?</p></div>
+<p class="q in-el" id="q-s3-trap">Is the count vector $(20,0,0,0)$ just as likely as $(5,5,5,5)$? Decide before scrolling.</p>
+<div class="ans" data-qref="q-s3-trap">
+<p class="in-el">No. Only $1$ ball-tossing outcome produces $(20,0,0,0)$, whereas $\frac{20!}{(5!)^4}$ outcomes produce $(5,5,5,5)$. Because stars-and-bars collapses unequal multiplicities into single tuples, it is not a uniform sample space for independent tosses.</p>
+<p class="in-el">Switch to the uniform space of $4^{20}$ ordered assignments (each ball chooses one of $4$ bins independently), where counting non-empty bins requires inclusion-exclusion rather than a stars-and-bars ratio.</p>
+</div>
+<p class="q in-el" id="q-s3-trap-explore">Before selecting a vector below, predict: do different integer occupancy vectors $(x_1, x_2, x_3, x_4)$ with $x_1 + x_2 + x_3 + x_4 = 20$ have the same number of physical ball-tossing outcomes? Test several vectors to compare.</p>
+<div class="widget in-el" data-wid="s3-trap-outcomes" data-purpose="compare how many ordered ball-tossing outcomes map to different occupancy vectors">
+<p><label for="s3-trap-vec">Occupancy vector $(x_1, x_2, x_3, x_4)$:</label> <select id="s3-trap-vec">
+<option value="20,0,0,0">(20, 0, 0, 0)</option>
+<option value="19,1,0,0">(19, 1, 0, 0)</option>
+<option value="10,10,0,0">(10, 10, 0, 0)</option>
+<option value="8,6,4,2">(8, 6, 4, 2)</option>
+<option value="5,5,5,5">(5, 5, 5, 5)</option>
+</select></p>
+<p data-out="count"></p>
+<p data-out="prob"></p>
+<script>(()=>{const w=document.currentScript.closest('.widget');const sel=w.querySelector('#s3-trap-vec');const outCount=w.querySelector('[data-out="count"]');const outProb=w.querySelector('[data-out="prob"]');const fact=n=>{let r=1n;for(let i=2n;i<=BigInt(n);i++)r*=i;return r;};const total=4**20;const fmt=n=>n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');const render=()=>{const xs=sel.value.split(',').map(Number);const denom=xs.reduce((a,x)=>a*fact(x),1n);const count=fact(20)/denom;const p=Number(count)/total;const pText=p<1e-4?p.toExponential(2):(p*100).toFixed(4)+'%';outCount.innerHTML='Ordered physical outcomes: $\\frac{20!}{'+xs.map(x=>x+'!').join('\\,')+'} = '+fmt(count)+'$';outProb.innerHTML='Probability under independent tosses: $\\frac{'+fmt(count)+'}{4^{20}} \\approx '+pText+'$';if(window.DS&&DS.typeset){window.DS&&DS.typeset&&DS.typeset(outCount);window.DS&&DS.typeset&&DS.typeset(outProb);}};sel.addEventListener('change',render);render();})();</script>
+</div>
+<div class="ans" data-qref="q-s3-trap-explore">
+<p class="in-el">No: the number of ordered physical outcomes mapping to an occupancy vector $(x_1, x_2, x_3, x_4)$ is the multinomial coefficient $\frac{20!}{x_1!\,x_2!\,x_3!\,x_4!}$, which ranges from $1$ for $(20,0,0,0)$ to $11{,}732{,}745{,}024$ for $(5,5,5,5)$.</p>
+<p class="in-el">Because each integer solution aggregates a different number of equally likely physical outcomes, uniformly selecting an integer solution is not equivalent to tossing balls independently into bins.</p>
+</div>
+</div></section>
+<section class="beat encounter" data-id="s4-coin-encounter"><div class="stage"><p class="eyebrow in-el">Encounter</p><h2 class="in-el">Structural complements in sequences</h2><div class="prompt in-el"><p><strong>[Fa26 Quiz 7 – 11am]</strong></p>
+<p>A fair coin is flipped four times. What is the probability that the resulting sequence contains at least one occurrence of a tail immediately followed by a head (TH)?</p></div><p class="q in-el" id="q-s4-coin">What structure must a sequence have if it contains no TH? Use that complement to find the probability before scrolling.</p></div></section>
+<section class="beat solve" data-id="s4-coin-solve"><div class="stage"><div class="ans" data-qref="q-s4-coin"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">Count the forbidden complement</h2><p class="in-el">There are $2^4 = 16$ equally likely sequences. Avoiding TH means once a tail appears, no head can follow—every complement sequence has the form $H^k T^{4-k}$ for $k \in \{0,1,2,3,4\}$:</p><div class="dm in-el">$$HHHH,\quad HHHT,\quad HHTT,\quad HTTT,\quad TTTT$$</div><p class="in-el">Exactly $5$ sequences avoid TH, so:</p><div class="dm res in-el r">$$P(\text{at least one TH}) = 1 - \frac{5}{16} = \boxed{\frac{11}{16}}$$</div></div></div></section>
+<section class="beat encounter" data-id="s4-finished-encounter"><div class="stage"><p class="eyebrow in-el">Encounter</p><h2 class="in-el">Symmetry in permutations with repeated letters</h2><div class="prompt in-el"><p><strong>[Fa26 Quiz 7 – 3pm]</strong></p>
+<p>Randomly shuffle the letters of FINISHED. What is the probability that H appears to the left of both occurrences of I?</p></div><p class="q in-el" id="q-s4-finished">Solve this two ways: by counting distinct arrangements, and by temporarily labeling the two I's as $I_1, I_2$. Why does labeling identical letters preserve uniformity?</p></div></section>
+<section class="beat solve" data-id="s4-finished-solve"><div class="stage"><div class="ans" data-qref="q-s4-finished"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">Multinomial counting vs. labeled symmetry</h2><p class="in-el">Direct counting over the $8!/2!$ distinct permutations chooses $3$ slots for $\{H, I, I\}$ (putting $H$ leftmost) and arranges the other $5$ distinct letters:</p><div class="dm in-el">$$P = \frac{\binom{8}{3} \cdot 5!}{8!/2!}$$</div><div class="dm res in-el r">$$= \boxed{\frac{1}{3}}$$</div><p class="in-el"><strong>Labeled-symmetry shortcut:</strong> Distinguish the two I's as $I_1, I_2$. Every distinct word corresponds to exactly $2!$ labeled permutations, so the $8!$ labeled outcomes remain uniform. Ignoring the other five letters, all $3!$ relative orders of $\{H, I_1, I_2\}$ are equally likely, and $H$ is leftmost in $2$ of them ($H I_1 I_2$ and $H I_2 I_1$):</p><div class="choices n2"><div class="choice in-el ch"><span class="n">2</span><span class="l">orders with $H$ leftmost</span></div><div class="choice in-el ch"><span class="n">6</span><span class="l">total orders of $\{H, I_1, I_2\}$</span></div></div><div class="dm res in-el r">$$P = \frac{2}{6} = \boxed{\frac{1}{3}}$$</div></div></div></section>
+<section class="beat encounter pstart" data-id="s5-encounter"><div class="stage"><p class="eyebrow in-el">Encounter</p><h2 class="in-el">Inclusion-Exclusion Inside Independence</h2><div class="prompt in-el"><p><strong>[Fa26 Quiz 7 – 9am]</strong></p><p>Two integers are independently and uniformly selected from $\{1,2,\ldots,20\}$. Find the probability that at least one is divisible by 4 or 5.</p></div><p class="q in-el" id="q-s5-union">Separate the single-draw union from the two-draw independence before scrolling.</p></div></section>
+<section class="beat solve" data-id="s5-solve"><div class="stage"><div class="ans" data-qref="q-s5-union"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">Separate Overlap from Independence</h2><p class="in-el">First count qualifying integers on one draw: $5$ multiples of $4$ and $4$ multiples of $5$ overlap at $20$, so inclusion-exclusion gives $5 + 4 - 1 = 8$. Omitting the subtraction double-counts $20$.</p><p class="in-el">One draw therefore avoids both with probability $\frac{12}{20} = \frac{3}{5}$. Because the two draws are independent, multiply across draws and take the complement:</p><div class="dm in-el">$$P(\text{at least one}) = 1 - \left(\frac{3}{5}\right)^2$$</div><div class="dm res in-el r">$$= \boxed{\frac{16}{25}}$$</div><p class="note in-el">Inclusion-exclusion handles overlapping events within one draw; independence multiplies across separate draws. Neither replaces the other.</p></div></div></section>
+<section class="beat synth" data-id="s5-synth"><div class="stage"><p class="eyebrow in-el">Summary</p><h2 class="in-el">Sample-Space Decision Rules</h2><div class="tbl in-el"><table><thead><tr><th>Check</th><th>Decision Rule</th></tr></thead><tbody><tr><td>Uniformity</td><td>Verify equal likelihood; physical ball-tossing is not uniform stars-and-bars.</td></tr><tr><td>Order</td><td>Ordered and unordered models agree on order-invariant events when numerator matches denominator.</td></tr><tr><td>Structure</td><td>Use complements for "at least one" or forbidden patterns; label duplicates for relative-order symmetry.</td></tr><tr><td>Compounding</td><td>Use inclusion-exclusion for overlapping unions; multiply only across independent draws.</td></tr></tbody></table></div><p class="in-el">You can now justify uniform spaces, preserve numerator-denominator consistency, and separate overlap from independence.</p></div></section>
+<section class="beat explain" data-id="s6-recurrence"><div class="stage"><p class="eyebrow in-el">Optional Extension</p><h2 class="in-el">Forbidden patterns beyond small $n$</h2><p class="in-el">For four coin flips, you could list every sequence avoiding $\text{TH}$ by hand. When $n$ grows, direct enumeration breaks down, so we count valid strings recursively.</p><p class="in-el">Let $a_n$ be the number of binary strings of length $n$ containing no consecutive $1$s, with base cases $a_1 = 2$ ($0, 1$) and $a_2 = 3$ ($00, 01, 10$).</p><p class="q in-el" id="q-s6-rec">Partition every valid length-$n$ string ($n \ge 3$) by its opening bits. How does $a_n$ depend on shorter valid strings?</p><div class="ans" data-qref="q-s6-rec"><ol class="steps in-el"><li>If the string starts with $0$, any valid string of length $n-1$ may follow: $a_{n-1}$ strings.</li><li>If the string starts with $1$, the next bit must be $0$ (prefix $10$), followed by any valid string of length $n-2$: $a_{n-2}$ strings.</li></ol><p class="in-el">Because these two cases are disjoint and exhaustive,</p><div class="dm in-el">$$a_n = a_{n-1} + a_{n-2} = F_{n+2}$$</div><p class="in-el">where $F_1 = 1, F_2 = 1, F_3 = 2, \dots$ are the Fibonacci numbers.</p></div></div></section>
+<section class="beat generalize" data-id="s6-decay"><div class="stage"><p class="eyebrow in-el">Asymptotic Behavior</p><h2 class="in-el">Why avoidance probability decays exponentially</h2><p class="in-el">Because all $2^n$ binary strings of length $n$ are equally likely, the probability of avoiding consecutive $1$s is:</p><div class="dm res in-el r">$$P(\text{no } 11) = \boxed{\frac{F_{n+2}}{2^n}}$$</div><p class="in-el">Since $F_{n+2}$ grows like $\varphi^n$ where $\varphi = \frac{1+\sqrt{5}}{2} \approx 1.618 &lt; 2$, the ratio scales like $(\varphi/2)^n \approx (0.809)^n$ and decays exponentially to $0$. Longer random strings almost certainly contain the forbidden pattern.</p></div></section>
+<div class="tail"></div>
+</main>
+<script>
+window.DS = window.DS || {};
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const beats = [...document.querySelectorAll(".beat")];
+  if (!reduce && "IntersectionObserver" in window) document.documentElement.classList.add("m");
+  const show = (el, d) => reduce ? el.classList.add("on") : setTimeout(() => el.classList.add("on"), d);
+  // choreography in reading order (v1 timing): ordinary elements 80ms apart; product terms 60ms;
+  // choice cards 90ms, then +120ms; a boxed result waits 420+180ms after its expression.
+  const play = (els) => { let t = 0, prev = null;
+    els.forEach(e => {
+      if (e.classList.contains("term")) { t += prev && prev.classList.contains("term") ? 60 : 120; }
+      else if (e.classList.contains("ch")) { t += prev && prev.classList.contains("ch") ? 90 : 80; }
+      else if (e.classList.contains("r")) { t += 600; }
+      else if (prev && prev.classList.contains("ch")) { t += 120 + 260; }
+      else if (prev) { t += 80; }
+      show(e, t); prev = e; }); };
+  const own = (root) => [...root.querySelectorAll(".in-el")].filter(e => !e.closest(".ans") || e.closest(".ans") === root);
+  const enter = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return;
+    const b = e.target; enter.unobserve(b); b.classList.add("seen"); play([...b.querySelectorAll(".in-el")].filter(x => !x.closest(".ans"))); if (b.querySelector(".ans.shown")) tick(); }),
+    { rootMargin: "0px 0px -18% 0px" });
+  const focus = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { beats.forEach(x => x.classList.toggle("active", x === e.target)); e.target.classList.add("seen"); } }),
+    { rootMargin: "-38% 0px -38% 0px" });
+  beats.forEach(b => { enter.observe(b); focus.observe(b); });
+  if (reduce) beats.forEach(b => { b.classList.add("seen", "active"); b.querySelectorAll(".in-el").forEach(e => { if (!e.closest(".ans")) e.classList.add("on"); }); });
+
+  // CD r6 reveal rule: arm when >=50% of the question is visible (record scroll position); reveal once when the student
+  // has scrolled down a further 28vh (24vh on phones) AND the answer's top edge is above 62% of the viewport.
+  const items = [...document.querySelectorAll(".ans")].map(a => ({ a, q: a.dataset.qref ? document.getElementById(a.dataset.qref) : a.previousElementSibling, y0: null }));
+  const need = () => innerHeight * (innerWidth <= 600 ? 0.24 : 0.28);
+  const reveal = it => { it.a.classList.add("shown"); play(own(it.a)); };
+  const tick = () => items.forEach(it => { if (it.a.classList.contains("shown")) return;
+    const r = it.q.getBoundingClientRect(), vis = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+    if (it.y0 === null && vis >= r.height * 0.5) it.y0 = scrollY;
+    if (it.y0 !== null && scrollY - it.y0 >= need() && it.a.getBoundingClientRect().top <= innerHeight * 0.62) reveal(it); });
+  addEventListener("scroll", tick, { passive: true }); addEventListener("resize", tick); tick();
+  addEventListener("beforeprint", () => { items.forEach(it => it.a.classList.add("shown")); document.querySelectorAll(".in-el").forEach(e => e.classList.add("on")); });
+})();
+
+/* DS helper: typeset math a widget writes at runtime. */
+window.DS.typeset = (el) => (window.MathJax && MathJax.typesetPromise) ? MathJax.typesetPromise([el]) : Promise.resolve();
+
+</script>
+</body></html>

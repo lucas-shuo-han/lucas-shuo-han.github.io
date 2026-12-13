@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof Mini-Module 4: Undecidability Proofs via Reductions</title>
+<!-- Built by harness from the shared Design System (harness/ds), extracted from Counting L1. -->
+<script>
+window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"], ["\\[", "\\]"]] }, svg: { fontCache: "global" },
+  startup: { pageReady: () => MathJax.startup.defaultPageReady().then(() => document.documentElement.classList.add("math-ready")) } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<style>
+:root{--ink:#1d1d1b;--muted:#6b6a66;--paper:#faf9f6;--surface:#f1efe9;--accent:#a86f1a;--rule:rgba(0,0,0,.12);
+  --serif:"Times New Roman",Times,serif;--ease:cubic-bezier(0.22,1,0.36,1);--dur:420ms}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.5 var(--serif);-webkit-font-smoothing:antialiased}
+main{padding:0 32px}
+.beat{min-height:60svh;padding:9svh 0;display:flex;align-items:center;justify-content:center}
+.stage{width:100%;max-width:720px}
+.beat.pstart{padding-top:16svh}
+.eyebrow{font:400 13px/1.2 var(--serif);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h2{font:400 38px/1.15 var(--serif);margin:0 0 24px;letter-spacing:-.005em}
+.intro h2{font-size:44px}
+.stage p{margin:0 0 18px}
+.stage .q{font-style:italic;margin:26px 0 0;font-size:19px}
+.stage .q strong{font-style:normal}
+.prompt{background:var(--surface);border-radius:14px;padding:30px 34px;font-size:19px;line-height:1.55;margin:0 0 4px}
+.prompt p{margin:0 0 12px}
+.prompt p:first-child{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+.prompt p:first-child strong{font-weight:400}
+.prompt ul{list-style:none;padding:0;margin:6px 0 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.prompt li{border-top:1px solid var(--rule);padding-top:10px;font-size:17px}
+.prompt p:last-child{margin:0}
+.choices{display:grid;gap:24px;margin:8px 0 30px}
+.choices.n2{grid-template-columns:repeat(2,1fr)} .choices.n3{grid-template-columns:repeat(3,1fr)}
+.choice .n{display:block;font:400 24px/1.1 var(--serif);margin-bottom:6px}
+.choice .l{font-size:15px;color:var(--muted)}
+.dm{display:flex;justify-content:center;align-items:baseline;gap:.35em;font-size:21px;margin:6px 0 22px;overflow-x:auto}
+.dm.res{margin-top:-8px}
+.dm mjx-container[display="true"]{margin:0!important}
+.dm.terms{overflow:visible;padding:4px 0}
+.ans{margin-top:22px}
+/* focus: active beat full, previous settles to .72 (v1) */
+.beat{transition:opacity 600ms var(--ease)}
+.beat.seen:not(.active){opacity:.72}
+.beat:not(.seen){opacity:.35}
+/* entrance (v1 motion) */
+.m .in-el{opacity:0;transform:translateY(12px);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.m .on{opacity:1;transform:none}
+/* question-first: an answer occupies its place but stays invisible until revealed (no layout shift) */
+.ans:not(.shown) .in-el{opacity:0!important;transform:translateY(12px)}
+main .tail{height:45svh}
+@media (max-width:600px){
+  body{font-size:17px} main{padding:0 20px}
+  .beat{min-height:auto;padding:34px 0;align-items:flex-start} .beat.pstart{padding-top:56px}
+  h2{font-size:29px} .intro h2{font-size:32px} .dm{font-size:19px}
+  .prompt{padding:22px 18px;font-size:17px} .prompt ul{grid-template-columns:1fr;gap:8px}
+  .choices.n2,.choices.n3{grid-template-columns:1fr;gap:12px}
+  .choice{display:flex;align-items:baseline;gap:16px} .choice .n{min-width:1.6em;margin:0}
+  main .tail{height:40svh}
+}
+@media (prefers-reduced-motion: reduce){
+  .beat,.beat:not(.seen),.beat.seen:not(.active){opacity:1;transition:none}
+  .ans:not(.shown) .in-el{transform:none}
+}
+
+/* ===== DS extensions (same tokens; for module types beyond Counting L1) ===== */
+.stage h3{font:400 24px/1.25 var(--serif);margin:28px 0 12px}
+.stage ol,.stage ul{margin:0 0 18px;padding-left:1.3em}.stage li{margin:0 0 8px}
+.defn,.thm{border-left:2px solid var(--accent);padding:4px 0 4px 22px;margin:8px 0 22px}
+.defn>.k,.thm>.k{display:block;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.steps{list-style:none;padding:0;margin:0 0 22px;counter-reset:st}
+.steps>li{counter-increment:st;position:relative;padding:0 0 12px 2.2em;border-bottom:1px solid var(--rule);margin-bottom:12px}
+.steps>li::before{content:counter(st);position:absolute;left:0;top:0;color:var(--accent);font-size:15px}
+.note{color:var(--muted);font-size:16px}
+.stage table{border-collapse:collapse;margin:6px 0 22px;font-size:17px;width:100%}
+.stage th,.stage td{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+.stage th{font-weight:400;color:var(--muted);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.tbl{overflow-x:auto}
+.widget{margin:14px 0 26px;padding:22px 24px;border:1px solid var(--rule);border-radius:14px;background:transparent}
+.widget button{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:6px 16px;cursor:pointer}
+.widget button:focus-visible,.widget input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.widget input[type=range]{accent-color:var(--accent);width:100%}
+.widget .out{font-size:22px;margin-top:12px}
+.stage details{border-top:1px solid var(--rule);padding:10px 0;margin:0 0 14px}
+.stage summary{cursor:pointer;color:var(--accent);font-size:16px;letter-spacing:.06em}
+@media (max-width:600px){.stage h3{font-size:21px}.widget{padding:16px 14px}}
+/* DS fixes found by the harness (counting_l2 @375px): wide math in choice numbers and long inline formulas */
+.choice .n mjx-container{max-width:100%}
+.stage mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;scrollbar-width:none}
+@media (max-width:600px){.choice .n{min-width:auto;flex:none;font-size:21px}}
+.stage mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.stage mjx-container::-webkit-scrollbar{display:none}
+@media (max-width:600px){.choice .n{flex:0 0 auto;min-width:max-content}}
+
+.fig{margin:1em 0;text-align:center}.fig svg{max-width:100%;height:auto}.fig text{font-family:"Times New Roman",serif}.beat table{display:block;overflow-x:auto;max-width:100%}.tbl,.widget,.dm,.beat table{position:relative}.beat pre{overflow-x:auto;max-width:100%}.widget{max-width:100%}.beat details.hint{margin:.6em 0;border:1px solid var(--line,#e1e4ea);border-radius:8px;padding:.35em .9em;background:#fafbfc}.beat details.hint summary{cursor:pointer;color:#5f6775;font-size:.92em}.beat details.hint[open] summary{margin-bottom:.3em}</style></head>
+<body>
+<main>
+<section class="beat intro" data-id="s1-setup"><div class="stage"><p class="eyebrow in-el">Orientation &amp; Scope</p><h2 class="in-el">The Reduction Direction</h2><p class="in-el">We already know that no program TestHalt$(P, x)$ can always halt and return True iff $P$ halts on input $x$. A reduction transfers that impossibility to a new problem, written TestHalt $\le$ Target: if we could decide Target, we could decide TestHalt.</p><div class="tbl in-el"><table><thead><tr><th>Problem</th><th>Status</th><th>Role</th></tr></thead><tbody><tr><td>TestHalt$(P, x)$</td><td>known undecidable</td><td>source — the impossibility we reuse</td></tr><tr><td>Target (property $\Pi$)</td><td>unknown</td><td>target — we prove it undecidable</td></tr></tbody></table></div></div></section>
+<section class="beat encounter pstart" data-id="s1-question"><div class="stage"><p class="eyebrow in-el">Encounter</p><h2 class="in-el">Which way does the reduction run?</h2><p class="in-el">Take a concrete target. The claim to prove: no program PrintsHello$(Q)$ always halts and returns True iff executing $Q()$ eventually prints "Hello".</p><p class="q in-el" id="q-s1-direction">To prove it, which decider do you assume exists, and which program must you construct from it? Commit to both answers before scrolling.</p></div></section>
+<section class="beat solve" data-id="s1-direction"><div class="stage"><div class="ans" data-qref="q-s1-direction"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">From Target to TestHalt</h2><p class="in-el">Assume for contradiction that a decider for Target exists:</p><div class="defn in-el"><span class="k">Definition: DecideTarget</span> On any valid program description $Q$, DecideTarget$(Q)$ always halts and returns True iff $Q$ satisfies property $\Pi$. The proof may use nothing else about it.</div><p class="in-el">Wrong reduction direction: assume TestHalt exists and build DecideTarget. Since TestHalt does not exist, this proves nothing — "if pigs fly, then DecideTarget exists" deduces no contradiction.</p><p class="in-el">The proof's objective is now fixed: from the assumed DecideTarget, construct a program that decides TestHalt. That contradicts the known undecidability of the Halting Problem, so DecideTarget cannot exist and Target — here, PrintsHello — is undecidable. The next section builds that program.</p></div></div></section>
+<section class="beat encounter pstart" data-id="s2-encounter"><div class="stage">
+<p class="eyebrow in-el">Encounter</p>
+<h2 class="in-el">The model claim: <code>PrintsHello</code> is undecidable</h2>
+<div class="prompt in-el"><p><strong>[AI-written]</strong></p>
+<p>There is no program <code>PrintsHello(Q)</code> that takes the source code of a 0-argument program $Q$, always halts, and returns <code>True</code> if and only if executing $Q()$ eventually prints the string "Hello".</p></div>
+<p class="in-el">Call the target property $\Pi$: executing $Q()$ eventually prints "Hello".</p>
+<p class="q in-el" id="q-s2-a">Assume for contradiction that <code>PrintsHello</code> exists. Sketch the decider <code>TestHalt(P, x)</code> you would build from it: what does it construct, what does it call and return, and where does $P(x)$ actually run? Write your construction down before scrolling.</p>
+</div></section>
+
+<section class="beat solve" data-id="s2-construct"><div class="stage">
+<div class="ans" data-qref="q-s2-a">
+<p class="eyebrow in-el">Discover &amp; Understand</p>
+<h2 class="in-el">Construct the helper; never execute it</h2>
+<p class="in-el">Given the source code of $P$ and an input $x$, <code>TestHalt</code> first creates $P_{\text{silent}}$, a modified copy of $P$'s source code in which every print/output statement is removed or redirected to a dummy variable. It then constructs the source code of a 0-argument helper program $Q_{P,x}$, with $P_{\text{silent}}$ and $x$ hardcoded inside:</p>
+<div class="tbl in-el"><table>
+<thead><tr><th>line</th><th>source of $Q_{P,x}$</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>run P_silent(x)</code></td></tr>
+<tr><td>2</td><td><code>print("Hello")</code></td></tr>
+</tbody>
+</table></div>
+<p class="in-el">It calls <code>PrintsHello(Q_{P,x})</code> and returns the result (or its negation, if the construction flips the polarity).</p>
+<p class="in-el">Constructing source code is not executing it: <code>TestHalt</code> never runs $P(x)$ or $Q_{P,x}()$; it only writes their source text. Templating is finite and <code>PrintsHello</code> halts by assumption, so <code>TestHalt(P, x)</code> always terminates — independently of whether $P(x)$ halts.</p>
+</div>
+<p class="q in-el" id="q-s2-b">Trace both directions. If $P(x)$ halts, what does $Q_{P,x}()$ do, and what does <code>TestHalt</code> return? If $P(x)$ loops forever, what does $Q_{P,x}()$ print — and which part of the construction guarantees it? Commit to both answers before scrolling.</p>
+</div></section>
+
+<section class="beat solve" data-id="s2-directions"><div class="stage">
+<div class="ans" data-qref="q-s2-b">
+<p class="eyebrow in-el">Discover &amp; Understand</p>
+<h2 class="in-el">Prove both directions of the biconditional</h2>
+<ol class="steps in-el">
+<li>($\implies$) Suppose $P(x)$ halts. Removing prints does not alter control flow or termination, so $P_{\text{silent}}(x)$ halts, $Q_{P,x}()$ reaches line 2 and prints "Hello", and <code>PrintsHello(Q_{P,x})</code> — hence <code>TestHalt(P, x)</code> — returns <code>True</code>.</li>
+<li>($\impliedby$, contrapositive) Suppose $P(x)$ loops forever. Then $P_{\text{silent}}(x)$ also loops, so $Q_{P,x}()$ never reaches line 2; and since every output statement of $P_{\text{silent}}$ was removed, $Q_{P,x}()$ prints nothing at all — in particular, it never prints "Hello". So <code>PrintsHello(Q_{P,x})</code>, hence <code>TestHalt(P, x)</code>, returns <code>False</code>.</li>
+</ol>
+<p class="note in-el">This is why $P_{\text{silent}}$ exists: an unsilenced $P$ that loops forever might still print "Hello" first, $Q_{P,x}$ would then satisfy $\Pi$, and the reverse direction — hence the whole proof — collapses.</p>
+<p class="in-el">Combining the directions, <code>TestHalt(P, x)</code> always halts and returns <code>True</code> $\iff$ $P(x)$ halts: it decides the Halting Problem, contradicting its undecidability.</p>
+<div class="dm res in-el r">$$\boxed{\texttt{PrintsHello}\ \text{cannot exist}}$$</div>
+</div>
+</div></section>
+
+<section class="beat practice" data-id="s2-audit"><div class="stage">
+<p class="eyebrow in-el">Practice</p>
+<h2 class="in-el">Audit the construction</h2>
+<p class="in-el">Before trusting a reduction, audit it for the three classic failures:</p>
+<div class="tbl in-el"><table>
+<thead><tr><th>failure</th><th>your proof must show</th></tr></thead>
+<tbody>
+<tr><td>premature execution</td><td>$P(x)$ runs only inside $Q_{P,x}$'s source, never in <code>TestHalt</code></td></tr>
+<tr><td>leaked output</td><td>every output of $P$ is silenced inside $Q_{P,x}$</td></tr>
+<tr><td>missing reverse implication</td><td>loops $\implies$ <code>False</code> is proved as well</td></tr>
+</tbody>
+</table></div>
+<p class="q in-el" id="q-s2-audit">Which wrapper actually makes $\text{PrintsHello}(Q)$ equivalent to “$P(x)$ halts”? <strong>Predict first:</strong> suppose $P(x)$ prints <code>"Hello"</code> and then loops forever—would allowing its output to escape produce a correct halting test?</p>
+<div class="widget in-el" data-wid="s2-audit-wrapper" data-purpose="how each wrapper behaves across halting, silent-looping, and Hello-looping inputs so counterexamples falsify buggy reductions">
+<div class="rw-row" role="group" aria-label="Wrapper construction">
+<strong>Wrapper:</strong>
+<button type="button" data-w="good" class="active" aria-pressed="true">Correct — simulate $P(x)$ silently inside $Q$, then print "Hello"</button>
+<button type="button" data-w="nosup" aria-pressed="false">Buggy A — simulate $P(x)$ without suppressing its output</button>
+<button type="button" data-w="exec" aria-pressed="false">Buggy B — run $P(x)$ inside TestHalt before invoking the oracle</button>
+</div>
+<pre class="rw-code"></pre>
+<div class="tbl"><table>
+<thead><tr><th>behavior of $P(x)$</th><th>true halting status</th><th><code>TestHalt(P, x)</code> result</th><th>audit verdict</th></tr></thead>
+<tbody class="rw-rows"></tbody>
+</table></div>
+<script>
+(() => {
+  const w = document.currentScript.closest('.widget');
+  const codeBox = w.querySelector('.rw-code');
+  const tbody = w.querySelector('.rw-rows');
+  const btns = Array.from(w.querySelectorAll('button[data-w]'));
+  let sel = 'good';
+
+  const specs = {
+    good: {
+      code:
+`def TestHalt(P, x):
+  Q = """def Q():
+    simulate P(x) with all output suppressed
+    print("Hello")"""
+  return PrintsHello(Q)`,
+      rows: [
+        {
+          input: '$P(x)$ halts',
+          truth: '<code>True</code> (halts)',
+          result: 'returns <code>True</code>',
+          verdict: '<strong>Valid ($\Rightarrow$ holds):</strong> $Q$ finishes $P(x)$ silently and reaches <code>print("Hello")</code>.',
+          ok: true
+        },
+        {
+          input: '$P(x)$ loops without printing',
+          truth: '<code>False</code> (loops)',
+          result: 'returns <code>False</code>',
+          verdict: '<strong>Valid ($\Leftarrow$ holds):</strong> $Q$ never reaches <code>print("Hello")</code>.',
+          ok: true
+        },
+        {
+          input: '$P(x)$ prints <code>"Hello"</code> and then loops',
+          truth: '<code>False</code> (loops)',
+          result: 'returns <code>False</code>',
+          verdict: '<strong>Valid ($\Leftarrow$ holds):</strong> $P(x)$’s own <code>"Hello"</code> is suppressed inside $Q$.',
+          ok: true
+        }
+      ]
+    },
+    nosup: {
+      code:
+`def TestHalt(P, x):
+  Q = """def Q():
+    P(x)             # leaked output!
+    print("Hello")"""
+  return PrintsHello(Q)`,
+      rows: [
+        {
+          input: '$P(x)$ halts',
+          truth: '<code>True</code> (halts)',
+          result: 'returns <code>True</code>',
+          verdict: 'Matches on this case ($\Rightarrow$ direction holds).',
+          ok: true
+        },
+        {
+          input: '$P(x)$ loops without printing',
+          truth: '<code>False</code> (loops)',
+          result: 'returns <code>False</code>',
+          verdict: 'Matches here only because $P(x)$ happens to stay silent.',
+          ok: true
+        },
+        {
+          input: '$P(x)$ prints <code>"Hello"</code> and then loops',
+          truth: '<code>False</code> (loops)',
+          result: '<strong>returns <code>True</code> (wrong Boolean)</strong>',
+          verdict: '<strong>Counterexample — $\Leftarrow$ broken:</strong> $P(x)$’s leaked <code>"Hello"</code> makes $\\text{PrintsHello}(Q) = \\text{True}$ even though $P(x)$ never halts.',
+          ok: false
+        }
+      ]
+    },
+    exec: {
+      code:
+`def TestHalt(P, x):
+  P(x)               # premature execution!
+  Q = """def Q(): print("Hello")"""
+  return PrintsHello(Q)`,
+      rows: [
+        {
+          input: '$P(x)$ halts',
+          truth: '<code>True</code> (halts)',
+          result: 'returns <code>True</code>',
+          verdict: 'Deceptively succeeds when $P(x)$ terminates.',
+          ok: true
+        },
+        {
+          input: '$P(x)$ loops without printing',
+          truth: '<code>False</code> (loops)',
+          result: '<strong>does not terminate (hangs)</strong>',
+          verdict: '<strong>Counterexample — non-termination:</strong> <code>TestHalt</code> runs $P(x)$ directly and hangs instead of returning <code>False</code>.',
+          ok: false
+        },
+        {
+          input: '$P(x)$ prints <code>"Hello"</code> and then loops',
+          truth: '<code>False</code> (loops)',
+          result: '<strong>does not terminate (hangs)</strong>',
+          verdict: '<strong>Counterexample — non-termination:</strong> <code>TestHalt</code> stalls on $P(x)$ before ever constructing $Q$ or calling the oracle.',
+          ok: false
+        }
+      ]
+    }
+  };
+
+  function render() {
+    btns.forEach(b => {
+      const on = b.dataset.w === sel;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const cur = specs[sel];
+    codeBox.textContent = cur.code;
+    tbody.innerHTML = cur.rows.map(r => {
+      const mark = r.ok ? '' : ' style="font-weight:bold;"';
+      return `<tr${mark}><td>${r.input}</td><td>${r.truth}</td><td>${r.result}</td><td>${r.verdict}</td></tr>`;
+    }).join('');
+    if (window.DS && typeof DS.typeset === 'function') window.DS&&DS.typeset&&DS.typeset(w);
+  }
+
+  btns.forEach(b => b.addEventListener('click', () => {
+    sel = b.dataset.w;
+    render();
+  }));
+  render();
+})();
+</script>
+</div>
+<div class="ans" data-qref="q-s2-audit">
+<p class="in-el">Only the <strong>Correct</strong> wrapper works. Allowing $P(x)$’s output to escape (Buggy A) fails on a program that prints <code>"Hello"</code> and then loops: $Q$ prints <code>"Hello"</code>, so $\text{PrintsHello}(Q)$ returns <code>True</code> instead of <code>False</code>, breaking the reverse implication ($\text{PrintsHello}(Q) \implies P(x)\text{ halts}$). Running $P(x)$ directly (Buggy B) fails even more severely—on any looping $P(x)$, <code>TestHalt</code> hangs instead of terminating with a Boolean answer.</p>
+<p class="in-el"><strong>Takeaway:</strong> A valid reduction must construct its oracle input without solving the original problem, preserve both directions of the required equivalence, and terminate on every input.</p>
+</div>
+</div></section>
+
+<section class="beat generalize" data-id="s2-encode"><div class="stage">
+<p class="eyebrow in-el">Abstract &amp; Transfer</p>
+<h2 class="in-el">Encode the property, don't imitate the problem</h2>
+<p class="in-el">The helper program must encode the target property, not merely resemble the source problem. Here the encoding is exact: "Hello" becomes printable only after $P_{\text{silent}}(x)$ finishes, so $\Pi(Q_{P,x})$ holds exactly when $P(x)$ halts. In any reduction, build that tracking into the helper's code — resemblance alone proves nothing.</p>
+</div></section>
+<section class="beat encounter pstart" data-id="s3-encounter"><div class="stage"><p class="eyebrow in-el">Encounter</p><h2 class="in-el">Exercise 1. Halting on All Inputs</h2><div class="prompt in-el"><p><strong>[Variant of CS70 Note 12]</strong></p><p>Prove that there is no decider <code>HaltOnAll(Q)</code> that takes a 1-argument program $Q$, always halts, and returns <code>True</code> iff $Q(y)$ halts for <strong>every</strong> input $y \in \{0, 1\}^*$.</p></div><p class="q in-el" id="q-s3-halt-on-all">Assume a decider <code>HaltOnAll</code> exists. Given $(P,x)$, construct a 1-argument program $Q_{P,x}(y)$ such that <code>HaltOnAll(Q_{P,x})</code> decides whether $P(x)$ halts. What must happen for every possible input $y$ in each case? Commit to your helper-program construction and both directions before scrolling.</p></div></section>
+<section class="beat solve" data-id="s3-solve"><div class="stage"><div class="ans" data-qref="q-s3-halt-on-all"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">Make every input run the same computation</h2><p class="in-el">Suppose a decider <code>HaltOnAll(Q)</code> exists. Given $(P,x)$, construct the source code of a 1-argument program $Q_{P,x}$ that ignores its input $y$:</p><p class="in-el"><code>def Q_{P,x}(y):</code> with body <code>run P(x)</code> followed by <code>return 0</code>.</p><p class="in-el">Then <code>TestHalt(P,x)</code> returns <code>HaltOnAll(Q_{P,x})</code>.</p><ol class="steps in-el"><li><strong>Termination:</strong> Constructing the text of $Q_{P,x}$ takes finite time without running $P(x)$. <code>HaltOnAll</code> halts on every valid program by assumption, so <code>TestHalt(P,x)</code> always halts.</li><li><strong>Correctness ($\implies$):</strong> Suppose $P(x)$ halts. Then for <strong>every</strong> input $y \in \{0,1\}^*$, $Q_{P,x}(y)$ ignores $y$, runs $P(x)$ to completion, and returns <code>0</code> (halting). Thus <code>HaltOnAll(Q_{P,x})</code> returns <code>True</code>, so <code>TestHalt(P,x)</code> returns <code>True</code>.</li><li><strong>Correctness ($\impliedby$, contrapositive):</strong> Suppose $P(x)$ loops forever. Then for every $y \in \{0,1\}^*$ (in particular, $y=\varepsilon$), $Q_{P,x}(y)$ runs $P(x)$ and loops forever. Hence $Q_{P,x}$ does not halt on all inputs, so <code>HaltOnAll(Q_{P,x})</code> returns <code>False</code>, and <code>TestHalt(P,x)</code> returns <code>False</code>.</li><li><strong>Conclusion:</strong> Thus <code>TestHalt</code> decides the Halting Problem—a contradiction. Hence <code>HaltOnAll</code> is undecidable. $\blacksquare$</li></ol><div class="dm in-el">$$\bigl(\forall y\in\{0,1\}^*,\ Q_{P,x}(y)\text{ halts}\bigr)\iff P(x)\text{ halts}$$</div></div></div></section>
+<section class="beat generalize" data-id="s3-audit"><div class="stage"><p class="eyebrow in-el">Abstract &amp; Transfer</p><h2 class="in-el">Audit the universal condition</h2><p class="in-el">The S2 proof-audit checklist still applies: check construction, wrapper termination, both directions, and contradiction. The new check is that $Q_{P,x}$ truly ignores $y$. Only then does “halts for every $y$” reduce to the single fixed computation $P(x)$.</p></div></section>
+<section class="beat encounter pstart" data-id="s4-audit"><div class="stage"><p class="eyebrow in-el">Encounter</p><h2 class="in-el">Reduction Audit: What Can Go Wrong?</h2><div class="prompt in-el"><p><strong>[AI-written]</strong></p><p>4. <strong>Decidable Boundary &amp; Buggy Reduction Critique</strong></p><p>(a) Consider <code>HaltsIn100Steps(Q, y)</code>, which returns <code>True</code> iff program $Q$ on input $y$ halts within at most $100$ elementary execution steps. Is this problem decidable or undecidable? Prove your answer in 3 lines.</p><p>(b) A student attempts to prove <code>OutputsZero(Q)</code> ("does 0-argument program $Q$ halt and return <code>0</code>?") is undecidable by defining:</p><p>def TestHalt(P, x):</p><p>P(x)</p><p>Q = "def Q(): return 0"</p><p>return OutputsZero(Q)</p><p>Identify the <strong>fatal flaw</strong> in this reduction, and write the corrected helper program $Q_{P,x}$ (with both $\implies$ and $\impliedby$ verified).</p></div><p class="q in-el" id="q-s4-a">Decidable or undecidable? Why?</p><p class="q in-el" id="q-s4-b">Where must $P(x)$ execute, and why must <code>TestHalt</code> itself always halt?</p></div></section>
+<section class="beat solve" data-id="s4-boundary"><div class="stage"><div class="ans" data-qref="q-s4-a"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">A fixed step budget is decidable</h2><p class="in-el"><code>HaltsIn100Steps(Q, y)</code> is DECIDABLE: Unlike unrestricted halting, construct a step-counting simulator that simulates $Q$ on input $y$ for at most $100$ elementary steps.</p><p class="in-el">If $Q(y)$ halts on or before step $100$, return <code>True</code>; if $Q(y)$ is still running after $100$ steps, stop the simulation and return <code>False</code>.</p><p class="in-el">Because the simulation executes at most $100$ steps, it always terminates and answers correctly.</p></div></div></section>
+<section class="beat solve" data-id="s4-helper"><div class="stage"><div class="ans" data-qref="q-s4-b"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">Execute the program inside the helper</h2><p class="in-el">Fatal flaw: <code>TestHalt(P, x)</code> directly executes <code>P(x)</code> on line 1 instead of putting it inside the source code of <code>Q</code>. Whenever $P(x)$ loops forever, <code>TestHalt(P, x)</code> hangs forever and never returns <code>False</code>; it is not a decider.</p><p class="in-el">Construct <code>def Q_{P,x}():</code> with body <code>run P(x)</code> (ignore its return value), then <code>return 0</code>; return <code>OutputsZero(Q_{P,x})</code>.</p><p class="in-el"><code>TestHalt</code> constructs the helper source and calls the assumed decider; it never executes $P(x)$.</p><ol class="steps in-el"><li>Termination: Construction is finite; since <code>OutputsZero</code> is assumed to halt, <code>TestHalt</code> halts.</li><li>Forward implication ($\implies$): If $P(x)$ halts, $Q_{P,x}()$ finishes $P(x)$ and returns $0$, so <code>OutputsZero(Q_{P,x})</code> returns <code>True</code>.</li><li>Reverse contrapositive ($\impliedby$): If $P(x)$ loops forever, $Q_{P,x}()$ loops forever and never returns $0$, so <code>OutputsZero(Q_{P,x})</code> returns <code>False</code>; thus <code>TestHalt</code> decides Halting, a contradiction.</li></ol></div></div></section>
+<section class="beat encounter pstart" data-id="s5-theorem"><div class="stage"><p class="eyebrow in-el">Extension</p><h2 class="in-el">Rice's Theorem: Semantic Properties of Programs</h2><div class="prompt in-el"><p><strong>[Variant of CS70 Note 12]</strong></p><p>Call a property $\mathcal{S}$ of 1-argument programs <em>semantic</em> if whenever two programs $P_1, P_2$ compute the exact same input-output behavior (including where they loop), either both are in $\mathcal{S}$ or neither is in $\mathcal{S}$. Call $\mathcal{S}$ <em>non-trivial</em> if there exists at least one program $P_{\text{yes}} \in \mathcal{S}$ and at least one program $P_{\text{no}} \notin \mathcal{S}$. Prove <strong>Rice's Theorem</strong>: every non-trivial semantic property $\mathcal{S}$ is undecidable.</p></div><p class="q in-el" id="q-s5-case1">Assume <code>DecideS(Q)</code> decides $\mathcal{S}$, and let $P_{\bot}(y)$ loop forever on every $y$. In Case 1 ($P_{\bot} \notin \mathcal{S}$), how do you build $Q_{P,x}(y)$ using $P_{\text{yes}} \in \mathcal{S}$ so semantic equivalence ties $Q_{P,x} \in \mathcal{S}$ to whether $P(x)$ halts?</p></div></section>
+<section class="beat solve" data-id="s5-case1-proof"><div class="stage"><div class="ans" data-qref="q-s5-case1"><p class="eyebrow in-el">Solution — Part 1</p><h2 class="in-el">Case 1: $P_{\bot} \notin \mathcal{S}$</h2><ol class="steps in-el"><li><strong>Assume for contradiction</strong> that a decider <code>DecideS(Q)</code> exists for $\mathcal{S}$, and let $P_{\bot}(y)$ loop forever on every input $y$.</li><li><strong>Case 1 ($P_{\bot} \notin \mathcal{S}$):</strong> Since $\mathcal{S}$ is non-trivial, there exists a fixed witness program $P_{\text{yes}} \in \mathcal{S}$. Define <code>TestHalt(P, x)</code> to construct the source code of $Q_{P,x}(y)$ and return <code>DecideS(Q_{P,x})</code>:</li></ol><div class="dm in-el">$$\begin{aligned} &\texttt{def } Q_{P,x}(y)\texttt{:} \\ &\quad \texttt{run } P(x) \\ &\quad \texttt{return } P_{\text{yes}}(y) \end{aligned}$$</div><ol class="steps in-el"><li><strong>Termination:</strong> Constructing $Q_{P,x}$ is finite and <code>DecideS</code> always halts.</li><li><strong>($\implies$):</strong> If $P(x)$ halts, then for every $y$, $Q_{P,x}(y)$ behaves identically to $P_{\text{yes}}(y)$. Since $\mathcal{S}$ is semantic and $P_{\text{yes}} \in \mathcal{S}$, we have $Q_{P,x} \in \mathcal{S}$, so <code>DecideS(Q_{P,x})</code> returns <code>True</code>.</li><li><strong>($\impliedby$, contrapositive):</strong> If $P(x)$ loops forever, then for every $y$, $Q_{P,x}(y)$ loops forever—behaving identically to $P_{\bot}(y)$. Since $\mathcal{S}$ is semantic and $P_{\bot} \notin \mathcal{S}$, we have $Q_{P,x} \notin \mathcal{S}$, so <code>DecideS(Q_{P,x})</code> returns <code>False</code>.</li></ol></div></div></section>
+<section class="beat generalize" data-id="s5-case2"><div class="stage"><p class="eyebrow in-el">Solution — Part 2</p><h2 class="in-el">Case 2: $P_{\bot} \in \mathcal{S}$</h2><p class="q in-el" id="q-s5-case2">Why does Case 2 ($P_{\bot} \in \mathcal{S}$) follow from Case 1 via the complement property $\overline{\mathcal{S}}$?</p><div class="ans" data-qref="q-s5-case2"><ol class="steps in-el"><li><strong>Case 2 ($P_{\bot} \in \mathcal{S}$):</strong> Apply Case 1 to the complement property $\overline{\mathcal{S}}$ (decided by <code>not DecideS(Q)</code>), which is also semantic, non-trivial (witnessed by $P_{\text{no}} \in \overline{\mathcal{S}}$ and $P_{\text{yes}} \notin \overline{\mathcal{S}}$), and satisfies $P_{\bot} \notin \overline{\mathcal{S}}$.</li><li><strong>Conclusion:</strong> In both cases we obtain a decider for <code>TestHalt</code>—contradiction. Hence $\mathcal{S}$ is undecidable. $\blacksquare$</li></ol></div></div></section>
+<section class="beat synth" data-id="s5-caution"><div class="stage"><p class="eyebrow in-el">Exam Caution</p><h2 class="in-el">Sanity Check vs. Explicit Reduction</h2><p class="note in-el">CS70 usually asks you to write out the direct reduction from <code>TestHalt</code> rather than merely citing Rice's Theorem—use Rice's Theorem as a fast mental sanity check, and write the explicit wrapper for full credit!</p></div></section>
+<div class="tail"></div>
+</main>
+<script>
+window.DS = window.DS || {};
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const beats = [...document.querySelectorAll(".beat")];
+  if (!reduce && "IntersectionObserver" in window) document.documentElement.classList.add("m");
+  const show = (el, d) => reduce ? el.classList.add("on") : setTimeout(() => el.classList.add("on"), d);
+  // choreography in reading order (v1 timing): ordinary elements 80ms apart; product terms 60ms;
+  // choice cards 90ms, then +120ms; a boxed result waits 420+180ms after its expression.
+  const play = (els) => { let t = 0, prev = null;
+    els.forEach(e => {
+      if (e.classList.contains("term")) { t += prev && prev.classList.contains("term") ? 60 : 120; }
+      else if (e.classList.contains("ch")) { t += prev && prev.classList.contains("ch") ? 90 : 80; }
+      else if (e.classList.contains("r")) { t += 600; }
+      else if (prev && prev.classList.contains("ch")) { t += 120 + 260; }
+      else if (prev) { t += 80; }
+      show(e, t); prev = e; }); };
+  const own = (root) => [...root.querySelectorAll(".in-el")].filter(e => !e.closest(".ans") || e.closest(".ans") === root);
+  const enter = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return;
+    const b = e.target; enter.unobserve(b); b.classList.add("seen"); play([...b.querySelectorAll(".in-el")].filter(x => !x.closest(".ans"))); if (b.querySelector(".ans.shown")) tick(); }),
+    { rootMargin: "0px 0px -18% 0px" });
+  const focus = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { beats.forEach(x => x.classList.toggle("active", x === e.target)); e.target.classList.add("seen"); } }),
+    { rootMargin: "-38% 0px -38% 0px" });
+  beats.forEach(b => { enter.observe(b); focus.observe(b); });
+  if (reduce) beats.forEach(b => { b.classList.add("seen", "active"); b.querySelectorAll(".in-el").forEach(e => { if (!e.closest(".ans")) e.classList.add("on"); }); });
+
+  // CD r6 reveal rule: arm when >=50% of the question is visible (record scroll position); reveal once when the student
+  // has scrolled down a further 28vh (24vh on phones) AND the answer's top edge is above 62% of the viewport.
+  const items = [...document.querySelectorAll(".ans")].map(a => ({ a, q: a.dataset.qref ? document.getElementById(a.dataset.qref) : a.previousElementSibling, y0: null }));
+  const need = () => innerHeight * (innerWidth <= 600 ? 0.24 : 0.28);
+  const reveal = it => { it.a.classList.add("shown"); play(own(it.a)); };
+  const tick = () => items.forEach(it => { if (it.a.classList.contains("shown")) return;
+    const r = it.q.getBoundingClientRect(), vis = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+    if (it.y0 === null && vis >= r.height * 0.5) it.y0 = scrollY;
+    if (it.y0 !== null && scrollY - it.y0 >= need() && it.a.getBoundingClientRect().top <= innerHeight * 0.62) reveal(it); });
+  addEventListener("scroll", tick, { passive: true }); addEventListener("resize", tick); tick();
+  addEventListener("beforeprint", () => { items.forEach(it => it.a.classList.add("shown")); document.querySelectorAll(".in-el").forEach(e => e.classList.add("on")); });
+})();
+
+/* DS helper: typeset math a widget writes at runtime. */
+window.DS.typeset = (el) => (window.MathJax && MathJax.typesetPromise) ? MathJax.typesetPromise([el]) : Promise.resolve();
+
+</script>
+</body></html>

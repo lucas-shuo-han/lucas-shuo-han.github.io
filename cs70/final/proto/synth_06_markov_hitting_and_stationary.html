@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synthesis 6: End-to-End Markov Modeling, Hitting Times &amp; Ergodicity</title>
+<!-- Built by harness from the shared Design System (harness/ds), extracted from Counting L1. -->
+<script>
+window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"], ["\\[", "\\]"]] }, svg: { fontCache: "global" },
+  startup: { pageReady: () => MathJax.startup.defaultPageReady().then(() => document.documentElement.classList.add("math-ready")) } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<style>
+:root{--ink:#1d1d1b;--muted:#6b6a66;--paper:#faf9f6;--surface:#f1efe9;--accent:#a86f1a;--rule:rgba(0,0,0,.12);
+  --serif:"Times New Roman",Times,serif;--ease:cubic-bezier(0.22,1,0.36,1);--dur:420ms}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.5 var(--serif);-webkit-font-smoothing:antialiased}
+main{padding:0 32px}
+.beat{min-height:60svh;padding:9svh 0;display:flex;align-items:center;justify-content:center}
+.stage{width:100%;max-width:720px}
+.beat.pstart{padding-top:16svh}
+.eyebrow{font:400 13px/1.2 var(--serif);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h2{font:400 38px/1.15 var(--serif);margin:0 0 24px;letter-spacing:-.005em}
+.intro h2{font-size:44px}
+.stage p{margin:0 0 18px}
+.stage .q{font-style:italic;margin:26px 0 0;font-size:19px}
+.stage .q strong{font-style:normal}
+.prompt{background:var(--surface);border-radius:14px;padding:30px 34px;font-size:19px;line-height:1.55;margin:0 0 4px}
+.prompt p{margin:0 0 12px}
+.prompt p:first-child{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+.prompt p:first-child strong{font-weight:400}
+.prompt ul{list-style:none;padding:0;margin:6px 0 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.prompt li{border-top:1px solid var(--rule);padding-top:10px;font-size:17px}
+.prompt p:last-child{margin:0}
+.choices{display:grid;gap:24px;margin:8px 0 30px}
+.choices.n2{grid-template-columns:repeat(2,1fr)} .choices.n3{grid-template-columns:repeat(3,1fr)}
+.choice .n{display:block;font:400 24px/1.1 var(--serif);margin-bottom:6px}
+.choice .l{font-size:15px;color:var(--muted)}
+.dm{display:flex;justify-content:center;align-items:baseline;gap:.35em;font-size:21px;margin:6px 0 22px;overflow-x:auto}
+.dm.res{margin-top:-8px}
+.dm mjx-container[display="true"]{margin:0!important}
+.dm.terms{overflow:visible;padding:4px 0}
+.ans{margin-top:22px}
+/* focus: active beat full, previous settles to .72 (v1) */
+.beat{transition:opacity 600ms var(--ease)}
+.beat.seen:not(.active){opacity:.72}
+.beat:not(.seen){opacity:.35}
+/* entrance (v1 motion) */
+.m .in-el{opacity:0;transform:translateY(12px);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.m .on{opacity:1;transform:none}
+/* question-first: an answer occupies its place but stays invisible until revealed (no layout shift) */
+.ans:not(.shown) .in-el{opacity:0!important;transform:translateY(12px)}
+main .tail{height:45svh}
+@media (max-width:600px){
+  body{font-size:17px} main{padding:0 20px}
+  .beat{min-height:auto;padding:34px 0;align-items:flex-start} .beat.pstart{padding-top:56px}
+  h2{font-size:29px} .intro h2{font-size:32px} .dm{font-size:19px}
+  .prompt{padding:22px 18px;font-size:17px} .prompt ul{grid-template-columns:1fr;gap:8px}
+  .choices.n2,.choices.n3{grid-template-columns:1fr;gap:12px}
+  .choice{display:flex;align-items:baseline;gap:16px} .choice .n{min-width:1.6em;margin:0}
+  main .tail{height:40svh}
+}
+@media (prefers-reduced-motion: reduce){
+  .beat,.beat:not(.seen),.beat.seen:not(.active){opacity:1;transition:none}
+  .ans:not(.shown) .in-el{transform:none}
+}
+
+/* ===== DS extensions (same tokens; for module types beyond Counting L1) ===== */
+.stage h3{font:400 24px/1.25 var(--serif);margin:28px 0 12px}
+.stage ol,.stage ul{margin:0 0 18px;padding-left:1.3em}.stage li{margin:0 0 8px}
+.defn,.thm{border-left:2px solid var(--accent);padding:4px 0 4px 22px;margin:8px 0 22px}
+.defn>.k,.thm>.k{display:block;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.steps{list-style:none;padding:0;margin:0 0 22px;counter-reset:st}
+.steps>li{counter-increment:st;position:relative;padding:0 0 12px 2.2em;border-bottom:1px solid var(--rule);margin-bottom:12px}
+.steps>li::before{content:counter(st);position:absolute;left:0;top:0;color:var(--accent);font-size:15px}
+.note{color:var(--muted);font-size:16px}
+.stage table{border-collapse:collapse;margin:6px 0 22px;font-size:17px;width:100%}
+.stage th,.stage td{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+.stage th{font-weight:400;color:var(--muted);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.tbl{overflow-x:auto}
+.widget{margin:14px 0 26px;padding:22px 24px;border:1px solid var(--rule);border-radius:14px;background:transparent}
+.widget button{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:6px 16px;cursor:pointer}
+.widget button:focus-visible,.widget input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.widget input[type=range]{accent-color:var(--accent);width:100%}
+.widget .out{font-size:22px;margin-top:12px}
+.stage details{border-top:1px solid var(--rule);padding:10px 0;margin:0 0 14px}
+.stage summary{cursor:pointer;color:var(--accent);font-size:16px;letter-spacing:.06em}
+@media (max-width:600px){.stage h3{font-size:21px}.widget{padding:16px 14px}}
+/* DS fixes found by the harness (counting_l2 @375px): wide math in choice numbers and long inline formulas */
+.choice .n mjx-container{max-width:100%}
+.stage mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;scrollbar-width:none}
+@media (max-width:600px){.choice .n{min-width:auto;flex:none;font-size:21px}}
+.stage mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.stage mjx-container::-webkit-scrollbar{display:none}
+@media (max-width:600px){.choice .n{flex:0 0 auto;min-width:max-content}}
+
+.tbl,.widget,.dm,.beat table{position:relative}.beat pre{overflow-x:auto;max-width:100%}.widget{max-width:100%}.fig{margin:1em 0;text-align:center}.fig svg{max-width:100%;height:auto}.fig text{font-family:"Times New Roman",serif}.beat details.hint{margin:.6em 0;border:1px solid var(--line,#e1e4ea);border-radius:8px;padding:.35em .9em;background:#fafbfc}.beat details.hint summary{cursor:pointer;color:#5f6775;font-size:.92em}.beat details.hint[open] summary{margin-bottom:.3em}</style></head>
+<body>
+<main>
+<section class="beat intro" data-id="s1-intro"><div class="stage"><p class="eyebrow in-el">Orientation &amp; Scope</p><h2 class="in-el">What Must the Router Remember?</h2><p class="in-el">Modeling a random process begins with one question: what information about the past must be retained so the future depends only on the present, and what does that structure imply for hitting times and long-run behavior?</p></div></section>
+<section class="beat encounter pstart" data-id="s1-router-problem"><div class="stage"><p class="eyebrow in-el">Encounter</p><h2 class="in-el">Adaptive Wireless Router Protocol</h2><div class="prompt in-el"><p><strong>[AI-written]</strong></p><p>A wireless router operates in discrete time slots $t = 0, 1, 2, \dots$ under the following rules:</p><p>- In <strong>Standard mode</strong>, each packet succeeds independently with probability $\frac{1}{2}$ and fails with probability $\frac{1}{2}$. As soon as the router achieves <strong>2 consecutive successes</strong> in Standard mode, it enters <strong>Boost mode</strong>.</p><p>- In <strong>Boost mode</strong>, each slot produces one of three equally likely outcomes (each with probability $\frac{1}{3}$, independent of the past): <em>Boost Success</em> (stays in Boost mode); <em>Soft Timeout</em> (drops out of Boost mode, needing only <strong>1</strong> Standard success to re-enter Boost; a Standard failure resets it to needing 2); <em>Hard Reset</em> (drops out of Boost mode, needing <strong>2</strong> consecutive Standard successes to re-enter Boost).</p><p>(a) A classmate proposes modeling the router with 2 states: $\{\text{Standard}, \text{Boost}\}$. Explain why this fails the Markov property. Then construct a minimal valid Markov chain (state definitions + transition matrix $P$) and justify why it is minimal.</p><p>(b) Starting immediately after a Hard Reset (needing 2 consecutive successes), compute the expected number of slots until the router first enters Boost mode.</p><p>(c) Solve for the stationary distribution $\pi$. If the router delivers $1$ Mbps in Standard mode and $4$ Mbps in Boost mode, what is its long-run average throughput?</p><p>(d) Prove that $\lim_{n \to \infty} P^n(i, j) = \pi_j$ for all states $i, j$. (Justify every condition required by the convergence theorem.)</p><p>(e) Using first-step analysis and your hitting times from part (b), directly compute the expected return time $\mathbb{E}[T_{\text{Boost}}^+ \mid X_0 = \text{Boost}]$, and verify that it equals $1 / \pi_{\text{Boost}}$.</p></div><p class="q in-el" id="q-s1-a">Why does $\{\text{Standard}, \text{Boost}\}$ fail? Define a minimal Markov chain (states and transition matrix $P$) and justify minimality before scrolling.</p></div></section>
+<section class="beat solve" data-id="s1-part-a-solve"><div class="stage"><div class="ans" data-qref="q-s1-a"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">Part (a): The Minimal Three-State Model</h2><p class="in-el">Given only $X_t = \text{Standard}$, the probability of entering Boost at $t + 1$ is $0$ after a Hard Reset or Standard failure, but $\frac{1}{2}$ after one Standard success or a Soft Timeout. Because $\mathbb{P}(X_{t+1} = \text{Boost} \mid X_t = \text{Standard}, X_{t-1})$ depends on $X_{t-1}$, the two-state model violates the Markov property.</p><p class="in-el">Tracking the required successes yields state space $S = \{0, 1, 2\}$:</p><div class="choices n3"><div class="choice in-el ch"><span class="n">0</span><span class="l">Standard, need 2 consecutive successes</span></div><div class="choice in-el ch"><span class="n">1</span><span class="l">Standard, need 1 success</span></div><div class="choice in-el ch"><span class="n">2</span><span class="l">Boost mode</span></div></div><div class="dm in-el">$$P = \begin{pmatrix} 1/2 & 1/2 & 0 \\ 1/2 & 0 & 1/2 \\ 1/3 & 1/3 & 1/3 \end{pmatrix}$$</div><p class="note in-el">Rows and columns are ordered $0, 1, 2$. Row-sum check: $1/2 + 1/2 = 1$; $1/2 + 1/2 = 1$; $1/3 + 1/3 + 1/3 = 1$.</p><p class="in-el"><strong>Minimality (pairwise lumpability):</strong> Merging two states preserves the Markov property only if both share the same one-step transition probability to the third state. Here $P(0, 2) = 0 \ne \frac{1}{2} = P(1, 2)$, $P(0, 1) = \frac{1}{2} \ne \frac{1}{3} = P(2, 1)$, and $P(1, 0) = \frac{1}{2} \ne \frac{1}{3} = P(2, 0)$. No pair can be lumped, so $3$ states is minimal.</p></div></div></section>
+<section class="beat encounter pstart" data-id="s2-encounter"><div class="stage"><p class="eyebrow in-el">Encounter</p><h2 class="in-el">How Long Until Boost?</h2><div class="prompt in-el"><p><strong>[AI-written]</strong></p><p>(b) <strong>Hitting times via FSA:</strong> Starting immediately after a Hard Reset (needing 2 consecutive successes), compute the expected number of slots until the router first enters Boost mode.</p></div><p class="q in-el" id="q-s2-hitting">Starting from state 0, how many slots do you expect to wait before first reaching Boost? Derive your answer before scrolling.</p></div></section>
+<section class="beat solve" data-id="s2-solve"><div class="stage"><div class="ans" data-qref="q-s2-hitting"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">Solve the first-step equations</h2><p class="in-el">Let $h_i = \mathbb{E}[T_2 \mid X_0=i]$, with target-state boundary condition $h_2=0$. The $+1$ counts the slot just taken.</p><div class="dm in-el">$$h_0=1+\frac12h_0+\frac12h_1 \implies h_0=2+h_1.$$</div><div class="dm in-el">$$h_1=1+\frac12h_0+\frac12(0)=1+\frac12(2+h_1)=2+\frac12h_1.$$</div><div class="dm in-el">$$\frac12h_1=2\implies h_1=4.$$</div><p class="in-el">Therefore:</p><div class="dm res in-el r">$$h_0=2+4=\boxed{6\text{ slots}}.$$</div></div></div></section>
+<section class="beat encounter pstart" data-id="s3-encounter"><div class="stage"><p class="eyebrow in-el">Encounter</p><h2 class="in-el">How Is Time Distributed?</h2><div class="prompt in-el"><p><strong>[AI-written]</strong></p><p>(c) Stationary distribution &amp; long-run throughput: Solve for the stationary distribution $\pi$. If the router delivers $1$ Mbps in Standard mode and $4$ Mbps in Boost mode, what is its long-run average throughput?</p></div><p class="q in-el" id="q-s3-a">Which state should the router occupy most often, and what should the average throughput be? Commit to guesses before scrolling.</p></div></section>
+<section class="beat solve" data-id="s3-solve"><div class="stage"><div class="ans" data-qref="q-s3-a"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">Balance the columns, then normalize</h2><p class="in-el">Write $\pi P = \pi$: for each state $j$, $\pi_j = \sum_i \pi_i P(i,j)$—inflow equals mass, using columns of $P$, not rows.</p><div class="dm in-el">$$\text{col 2:}\quad \pi_2 = \frac{1}{2}\pi_1 + \frac{1}{3}\pi_2 \implies \frac{2}{3}\pi_2 = \frac{1}{2}\pi_1 \implies \pi_2 = \frac{3}{4}\pi_1$$</div><div class="dm in-el">$$\text{col 1:}\quad \pi_1 = \frac{1}{2}\pi_0 + \frac{1}{3}\pi_2 = \frac{1}{2}\pi_0 + \frac{1}{4}\pi_1 \implies \pi_1 = \frac{2}{3}\pi_0,\ \ \text{so } \pi_2 = \frac{1}{2}\pi_0$$</div><p class="in-el">One balance equation is always redundant; normalization replaces it, and the leftover is a free error check.</p><div class="dm in-el">$$\pi_0\left(1 + \frac{2}{3} + \frac{1}{2}\right) = \frac{13}{6}\,\pi_0 = 1$$</div><div class="dm res in-el r">$$\pi = \boxed{\left(\frac{6}{13},\ \frac{4}{13},\ \frac{3}{13}\right)}$$</div><p class="note in-el">Free check with column 0: $\frac{6}{13}\cdot\frac{1}{2} + \frac{4}{13}\cdot\frac{1}{2} + \frac{3}{13}\cdot\frac{1}{3} = \frac{6}{13} = \pi_0$. Exact!</p><p class="in-el">The long-run fraction of time in state $i$ is $\pi_i$ (proved in the next section), so Boost is occupied $\frac{3}{13}$ of the time and the average throughput is:</p><div class="dm in-el">$$1\cdot(\pi_0 + \pi_1) + 4\cdot\pi_2 = 1\cdot\frac{10}{13} + 4\cdot\frac{3}{13}$$</div><div class="dm res in-el r">$$= \boxed{\frac{22}{13} \approx 1.692\ \text{Mbps}}$$</div></div></div></section>
+<section class="beat encounter pstart" data-id="s4-convergence"><div class="stage"><p class="eyebrow in-el">Encounter</p><h2 class="in-el">Exercise 1(d). Does the process actually settle?</h2><div class="prompt in-el"><p><strong>[AI-written]</strong></p><p>(d) <strong>Proof of convergence:</strong> Prove that $\lim_{n \to \infty} P^n(i, j) = \pi_j$ for all states $i, j$. (Justify every condition required by the convergence theorem.)</p></div><p class="q in-el" id="q-s4-convergence">Can you establish finiteness, irreducibility, and aperiodicity separately before concluding pointwise convergence?</p></div></section>
+<section class="beat solve" data-id="s4-convergence-proof"><div class="stage"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">Verify all three conditions</h2><div class="ans" data-qref="q-s4-convergence"><ol class="steps in-el"><li><strong>Finite:</strong> $|S|=3&lt;\infty$.</li><li><strong>Irreducible:</strong> The directed cycle $0\to1\to2\to0$ uses transitions with positive probabilities $P(0,1)=\frac12$, $P(1,2)=\frac12$, and $P(2,0)=\frac13$. Hence every state can reach every other state in at most 2 steps.</li><li><strong>Aperiodic:</strong> State $0$ has a self-loop $P(0,0)=\frac12&gt;0$, so its period is $d(0)=\gcd\{n\ge1:P^n(0,0)&gt;0\}=1$. Since the chain is irreducible, all states share the same period $1$.</li></ol><p class="in-el">By the Markov Chain Convergence Theorem, the stationary distribution $\pi=(\frac{6}{13},\frac{4}{13},\frac{3}{13})$ is unique and $\lim_{n\to\infty}P^n(i,j)=\pi_j$ for all $i,j\in\{0,1,2\}$.</p><p class="note in-el">Solving $\pi P=\pi$ establishes stationarity; it does not by itself establish pointwise convergence.</p></div></div></section>
+<section class="beat encounter pstart" data-id="s4-return"><div class="stage"><p class="eyebrow in-el">Encounter</p><h2 class="in-el">Exercise 1(e). Verify the return time</h2><div class="prompt in-el"><p><strong>[AI-written]</strong></p><p>(e) <strong>Return-time cross-check:</strong> Using first-step analysis and your hitting times from part (b), directly compute the expected return time $\mathbb{E}[T_{\text{Boost}}^+ \mid X_0 = \text{Boost}]$, and verify that it equals $1 / \pi_{\text{Boost}}$.</p></div><p class="q in-el" id="q-s4-return">Starting from Boost, what is the expected number of slots until the next visit to Boost?</p></div></section>
+<section class="beat solve" data-id="s4-return-check"><div class="stage"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">Match the reciprocal stationary mass</h2><div class="ans" data-qref="q-s4-return"><p class="in-el">Starting from state $2$, after one step we either return immediately to $2$ (remaining time $0$) or move to $1$ or $0$ (remaining expected times $h_1=4$ and $h_0=6$).</p><div class="dm in-el">$$\mathbb{E}[T_2^+ \mid X_0=2]=1+\frac13(0)+\frac13h_1+\frac13h_0=1+\frac43+\frac63=\frac{13}{3}.$$</div><div class="dm in-el">$$\frac{1}{\pi_2}=\frac{1}{3/13}=\frac{13}{3}.$$</div><p class="in-el">The independently computed return time matches $1/\pi_2$ exactly.</p></div></div></section>
+<section class="beat encounter pstart" data-id="s5-encounter"><div class="stage"><p class="eyebrow in-el">Encounter</p><h2 class="in-el">Random Walk on the Paw Graph</h2><div class="prompt in-el"><p><strong>[AI-written]</strong></p><p>Let $G = (V, E)$ be a finite, connected, undirected graph with $|V| \ge 2$ vertices and $|E| = m$ edges. In a simple random walk on $G$, from any vertex $u$ the walk steps uniformly to one of its $\deg(u)$ neighbors, so $P(u, v) = \frac{1}{\deg(u)}$ for $\{u, v\} \in E$.</p><p>Consider the 4-vertex paw graph with $V = \{A, B, C, D\}$ and $E = \{\{A, B\}, \{B, C\}, \{C, A\}, \{C, D\}\}$ (a triangle $A$-$B$-$C$ with a leaf $D$ attached to $C$).</p><p>(a) Prove that $\pi(v) = \frac{\deg(v)}{2|E|}$ is a stationary distribution for any such graph $G$ (citing the Handshake Lemma), and write $\pi$ explicitly for the paw graph.</p><p>(b) Prove that the simple random walk on $G$ is aperiodic if and only if $G$ is non-bipartite. Does $P^n(u, v)$ converge to $\pi(v)$ on the paw graph? What changes if we delete edge $\{A, B\}$ (making $G$ a tree)?</p></div><p class="q in-el" id="q-s5-paw">Work out both proofs, the explicit distribution on the paw graph, and the effect of deleting $\{A, B\}$ before scrolling.</p></div></section>
+<section class="beat solve" data-id="s5-solve"><div class="stage"><div class="ans" data-qref="q-s5-paw"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">Stationary Law and Graph Periodicity</h2><p class="in-el"><strong>(a) Degree-proportional stationary distribution.</strong> Since $G$ is finite, connected, and has $|V| \ge 2$, every vertex has $\deg(v) \ge 1$, so $\pi(v) &gt; 0$. By the Handshake Lemma ($\sum_{v \in V} \deg(v) = 2|E|$), $\pi$ normalizes to $1$ and satisfies $\pi P = \pi$:</p><div class="dm in-el">$$\sum_{v \in V} \pi(v) = \frac{1}{2|E|}\sum_{v \in V} \deg(v) = 1, \qquad (\pi P)(v) = \sum_{u : \{u, v\} \in E} \frac{\deg(u)}{2|E|} \cdot \frac{1}{\deg(u)} = \frac{\deg(v)}{2|E|} = \pi(v).$$</div><p class="in-el">On the paw graph, $|E| = 4$ ($2|E| = 8$) with $\deg(A) = 2$, $\deg(B) = 2$, $\deg(C) = 3$, and $\deg(D) = 1$:</p><div class="dm res in-el r">$$\pi = \boxed{\left(\frac{1}{4},\; \frac{1}{4},\; \frac{3}{8},\; \frac{1}{8}\right)}$$</div><p class="in-el"><strong>(b) Aperiodicity and deleting $\{A, B\}$.</strong> Because $G$ is connected, the walk is irreducible, so all vertices share one period $d$. Every edge $\{u, v\}$ gives a $2$-step return $u \to v \to u$, so $d \mid 2$, hence $d \in \{1, 2\}$.</p><ol class="steps in-el"><li>By the Odd Cycle Criterion, $G$ is bipartite $\iff$ $G$ has no odd cycle $\iff$ every closed walk has even length $\iff$ $2 \mid d \iff d = 2$.</li><li>Negating both sides: $G$ is non-bipartite $\iff$ $d = 1$ (aperiodic).</li><li><strong>Paw graph:</strong> Finite, connected (irreducible), and contains the odd cycle $A$-$B$-$C$-$A$ (aperiodic), so $P^n(u, v) \to \pi(v)$ for all $u, v$.</li><li><strong>Deleting $\{A, B\}$:</strong> The graph becomes a tree, which is bipartite, so $d = 2$. Its stationary distribution $\pi(v) = \deg(v)/6$ is still unique, but $\lim_{n \to \infty} P^n(u, v)$ does not exist pointwise because $P^n(u, v) = 0$ on alternating parities of $n$.</li></ol></div></div></section>
+<section class="beat synth" data-id="s6-audit"><div class="stage"><p class="eyebrow in-el">Summary</p><h2 class="in-el">The final exam audit</h2><p class="in-el">Every Markov answer is finished only when it passes three checks, run in the order this module taught them.</p><ol class="steps in-el"><li>Model: does the state contain sufficient information about the past, and does every row of $P$ sum to $1$?</li><li>Solve: are the first-step equations and boundary conditions correct? Does the stationary distribution normalize, and does the return-time identity $R_i = 1/\pi_i$ provide an independent check?</li><li>Settle: before claiming pointwise convergence, have finiteness, irreducibility, and aperiodicity all been established?</li></ol><p class="in-el">Each check guards a failure you have already met: a state that forgets the streak, a stationary law that disagrees with $R_i = 1/\pi_i$, convergence claimed on a periodic walk. When an answer feels wrong, find the check it fails.</p></div></section>
+<section class="beat encounter pstart" data-id="s7-extension"><div class="stage"><p class="eyebrow in-el">Encounter</p><h2 class="in-el">Hitting Probabilities, Stopping Times, and Breaking Uniqueness on the Paw Graph</h2><p class="note in-el">Optional deepening; outside the core 24-minute study path.</p><details class="in-el"><summary>Open the extension problem</summary><div class="prompt in-el"><p><strong>[AI-written]</strong></p><p>Start the simple random walk on the paw graph at vertex $C$.</p><p>1. Find the probability $q_C$ that the walk hits $A$ before hitting $D$.</p><p>2. Find the expected time $e_C = \mathbb{E}[\min(T_A, T_D) \mid X_0 = C]$ until the walk hits <em>either</em> $A$ or $D$.</p><p>3. Suppose we modify the paw graph walk so that $A$ and $D$ become <em>absorbing</em> states ($P(A, A) = P(D, D) = 1$). Describe <em>all</em> stationary distributions of this modified chain and explain why uniqueness fails.</p></div><p class="q in-el" id="q-s7-extension">Determine $q_C$, $e_C$, and all stationary distributions of the modified chain. Justify your boundary conditions and explain why uniqueness fails.</p><div class="ans" data-qref="q-s7-extension"><p class="in-el">Let $q_v = \mathbb{P}(T_A &lt; T_D \mid X_0 = v)$, with boundary conditions $q_A = 1$ and $q_D = 0$. By FSA:</p><div class="dm in-el">$$q_B = \frac{1}{2}q_A + \frac{1}{2}q_C = \frac{1}{2} + \frac{1}{2}q_C,$$</div><div class="dm in-el">$$q_C = \frac{1}{3}q_A + \frac{1}{3}q_B + \frac{1}{3}q_D = \frac{1}{3} + \frac{1}{3}\left(\frac{1}{2} + \frac{1}{2}q_C\right) = \frac{1}{2} + \frac{1}{6}q_C \implies \frac{5}{6}q_C = \frac{1}{2} \implies q_C = \frac{3}{5}.$$</div><p class="in-el">And $q_B = \frac{4}{5}$. Notice $A$ is favored over $D$ ($3/5$ vs. $2/5$) because stepping to $B$ gives another shot at $A$.</p><p class="in-el">Let $e_v = \mathbb{E}[\min(T_A, T_D) \mid X_0 = v]$, with $e_A = e_D = 0$. By FSA:</p><div class="dm in-el">$$e_B = 1 + \frac{1}{2}e_A + \frac{1}{2}e_C = 1 + \frac{1}{2}e_C,$$</div><div class="dm in-el">$$e_C = 1 + \frac{1}{3}e_A + \frac{1}{3}e_B + \frac{1}{3}e_D = 1 + \frac{1}{3}\left(1 + \frac{1}{2}e_C\right) = \frac{4}{3} + \frac{1}{6}e_C \implies \frac{5}{6}e_C = \frac{4}{3} \implies e_C = \frac{8}{5} = 1.6.$$</div><p class="in-el">Since $B$ and $C$ are transient, every stationary distribution has zero mass there. Every vector of the form $\pi^{(\alpha)} = (\alpha, 0, 0, 1 - \alpha)$ in vertex order $(A,B,C,D)$, for $\alpha \in [0,1]$, satisfies $\pi^{(\alpha)}P = \pi^{(\alpha)}$ and sums to $1$—so these are all the stationary distributions, and there are infinitely many.</p><p class="in-el">Uniqueness fails because the absorbing chain is reducible: $A$ and $D$ form two separate closed communicating classes.</p></div></details></div></section>
+<div class="tail"></div>
+</main>
+<script>
+window.DS = window.DS || {};
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const beats = [...document.querySelectorAll(".beat")];
+  if (!reduce && "IntersectionObserver" in window) document.documentElement.classList.add("m");
+  const show = (el, d) => reduce ? el.classList.add("on") : setTimeout(() => el.classList.add("on"), d);
+  // choreography in reading order (v1 timing): ordinary elements 80ms apart; product terms 60ms;
+  // choice cards 90ms, then +120ms; a boxed result waits 420+180ms after its expression.
+  const play = (els) => { let t = 0, prev = null;
+    els.forEach(e => {
+      if (e.classList.contains("term")) { t += prev && prev.classList.contains("term") ? 60 : 120; }
+      else if (e.classList.contains("ch")) { t += prev && prev.classList.contains("ch") ? 90 : 80; }
+      else if (e.classList.contains("r")) { t += 600; }
+      else if (prev && prev.classList.contains("ch")) { t += 120 + 260; }
+      else if (prev) { t += 80; }
+      show(e, t); prev = e; }); };
+  const own = (root) => [...root.querySelectorAll(".in-el")].filter(e => !e.closest(".ans") || e.closest(".ans") === root);
+  const enter = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return;
+    const b = e.target; enter.unobserve(b); b.classList.add("seen"); play([...b.querySelectorAll(".in-el")].filter(x => !x.closest(".ans"))); if (b.querySelector(".ans.shown")) tick(); }),
+    { rootMargin: "0px 0px -18% 0px" });
+  const focus = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { beats.forEach(x => x.classList.toggle("active", x === e.target)); e.target.classList.add("seen"); } }),
+    { rootMargin: "-38% 0px -38% 0px" });
+  beats.forEach(b => { enter.observe(b); focus.observe(b); });
+  if (reduce) beats.forEach(b => { b.classList.add("seen", "active"); b.querySelectorAll(".in-el").forEach(e => { if (!e.closest(".ans")) e.classList.add("on"); }); });
+
+  // CD r6 reveal rule: arm when >=50% of the question is visible (record scroll position); reveal once when the student
+  // has scrolled down a further 28vh (24vh on phones) AND the answer's top edge is above 62% of the viewport.
+  const items = [...document.querySelectorAll(".ans")].map(a => ({ a, q: a.dataset.qref ? document.getElementById(a.dataset.qref) : a.previousElementSibling, y0: null }));
+  const need = () => innerHeight * (innerWidth <= 600 ? 0.24 : 0.28);
+  const reveal = it => { it.a.classList.add("shown"); play(own(it.a)); };
+  const tick = () => items.forEach(it => { if (it.a.classList.contains("shown")) return;
+    const r = it.q.getBoundingClientRect(), vis = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+    if (it.y0 === null && vis >= r.height * 0.5) it.y0 = scrollY;
+    if (it.y0 !== null && scrollY - it.y0 >= need() && it.a.getBoundingClientRect().top <= innerHeight * 0.62) reveal(it); });
+  addEventListener("scroll", tick, { passive: true }); addEventListener("resize", tick); tick();
+  addEventListener("beforeprint", () => { items.forEach(it => it.a.classList.add("shown")); document.querySelectorAll(".in-el").forEach(e => e.classList.add("on")); });
+})();
+
+/* DS helper: typeset math a widget writes at runtime. */
+window.DS.typeset = (el) => (window.MathJax && MathJax.typesetPromise) ? MathJax.typesetPromise([el]) : Promise.resolve();
+
+</script>
+</body></html>

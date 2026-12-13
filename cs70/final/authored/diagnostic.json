@@ -1,0 +1,126 @@
+{
+ "prompt": "Which one would you rather start right now? Choose one in each pair. You don't need to solve anything. There are no right or wrong answers.",
+ "pairs": [
+  {
+   "id": "p1",
+   "dimension": "knowledge_vs_recognition",
+   "A": {
+    "label": "Use a familiar model",
+    "problem": "Let X count the number of independent Bernoulli(p) trials up to and including the first success. Find E[X] and Var(X).",
+    "weights": {
+     "abstraction": 1,
+     "derivation": 1,
+     "recognition": 2,
+     "verification": 1,
+     "composition": 1,
+     "formalization": 2,
+     "approximation_bounding": 1
+    }
+   },
+   "B": {
+    "label": "Build a model from a process",
+    "problem": "Flip a fair coin repeatedly until you get two consecutive heads. What is the expected number of flips?",
+    "weights": {
+     "abstraction": 2,
+     "derivation": 2,
+     "recognition": 1,
+     "verification": 1,
+     "composition": 1,
+     "formalization": 2,
+     "approximation_bounding": 1
+    }
+   }
+  },
+  {
+   "id": "p2",
+   "dimension": "computation_vs_proof",
+   "A": {
+    "label": "Compute a result",
+    "problem": "Compute 3^2026 mod 7.",
+    "weights": {
+     "abstraction": 1,
+     "derivation": 1,
+     "recognition": 2,
+     "verification": 1,
+     "composition": 1,
+     "formalization": 2,
+     "approximation_bounding": 1
+    }
+   },
+   "B": {
+    "label": "Prove a statement",
+    "problem": "Prove that for every integer n ≥ 1, 7 divides 3^(2n) − 2^n.",
+    "weights": {
+     "abstraction": 2,
+     "derivation": 2,
+     "recognition": 1,
+     "verification": 2,
+     "composition": 1,
+     "formalization": 2,
+     "approximation_bounding": 1
+    }
+   }
+  },
+  {
+   "id": "p3",
+   "dimension": "one_topic_vs_two_topics",
+   "A": {
+    "label": "Explore one topic",
+    "problem": "How many 5-card hands can be chosen from a standard 52-card deck if all five cards must be hearts?",
+    "weights": {
+     "abstraction": 1,
+     "derivation": 1,
+     "recognition": 2,
+     "verification": 1,
+     "composition": 1,
+     "formalization": 2,
+     "approximation_bounding": 1
+    }
+   },
+   "B": {
+    "label": "Connect two topics",
+    "problem": "Draw five cards from a standard 52-card deck. Let X be the number of hearts. Using indicator variables, find E[X] when drawing without replacement, then explain how the expectation changes if the five draws are made with replacement.",
+    "weights": {
+     "abstraction": 2,
+     "derivation": 2,
+     "recognition": 1,
+     "verification": 1,
+     "composition": 2,
+     "formalization": 2,
+     "approximation_bounding": 1
+    }
+   }
+  },
+  {
+   "id": "p4",
+   "dimension": "familiar_vs_unfamiliar_framing",
+   "A": {
+    "label": "An abstract statement",
+    "problem": "A simple undirected graph has n vertices, and every vertex has degree at least n/2. Prove that the graph is connected.",
+    "weights": {
+     "abstraction": 2,
+     "derivation": 2,
+     "recognition": 1,
+     "verification": 2,
+     "composition": 1,
+     "formalization": 2,
+     "approximation_bounding": 1
+    }
+   },
+   "B": {
+    "label": "A familiar story",
+    "problem": "At a party of n people, each person knows at least n/2 other people, and knowing is mutual. Prove that any two people can be linked by a chain of acquaintances.",
+    "weights": {
+     "abstraction": 2,
+     "derivation": 2,
+     "recognition": 2,
+     "verification": 1,
+     "composition": 1,
+     "formalization": 1,
+     "approximation_bounding": 1
+    }
+   }
+  }
+ ],
+ "reveal": "Pair 4 was the same problem twice. Noticing that is half of synthesis."
+}

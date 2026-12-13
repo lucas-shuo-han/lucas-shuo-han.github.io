@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof Mini-Module 5: Double Counting &amp; Bijective Proofs</title>
+<!-- Built by harness from the shared Design System (harness/ds), extracted from Counting L1. -->
+<script>
+window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"], ["\\[", "\\]"]] }, svg: { fontCache: "global" },
+  startup: { pageReady: () => MathJax.startup.defaultPageReady().then(() => document.documentElement.classList.add("math-ready")) } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<style>
+:root{--ink:#1d1d1b;--muted:#6b6a66;--paper:#faf9f6;--surface:#f1efe9;--accent:#a86f1a;--rule:rgba(0,0,0,.12);
+  --serif:"Times New Roman",Times,serif;--ease:cubic-bezier(0.22,1,0.36,1);--dur:420ms}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.5 var(--serif);-webkit-font-smoothing:antialiased}
+main{padding:0 32px}
+.beat{min-height:60svh;padding:9svh 0;display:flex;align-items:center;justify-content:center}
+.stage{width:100%;max-width:720px}
+.beat.pstart{padding-top:16svh}
+.eyebrow{font:400 13px/1.2 var(--serif);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h2{font:400 38px/1.15 var(--serif);margin:0 0 24px;letter-spacing:-.005em}
+.intro h2{font-size:44px}
+.stage p{margin:0 0 18px}
+.stage .q{font-style:italic;margin:26px 0 0;font-size:19px}
+.stage .q strong{font-style:normal}
+.prompt{background:var(--surface);border-radius:14px;padding:30px 34px;font-size:19px;line-height:1.55;margin:0 0 4px}
+.prompt p{margin:0 0 12px}
+.prompt p:first-child{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+.prompt p:first-child strong{font-weight:400}
+.prompt ul{list-style:none;padding:0;margin:6px 0 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.prompt li{border-top:1px solid var(--rule);padding-top:10px;font-size:17px}
+.prompt p:last-child{margin:0}
+.choices{display:grid;gap:24px;margin:8px 0 30px}
+.choices.n2{grid-template-columns:repeat(2,1fr)} .choices.n3{grid-template-columns:repeat(3,1fr)}
+.choice .n{display:block;font:400 24px/1.1 var(--serif);margin-bottom:6px}
+.choice .l{font-size:15px;color:var(--muted)}
+.dm{display:flex;justify-content:center;align-items:baseline;gap:.35em;font-size:21px;margin:6px 0 22px;overflow-x:auto}
+.dm.res{margin-top:-8px}
+.dm mjx-container[display="true"]{margin:0!important}
+.dm.terms{overflow:visible;padding:4px 0}
+.ans{margin-top:22px}
+/* focus: active beat full, previous settles to .72 (v1) */
+.beat{transition:opacity 600ms var(--ease)}
+.beat.seen:not(.active){opacity:.72}
+.beat:not(.seen){opacity:.35}
+/* entrance (v1 motion) */
+.m .in-el{opacity:0;transform:translateY(12px);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.m .on{opacity:1;transform:none}
+/* question-first: an answer occupies its place but stays invisible until revealed (no layout shift) */
+.ans:not(.shown) .in-el{opacity:0!important;transform:translateY(12px)}
+main .tail{height:45svh}
+@media (max-width:600px){
+  body{font-size:17px} main{padding:0 20px}
+  .beat{min-height:auto;padding:34px 0;align-items:flex-start} .beat.pstart{padding-top:56px}
+  h2{font-size:29px} .intro h2{font-size:32px} .dm{font-size:19px}
+  .prompt{padding:22px 18px;font-size:17px} .prompt ul{grid-template-columns:1fr;gap:8px}
+  .choices.n2,.choices.n3{grid-template-columns:1fr;gap:12px}
+  .choice{display:flex;align-items:baseline;gap:16px} .choice .n{min-width:1.6em;margin:0}
+  main .tail{height:40svh}
+}
+@media (prefers-reduced-motion: reduce){
+  .beat,.beat:not(.seen),.beat.seen:not(.active){opacity:1;transition:none}
+  .ans:not(.shown) .in-el{transform:none}
+}
+
+/* ===== DS extensions (same tokens; for module types beyond Counting L1) ===== */
+.stage h3{font:400 24px/1.25 var(--serif);margin:28px 0 12px}
+.stage ol,.stage ul{margin:0 0 18px;padding-left:1.3em}.stage li{margin:0 0 8px}
+.defn,.thm{border-left:2px solid var(--accent);padding:4px 0 4px 22px;margin:8px 0 22px}
+.defn>.k,.thm>.k{display:block;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.steps{list-style:none;padding:0;margin:0 0 22px;counter-reset:st}
+.steps>li{counter-increment:st;position:relative;padding:0 0 12px 2.2em;border-bottom:1px solid var(--rule);margin-bottom:12px}
+.steps>li::before{content:counter(st);position:absolute;left:0;top:0;color:var(--accent);font-size:15px}
+.note{color:var(--muted);font-size:16px}
+.stage table{border-collapse:collapse;margin:6px 0 22px;font-size:17px;width:100%}
+.stage th,.stage td{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+.stage th{font-weight:400;color:var(--muted);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.tbl{overflow-x:auto}
+.widget{margin:14px 0 26px;padding:22px 24px;border:1px solid var(--rule);border-radius:14px;background:transparent}
+.widget button{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:6px 16px;cursor:pointer}
+.widget button:focus-visible,.widget input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.widget input[type=range]{accent-color:var(--accent);width:100%}
+.widget .out{font-size:22px;margin-top:12px}
+.stage details{border-top:1px solid var(--rule);padding:10px 0;margin:0 0 14px}
+.stage summary{cursor:pointer;color:var(--accent);font-size:16px;letter-spacing:.06em}
+@media (max-width:600px){.stage h3{font-size:21px}.widget{padding:16px 14px}}
+/* DS fixes found by the harness (counting_l2 @375px): wide math in choice numbers and long inline formulas */
+.choice .n mjx-container{max-width:100%}
+.stage mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;scrollbar-width:none}
+@media (max-width:600px){.choice .n{min-width:auto;flex:none;font-size:21px}}
+.stage mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.stage mjx-container::-webkit-scrollbar{display:none}
+@media (max-width:600px){.choice .n{flex:0 0 auto;min-width:max-content}}
+
+.tbl,.widget,.dm,.beat table{position:relative}.beat pre{overflow-x:auto;max-width:100%}.widget{max-width:100%}.fig{margin:1em 0;text-align:center}.fig svg{max-width:100%;height:auto}.fig text{font-family:"Times New Roman",serif}.beat details.hint{margin:.6em 0;border:1px solid var(--line,#e1e4ea);border-radius:8px;padding:.35em .9em;background:#fafbfc}.beat details.hint summary{cursor:pointer;color:#5f6775;font-size:.92em}.beat details.hint[open] summary{margin-bottom:.3em}</style></head>
+<body>
+<main>
+<section class="beat intro" data-id="s1-strategy"><div class="stage"><p class="eyebrow in-el">Orientation &amp; Scope</p><h2 class="in-el">Two Ways to Prove Counting Equalities</h2><p class="in-el">Combinatorial proofs replace algebraic manipulation with structured counting. This module trains the habits CS70 graders expect: explicit set definitions, verified rule hypotheses, and clean edge cases.</p><div class="tbl in-el"><table><thead><tr><th>Proof Method</th><th>Target</th><th>Core Mechanism</th></tr></thead><tbody><tr><td>Double Counting</td><td>Identity $\text{LHS} = \text{RHS}$</td><td>Define one finite set $S$ and count $|S|$ two independent ways.</td></tr><tr><td>Bijective Proof</td><td>Set sizes $|A| = |B|$</td><td>Construct a bijection $f: A \to B$ (ideally with an explicit inverse $g: B \to A$).</td></tr></tbody></table></div></div></section>
+<section class="beat explain" data-id="s1-double-counting-blueprint"><div class="stage"><p class="eyebrow in-el">Definition</p><h2 class="in-el">Double Counting (Two-Way Counting)</h2><p class="in-el">To prove an identity $\text{LHS} = \text{RHS}$ by double counting, follow this five-step template:</p><ol class="steps in-el"><li><strong>Claim &amp; Domain:</strong> State the identity and its integer parameter constraints (e.g., $0 \le k \le n$).</li><li><strong>Define ONE explicit finite set $S$:</strong> Define $S$ mathematically using sets, tuples, or subsets—<em>before</em> mentioning either counting method.</li><li><strong>Count $|S|$ the first way (LHS):</strong> Explain how each element of $S$ is constructed. If you sum over cases, explicitly verify the cases are <strong>pairwise disjoint</strong> and <strong>exhaustive</strong> (Sum Rule). If you multiply choices, verify the number of choices at each step does not depend on earlier choices (Product Rule) and that distinct choice sequences produce distinct elements of $S$.</li><li><strong>Count $|S|$ the second way (RHS):</strong> Give an independent counting procedure for the exact same set $S$, with the same rigor.</li><li><strong>Conclude:</strong> Since both expressions equal $|S|$, $\text{LHS} = \text{RHS}$.</li></ol></div></section>
+<section class="beat encounter pstart" data-id="s2-claim"><div class="stage"><p class="eyebrow in-el">Encounter</p><h2 class="in-el">Vandermonde's Identity</h2><div class="thm in-el"><span class="k">Theorem: Claim</span> For all nonnegative integers $m, n, r$, using the convention that $\binom{a}{b} = 0$ whenever $b &lt; 0$ or $b &gt; a$:</div><div class="dm in-el">$$\sum_{k=0}^{r} \binom{m}{k}\binom{n}{r-k} = \binom{m+n}{r}$$</div><p class="note in-el">[Grader check: Claim stated clearly with parameter domain and edge-case convention.]</p><p class="in-el">Let $M = \{1, 2, \dots, m\}$ and $N = \{m+1, m+2, \dots, m+n\}$ be two disjoint sets of sizes $m$ and $n$, so $|M \cup N| = m + n$. Define the finite set</p><div class="dm in-el">$$S = \{T \subseteq M \cup N : |T| = r\}.$$</div><p class="note in-el">[Grader check: One explicit finite set $S$ defined independently of either side; $M$ and $N$ explicitly made disjoint so $|M \cup N| = m + n$.]</p><p class="q in-el" id="q-s2-way1">How does Way 1 count $|S|$ for the RHS, and what if $r &gt; m+n$?</p></div></section>
+<section class="beat solve" data-id="s2-way1"><div class="stage"><div class="ans" data-qref="q-s2-way1"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">Way 1 (RHS)</h2><p class="in-el">By definition of the binomial coefficient, the number of $r$-element subsets of the $(m+n)$-element set $M \cup N$ is $|S| = \binom{m+n}{r}$. (If $r &gt; m+n$, then $S = \emptyset$ and $\binom{m+n}{r} = 0$, so this holds for all $r \ge 0$.)</p><p class="note in-el">[Grader check: Edge case $r &gt; m+n$ verified.]</p></div><p class="q in-el" id="q-s2-part">For Way 2 (LHS), how do you partition $S$ into $S_k$, and why is it valid?</p></div></section>
+<section class="beat solve" data-id="s2-way2-partition"><div class="stage"><div class="ans" data-qref="q-s2-part"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">Way 2 (LHS): Partition $S$</h2><p class="in-el">For each integer $k \in \{0, 1, \dots, r\}$, define</p><div class="dm in-el">$$S_k = \{T \in S : |T \cap M| = k\}.$$</div><p class="in-el">Every $T \in S$ satisfies $0 \le |T \cap M| \le |T| = r$, so $S = \bigcup_{k=0}^{r} S_k$ (<strong>exhaustive</strong>). Moreover, a single subset $T$ has a unique intersection size $|T \cap M|$, so $S_j \cap S_k = \emptyset$ for $j \ne k$ (<strong>pairwise disjoint</strong>).</p><p class="note in-el">[Grader check: Sum Rule prerequisites—disjointness and exhaustiveness—explicitly verified.]</p></div><p class="q in-el" id="q-s2-recon">How do you count $|S_k|$ by the Product Rule and finish the proof?</p></div></section>
+<section class="beat solve" data-id="s2-way2-conclude"><div class="stage"><div class="ans" data-qref="q-s2-recon"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">Way 2 (LHS): Reconstruct and Conclude</h2><p class="in-el">To specify $T \in S_k$, choose the $k$-element subset $T_M = T \cap M \subseteq M$ in $\binom{m}{k}$ ways, and independently choose the remaining $r - k$ elements $T_N = T \cap N \subseteq N$ in $\binom{n}{r-k}$ ways. Since $M$ and $N$ are disjoint, $T = T_M \cup T_N$ is uniquely determined by $(T_M, T_N)$ and has size $k + (r-k) = r$. (If $k &gt; m$ or $r - k &gt; n$, then $S_k = \emptyset$, matching $\binom{m}{k}\binom{n}{r-k} = 0$.) By the Product Rule, $|S_k| = \binom{m}{k}\binom{n}{r-k}$.</p><p class="note in-el">[Grader check: Uniqueness of reconstruction justifies no overcounting; out-of-range terms handled cleanly.]</p><p class="in-el">By the Sum Rule, $|S| = \sum_{k=0}^{r} |S_k| = \sum_{k=0}^{r} \binom{m}{k}\binom{n}{r-k}$. Since both expressions count the same finite set $S$, we conclude that</p><div class="dm res in-el r">$$\sum_{k=0}^{r} \binom{m}{k}\binom{n}{r-k} = \binom{m+n}{r} \quad \blacksquare$$</div><p class="note in-el">[Grader check: Explicit concluding sentence tying both counts back to the claim.]</p></div></div></section>
+<section class="beat practice" data-id="s3-committee-chair"><div class="stage"><p class="eyebrow in-el">Practice</p><h2 class="in-el">Committee with a Chair</h2><p class="in-el">Combine Sum Rule size-partitioning with two-step Product Rule construction.</p><div class="prompt in-el"><p><strong>[Variant of Counting Note]</strong></p><p>For every integer $n \ge 1$, prove by double counting that</p><p>$$\sum_{k=1}^{n} k \binom{n}{k} = n 2^{n-1}.$$</p></div><p class="q in-el" id="q-s3-committee">Define an explicit finite set $S$ of committee-chair pairs and count $|S|$ two ways before scrolling.</p></div></section>
+<section class="beat solve" data-id="s3-committee-solution"><div class="stage"><div class="ans" data-qref="q-s3-committee"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">Partition by size versus fix the chair</h2><div class="tbl in-el"><table><thead><tr><th>Side</th><th>Expression</th><th>Decomposition of $S$</th><th>Rule</th></tr></thead><tbody><tr><td>LHS</td><td>$\sum_{k=1}^{n} k\binom{n}{k}$</td><td>Partition by committee size $k$ ($1 \le k \le n$)</td><td>Sum + Product</td></tr><tr><td>RHS</td><td>$n 2^{n-1}$</td><td>Fix chair $c \in [n]$, then pick $R \subseteq [n] \setminus \{c\}$</td><td>Product Rule</td></tr></tbody></table></div><ol class="steps in-el"><li><strong>Claim &amp; Domain:</strong> For integer $n \ge 1$, $\sum_{k=1}^{n} k\binom{n}{k} = n 2^{n-1}$.</li><li><strong>Define $S$:</strong> Let $[n] = \{1,\dots,n\}$ and $S = \{(C, c) : C \subseteq [n],\; c \in C\}$.</li><li><strong>Count $|S|$ (LHS):</strong> For $1 \le k \le n$, let $S_k = \{(C, c) \in S : |C| = k\}$. Because $c \in C \subseteq [n]$, each pair has a unique size $k \in \{1,\dots,n\}$, so $S_1,\dots,S_n$ are pairwise disjoint and exhaustive. For each $k$, pick a $k$-subset $C \subseteq [n]$ in $\binom{n}{k}$ ways, then $c \in C$ in $k$ ways (independent of $C$, giving distinct pairs). By the Product and Sum Rules, $|S| = \sum_{k=1}^{n} k\binom{n}{k}$.</li><li><strong>Count $|S|$ (RHS):</strong> Choose chair $c \in [n]$ in $n$ ways, then remaining members $R \subseteq [n] \setminus \{c\}$ in $2^{n-1}$ ways, and set $C = R \cup \{c\}$. For any $c$, $|[n] \setminus \{c\}| = n - 1$, and $(c, R)$ uniquely reconstructs $(C, c)$ since $c \notin R$. By the Product Rule, $|S| = n 2^{n-1}$.</li><li><strong>Conclude:</strong> Both expressions count $|S|$, so $\sum_{k=1}^{n} k\binom{n}{k} = n 2^{n-1}$.</li></ol></div></div></section>
+<section class="beat explain" data-id="s4-bijection-template"><div class="stage"><p class="eyebrow in-el">Bijective Proofs</p><h2 class="in-el">Proving $|A| = |B|$ via an explicit inverse</h2><p class="in-el">By the Bijection Rule, $|A| = |B|$ if there exists a bijection $f: A \to B$. Constructing an explicit inverse $g: B \to A$ makes verification mechanical and unambiguous.</p><ol class="steps in-el"><li>Define $A$ and $B$ explicitly.</li><li>Define $f: A \to B$ by an exact rule.</li><li>Check well-definedness: prove $f(a) \in B$ for every $a \in A$.</li><li>Define $g: B \to A$ and check well-definedness ($g(b) \in A$ for all $b \in B$).</li><li>Verify $g(f(a)) = a$ for all $a \in A$ (injectivity) and $f(g(b)) = b$ for all $b \in B$ (surjectivity).</li><li>Conclude $f$ is a bijection, so $|A| = |B|$.</li></ol><p class="note in-el">Alternatively, replace Steps 4–5 by proving directly that $f$ is injective ($f(a_1)=f(a_2) \implies a_1=a_2$) and surjective (every $b \in B$ has some $a \in A$ with $f(a)=b$).</p></div></section>
+<section class="beat practice" data-id="s4-ex3-compositions"><div class="stage"><p class="eyebrow in-el">Practice</p><h2 class="in-el">Exercise 3. Positive compositions via explicit bijection</h2><div class="prompt in-el"><p><strong>[Variant of Counting Note]</strong></p><p>Let $n \ge k \ge 1$. Prove by an explicit bijection that the number of positive integer tuples $(x_1, \dots, x_k)$ with $x_1 + \dots + x_k = n$ equals $\binom{n-1}{k-1}$.</p></div><p class="q in-el" id="q-s4-ex3">Define $A$, $B$, $f$, and $g$, and check well-definedness and both compositions before scrolling.</p><div class="ans" data-qref="q-s4-ex3"><p class="in-el">Let $A = \{(x_1,\dots,x_k) \in \mathbb{Z}_{\gt 0}^k : \sum_{i=1}^k x_i = n\}$ and $B = \{S \subseteq \{1,\dots,n-1\} : |S| = k-1\}$, so $|B| = \binom{n-1}{k-1}$.</p><div class="tbl in-el"><table><thead><tr><th>Summands $(x_1,\dots,x_k) \in A$</th><th>Partial-sum cut points $S \in B$</th></tr></thead><tbody><tr><td>$x_1, \dots, x_k \ge 1$</td><td>$s_i = x_1 + \dots + x_i$ ($1 \le i \le k-1$)</td></tr><tr><td>$x_1 = s_1,\ x_i = s_i - s_{i-1},\ x_k = n - s_{k-1}$</td><td>$1 \le s_1 \lt \dots \lt s_{k-1} \le n-1$</td></tr></tbody></table></div><ol class="steps in-el"><li><strong>Map $f$:</strong> Set $f(x_1,\dots,x_k) = \{s_1,\dots,s_{k-1}\}$. Since each $x_i \ge 1$, $1 \le s_1 \lt \dots \lt s_{k-1} = n - x_k \le n-1$, giving $k-1$ distinct elements in $\{1,\dots,n-1\}$, so $f(x) \in B$.</li><li><strong>Inverse $g$:</strong> For $S = \{s_1 \lt \dots \lt s_{k-1}\} \in B$, set $g(S) = (s_1, s_2-s_1, \dots, n-s_{k-1})$. Strict order keeps every entry $\ge 1$ and the telescoping sum equals $n$, so $g(S) \in A$.</li><li><strong>Compositions:</strong> Differences of partial sums recover $x_i$, so $g(f(x)) = x$; partial sums of differences telescope to $s_i$, so $f(g(S)) = S$. Thus $|A| = |B| = \binom{n-1}{k-1}$.</li></ol></div></div></section>
+<section class="beat practice" data-id="s4-ex4-parity"><div class="stage"><p class="eyebrow in-el">Practice</p><h2 class="in-el">Exercise 4. Hypercube parity bijection</h2><div class="prompt in-el"><p><strong>[AI-written]</strong></p><p>For $n \ge 1$, let $E$ and $O$ be the sets of $n$-bit strings with an even and odd number of $1$'s, respectively. Use an explicit bijection to prove $|E| = |O| = 2^{n-1}$.</p></div><p class="q in-el" id="q-s4-ex4">Construct an involution $f: E \to O$ ($g = f$), note where $n \ge 1$ is required, and deduce $|E| = |O| = 2^{n-1}$ before scrolling.</p><div class="ans" data-qref="q-s4-ex4"><ol class="steps in-el"><li><strong>Map $f$:</strong> Define $f: E \to O$ by flipping the first bit: $f(b_1 b_2 \dots b_n) = (1-b_1) b_2 \dots b_n$. Because $n \ge 1$, $b_1$ exists; flipping it changes the $1$-count by $\pm 1$, turning even parity into odd, so $f(x) \in O$.</li><li><strong>Involution inverse $g$:</strong> Define $g: O \to E$ by the same rule $g(b_1 b_2 \dots b_n) = (1-b_1) b_2 \dots b_n$; flipping $b_1$ again restores even parity, so $g(y) \in E$.</li><li><strong>Compositions &amp; Sum Rule:</strong> Flipping $b_1$ twice restores the string, so $g(f(x)) = x$ and $f(g(y)) = y$, giving $|E| = |O|$. Since $E$ and $O$ partition $\{0,1\}^n$, the Sum Rule yields $|E| + |O| = 2^n$, hence $|E| = |O| = 2^{n-1}$.</li></ol></div></div></section>
+<section class="beat practice" data-id="s5-audit"><div class="stage"><p class="eyebrow in-el">Practice</p><h2 class="in-el">CS70 Rubric Audit</h2><p class="in-el"><strong>Snippet 1:</strong> "Choose $k$ people, then..."</p><p class="q in-el" id="q-s5-1">What is missing before counting?</p><div class="ans" data-qref="q-s5-1"><p class="in-el"><strong>Gap:</strong> No explicit set $S$. <strong>Fix:</strong> Define $S = \{\dots\}$ before counting either side.</p></div><p class="in-el"><strong>Snippet 2:</strong> "Pick $1$ student, then $k-1$ more for a $k$-committee."</p><p class="q in-el" id="q-s5-2">Why does $n\binom{n-1}{k-1}$ overcount here?</p><div class="ans" data-qref="q-s5-2"><p class="in-el"><strong>Gap:</strong> Hidden overcounting—multiple choice sequences build the same committee. <strong>Fix:</strong> Label the first student as "chair" in $S$.</p></div><p class="in-el"><strong>Snippet 3:</strong> "Define $f: A \to B$; $f$ is injective, so $|A|=|B|$."</p><p class="q in-el" id="q-s5-3">What bijection steps are missing?</p><div class="ans" data-qref="q-s5-3"><p class="in-el"><strong>Gap:</strong> One-sided bijection—well-definedness and surjectivity are unproved. <strong>Fix:</strong> Verify $f(a) \in B$, $g(f(a))=a$, and $f(g(b))=b$.</p></div><p class="in-el"><strong>Snippet 4:</strong> "Flip element $1$ to pair even and odd subsets of $[n]$."</p><p class="q in-el" id="q-s5-4">Where does this bijection fail?</p><div class="ans" data-qref="q-s5-4"><p class="in-el"><strong>Gap:</strong> At $n=0$, $[0]$ has $1$ even subset and $0$ odd subsets. <strong>Fix:</strong> Require $n \ge 1$.</p></div></div></section>
+<section class="beat synth" data-id="s5-exit"><div class="stage"><p class="eyebrow in-el">Summary</p><h2 class="in-el">Exit Checklist</h2><ol class="steps in-el"><li>State an explicit finite set $S$ <em>before</em> counting, and check disjointness and exhaustiveness for every Sum Rule split.</li><li>Verify <strong>three</strong> bijection conditions: well-definedness of $f$ (and $g$), $g(f(a))=a$ on $A$, and $f(g(b))=b$ on $B$.</li><li>Catch boundary cases ($n=0$ in parity bijections or out-of-range binomial terms) without prompting.</li></ol></div></section>
+<section class="beat encounter pstart" data-id="s6-hockey-stick"><div class="stage"><p class="eyebrow in-el">Encounter</p><h2 class="in-el">The Hockey-Stick Identity (Partitioning by the Maximum Element)</h2><div class="prompt in-el"><p><strong>[AI-written]</strong></p><p>Prove by double counting that for all integers $0 \le r \le n$,</p><p>$$\sum_{i=r}^{n} \binom{i}{r} = \binom{n+1}{r+1}.$$</p></div><p class="q in-el" id="q-s6-hockey-stick">Which finite set is being counted, and what does fixing its maximum let you choose? Identify the partition and the number of subsets in each part before scrolling.</p><div class="ans" data-qref="q-s6-hockey-stick"><p class="in-el"><em>Solution:</em> Define $S = \{T \subseteq \{1, 2, \dots, n+1\} : |T| = r + 1\}$. Directly, $|S| = \binom{n+1}{r+1}$.</p><p class="in-el">To count $S$ a second way, partition $S$ by the largest element $m = \max(T)$. Since $|T| = r + 1 \ge 1$, the maximum element exists and must satisfy $r + 1 \le m \le n + 1$. Write $m = i + 1$, where $i$ ranges over $\{r, r+1, \dots, n\}$, and define $S_i = \{T \in S : \max(T) = i + 1\}$. Because every nonempty subset has a unique maximum, the sets $S_r, S_{r+1}, \dots, S_n$ are pairwise disjoint and satisfy $\bigcup_{i=r}^n S_i = S$.</p><p class="in-el">For a fixed $i \in \{r, \dots, n\}$, a subset $T \in S_i$ must contain $i + 1$, and its remaining $r$ elements must form an $r$-element subset of $\{1, 2, \dots, i\}$. Conversely, adding $i + 1$ to any $r$-element subset of $\{1, \dots, i\}$ yields a unique element of $S_i$. Thus $|S_i| = \binom{i}{r}$. By the Sum Rule, $|S| = \sum_{i=r}^n \binom{i}{r}$, proving $\sum_{i=r}^n \binom{i}{r} = \binom{n+1}{r+1}$. $\blacksquare$</p><p class="in-el"><em>Takeaway:</em> Whenever a sum has a binomial coefficient whose top index varies while the bottom index is fixed, partitioning a subset of $\{1, \dots, n+1\}$ by its <strong>maximum</strong> (or <strong>minimum</strong>) element is often cleaner than induction.</p></div></div></section>
+<div class="tail"></div>
+</main>
+<script>
+window.DS = window.DS || {};
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const beats = [...document.querySelectorAll(".beat")];
+  if (!reduce && "IntersectionObserver" in window) document.documentElement.classList.add("m");
+  const show = (el, d) => reduce ? el.classList.add("on") : setTimeout(() => el.classList.add("on"), d);
+  // choreography in reading order (v1 timing): ordinary elements 80ms apart; product terms 60ms;
+  // choice cards 90ms, then +120ms; a boxed result waits 420+180ms after its expression.
+  const play = (els) => { let t = 0, prev = null;
+    els.forEach(e => {
+      if (e.classList.contains("term")) { t += prev && prev.classList.contains("term") ? 60 : 120; }
+      else if (e.classList.contains("ch")) { t += prev && prev.classList.contains("ch") ? 90 : 80; }
+      else if (e.classList.contains("r")) { t += 600; }
+      else if (prev && prev.classList.contains("ch")) { t += 120 + 260; }
+      else if (prev) { t += 80; }
+      show(e, t); prev = e; }); };
+  const own = (root) => [...root.querySelectorAll(".in-el")].filter(e => !e.closest(".ans") || e.closest(".ans") === root);
+  const enter = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return;
+    const b = e.target; enter.unobserve(b); b.classList.add("seen"); play([...b.querySelectorAll(".in-el")].filter(x => !x.closest(".ans"))); if (b.querySelector(".ans.shown")) tick(); }),
+    { rootMargin: "0px 0px -18% 0px" });
+  const focus = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { beats.forEach(x => x.classList.toggle("active", x === e.target)); e.target.classList.add("seen"); } }),
+    { rootMargin: "-38% 0px -38% 0px" });
+  beats.forEach(b => { enter.observe(b); focus.observe(b); });
+  if (reduce) beats.forEach(b => { b.classList.add("seen", "active"); b.querySelectorAll(".in-el").forEach(e => { if (!e.closest(".ans")) e.classList.add("on"); }); });
+
+  // CD r6 reveal rule: arm when >=50% of the question is visible (record scroll position); reveal once when the student
+  // has scrolled down a further 28vh (24vh on phones) AND the answer's top edge is above 62% of the viewport.
+  const items = [...document.querySelectorAll(".ans")].map(a => ({ a, q: a.dataset.qref ? document.getElementById(a.dataset.qref) : a.previousElementSibling, y0: null }));
+  const need = () => innerHeight * (innerWidth <= 600 ? 0.24 : 0.28);
+  const reveal = it => { it.a.classList.add("shown"); play(own(it.a)); };
+  const tick = () => items.forEach(it => { if (it.a.classList.contains("shown")) return;
+    const r = it.q.getBoundingClientRect(), vis = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+    if (it.y0 === null && vis >= r.height * 0.5) it.y0 = scrollY;
+    if (it.y0 !== null && scrollY - it.y0 >= need() && it.a.getBoundingClientRect().top <= innerHeight * 0.62) reveal(it); });
+  addEventListener("scroll", tick, { passive: true }); addEventListener("resize", tick); tick();
+  addEventListener("beforeprint", () => { items.forEach(it => it.a.classList.add("shown")); document.querySelectorAll(".in-el").forEach(e => e.classList.add("on")); });
+})();
+
+/* DS helper: typeset math a widget writes at runtime. */
+window.DS.typeset = (el) => (window.MathJax && MathJax.typesetPromise) ? MathJax.typesetPromise([el]) : Promise.resolve();
+
+</script>
+</body></html>

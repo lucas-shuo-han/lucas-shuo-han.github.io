@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof Mini-Module 1: Invariants &amp; Optimality in Stable Matching</title>
+<!-- Built by harness from the shared Design System (harness/ds), extracted from Counting L1. -->
+<script>
+window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"], ["\\[", "\\]"]] }, svg: { fontCache: "global" },
+  startup: { pageReady: () => MathJax.startup.defaultPageReady().then(() => document.documentElement.classList.add("math-ready")) } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<style>
+:root{--ink:#1d1d1b;--muted:#6b6a66;--paper:#faf9f6;--surface:#f1efe9;--accent:#a86f1a;--rule:rgba(0,0,0,.12);
+  --serif:"Times New Roman",Times,serif;--ease:cubic-bezier(0.22,1,0.36,1);--dur:420ms}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.5 var(--serif);-webkit-font-smoothing:antialiased}
+main{padding:0 32px}
+.beat{min-height:60svh;padding:9svh 0;display:flex;align-items:center;justify-content:center}
+.stage{width:100%;max-width:720px}
+.beat.pstart{padding-top:16svh}
+.eyebrow{font:400 13px/1.2 var(--serif);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h2{font:400 38px/1.15 var(--serif);margin:0 0 24px;letter-spacing:-.005em}
+.intro h2{font-size:44px}
+.stage p{margin:0 0 18px}
+.stage .q{font-style:italic;margin:26px 0 0;font-size:19px}
+.stage .q strong{font-style:normal}
+.prompt{background:var(--surface);border-radius:14px;padding:30px 34px;font-size:19px;line-height:1.55;margin:0 0 4px}
+.prompt p{margin:0 0 12px}
+.prompt p:first-child{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+.prompt p:first-child strong{font-weight:400}
+.prompt ul{list-style:none;padding:0;margin:6px 0 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.prompt li{border-top:1px solid var(--rule);padding-top:10px;font-size:17px}
+.prompt p:last-child{margin:0}
+.choices{display:grid;gap:24px;margin:8px 0 30px}
+.choices.n2{grid-template-columns:repeat(2,1fr)} .choices.n3{grid-template-columns:repeat(3,1fr)}
+.choice .n{display:block;font:400 24px/1.1 var(--serif);margin-bottom:6px}
+.choice .l{font-size:15px;color:var(--muted)}
+.dm{display:flex;justify-content:center;align-items:baseline;gap:.35em;font-size:21px;margin:6px 0 22px;overflow-x:auto}
+.dm.res{margin-top:-8px}
+.dm mjx-container[display="true"]{margin:0!important}
+.dm.terms{overflow:visible;padding:4px 0}
+.ans{margin-top:22px}
+/* focus: active beat full, previous settles to .72 (v1) */
+.beat{transition:opacity 600ms var(--ease)}
+.beat.seen:not(.active){opacity:.72}
+.beat:not(.seen){opacity:.35}
+/* entrance (v1 motion) */
+.m .in-el{opacity:0;transform:translateY(12px);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.m .on{opacity:1;transform:none}
+/* question-first: an answer occupies its place but stays invisible until revealed (no layout shift) */
+.ans:not(.shown) .in-el{opacity:0!important;transform:translateY(12px)}
+main .tail{height:45svh}
+@media (max-width:600px){
+  body{font-size:17px} main{padding:0 20px}
+  .beat{min-height:auto;padding:34px 0;align-items:flex-start} .beat.pstart{padding-top:56px}
+  h2{font-size:29px} .intro h2{font-size:32px} .dm{font-size:19px}
+  .prompt{padding:22px 18px;font-size:17px} .prompt ul{grid-template-columns:1fr;gap:8px}
+  .choices.n2,.choices.n3{grid-template-columns:1fr;gap:12px}
+  .choice{display:flex;align-items:baseline;gap:16px} .choice .n{min-width:1.6em;margin:0}
+  main .tail{height:40svh}
+}
+@media (prefers-reduced-motion: reduce){
+  .beat,.beat:not(.seen),.beat.seen:not(.active){opacity:1;transition:none}
+  .ans:not(.shown) .in-el{transform:none}
+}
+
+/* ===== DS extensions (same tokens; for module types beyond Counting L1) ===== */
+.stage h3{font:400 24px/1.25 var(--serif);margin:28px 0 12px}
+.stage ol,.stage ul{margin:0 0 18px;padding-left:1.3em}.stage li{margin:0 0 8px}
+.defn,.thm{border-left:2px solid var(--accent);padding:4px 0 4px 22px;margin:8px 0 22px}
+.defn>.k,.thm>.k{display:block;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.steps{list-style:none;padding:0;margin:0 0 22px;counter-reset:st}
+.steps>li{counter-increment:st;position:relative;padding:0 0 12px 2.2em;border-bottom:1px solid var(--rule);margin-bottom:12px}
+.steps>li::before{content:counter(st);position:absolute;left:0;top:0;color:var(--accent);font-size:15px}
+.note{color:var(--muted);font-size:16px}
+.stage table{border-collapse:collapse;margin:6px 0 22px;font-size:17px;width:100%}
+.stage th,.stage td{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+.stage th{font-weight:400;color:var(--muted);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.tbl{overflow-x:auto}
+.widget{margin:14px 0 26px;padding:22px 24px;border:1px solid var(--rule);border-radius:14px;background:transparent}
+.widget button{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:6px 16px;cursor:pointer}
+.widget button:focus-visible,.widget input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.widget input[type=range]{accent-color:var(--accent);width:100%}
+.widget .out{font-size:22px;margin-top:12px}
+.stage details{border-top:1px solid var(--rule);padding:10px 0;margin:0 0 14px}
+.stage summary{cursor:pointer;color:var(--accent);font-size:16px;letter-spacing:.06em}
+@media (max-width:600px){.stage h3{font-size:21px}.widget{padding:16px 14px}}
+/* DS fixes found by the harness (counting_l2 @375px): wide math in choice numbers and long inline formulas */
+.choice .n mjx-container{max-width:100%}
+.stage mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;scrollbar-width:none}
+@media (max-width:600px){.choice .n{min-width:auto;flex:none;font-size:21px}}
+.stage mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.stage mjx-container::-webkit-scrollbar{display:none}
+@media (max-width:600px){.choice .n{flex:0 0 auto;min-width:max-content}}
+
+.fig{margin:1em 0;text-align:center}.fig svg{max-width:100%;height:auto}.fig text{font-family:"Times New Roman",serif}.tbl,.widget,.dm,.beat table{position:relative}.beat pre{overflow-x:auto;max-width:100%}.widget{max-width:100%}.beat details.hint{margin:.6em 0;border:1px solid var(--line,#e1e4ea);border-radius:8px;padding:.35em .9em;background:#fafbfc}.beat details.hint summary{cursor:pointer;color:#5f6775;font-size:.92em}.beat details.hint[open] summary{margin-bottom:.3em}</style></head>
+<body>
+<main>
+<section class="beat encounter pstart" data-id="s1-claim">
+  <div class="stage">
+    <p class="eyebrow in-el">Encounter</p>
+    <h2 class="in-el">The held proposal only improves</h2>
+    <p class="in-el">In proposer-proposing Gale–Shapley, each receiver keeps their most-preferred proposal received so far. At the end of day $k$, suppose receiver $r$ holds proposer $p$. Write $p' \succeq_r p$ when $r$ prefers $p'$ at least as much as $p$.</p>
+    <p class="q in-el" id="q-s1-invariant">Once $r$ holds $p$, why can no later held proposer be worse than $p$?</p>
+  </div>
+</section>
+<section class="beat solve" data-id="s1-trace">
+  <div class="stage">
+    <div class="ans" data-qref="q-s1-invariant">
+      <p class="eyebrow in-el">Discover &amp; Understand</p>
+      <h2 class="in-el">Follow the held proposal</h2>
+      <p class="q in-el" id="q-s1-rank-monotone">Can a receiver ever replace a held proposer with someone they rank lower? Before clicking reveal on each round, inspect each receiver's currently held proposer, the incoming proposals, and that receiver's preference list to predict which proposer the receiver will retain.</p>
+      <div class="widget in-el" data-wid="s1-gs-first-rejection-lab" data-purpose="Stepping round by round reveals that each receiver's held proposer only improves in rank">
+        <div class="gs-prefs">
+          <div><strong>Proposers:</strong><br>A: 1 &gt; 2 &gt; 3<br>B: 1 &gt; 2 &gt; 3<br>C: 2 &gt; 1 &gt; 3</div>
+          <div><strong>Receivers:</strong><br>1: C &gt; B &gt; A<br>2: A &gt; B &gt; C<br>3: A &gt; B &gt; C</div>
+        </div>
+        <div class="gs-controls">
+          <button type="button" class="gs-reveal-btn">Reveal next round</button>
+        </div>
+        <div class="tbl">
+          <table>
+            <thead>
+              <tr><th>Receiver</th><th>Currently Held</th><th>Incoming Proposals</th><th>Rank History (1 = best)</th></tr>
+            </thead>
+            <tbody class="gs-tbody"></tbody>
+          </table>
+        </div>
+        <p class="note gs-explanation" aria-live="polite"></p>
+        <script>
+          (() => {
+            const w = document.currentScript.closest('.widget');
+            const rounds = [
+              {
+                round: 1,
+                before: [
+                  { r: "1", held: "None (rank $\\infty$)", incoming: "A, B" },
+                  { r: "2", held: "None (rank $\\infty$)", incoming: "C" },
+                  { r: "3", held: "None (rank $\\infty$)", incoming: "None" }
+                ],
+                after: [
+                  { r: "1", held: "B (rank 2)", incoming: "A, B", changed: true },
+                  { r: "2", held: "C (rank 3)", incoming: "C", changed: true },
+                  { r: "3", held: "None (rank $\\infty$)", incoming: "None", changed: false }
+                ],
+                historyBefore: [
+                  "None ($\\infty$)",
+                  "None ($\\infty$)",
+                  "None ($\\infty$)"
+                ],
+                historyAfter: [
+                  "None ($\\infty$) $\\to$ B (rank 2)",
+                  "None ($\\infty$) $\\to$ C (rank 3)",
+                  "None ($\\infty$)"
+                ],
+                noteBefore: "Round 1 pending: A and B propose to 1; C proposes to 2. Predict who each receiver retains before clicking Reveal next round.",
+                noteAfter: "Round 1 revealed: On receiver 1's list (C > B > A), B outranks A and unmatched ($\\infty$), so 1 holds B (rank 2) and rejects A. On receiver 2's list (A > B > C), C outranks unmatched ($\\infty$), so 2 holds C (rank 3)."
+              },
+              {
+                round: 2,
+                before: [
+                  { r: "1", held: "B (rank 2)", incoming: "None" },
+                  { r: "2", held: "C (rank 3)", incoming: "A" },
+                  { r: "3", held: "None (rank $\\infty$)", incoming: "None" }
+                ],
+                after: [
+                  { r: "1", held: "B (rank 2)", incoming: "None", changed: false },
+                  { r: "2", held: "A (rank 1)", incoming: "A", changed: true },
+                  { r: "3", held: "None (rank $\\infty$)", incoming: "None", changed: false }
+                ],
+                historyBefore: [
+                  "None ($\\infty$) $\\to$ B (rank 2)",
+                  "None ($\\infty$) $\\to$ C (rank 3)",
+                  "None ($\\infty$)"
+                ],
+                historyAfter: [
+                  "None ($\\infty$) $\\to$ B (rank 2)",
+                  "None ($\\infty$) $\\to$ C (rank 3) $\\to$ A (rank 1)",
+                  "None ($\\infty$)"
+                ],
+                noteBefore: "Round 2 pending: Rejected proposer A proposes next to 2, who currently holds C. Predict who receiver 2 retains.",
+                noteAfter: "Round 2 revealed: On receiver 2's list (A > B > C), incoming A (rank 1) outranks held C (rank 3), so 2 replaces C with A and rejects C."
+              },
+              {
+                round: 3,
+                before: [
+                  { r: "1", held: "B (rank 2)", incoming: "C" },
+                  { r: "2", held: "A (rank 1)", incoming: "None" },
+                  { r: "3", held: "None (rank $\\infty$)", incoming: "None" }
+                ],
+                after: [
+                  { r: "1", held: "C (rank 1)", incoming: "C", changed: true },
+                  { r: "2", held: "A (rank 1)", incoming: "None", changed: false },
+                  { r: "3", held: "None (rank $\\infty$)", incoming: "None", changed: false }
+                ],
+                historyBefore: [
+                  "None ($\\infty$) $\\to$ B (rank 2)",
+                  "None ($\\infty$) $\\to$ C (rank 3) $\\to$ A (rank 1)",
+                  "None ($\\infty$)"
+                ],
+                historyAfter: [
+                  "None ($\\infty$) $\\to$ B (rank 2) $\\to$ C (rank 1)",
+                  "None ($\\infty$) $\\to$ C (rank 3) $\\to$ A (rank 1)",
+                  "None ($\\infty$)"
+                ],
+                noteBefore: "Round 3 pending: Rejected proposer C proposes next to 1, who currently holds B. Predict who receiver 1 retains.",
+                noteAfter: "Round 3 revealed: On receiver 1's list (C > B > A), incoming C (rank 1) outranks held B (rank 2), so 1 moves from B (rank 2) to C (rank 1) and rejects B."
+              },
+              {
+                round: 4,
+                before: [
+                  { r: "1", held: "C (rank 1)", incoming: "None" },
+                  { r: "2", held: "A (rank 1)", incoming: "B" },
+                  { r: "3", held: "None (rank $\\infty$)", incoming: "None" }
+                ],
+                after: [
+                  { r: "1", held: "C (rank 1)", incoming: "None", changed: false },
+                  { r: "2", held: "A (rank 1)", incoming: "B", changed: false },
+                  { r: "3", held: "None (rank $\\infty$)", incoming: "None", changed: false }
+                ],
+                historyBefore: [
+                  "None ($\\infty$) $\\to$ B (rank 2) $\\to$ C (rank 1)",
+                  "None ($\\infty$) $\\to$ C (rank 3) $\\to$ A (rank 1)",
+                  "None ($\\infty$)"
+                ],
+                historyAfter: [
+                  "None ($\\infty$) $\\to$ B (rank 2) $\\to$ C (rank 1)",
+                  "None ($\\infty$) $\\to$ C (rank 3) $\\to$ A (rank 1)",
+                  "None ($\\infty$)"
+                ],
+                noteBefore: "Round 4 pending: Rejected proposer B proposes next to 2, who currently holds A. Predict whether receiver 2 changes.",
+                noteAfter: "Round 4 revealed: On receiver 2's list (A > B > C), held A (rank 1) outranks incoming B (rank 2), so no receiver changes and 2 rejects B."
+              },
+              {
+                round: 5,
+                before: [
+                  { r: "1", held: "C (rank 1)", incoming: "None" },
+                  { r: "2", held: "A (rank 1)", incoming: "None" },
+                  { r: "3", held: "None (rank $\\infty$)", incoming: "B" }
+                ],
+                after: [
+                  { r: "1", held: "C (rank 1)", incoming: "None", changed: false },
+                  { r: "2", held: "A (rank 1)", incoming: "None", changed: false },
+                  { r: "3", held: "B (rank 2)", incoming: "B", changed: true }
+                ],
+                historyBefore: [
+                  "None ($\\infty$) $\\to$ B (rank 2) $\\to$ C (rank 1)",
+                  "None ($\\infty$) $\\to$ C (rank 3) $\\to$ A (rank 1)",
+                  "None ($\\infty$)"
+                ],
+                historyAfter: [
+                  "None ($\\infty$) $\\to$ B (rank 2) $\\to$ C (rank 1)",
+                  "None ($\\infty$) $\\to$ C (rank 3) $\\to$ A (rank 1)",
+                  "None ($\\infty$) $\\to$ B (rank 2)"
+                ],
+                noteBefore: "Round 5 pending: Rejected proposer B proposes next to 3, who is currently unmatched. Predict who receiver 3 retains.",
+                noteAfter: "Round 5 revealed (terminates): On receiver 3's list (A > B > C), incoming B (rank 2) outranks unmatched ($\\infty$), so 3 holds B (rank 2). Every receiver now holds one proposer."
+              }
+            ];
+
+            const btn = w.querySelector(".gs-reveal-btn");
+            const tbody = w.querySelector(".gs-tbody");
+            const expl = w.querySelector(".gs-explanation");
+            let idx = 0;
+            let revealed = false;
+
+            const render = () => {
+              const step = rounds[idx];
+              const rows = revealed ? step.after : step.before;
+              const hist = revealed ? step.historyAfter : step.historyBefore;
+              let html = "";
+              for (let i = 0; i < rows.length; i++) {
+                const row = rows[i];
+                const isChanged = revealed && row.changed;
+                const trClass = isChanged ? ' class="gs-changed"' : "";
+                const heldCell = isChanged ? '<span class="gs-badge-up">' + row.held + ' (updated)</span>' : row.held;
+                html += "<tr" + trClass + "><td><strong>" + row.r + "</strong></td><td>" + heldCell + "</td><td>" + row.incoming + "</td><td>" + hist[i] + "</td></tr>";
+              }
+              tbody.innerHTML = html;
+              expl.textContent = revealed ? step.noteAfter : step.noteBefore;
+
+              if (!revealed) {
+                btn.textContent = "Reveal next round (Round " + step.round + ")";
+              } else if (idx < rounds.length - 1) {
+                btn.textContent = "Reveal next round (Round " + rounds[idx + 1].round + ")";
+              } else {
+                btn.textContent = "Reveal next round (Restart Round 1)";
+              }
+
+              if (window.DS && typeof window.DS.typeset === "function") {
+                window.DS.typeset(w);
+              }
+            };
+
+            btn.addEventListener("click", () => {
+              if (!revealed) {
+                revealed = true;
+              } else if (idx < rounds.length - 1) {
+                idx += 1;
+                revealed = false;
+              } else {
+                idx = 0;
+                revealed = false;
+              }
+              render();
+            });
+
+            render();
+          })();
+        </script>
+      </div>
+      <div class="ans" data-qref="q-s1-rank-monotone">
+        <p class="in-el"><strong>No.</strong> A receiver's held proposal can only improve (its rank number only decreases, from $\infty$ toward $1$), because every round retains the single most preferred proposer among the current holder and all new arrivals.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="beat explain" data-id="s1-proof">
+  <div class="stage">
+    <p class="eyebrow in-el">Definition</p>
+    <h2 class="in-el">The Improvement Lemma</h2>
+    <div class="defn in-el"><span class="k">Definition</span> <strong>Improvement Lemma</strong> — Fix day $k$, receiver $r$, and proposer $p$, with $r$ holding $p$ at the end of day $k$. For each later day $k'$, define $P(k')$ to mean that $r$ holds some proposer $p'$ with $p' \succeq_r p$.</div>
+    <ol class="steps in-el">
+      <li>Base case ($k'=k$): $r$ holds $p$, and $p \succeq_r p$.</li>
+      <li>Inductive hypothesis: At the end of day $k'$, $r$ holds $p'$ with $p' \succeq_r p$.</li>
+      <li>Inductive step: Because $r$ still holds $p'$, $p'$ has not been rejected and remains in $r$'s candidate pool on day $k'+1$. The receiver's next held proposer $p''$ is chosen from that pool together with any new proposals, so $p'' \succeq_r p' \succeq_r p$.</li>
+      <li>By induction, $P(k')$ holds for every $k' \ge k$ while the algorithm runs.</li>
+    </ol>
+  </div>
+</section>
+<section class="beat explain" data-id="s2-defs"><div class="stage"><p class="eyebrow in-el">Definition</p><h2 class="in-el">What a stable matching is</h2><div class="defn in-el"><span class="k">Definition: Matching</span> A bijection between $P$ and $R$: every proposer is paired with a unique receiver.</div><div class="defn in-el"><span class="k">Definition: Rogue couple</span> Relative to a matching $M$: a pair $(p, r) \notin M$ such that $r \succ_p M(p)$ and $p \succ_r M(r)$.</div><div class="defn in-el"><span class="k">Definition: Stable matching</span> A matching $M$ with no rogue couples.</div><p class="q in-el" id="q-s2-a">Before scrolling: does termination alone show that Gale-Shapley's output is a stable matching? What must still be proved?</p></div></section>
+<section class="beat solve" data-id="s2-completeness"><div class="stage"><div class="ans" data-qref="q-s2-a"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">No proposer runs off their list</h2><ol class="steps in-el"><li>Assume a proposer is rejected by all $n$ receivers.</li><li>Every receiver must therefore have received and rejected that proposer's proposal.</li><li>By the Improvement Lemma, all $n$ receivers are holding proposers on that day.</li><li>These are $n$ distinct proposers, none of whom is the rejected proposer.</li><li>With the rejected proposer, that is $n + 1$ distinct proposers: contradiction by the Pigeonhole Principle.</li></ol><p class="note in-el">Rubric: termination alone does not establish a complete matching — the Improvement Lemma and the Pigeonhole Principle do.</p></div></div></section>
+<section class="beat solve" data-id="s2-stable"><div class="stage"><p class="q in-el" id="q-s2-b">Completeness is half of stability. If $p$ prefers $r$ to their final partner, why is $(p, r)$ not a rogue couple?</p><div class="ans" data-qref="q-s2-b"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">No rogue couples</h2><ol class="steps in-el"><li>Suppose $p$ prefers $r$ to their final partner.</li><li>Proposers propose in strictly decreasing order of preference, so $p$ proposed to $r$ before their final partner.</li><li>Receiver $r$ rejected $p$ in favour of $p'$ with $p' \succ_r p$.</li><li>By the Improvement Lemma, $r$'s final partner is at least as good as $p'$, and $p' \succ_r p$: not a rogue couple.</li></ol></div></div></section>
+<section class="beat synth" data-id="s2-synth"><div class="stage"><div class="thm in-el"><span class="k">Theorem: Correctness</span> Gale-Shapley terminates with a complete stable matching: every proposer paired, no rogue couples.</div></div></section>
+<section class="beat encounter pstart" data-id="s3-claim"><div class="stage"><p class="eyebrow in-el">Encounter</p><h2 class="in-el">Definitions as proof engines</h2><p class="in-el">The previous section showed that Gale–Shapley's output is a stable matching, so every partner a proposer ends with is valid. Two definitions turn "best" into something a proof can check.</p><div class="defn in-el"><span class="k">Definition: Valid partner</span> Receiver $r$ is valid for proposer $p$ if there exists at least one stable matching $S$ with $(p, r) \in S$.</div><div class="defn in-el"><span class="k">Definition: Optimal receiver $r^*(p)$</span> the highest-ranked valid partner on $p$'s preference list.</div><div class="thm in-el"><span class="k">Theorem: Proposer-Optimality</span> In the matching $T$ produced by the proposer-proposing Gale–Shapley algorithm, every proposer $p$ is paired with their optimal valid partner $r^*(p)$.</div><p class="q in-el" id="q-s3-a">Suppose a proposer ends the run without $r^*(p)$. What must have happened to them along the way, and which day of the run would you examine first?</p></div></section>
+<section class="beat solve" data-id="s3-proof"><div class="stage"><div class="ans" data-qref="q-s3-a"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">The first valid rejection cannot happen</h2><ol class="steps in-el"><li><strong>Setup.</strong> Suppose for contradiction that some proposer is not paired with $r^*(p)$ in $T$. Proposers propose in strictly decreasing order of preference, so failing to end with $r^*(p)$ means being rejected by a valid partner on some day.</li><li><strong>Well-ordering.</strong> Let $D \subseteq \mathbb{Z}^+$ be the days on which <em>any</em> proposer is rejected by <em>any</em> valid partner. The assumption makes $D$ non-empty, so by the Well-Ordering Principle $D$ has a smallest element $k = \min D$: on day $k$, some proposer $p$ is rejected by a valid partner $r$.</li><li><strong>Day $k$.</strong> Receiver $r$ rejected $p$ in favour of some other proposer $p'$ on $r$'s string, with $p' \succ_r p$.</li><li><strong>Validity.</strong> Since $r$ is valid for $p$, some stable matching $S$ contains $(p, r)$. As $S$ is a bijection, $p'$ is matched in $S$ to some $r' = S(p')$ with $r' \neq r$.</li><li><strong>Minimality.</strong> $r'$ is valid for $p'$ ($S$ is stable and contains $(p', r')$). Day $k$ is the <em>first</em> valid rejection for anyone, so $p'$ was not rejected by $r'$ on days $1, \dots, k-1$. $p'$ reached $r$ by day $k$ without skipping anyone, so $r$ sits above $r'$: $r \succ_{p'} r'$.</li><li><strong>Contradiction.</strong> In $S$, $(p', r) \notin S$ but $r \succ_{p'} S(p') = r'$ and $p' \succ_r S(r) = p$: a rogue couple in $S$, contradicting stability. Hence no proposer is ever rejected by a valid partner, and every proposer ends with $r^*(p)$ in $T$. $\blacksquare$</li></ol></div></div></section>
+<section class="beat generalize" data-id="s3-scope"><div class="stage"><p class="eyebrow in-el">Abstract &amp; Transfer</p><h2 class="in-el">Where this proof loses points</h2><p class="note in-el"><strong>Scoping $k$ too narrowly</strong>: saying "the first day $p$ is rejected by a valid partner" breaks step 5 — $p'$ could have been rejected by $r'$ earlier. $k$ must be the first valid rejection across <em>all</em> proposers.</p><p class="note in-el"><strong>Forgetting to verify $r'$ is valid for $p'$</strong>: rubrics look for the one line — $S$ is stable and $(p', r') \in S$, so $r'$ is valid for $p'$.</p><p class="note in-el"><strong>Assuming $p'$ prefers $r$ to $r'$</strong>: justify it — $p'$ has not been rejected by $r'$ by day $k$, and proposers never skip, so $r$ outranks $r'$.</p></div></section>
+<section class="beat practice" data-id="s4-receiver-pessimality"><div class="stage"><p class="eyebrow in-el">Practice</p><h2 class="in-el">Exercise 2. Receiver-Pessimality from Proposer-Optimality</h2><div class="defn in-el"><span class="k">Definition: Pessimal valid partner</span> $p_*(r)$ is the least-preferred proposer among those paired with $r$ in some stable matching.</div><p class="note in-el">Take S3's Proposer-Optimality as given. Receiver-pessimality is derived from it, not independently assumed.</p><div class="prompt in-el"><p><strong>[Variant of CS70 Note 4]</strong></p><p>Assuming Proposer-Optimality (that the Gale-Shapley output $T$ pairs every proposer $p$ with $r^*(p)$), prove that $T$ is <strong>receiver-pessimal</strong>: every receiver $r \in R$ is paired with their worst valid partner $p_*(r)$.</p></div><p class="q in-el" id="q-s4-a">If $T(r)=p$ is not $p_*(r)$, what rogue couple would contradict the stability of a matching containing a worse valid partner?</p><div class="ans" data-qref="q-s4-a"><ol class="steps in-el"><li>Suppose for contradiction that there exists a receiver $r$ whose partner $p=T(r)$ is not $p_*(r)$. By definition, there exists a valid partner $p'$ for $r$ such that $p \succ_r p'$.</li><li>Since $p'$ is valid for $r$, there exists a stable matching $S$ with $(p',r)\in S$. In $S$, proposer $p$ is matched to some receiver $r'=S(p)$, and $r'\ne r$ because $S$ is a matching and $p\ne p'$.</li><li>Since $S$ is stable and $(p,r')\in S$, $r'$ is a valid partner for $p$. By Proposer-Optimality, $T$ pairs $p$ with their optimal valid partner $r=r^*(p)$. Because $r\ne r'$ and preferences are strict, $r\succ_p r'$.</li><li>Therefore, in $S$, $(p,r)\notin S$, yet $r\succ_p S(p)=r'$ and $p\succ_r S(r)=p'$. Thus $(p,r)$ is a rogue couple in $S$, contradicting stability.</li><li>Hence $p=p_*(r)$ for every receiver $r\in R$.</li></ol><p class="in-el">The proposer-proposing algorithm simultaneously gives proposers their best valid partners and receivers their worst valid partners.</p></div></div></section>
+<section class="beat practice" data-id="s5-lockin"><div class="stage"><p class="eyebrow in-el">Practice</p><h2 class="in-el">Exercise 3. Mutual first-choice lock-in</h2><p class="in-el">Two exercises, definitions only: prove for every stable matching, disprove with a single instance.</p><div class="prompt in-el"><p><strong>[AI-written]</strong></p><p>Suppose $p_1$ and $r_1$ rank each other first. Prove, using only the definition of stability, that $(p_1, r_1)$ belongs to every stable matching — not just the Gale-Shapley output.</p></div><p class="q in-el" id="q-s5-a">Before scrolling: what must go wrong in a stable matching that omits $(p_1, r_1)$?</p><div class="ans" data-qref="q-s5-a"><ol class="steps in-el"><li>Fix an arbitrary stable matching $S$, and suppose for contradiction that $(p_1, r_1) \notin S$. Then $S$ pairs $p_1$ with some receiver $r \neq r_1$ and $r_1$ with some proposer $p \neq p_1$.</li><li>Mutual first choices give $r_1 \succ_{p_1} r$ and $p_1 \succ_{r_1} p$; with $(p_1, r_1) \notin S$, the pair is a rogue couple in $S$ — contradicting stability.</li><li>So $(p_1, r_1) \in S$; since $S$ was an arbitrary stable matching, the pair belongs to every stable matching, Gale-Shapley's output included. $\blacksquare$</li></ol></div></div></section>
+<section class="beat practice" data-id="s5-counterexample"><div class="stage"><p class="eyebrow in-el">Practice</p><h2 class="in-el">Exercise 4. Disproving a false universal claim</h2><div class="prompt in-el"><p><strong>[AI-written]</strong></p><p>Disprove the claim: "The proposer-proposing Gale-Shapley output is always receiver-optimal."</p><p>Use the instance below: run the algorithm, exhibit a stable matching in which both receivers do strictly better, and verify stability of both matchings.</p></div><div class="tbl in-el"><table><thead><tr><th>$p$</th><th>$p$'s list</th><th>$r$</th><th>$r$'s list</th></tr></thead><tbody><tr><td>$A$</td><td>$X \succ Y$</td><td>$X$</td><td>$B \succ A$</td></tr><tr><td>$B$</td><td>$Y \succ X$</td><td>$Y$</td><td>$A \succ B$</td></tr></tbody></table></div><p class="q in-el" id="q-s5-b">Commit before scrolling: what does the algorithm output, and what does each receiver get?</p><div class="ans" data-qref="q-s5-b"><p class="in-el">Day 1: $A$ proposes to $X$, $B$ to $Y$; both accepted, so the algorithm stops with $T = \{(A,X),(B,Y)\}$. Each proposer holds their first choice, so no proposer prefers another receiver: $T$ is stable. Yet each receiver holds their second choice.</p><p class="in-el">The alternative $S = \{(A,Y),(B,X)\}$: $(A,X)$ is not rogue, since $X$ prefers $B$ to $A$; $(B,Y)$ is not rogue, since $Y$ prefers $A$ to $B$. So $S$ is stable.</p><p class="in-el">In $S$ both receivers get their first choice — valid partners, since $S$ is stable — so each holds their optimal valid partner and $T$ is not receiver-optimal. This is a counterexample: one explicit instance checked against the definitions, not an intuitive objection like "the algorithm seems unfair to receivers," which verifies nothing.</p></div></div></section>
+<section class="beat encounter pstart" data-id="s6-encounter"><div class="stage"><p class="eyebrow in-el">Encounter</p><h2 class="in-el">Uniqueness Criterion for Stable Matchings</h2><div class="prompt in-el"><p><strong>[Variant of CS70 Note 4]</strong></p><p>Let $T_P$ be the matching output by proposer-proposing Gale-Shapley, and let $T_R$ be the matching output by receiver-proposing Gale-Shapley. Prove that the instance has a <strong>unique</strong> stable matching if and only if $T_P = T_R$.</p></div><p class="q in-el" id="q-s6-criterion">Why does agreement between the two Gale-Shapley outcomes guarantee that no other stable matching exists? Prove both directions of the equivalence before scrolling.</p></div></section>
+<section class="beat solve" data-id="s6-proof"><div class="stage"><p class="eyebrow in-el">Discover &amp; Understand</p><h2 class="in-el">The two extremal stable matchings determine uniqueness</h2><div class="ans" data-qref="q-s6-criterion"><div class="thm in-el"><span class="k">Theorem: Uniqueness Criterion</span> The instance has a unique stable matching if and only if $T_P = T_R$.</div><ol class="steps in-el"><li><strong>($\implies$)</strong> Suppose the instance has a unique stable matching $S^*$. Since both $T_P$ and $T_R$ are stable matchings (by Exercise 1 applied to each side), we must have $T_P = S^*$ and $T_R = S^*$, so $T_P = T_R$.</li><li><strong>($\impliedby$)</strong> Suppose $T_P = T_R$, and let $S$ be an arbitrary stable matching. Consider any proposer $p \in P$, and let $r = S(p)$ be $p$'s partner in $S$. Since $S$ is stable, $r$ is a valid partner for $p$.</li><li>By Proposer-Optimality of $T_P$, $T_P(p)$ is $p$'s <em>best</em> valid partner, so $T_P(p) \succeq_p r$.</li><li>By Proposer-Pessimality of $T_R$ (the symmetric counterpart obtained by reversing the roles of proposers and receivers), $T_R(p)$ is $p$'s <em>worst</em> valid partner, so $r \succeq_p T_R(p)$.</li><li>Combining these with $T_P(p) = T_R(p)$ gives $T_P(p) \succeq_p r \succeq_p T_P(p)$. Because the weak preference relation $\succeq_p$ is antisymmetric, $r = T_P(p)$.</li><li>Since this holds for every $p \in P$, $S = T_P$. Thus $T_P$ is the unique stable matching. $\blacksquare$</li></ol></div></div></section>
+<div class="tail"></div>
+</main>
+<script>
+window.DS = window.DS || {};
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const beats = [...document.querySelectorAll(".beat")];
+  if (!reduce && "IntersectionObserver" in window) document.documentElement.classList.add("m");
+  const show = (el, d) => reduce ? el.classList.add("on") : setTimeout(() => el.classList.add("on"), d);
+  // choreography in reading order (v1 timing): ordinary elements 80ms apart; product terms 60ms;
+  // choice cards 90ms, then +120ms; a boxed result waits 420+180ms after its expression.
+  const play = (els) => { let t = 0, prev = null;
+    els.forEach(e => {
+      if (e.classList.contains("term")) { t += prev && prev.classList.contains("term") ? 60 : 120; }
+      else if (e.classList.contains("ch")) { t += prev && prev.classList.contains("ch") ? 90 : 80; }
+      else if (e.classList.contains("r")) { t += 600; }
+      else if (prev && prev.classList.contains("ch")) { t += 120 + 260; }
+      else if (prev) { t += 80; }
+      show(e, t); prev = e; }); };
+  const own = (root) => [...root.querySelectorAll(".in-el")].filter(e => !e.closest(".ans") || e.closest(".ans") === root);
+  const enter = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return;
+    const b = e.target; enter.unobserve(b); b.classList.add("seen"); play([...b.querySelectorAll(".in-el")].filter(x => !x.closest(".ans"))); if (b.querySelector(".ans.shown")) tick(); }),
+    { rootMargin: "0px 0px -18% 0px" });
+  const focus = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { beats.forEach(x => x.classList.toggle("active", x === e.target)); e.target.classList.add("seen"); } }),
+    { rootMargin: "-38% 0px -38% 0px" });
+  beats.forEach(b => { enter.observe(b); focus.observe(b); });
+  if (reduce) beats.forEach(b => { b.classList.add("seen", "active"); b.querySelectorAll(".in-el").forEach(e => { if (!e.closest(".ans")) e.classList.add("on"); }); });
+
+  // CD r6 reveal rule: arm when >=50% of the question is visible (record scroll position); reveal once when the student
+  // has scrolled down a further 28vh (24vh on phones) AND the answer's top edge is above 62% of the viewport.
+  const items = [...document.querySelectorAll(".ans")].map(a => ({ a, q: a.dataset.qref ? document.getElementById(a.dataset.qref) : a.previousElementSibling, y0: null }));
+  const need = () => innerHeight * (innerWidth <= 600 ? 0.24 : 0.28);
+  const reveal = it => { it.a.classList.add("shown"); play(own(it.a)); };
+  const tick = () => items.forEach(it => { if (it.a.classList.contains("shown")) return;
+    const r = it.q.getBoundingClientRect(), vis = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+    if (it.y0 === null && vis >= r.height * 0.5) it.y0 = scrollY;
+    if (it.y0 !== null && scrollY - it.y0 >= need() && it.a.getBoundingClientRect().top <= innerHeight * 0.62) reveal(it); });
+  addEventListener("scroll", tick, { passive: true }); addEventListener("resize", tick); tick();
+  addEventListener("beforeprint", () => { items.forEach(it => it.a.classList.add("shown")); document.querySelectorAll(".in-el").forEach(e => e.classList.add("on")); });
+})();
+
+/* DS helper: typeset math a widget writes at runtime. */
+window.DS.typeset = (el) => (window.MathJax && MathJax.typesetPromise) ? MathJax.typesetPromise([el]) : Promise.resolve();
+
+</script>
+</body></html>

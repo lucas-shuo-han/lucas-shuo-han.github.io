@@ -1,0 +1,7 @@
+{
+ "title": "One more step?",
+ "body": "You've got a little momentum. Would you like to explore the next layer of this topic: {next_title}? It takes about {minutes} minutes, and your planned work stays just as it is.",
+ "accept": "Explore the next layer",
+ "decline": "No thanks",
+ "after_decline": "No problem. Let's continue with your planned work."
+}
