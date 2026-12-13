@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS182 Final Review — Representation & Architecture</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'widget'
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
+<style>
+:root{--ink:#1d1d1b;--muted:#6b6a66;--paper:#faf9f6;--surface:#f1efe9;--accent:#a86f1a;--rule:rgba(0,0,0,.12);--serif:"Times New Roman",Times,serif;--ease:cubic-bezier(.22,1,.36,1)}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 19px/1.6 var(--serif);-webkit-font-smoothing:antialiased}
+main{padding:0 32px}
+a{color:var(--accent);text-underline-offset:3px}
+.beat{min-height:56svh;padding:9svh 0;display:flex;align-items:center;justify-content:center}
+.beat.pstart{padding-top:20svh}
+.beat.intro{min-height:92svh}
+.stage{width:100%;max-width:720px;min-width:0}
+.eyebrow{font-size:13px;line-height:1.2;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font:400 46px/1.12 var(--serif);margin:0 0 14px;letter-spacing:-.005em}
+h2:not(.wbox *){font:400 38px/1.15 var(--serif);margin:0 0 28px;letter-spacing:-.005em}
+h3:not(.wbox *){font:400 28px/1.25 var(--serif);margin:0 0 22px}
+.stage p:not(.wbox *){margin:0 0 22px}
+.stage p.eyebrow:not(.wbox *){margin:0 0 14px}
+.stage p.subtitle:not(.wbox *){color:var(--muted);margin-bottom:26px}
+.stage p.dl:not(.wbox *){font-size:17px;margin-bottom:44px}
+.toc{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+.toc li{margin:0;border-bottom:1px solid var(--rule)}
+.toc a{display:block;padding:11px 0;color:var(--ink);text-decoration:none}
+.toc a:hover{color:var(--accent)}
+.stage ul:not(.toc):not(.wbox *),.stage ol:not(.wbox *){margin:0 0 24px;padding-left:1.25em}
+.stage ul:not(.toc)>li:not(.wbox *),.stage ol>li:not(.wbox *){margin:0 0 14px}
+.stage li::marker{color:var(--accent)}
+.dm{margin:8px 0 26px;font-size:20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.dm mjx-container[display="true"]{margin:0!important}
+mjx-container{scrollbar-width:none}
+mjx-container::-webkit-scrollbar,.dm::-webkit-scrollbar{display:none}
+code,pre{font-family:Consolas,"Courier New",monospace;font-size:.84em}
+code{overflow-wrap:anywhere}
+pre:not(.wbox *){background:var(--surface);border-radius:14px;padding:24px 28px;margin:6px 0 26px;overflow-x:auto;line-height:1.6;font-size:16px}
+pre:not(.wbox *) code{font-size:1em;overflow-wrap:normal}
+.tbl{overflow-x:auto;margin:6px 0 26px}
+.tbl table{border-collapse:collapse;width:100%;font-size:17px}
+.tbl th,.tbl td{border-bottom:1px solid var(--rule);padding:12px 12px 12px 0;text-align:left;vertical-align:top}
+.tbl th{font-weight:400;color:var(--muted);font-size:15px}
+.pitfall{border-left:2px solid var(--accent);padding:2px 0 2px 24px;margin:34px 0 22px}
+.pitfall>:last-child,.pitfall p:last-child{margin-bottom:0!important}
+.pitfall>strong:first-child,.pitfall>p:first-child>strong:first-child{display:block;font-weight:400;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.prompt{background:var(--surface);border-radius:14px;padding:30px 34px;font-size:20px;line-height:1.55}
+.ans{margin-top:34px}
+.stage>:last-child:not(.wbox *),.ans>:last-child:not(.wbox *){margin-bottom:0!important}
+.wbox{margin:30px 0 0}
+.wbox>.widget>[id^="w"]{max-width:none!important;border:1px solid var(--rule)!important;border-radius:14px!important;padding:24px 26px!important;background:#fff!important}
+.wbox input{accent-color:var(--accent)}
+@media(max-width:600px){.wbox{margin-left:-14px;margin-right:-14px}}
+@media(min-width:900px){.wbox{margin-left:-50px;margin-right:-50px}.stage mjx-container[display="true"]>svg{max-width:100%;height:auto}}
+.tail{height:40svh}
+/* scroll reveal */
+.m .in-el{opacity:0;transform:translateY(14px);transition:opacity 520ms var(--ease),transform 520ms var(--ease)}
+.m .in-el.on{opacity:1;transform:none}
+.m .beat{transition:opacity 600ms var(--ease)}
+.m .beat.past{opacity:.72}
+.m .beat.past:hover,.m .beat.past:focus-within{opacity:1}
+@media(max-width:600px){
+ body{font-size:18px}main{padding:0 20px}
+ .beat{min-height:auto;padding:44px 0;align-items:flex-start}.beat.pstart{padding-top:110px}.beat.intro{padding-top:64px}
+ h1{font-size:34px}h2:not(.wbox *){font-size:30px}h3:not(.wbox *){font-size:24px}.dm{font-size:18px}
+ pre:not(.wbox *){padding:18px 16px;font-size:14px}.prompt{padding:22px 18px;font-size:18px}
+ .wbox>.widget>[id^="w"]{padding:14px 12px!important}
+ mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
+}
+@media print{.beat{min-height:0;padding:12px 0}.tail{display:none}}
+#w3svg{max-width:100%;height:auto}
+.stage mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.asm{background:var(--surface);border-radius:14px;padding:8px 28px;margin:6px 0 26px}
+.ar{display:grid;grid-template-columns:118px minmax(0,1fr);padding:18px 0;align-items:baseline}
+.ar+.ar{border-top:1px solid var(--rule)}
+.al{font-style:italic;color:var(--muted);font-size:18px}
+.asm pre:not(.wbox *){background:none;border-radius:0;padding:0;margin:0}
+.stage p.casep:not(.wbox *){margin:0 0 18px}
+.case+.case{margin-top:34px}
+.prompt .ql{display:block}
+.prompt pre:not(.wbox *){background:var(--paper);margin:16px 0;padding:16px 20px}
+.prompt pre:last-child{margin-bottom:0!important}
+@media(max-width:600px){.asm{padding:4px 18px}.ar{grid-template-columns:1fr;gap:8px;padding:14px 0}}
+</style>
+</head>
+<body>
+<main>
+<section class="beat intro"><div class="stage">
+<p class="eyebrow in-el">CS182 Final Review</p>
+<h1 class="in-el">Representation &amp; Architecture</h1>
+<p class="subtitle in-el">Build what you know about the data into the network</p>
+<p class="dl in-el"><a download="" href="cs182-architecture.pdf">Download PDF</a> · <a href="./">All topics</a></p>
+<ul class="toc in-el"><li><a href="#S1">Why Images Need Convolution</a></li><li><a href="#S2">How CNNs See Farther: Receptive Fields, Dilation and Efficiency</a></li><li><a href="#S3">Recovering Spatial Detail: Transposed Convolution and U-Net</a></li><li><a href="#S4">Keeping Deep Networks Trainable: Normalization and Residual Connections</a></li><li><a href="#S5">From Images to Graphs: Message Passing and DiffPool</a></li><li><a href="#S6">Learning Without Labels: Autoencoders, PCA and SVD</a></li><li><a href="#S7">Purification Through Regularization: Spectral Shrinkage</a></li></ul>
+</div></section>
+<section class="beat pstart" id="S1"><div class="stage">
+<h2 class="in-el">Why Images Need Convolution</h2>
+<p class="in-el">Why is a fully connected network a wasteful way to understand an image, and what does an image contain that a flat vector hides? Flattening preserves every pixel value, but it erases explicit spatial relationships. A fully connected layer must therefore relearn the same pattern independently at every coordinate.</p>
+<p class="in-el">Convolutional neural networks (CNNs) encode three image inductive biases:</p>
+<ul>
+<li class="in-el"><strong>Locality:</strong> nearby pixels form meaningful patterns.</li>
+<li class="in-el"><strong>Spatial structure:</strong> the 2D grid arrangement matters.</li>
+<li class="in-el"><strong>Translation consistency:</strong> the same feature can appear anywhere.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Convolution and Parameter Sharing</h3>
+<p class="in-el">Given an input tensor $x \in \mathbb{R}^{C_{\text{in}} \times H \times W}$, learned filters $w \in \mathbb{R}^{C_{\text{out}} \times C_{\text{in}} \times K \times K}$, and biases $b \in \mathbb{R}^{C_{\text{out}}}$, a convolutional layer computes a local weighted sum for each output channel $o \in \{1,\dots,C_{\text{out}}\}$ and spatial position $(i,j)$ over input channels $c$ and kernel offsets $(u,v) \in \{0,\dots,K-1\}^2$:</p>
+<p class="in-el">With stride 1, no padding, dilation 1, and the standard deep-learning cross-correlation convention:</p>
+<div class="dm in-el">$$y_{o,i,j} = b_o + \sum_{c=1}^{C_{\text{in}}} \sum_{u=0}^{K-1} \sum_{v=0}^{K-1} w_{o,c,u,v}\, x_{c,\,i+u,\,j+v}$$</div>
+<p class="in-el">Parameter sharing reuses each filter at every spatial position. <strong>★ Memorise:</strong> with one bias per output channel, the total parameter count is</p>
+<div class="dm in-el">$$P = C_{\text{out}}\bigl(K^2 C_{\text{in}} + 1\bigr)$$</div>
+<p class="in-el">For an RGB input ($C_{\text{in}} = 3$) and $C_{\text{out}} = 128$ filters of size $3 \times 3$ ($K = 3$), this gives $P = 128(3 \cdot 3 \cdot 3 + 1) = 3584$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> One filter produces an entire 2D feature map, not a single output pixel. Because $H$ and $W$ never enter $P$, parameter count does not depend on image resolution.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Equivariance Versus Invariance</h3>
+<p class="in-el">Let $T$ be a spatial shift operator. <strong>★ Memorise:</strong></p>
+<div class="dm in-el">$$\text{Equivariance: } f(Tx) = Tf(x), \qquad \text{Invariance: } f(Tx) = f(x)$$</div>
+<p class="in-el">Stride-1 convolution (away from boundaries) is translation <em>equivariant</em>: shifting the input shifts the feature map, preserving where a feature occurs. Local pooling reduces spatial resolution for limited translation tolerance while retaining coarse position; global average pooling aggregates over all spatial positions, building translation <em>invariance</em> (up to boundary/stride effects).</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Zero-padding adds fixed border values that do not shift with the scene, and strided convolution ($S \gt 1$) subsamples the grid; both can break exact translation equivariance.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q1">A convolutional detector identifies a cat ear. The image shifts right by one pixel. What happens?</div>
+<div class="ans" data-q="q1"><p class="in-el">The corresponding activation shifts right too. This is equivariance, not invariance. A subsequent global aggregation, such as global average pooling, can remove the positional difference.</p></div>
+</div></section>
+<section class="beat pstart" id="S2"><div class="stage">
+<h2 class="in-el">How CNNs See Farther: Receptive Fields, Dilation and Efficiency</h2>
+<p class="in-el">If every convolution only sees a small neighbourhood, how can a CNN recognize an entire object? By stacking local filters, downsampling, and spacing out kernel taps, a network turns tiny windows into global context.</p>
+<p class="in-el">For an input of height $H$, padding $P$, kernel size $K$, and stride $S$, each spatial dimension becomes (<strong>★ Memorise</strong>):</p>
+<div class="dm in-el">$$H_{\text{out}} = \left\lfloor\frac{H + 2P - K}{S}\right\rfloor + 1$$</div>
+<p class="in-el">The same formula gives $W_{\text{out}}$ from input width $W$. When a layer uses dilation $D$, replace $K$ with the effective kernel size $K_{\mathrm{eff}} = 1 + (K - 1)D$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Receptive fields and dilation</h3>
+<p class="in-el">A unit's <em>receptive field</em> $R$ is the span of original input pixels that can affect its activation. Across $L$ stride-$1$, non-dilated layers of kernel size $K$, coverage grows linearly (<strong>★ Memorise</strong>): $R = 1 + L(K - 1)$. For general layers with strides $S_i$ and dilations $D_l$, start from $R_0 = 1$ and track the cumulative stride (jump) $J_{l-1} = \prod_{i=1}^{l-1} S_i$ (<strong>★ Memorise</strong>):</p>
+<div class="dm in-el">$$R_l = R_{l-1} + (K_{\mathrm{eff},l} - 1)\prod_{i=1}^{l-1} S_i, \qquad K_{\mathrm{eff},l} = 1 + (K_l - 1)D_l$$</div>
+<ul>
+<li class="in-el">Four $3\times 3$ layers, stride $1$, dilation $1$: $R = 1 + 4(3 - 1) = 9$.</li>
+<li class="in-el">Three $3\times 3$ layers, strides $(2, 1, 1)$: $R_1 = 3$, $R_2 = 3 + 2\cdot 2 = 7$, $R_3 = 7 + 2\cdot 2 = 11$.</li>
+<li class="in-el">One $3\times 3$ layer, dilation $4$: $K_{\mathrm{eff}} = 1 + 2\cdot 4 = 9$, giving a $9\times 9$ receptive-field span (sampling only 9 positions) with no extra parameters.</li>
+<li class="in-el">Two $3\times 3$ layers, dilations $(1, 2)$, stride $1$: $R_1 = 3$, $R_2 = 3 + (5 - 1)\cdot 1 = 7$ ($7\times 7$).</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not multiply the final receptive field by stride indiscriminately. A layer's stride $S_l$ does not widen $R_l$; it multiplies the input-coordinate jump $J_l$ for all <em>subsequent</em> layers.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Adjust the number of layers, kernel size $K$, dilation $D_l$, and stride $S_l$ below to observe how coverage and spacing evolve.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W1">
+<div id="w1" class="widget">
+<style>
+#w1{box-sizing:border-box;width:100%;max-width:720px;border:1px solid #ccc;padding:8px 12px;background:#fff;color:#000;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.3}
+#w1 *,#w1 *::before,#w1 *::after{box-sizing:border-box}
+#w1 .wrow{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;margin:0 0 5px}
+#w1 .wc{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+#w1 .wl{font-size:12px;color:#444}
+#w1 select{font-family:Consolas,monospace;font-size:13px;line-height:1.2;color:#000;background:#fff;border:1px solid #ccc;padding:1px 2px;margin:0}
+#w1 .wlegend{font-size:13px;font-style:italic;color:#444;margin:0 0 3px}
+#w1 svg{display:block;width:100%}
+#w1 .wfinal{font-size:14px;margin:3px 0 0}
+#w1 .wfinal b{font-family:Consolas,monospace;font-weight:400;color:#a86f1a}
+@media (max-width:420px){#w1 .wrow{gap:4px 8px}}
+</style>
+<div class="wrow">
+  <span class="wc"><span class="wl">Layers</span><select id="w1-n" aria-label="Number of layers"><option>1</option><option selected>2</option><option>3</option></select></span>
+  <span class="wc"><span class="wl">K</span><select id="w1-k" aria-label="Kernel size K"><option selected>3</option><option>5</option></select></span>
+  <span class="wc wlgrp"><span class="wl">L1</span><span class="wl"><i>D</i></span><select class="w1-d" aria-label="Layer 1 dilation"><option selected>1</option><option>2</option><option>3</option><option>4</option></select><span class="wl"><i>S</i></span><select class="w1-s" aria-label="Layer 1 stride"><option selected>1</option><option>2</option></select></span>
+  <span class="wc wlgrp"><span class="wl">L2</span><span class="wl"><i>D</i></span><select class="w1-d" aria-label="Layer 2 dilation"><option>1</option><option selected>2</option><option>3</option><option>4</option></select><span class="wl"><i>S</i></span><select class="w1-s" aria-label="Layer 2 stride"><option selected>1</option><option>2</option></select></span>
+  <span class="wc wlgrp"><span class="wl">L3</span><span class="wl"><i>D</i></span><select class="w1-d" aria-label="Layer 3 dilation"><option selected>1</option><option>2</option><option>3</option><option>4</option></select><span class="wl"><i>S</i></span><select class="w1-s" aria-label="Layer 3 stride"><option selected>1</option><option>2</option></select></span>
+</div>
+<div class="wlegend">D is dilation, S is stride; solid bar shows one output's receptive field, outlined bar shows the next, shifted by J inputs.</div>
+<svg role="img" aria-label="Input pixel grid with receptive-field coverage and feature spacing at each layer"></svg>
+<div class="wfinal">Final: R = <b id="w1-r">7</b>, J = <b id="w1-j">1</b></div>
+<script>
+(function(){
+"use strict";
+var root=document.getElementById("w1");
+var svg=root.getElementsByTagName("svg")[0];
+var nSel=document.getElementById("w1-n");
+var kSel=document.getElementById("w1-k");
+var dSels=Array.prototype.slice.call(root.querySelectorAll("select.w1-d"));
+var sSels=Array.prototype.slice.call(root.querySelectorAll("select.w1-s"));
+var grps=Array.prototype.slice.call(root.querySelectorAll(".wlgrp"));
+var rOut=document.getElementById("w1-r");
+var jOut=document.getElementById("w1-j");
+var NS="http://www.w3.org/2000/svg";
+var GUT=66;
+
+function el(t,a){var e=document.createElementNS(NS,t),k;for(k in a){e.setAttribute(k,a[k]);}return e;}
+function txt(x,y,s,size,fill,mono,anchor,italic){
+  var t=el("text",{x:x,y:y,"font-size":size,fill:fill});
+  t.setAttribute("font-family",mono?"Consolas,monospace":"'Times New Roman',Times,serif");
+  if(anchor){t.setAttribute("text-anchor",anchor);}
+  if(italic){t.setAttribute("font-style","italic");}
+  t.textContent=s;
+  return t;
+}
+
+function compute(){
+  var n=+nSel.value,K=+kSel.value,R=1,J=1,out=[],i;
+  for(i=0;i<n;i++){
+    var Ke=1+(K-1)*(+dSels[i].value);
+    R+=(Ke-1)*J;
+    J*=+sSels[i].value;
+    out.push({R:R,J:J});
+  }
+  return out;
+}
+
+function draw(){
+  var L=compute(),n=L.length,i;
+  for(i=0;i<grps.length;i++){grps[i].style.display=i<n?"":"none";}
+  var W=svg.getBoundingClientRect().width;
+  if(!(W>=120)){W=120;}
+  var plot=W-GUT-4;
+  var need=L[n-1].J+L[n-1].R;
+  var cell=Math.min(30,plot/need);
+  var Npix=Math.max(need,Math.ceil(plot/cell));
+  cell=plot/Npix;
+  var axisY=28+n*40+8,H=axisY+18;
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);
+  svg.setAttribute("height",H);
+  while(svg.firstChild){svg.removeChild(svg.firstChild);}
+
+  svg.appendChild(el("rect",{x:GUT,y:2,width:Npix*cell,height:14,fill:"#fff",stroke:"#ccc","shape-rendering":"crispEdges"}));
+  var gs=Math.max(1,Math.ceil(5/cell));
+  for(i=gs;i<Npix;i+=gs){
+    svg.appendChild(el("line",{x1:GUT+i*cell,y1:2,x2:GUT+i*cell,y2:16,stroke:"#ccc","shape-rendering":"crispEdges"}));
+  }
+  svg.appendChild(txt(0,13,"input",13,"#444",false,null,"italic"));
+
+  for(i=0;i<n;i++){
+    var y=28+i*40,l=L[i],ay=y+28,x2=GUT+l.J*cell;
+    svg.appendChild(txt(0,y+16,"L"+(i+1)+" R="+l.R,12,"#000",true));
+    svg.appendChild(el("rect",{x:GUT,y:y+6,width:l.R*cell,height:12,fill:"#a86f1a"}));
+    svg.appendChild(el("rect",{x:GUT+l.J*cell,y:y+6,width:l.R*cell,height:12,fill:"none",stroke:"#a86f1a","stroke-width":1.5}));
+    svg.appendChild(el("line",{x1:GUT,y1:ay-5,x2:GUT,y2:ay,stroke:"#a86f1a"}));
+    svg.appendChild(el("line",{x1:GUT,y1:ay,x2:x2,y2:ay,stroke:"#a86f1a"}));
+    svg.appendChild(el("line",{x1:x2,y1:ay-5,x2:x2,y2:ay,stroke:"#a86f1a"}));
+    svg.appendChild(txt(x2+5,ay+4,"J="+l.J,11,"#a86f1a",true));
+  }
+
+  svg.appendChild(el("line",{x1:GUT,y1:axisY,x2:GUT+Npix*cell,y2:axisY,stroke:"#ccc","shape-rendering":"crispEdges"}));
+  var steps=[1,2,5,10,20,50,100],step=100,j;
+  for(j=0;j<steps.length;j++){if(steps[j]*cell>=36){step=steps[j];break;}}
+  for(i=0;i<=Npix;i+=step){
+    var ax=GUT+i*cell,end=ax>W-16;
+    svg.appendChild(el("line",{x1:ax,y1:axisY-5,x2:ax,y2:axisY,stroke:"#999","shape-rendering":"crispEdges"}));
+    svg.appendChild(txt(end?W-3:ax,axisY+13,String(i),11,"#444",true,end?"end":"middle"));
+  }
+
+  rOut.textContent=L[n-1].R;
+  jOut.textContent=L[n-1].J;
+}
+
+nSel.addEventListener("change",draw);
+kSel.addEventListener("change",draw);
+dSels.forEach(function(s){s.addEventListener("change",draw);});
+sSels.forEach(function(s){s.addEventListener("change",draw);});
+window.addEventListener("resize",draw);
+draw();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Pooling and downsampling</h3>
+<p class="in-el">Pooling and strided convolutions perform three distinct downsampling jobs, often conflated with one separate design choice:</p>
+<ul>
+<li class="in-el"><strong>Increasing receptive field:</strong> a pooling window of size $K$ widens $R_l$ just like a convolution kernel.</li>
+<li class="in-el"><strong>Increasing feature spacing:</strong> stride $S_l$ multiplies the jump $J_l$ between adjacent output features in original-image coordinates.</li>
+<li class="in-el"><strong>Reducing spatial computation:</strong> smaller $H_{\text{out}} \times W_{\text{out}}$ maps mean fewer spatial positions for every deeper layer to process.</li>
+<li class="in-el"><strong>Increasing channel count:</strong> set by the number of convolution filters rather than pooling, networks typically widen channels as spatial dimensions shrink for richer semantic features.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Depthwise separable convolution</h3>
+<p class="in-el">Under the no-bias convention, a standard $K\times K$ convolution with $C_{\mathrm{in}}$ input channels and $C_{\mathrm{out}}$ output channels mixes space and channels at once, using $P_{\mathrm{standard}} = K^2 C_{\mathrm{in}} C_{\mathrm{out}}$ parameters. Splitting it into one $K\times K$ depthwise filter per input channel followed by $1\times 1$ pointwise channel mixing turns that product into a sum (<strong>★ Memorise</strong>, no bias):</p>
+<div class="dm in-el">$$P_{\mathrm{sep}} = K^2 C_{\mathrm{in}} + C_{\mathrm{in}} C_{\mathrm{out}}$$</div>
+<p class="in-el">For $C_{\mathrm{in}} = 8$, $C_{\mathrm{out}} = 16$, and $K = 3$, depthwise filtering uses $9\times 8 = 72$ weights and pointwise mixing uses $8\times 16 = 128$, totaling $200$ versus $1152$ for standard convolution.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Vary input channels $C_{\mathrm{in}}$, output channels $C_{\mathrm{out}}$, and kernel size $K$ below to compare standard and separable parameter counts.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W2">
+<div id="w2" class="widget">
+<style>
+#w2{box-sizing:border-box;max-width:720px;width:100%;padding:8px 12px;border:1px solid #ccc;background:#fff;font-family:"Times New Roman",Times,serif;font-size:15px;color:#000;line-height:1.4}
+#w2 *{box-sizing:border-box}
+#w2 .w2c{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:0 0 6px}
+#w2 .w2ctl{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+#w2 .w2ctl input[type=range]{width:96px;margin:0;accent-color:#a86f1a}
+#w2 .w2v{font-family:Consolas,monospace;font-size:13px;min-width:2ch}
+#w2 .w2k{gap:4px}
+#w2 .w2k button{font-family:Consolas,monospace;font-size:12px;line-height:1;padding:3px 8px;border:1px solid #ccc;background:#fff;color:#000;cursor:pointer}
+#w2 .w2k button.on{background:#a86f1a;border-color:#a86f1a;color:#fff}
+#w2 svg{display:block;width:100%;max-height:350px}
+#w2 svg text{font-family:"Times New Roman",Times,serif;fill:#000}
+#w2 .w2t{display:flex;flex-wrap:wrap;gap:2px 24px;margin-top:6px}
+#w2 .w2t b{font-family:Consolas,monospace;font-weight:700;color:#a86f1a}
+#w2 sub{font-size:11px;line-height:0}
+@media (max-width:500px){#w2 .w2ctl input[type=range]{width:78px}#w2 .w2c{gap:4px 12px}#w2 .w2t{font-size:13px}}
+</style>
+<div class="w2c">
+<span class="w2ctl"><label for="w2-ci"><i>C</i><sub><i>in</i></sub></label><input id="w2-ci" type="range" min="1" max="32" step="1" value="8" aria-label="Input channels"><span class="w2v" id="w2-civ">8</span></span>
+<span class="w2ctl"><label for="w2-co"><i>C</i><sub><i>out</i></sub></label><input id="w2-co" type="range" min="1" max="64" step="1" value="16" aria-label="Output channels"><span class="w2v" id="w2-cov">16</span></span>
+<span class="w2ctl w2k"><i>K</i><button type="button" data-k="1" aria-pressed="false">1</button><button type="button" data-k="3" class="on" aria-pressed="true">3</button><button type="button" data-k="5" aria-pressed="false">5</button></span>
+</div>
+<svg id="w2svg" viewBox="0 0 694 164" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Standard versus depthwise-separable convolution parameter diagrams; counts exclude biases"></svg>
+<div class="w2t" title="Parameter counts exclude biases">
+<span>Standard: <i>K²C<sub>in</sub>C<sub>out</sub></i> = <b id="w2-nstd">1152</b></span>
+<span>Separable: <i>K²C<sub>in</sub> + C<sub>in</sub>C<sub>out</sub></i> = <b id="w2-ndw">72</b> + <b id="w2-npw">128</b> = <b id="w2-nsep">200</b>&nbsp;<span id="w2-npct">(17%)</span></span>
+</div>
+<script>
+(function(){
+"use strict";
+var svg=document.getElementById("w2svg"),ci=document.getElementById("w2-ci"),co=document.getElementById("w2-co"),
+civ=document.getElementById("w2-civ"),cov=document.getElementById("w2-cov"),root=document.getElementById("w2"),
+nstd=document.getElementById("w2-nstd"),ndw=document.getElementById("w2-ndw"),npw=document.getElementById("w2-npw"),
+nsep=document.getElementById("w2-nsep"),npct=document.getElementById("w2-npct"),K=3;
+
+function stack(x,w,C,top,span){
+ var gap=C<=8?Math.min(3,span*0.02):0;
+ var rh=Math.min(12,(span-gap*(C-1))/C);
+ var tot=C*rh+gap*(C-1),y0=top+(span-tot)/2,ys=[],rc=[],i,y;
+ for(i=0;i<C;i++){y=y0+i*(rh+gap);rc.push([y,rh]);ys.push(y+rh/2);}
+ return{ys:ys,rc:rc,top:y0,bot:y0+tot,rh:rh};
+}
+function ln(x1,y1,x2,y2,c,w){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+w+'"/>';}
+function rects(x,w,st){var sw=st.rh>=3?0.8:0.5;return st.rc.map(function(r){return '<rect x="'+x+'" y="'+r[0]+'" width="'+w+'" height="'+r[1]+'" fill="#fff" stroke="#555" stroke-width="'+sw+'"/>';}).join('');}
+function sample(n,m){var o=[],i;if(n<=m){for(i=0;i<n;i++)o.push(i);return o;}for(i=0;i<m;i++)o.push(Math.round(i*(n-1)/(m-1)));return o;}
+function kernel(x,cy,s,k){
+ var f=function(v){return +v.toFixed(2);};
+ var r='<rect x="'+f(x)+'" y="'+f(cy-s/2)+'" width="'+f(s)+'" height="'+f(s)+'" fill="#fff" stroke="#000" stroke-width="0.8"/>',i,st=s/k;
+ if(st>=1.5){var sw=st>2.5?0.4:0.3;
+  for(i=1;i<k;i++){r+=ln(f(x+i*st),f(cy-s/2),f(x+i*st),f(cy+s/2),'#999',sw)+ln(f(x),f(cy-s/2+i*st),f(x+s),f(cy-s/2+i*st),'#999',sw);}}
+ return r;
+}
+function lab(m,sb,rest,x,y,anc,fs){
+ var d=(fs*0.28).toFixed(1),ds=(fs*0.72).toFixed(1);
+ return '<text x="'+x+'" y="'+y+'" font-size="'+fs+'" text-anchor="'+anc+'"><tspan font-style="italic">'+m+'</tspan><tspan dy="'+d+'" font-size="'+ds+'" font-style="italic">'+sb+'</tspan><tspan dy="-'+d+'">'+rest+'</tspan></text>';
+}
+function title(t,x,y){return '<text x="'+x+'" y="'+y+'" font-size="15" text-anchor="middle">'+t+'</text>';}
+
+function edgesStr(x1,x2,sin,sout,Cin,Cout){
+ var s='',i,j;
+ if(Cin*Cout<=300){for(i=0;i<Cin;i++)for(j=0;j<Cout;j++)s+=ln(x1,sin.ys[i],x2,sout.ys[j],'#c9c9c9',0.6);}
+ else{s+='<polygon points="'+x1+','+sin.top.toFixed(1)+' '+x1+','+sin.bot.toFixed(1)+' '+x2+','+sout.bot.toFixed(1)+' '+x2+','+sout.top.toFixed(1)+'" fill="#ececec"/>';
+  var a=sample(Cin,12),b=sample(Cout,12);
+  for(i=0;i<a.length;i++)for(j=0;j<b.length;j++)s+=ln(x1,sin.ys[a[i]],x2,sout.ys[b[j]],'#d8d8d8',0.5);}
+ return s;
+}
+
+function drawWide(Cin,Cout){
+ var s='',i,cy,sin=stack(20,14,Cin,24,120),sout=stack(200,14,Cout,24,120);
+ s+=ln(246,8,246,148,'#ccc',1)+ln(470,8,470,148,'#ccc',1);
+ s+=title('Standard',117,13)+title('Depthwise',338,13)+title('Pointwise',578,13);
+ s+=edgesStr(34,200,sin,sout,Cin,Cout);
+ s+=rects(20,14,sin)+rects(200,14,sout);
+ var din=stack(262,14,Cin,24,120),dou=stack(400,14,Cin,24,120);
+ for(i=0;i<Cin;i++){cy=din.ys[i];s+=ln(276,cy,302,cy,'#a8a8a8',0.7)+kernel(302,cy,din.rh,K)+ln(302+din.rh,cy,400,cy,'#a8a8a8',0.7);}
+ s+=rects(262,14,din)+rects(400,14,dou);
+ var pin=stack(482,14,Cin,24,120),pou=stack(660,14,Cout,24,120);
+ for(i=0;i<Cin;i++)s+=ln(496,pin.ys[i],556,84,'#c9c9c9',0.6);
+ for(i=0;i<Cout;i++)s+=ln(586,84,660,pou.ys[i],'#c9c9c9',0.6);
+ s+=rects(482,14,pin)+rects(660,14,pou);
+ s+='<rect x="556" y="69" width="30" height="30" fill="#fff" stroke="#000" stroke-width="0.8"/><text x="571" y="88" font-size="11" text-anchor="middle">1\u00d71</text>';
+ s+=lab('C','in',' = '+Cin,27,158,'middle',11)+lab('C','out',' = '+Cout,207,158,'middle',11);
+ return[694,164,s];
+}
+
+function drawNarrow(Cin,Cout){
+ var s='',i,cy;
+ var sin=stack(8,12,Cin,18,44),sout=stack(312,12,Cout,18,44);
+ s+=title('Standard',170,12);
+ s+=edgesStr(20,312,sin,sout,Cin,Cout);
+ s+=rects(8,12,sin)+rects(312,12,sout);
+ s+=lab('C','in',' = '+Cin,2,76,'start',11)+lab('C','out',' = '+Cout,338,76,'end',11);
+ var din=stack(8,12,Cin,102,44),dou=stack(312,12,Cin,102,44);
+ s+=title('Depthwise',170,96);
+ for(i=0;i<Cin;i++){cy=din.ys[i];s+=ln(20,cy,40,cy,'#a8a8a8',0.7)+kernel(40,cy,din.rh,K)+ln(40+din.rh,cy,312,cy,'#a8a8a8',0.7);}
+ s+=rects(8,12,din)+rects(312,12,dou);
+ var pin=stack(8,12,Cin,186,44),pou=stack(312,12,Cout,186,44);
+ s+=title('Pointwise',170,180);
+ for(i=0;i<Cin;i++)s+=ln(20,pin.ys[i],152,208,'#c9c9c9',0.6);
+ for(i=0;i<Cout;i++)s+=ln(176,208,312,pou.ys[i],'#c9c9c9',0.6);
+ s+=rects(8,12,pin)+rects(312,12,pou);
+ s+='<rect x="152" y="196" width="24" height="24" fill="#fff" stroke="#000" stroke-width="0.8"/><text x="164" y="211.5" font-size="10" text-anchor="middle">1\u00d71</text>';
+ return[340,236,s];
+}
+
+function render(){
+ var Cin=+ci.value,Cout=+co.value;
+ var r=(root.clientWidth-24>=600)?drawWide(Cin,Cout):drawNarrow(Cin,Cout);
+ svg.setAttribute('viewBox','0 0 '+r[0]+' '+r[1]);
+ svg.innerHTML=r[2];
+ civ.textContent=Cin;cov.textContent=Cout;
+ var k2=K*K,pD=k2*Cin,pP=Cin*Cout,pS=pD+pP;
+ nstd.textContent=k2*Cin*Cout;ndw.textContent=pD;npw.textContent=pP;nsep.textContent=pS;
+ npct.textContent='('+Math.round(pS*100/(k2*Cin*Cout))+'%)';
+}
+ci.addEventListener('input',render);
+co.addEventListener('input',render);
+var btns=Array.prototype.slice.call(root.querySelectorAll('.w2k button'));
+btns.forEach(function(b){b.addEventListener('click',function(){K=+b.getAttribute('data-k');btns.forEach(function(o){var on=o===b;o.classList.toggle('on',on);o.setAttribute('aria-pressed',on?'true':'false');});render();});});
+window.addEventListener('resize',render);
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Rank of CNN gradients and updates</h3>
+<p class="in-el">For a single sample, a fully connected layer's weight gradient is an outer product, limiting its update to rank at most $1$. Spatial weight sharing breaks this limit: one image applies the same filters across $HW$ patches. Unfold those patches into $X \in \mathbb{R}^{K^2 C_{\mathrm{in}} \times HW}$ and collect the spatial upstream gradients into $G \in \mathbb{R}^{C_{\mathrm{out}} \times HW}$. With learning rate $\eta$, the filter update is (<strong>★ Memorise</strong>):</p>
+<div class="dm in-el">$$\Delta F = -\eta G X^\top, \qquad \operatorname{rank}(\Delta F) \le \min(C_{\mathrm{out}}, K^2 C_{\mathrm{in}}, HW)$$</div>
+<p class="in-el">When $C_{\mathrm{out}} = 4$, $C_{\mathrm{in}} = 2$, $K = 3$, and $HW = 25$, a single image permits an update of rank up to $\min(4, 18, 25) = 4$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q2">Three $3\times 3$ layers have strides $(2, 1, 1)$ and dilation $1$. What is the final receptive field?</div>
+<div class="ans" data-q="q2"><p class="in-el">$11$, not $7$ or $9$. Layer $1$ produces $R_1 = 3$ and sets $J_1 = 2$; that first stride doubles the input-coordinate spacing for both later layers, giving $R_2 = 3 + 2\cdot 2 = 7$ and $R_3 = 7 + 2\cdot 2 = 11$.</p></div>
+</div></section>
+<section class="beat pstart" id="S3"><div class="stage">
+<h2 class="in-el">Recovering Spatial Detail: Transposed Convolution and U-Net</h2>
+<p class="in-el">Downsampling expands the effective receptive field and cuts computation. What happens when a task—like segmentation or denoising—requires a prediction at every original pixel?</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Transposed Convolution</h3>
+<p class="in-el">Represent a convolution as a linear operator $W$. A <strong>transposed convolution</strong> applies the adjoint $W^\top$, which can map to a larger spatial grid (restoring input shape when output-shape parameters match). It is <em>not</em> in general an inverse ($W^\top \neq W^{-1}$ unless $W$ is orthogonal) and does not recover lost values.</p>
+<p class="in-el"><strong>★ Memorise:</strong> For input length $H_{\mathrm{in}}$, stride $S$, padding $P$, dilation $D$, kernel size $K$, and <code>output_padding</code> $O$, the output length is</p>
+<div class="dm in-el">$$H_{\mathrm{out}} = (H_{\mathrm{in}} - 1)S - 2P + D(K - 1) + 1 + O.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">With $H_{\mathrm{in}} = 4$, $S = 2$, $K = 3$, $P = 1$, $D = 1$, and $O = 0$, we get $H_{\mathrm{out}} = 6 - 2 + 2 + 1 = 7$.</p>
+<p class="in-el">Think of it as <strong>stamping</strong>: each input scalar stamps a scaled filter onto the output, shifting by stride $S$, with overlapping contributions summed. Input $[a, b, c]$, filter $[x, y, z]$, and $S = 2$ ($P = 0$, $D = 1$, $O = 0$) produce</p>
+<div class="dm in-el">$$[ax,\; ay,\; az + bx,\; by,\; bz + cx,\; cy,\; cz].$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Adjust input length, kernel length, stride, padding, dilation, and output padding below to watch the stamps shift and sum.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W3">
+<div id="w3" class="widget">
+<style>
+#w3{max-width:720px;box-sizing:border-box;padding:8px 12px;border:1px solid #ccc;background:#fff;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.4;color:#000}
+#w3 .w3-bar{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 6px}
+#w3 .w3-ctl{display:flex;align-items:center;gap:5px;white-space:nowrap}
+#w3 .w3-ctl input{width:44px;padding:1px 3px;border:1px solid #ccc;border-radius:0;background:#fff;color:#000;font:13px Consolas,monospace}
+#w3 .w3-eq{margin:0 0 4px}
+#w3 .w3-eq b{color:#a86f1a;font-weight:700}
+#w3 .w3-cap{margin:5px 0 0;font-size:13px;color:#555}
+#w3 svg{display:block}
+#w3 svg text{font-family:"Times New Roman",Times,serif}
+#w3 .w3-node{cursor:pointer}
+#w3 .w3-node circle{fill:#fff;stroke:#a86f1a}
+#w3 .w3-node:hover circle{fill:#e9eff5}
+#w3 .w3-node text{fill:#000}
+#w3 .w3-row text.pre{fill:#555}
+#w3 .w3-row .cell rect{fill:#f2f2f2;stroke:#8c8c8c}
+#w3 .w3-row .cell text{fill:#000}
+#w3 .w3-row .cell.cut rect{fill:#fff;stroke:#b8b8b8;stroke-dasharray:3 2}
+#w3 .w3-row .cell.cut text{fill:#999}
+#w3 .w3-row.hot .cell:not(.cut) rect{fill:#e9eff5;stroke:#a86f1a}
+#w3 .w3-oc rect{fill:#fff;stroke:#000}
+#w3 .w3-oc text{fill:#000;font-weight:700}
+#w3 .w3-oc.zero text{fill:#888;font-weight:400}
+#w3 .w3-oc.cut rect{fill:#fafafa;stroke:#b8b8b8;stroke-dasharray:3 2}
+#w3 .w3-oc.hot rect{fill:#e9eff5;stroke:#a86f1a}
+</style>
+<div class="w3-bar">
+  <label class="w3-ctl">Input <input id="w3-in" type="number" min="2" max="5" step="1" value="3"></label>
+  <label class="w3-ctl">Kernel <input id="w3-k" type="number" min="2" max="4" step="1" value="3"></label>
+  <label class="w3-ctl">Stride <input id="w3-s" type="number" min="1" max="3" step="1" value="2"></label>
+  <label class="w3-ctl">Padding <input id="w3-p" type="number" min="0" max="2" step="1" value="0"></label>
+  <label class="w3-ctl">Dilation <input id="w3-d" type="number" min="1" max="2" step="1" value="1"></label>
+  <label class="w3-ctl">Out pad <input id="w3-o" type="number" min="0" max="2" step="1" value="0"></label>
+</div>
+<div class="w3-eq" id="w3-eq"></div>
+<div id="w3-viz"></div>
+<div class="w3-cap" id="w3-cap"></div>
+<script>
+(function(){
+  'use strict';
+  var viz=document.getElementById('w3-viz');
+  var eq=document.getElementById('w3-eq');
+  var cap=document.getElementById('w3-cap');
+  var ctl={
+    hi:document.getElementById('w3-in'),
+    k:document.getElementById('w3-k'),
+    s:document.getElementById('w3-s'),
+    p:document.getElementById('w3-p'),
+    d:document.getElementById('w3-d'),
+    o:document.getElementById('w3-o')
+  };
+  var RANGE={hi:[2,5],k:[2,4],s:[1,3],p:[0,2],d:[1,2],o:[0,2]};
+  function val(n){
+    var v=parseInt(ctl[n].value,10);
+    if(isNaN(v))v=RANGE[n][0];
+    return Math.max(RANGE[n][0],Math.min(RANGE[n][1],v));
+  }
+  function render(){
+    var hi=val('hi'),k=val('k'),s=val('s'),p=val('p'),d=val('d'),o=val('o');
+    var U=(hi-1)*s+d*(k-1)+1;
+    var maxP=Math.floor((U+o-1)/2);
+    if(p>maxP){p=maxP;ctl.p.value=String(p);}
+    var Hout=U-2*p+o;
+    var N=Math.max(U,p+Hout);
+    var W=viz.clientWidth||320;
+    var cellW=Math.floor((W-22)/N);
+    cellW=Math.max(12,Math.min(40,cellW));
+    var ax=20+Math.max(0,(W-22-N*cellW)/2);
+    var fs=cellW<16?10:(cellW<24?11:13);
+    var nodeCy=15,rowY0=34,pitch=17,cellH=14;
+    var outY=rowY0+hi*pitch+5;
+    var H=outY+25;
+    var w=[];
+    for(var z=0;z<k;z++)w.push(z+1);
+    var S=['<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Transposed convolution stamping diagram">'];
+    var i,kk,t;
+    var span=N*cellW;
+    for(i=0;i<hi;i++){
+      var cx=(ax+(i+0.5)*span/hi).toFixed(1);
+      S.push('<g class="w3-node" data-i="'+i+'"><circle cx="'+cx+'" cy="'+nodeCy+'" r="10"/><text x="'+cx+'" y="'+(nodeCy+4)+'" text-anchor="middle" font-size="12">'+(i+1)+'</text></g>');
+    }
+    for(i=0;i<hi;i++){
+      var y=rowY0+i*pitch;
+      var g='<g class="w3-row" data-i="'+i+'">';
+      g+='<text class="pre" text-anchor="end" x="'+(ax+i*s*cellW-4)+'" y="'+(y+11.5)+'" font-size="10">'+(i+1)+'\u00d7</text>';
+      for(kk=0;kk<k;kk++){
+        t=i*s+kk*d;
+        var cut=(t<p||t>=p+Hout);
+        g+='<g class="cell'+(cut?' cut':'')+'"><rect x="'+(ax+t*cellW+0.5)+'" y="'+(y+1)+'" width="'+(cellW-1)+'" height="'+cellH+'"/><text x="'+(ax+t*cellW+cellW/2)+'" y="'+(y+8+fs*0.35).toFixed(1)+'" text-anchor="middle" font-size="'+fs+'">'+((i+1)*w[kk])+'</text></g>';
+      }
+      g+='</g>';
+      S.push(g);
+    }
+    for(t=0;t<N;t++){
+      var cls='w3-oc',txt='';
+      if(t<p||t>=p+Hout){cls+=' cut';}
+      else if(t>=U){cls+=' zero';txt='0';}
+      else{
+        var sum=0;
+        for(var i2=0;i2<hi;i2++)for(var k2=0;k2<k;k2++)if(i2*s+k2*d===t)sum+=(i2+1)*w[k2];
+        txt=String(sum);
+      }
+      var og='<g class="'+cls+'" data-t="'+t+'"><rect x="'+(ax+t*cellW+0.5)+'" y="'+outY+'" width="'+(cellW-1)+'" height="20"/>';
+      if(txt!=='')og+='<text x="'+(ax+t*cellW+cellW/2)+'" y="'+(outY+10+fs*0.35).toFixed(1)+'" text-anchor="middle" font-size="'+fs+'">'+txt+'</text>';
+      og+='</g>';
+      S.push(og);
+    }
+    S.push('</svg>');
+    viz.innerHTML=S.join('');
+    var rows=viz.querySelectorAll('.w3-row');
+    var ocs=viz.querySelectorAll('.w3-oc');
+    var nodes=viz.querySelectorAll('.w3-node');
+    function hot(ri,on){
+      if(rows[ri])rows[ri].classList.toggle('hot',on);
+      for(var m=0;m<ocs.length;m++){
+        var tt=+ocs[m].getAttribute('data-t'),hit=false;
+        for(var q=0;q<k;q++)if(ri*s+q*d===tt)hit=true;
+        if(hit)ocs[m].classList.toggle('hot',on);
+      }
+    }
+    for(i=0;i<nodes.length;i++)(function(idx){
+      nodes[idx].addEventListener('pointerenter',function(){hot(idx,true);});
+      nodes[idx].addEventListener('pointerleave',function(){hot(idx,false);});
+    })(i);
+    eq.innerHTML='<i>H</i><sub>out</sub> = ('+hi+'\u22121)\u00b7'+s+' \u2212 2\u00b7'+p+' + '+d+'\u00b7('+k+'\u22121) + 1 + '+o+' = <b>'+Hout+'</b>';
+    cap.innerHTML='each input stamps <i>w</i> = ['+w.join(' ')+']; overlaps add';
+  }
+  Object.keys(ctl).forEach(function(nm){ctl[nm].addEventListener('input',render);});
+  if(window.ResizeObserver)new ResizeObserver(render).observe(viz);
+  render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Unlike <strong>max unpooling</strong>—which has no learned weights and places pooled values back at saved argmax indices among zeros—transposed convolution learns weights to populate the upsampled grid densely.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">U-Net and Skip Connections</h3>
+<p class="in-el">A <strong>U-Net</strong> pairs a downsampling <strong>encoder</strong> (capturing coarse semantics) with an upsampling <strong>decoder</strong> (restoring resolution). Coarse semantics alone cannot localize sharp boundaries after repeated downsampling, so <strong>skip connections</strong> carry fine-grained encoder features to matching decoder stages. Unlike residual connections, which <em>add</em> tensors, U-Net <strong>concatenates</strong> them along channels to fuse semantic context with spatial detail.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Transposed convolution is not an inverse ($W^\top \neq W^{-1}$). Raising resolution cannot recover information irreversibly discarded during downsampling, which is why skip connections are needed.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q3">A length-$3$ input is transposed-convolved with a length-$3$ kernel, stride $2$, and zero padding ($D = 1$, $O = 0$). How long is the output?</div>
+<div class="ans" data-q="q3"><p class="in-el">Seven: $(3 - 1)\cdot 2 - 0 + 1(3 - 1) + 1 + 0 = 7$. The three filter stamps overlap at two positions.</p></div>
+</div></section>
+<section class="beat pstart" id="S4"><div class="stage">
+<h2 class="in-el">Keeping Deep Networks Trainable: Normalization and Residual Connections</h2>
+<p class="in-el">We can build increasingly deep architectures to grow receptive fields, but why doesn't simply stacking more layers always produce a better network? As activations pass through many transformations, their scales drift and gradients either vanish or explode. Two distinct mechanisms keep deep computation trainable: normalization stabilizes activation scales, and residual connections preserve gradient pathways.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Normalization: BatchNorm and LayerNorm</h3>
+<p class="in-el">Consider a 4D activation tensor $X \in \mathbb{R}^{N \times C \times H \times W}$, indexed by batch item $n$, channel $c$, and spatial coordinates $(h,w)$. <strong>★ Memorise:</strong> BatchNorm reduces across batch and space separately for each channel, whereas LayerNorm reduces across channels and space separately for each sample:</p>
+<div class="dm in-el">$$
+\text{BatchNorm: }\quad \mu_c = \frac{1}{NHW}\sum_{n,h,w} X_{nchw}, \qquad
+\text{LayerNorm: }\quad \mu_n = \frac{1}{CHW}\sum_{c,h,w} X_{nchw}
+$$</div>
+<p class="in-el">Variances $\sigma_c^2$ and $\sigma_n^2$ average squared deviations along the same respective axes, followed by $\hat{x} = (x-\mu)/\sqrt{\sigma^2+\epsilon}$ and an affine transform $y = \gamma \hat{x} + \beta$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Take $N=2, C=1, H=1, W=2$ with $X_1 = [1, 3]$ and $X_2 = [5, 7]$ (setting $\gamma=1, \beta=0, \epsilon=0$). BatchNorm pools all four entries, giving $\mu = 4$, $\sigma^2 = 5$, and outputs $[-3, -1, 1, 3]/\sqrt{5}$. LayerNorm normalizes each sample alone: $\mu_1 = 2$ and $\mu_2 = 6$, each with variance $1$, yielding $[-1, 1]$ and $[-1, 1]$.</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Training</th>
+<th>Evaluation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BatchNorm</td>
+<td>Current batch statistics; update running estimates</td>
+<td>Stored running statistics</td>
+</tr>
+<tr>
+<td>LayerNorm</td>
+<td>Statistics within each sample</td>
+<td>Same per-sample computation</td>
+</tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Because BatchNorm averages across $n$, each sample's output depends on the rest of the mini-batch during training; LayerNorm operates strictly within one sample and is batch-independent.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Toggle <strong>Normalization</strong> between BatchNorm and LayerNorm and switch <strong>Phase</strong> between Training and Evaluation to see which entries share statistics and when running estimates take over.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W4">
+<div id="w4" class="widget">
+<style>
+#w4 { font-family: "Times New Roman", Times, serif; font-size: 15px; line-height: 1.35; color: #000; background: #fff; max-width: 720px; box-sizing: border-box; border: 1px solid #ccc; padding: 8px 12px; }
+#w4 *, #w4 *::before, #w4 *::after { box-sizing: border-box; }
+#w4 .w4-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 8px; }
+#w4 .w4-lab { font-size: 13px; color: #444; }
+#w4 .w4-seg { display: flex; }
+#w4 .w4-seg button { font-family: inherit; font-size: 13px; line-height: 1.2; padding: 3px 10px; background: #fff; color: #000; border: 1px solid #ccc; cursor: pointer; }
+#w4 .w4-seg button + button { margin-left: -1px; }
+#w4 .w4-seg button.on { position: relative; background: #a86f1a; border-color: #a86f1a; color: #fff; }
+#w4 .w4-flex { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-start; }
+#w4 .w4-fig { flex: 0 1 400px; min-width: 0; }
+#w4 .w4-fig svg { display: block; width: 100%; height: auto; }
+#w4 .w4-side { flex: 1 1 230px; min-width: 200px; }
+#w4 .w4-nums { border: 1px solid #ccc; padding: 5px 9px; }
+#w4 .w4-subline { color: #555; font-size: 12.5px; margin-top: 3px; }
+#w4 .w4-note { color: #444; font-size: 13px; margin-top: 6px; }
+#w4 .w4-cell { stroke: #999; stroke-width: 1; }
+#w4 sub { font-size: 10px; }
+</style>
+<div class="w4-controls">
+  <span class="w4-lab" id="w4-lab-norm">Normalization</span>
+  <div class="w4-seg" role="group" aria-labelledby="w4-lab-norm">
+    <button type="button" id="w4-b-bn" class="on" aria-pressed="true">BatchNorm</button>
+    <button type="button" id="w4-b-ln" aria-pressed="false">LayerNorm</button>
+  </div>
+  <span class="w4-lab" id="w4-lab-phase">Phase</span>
+  <div class="w4-seg" role="group" aria-labelledby="w4-lab-phase">
+    <button type="button" id="w4-b-train" class="on" aria-pressed="true">Training</button>
+    <button type="button" id="w4-b-eval" aria-pressed="false">Evaluation</button>
+  </div>
+</div>
+<div class="w4-flex">
+  <div class="w4-fig">
+    <svg viewBox="0 0 400 154" role="img" aria-label="Which entries of an N x C x H x W tensor are normalized together, for BatchNorm versus LayerNorm">
+      <text x="8" y="11" font-size="11" fill="#666"><tspan font-style="italic">X</tspan>: N=2, C=1, H=1, W=2</text>
+      <text x="98" y="26" font-size="11" fill="#666" text-anchor="middle">c=0</text>
+      <text x="44" y="51" font-size="11" fill="#666" text-anchor="end">n=0</text>
+      <text x="44" y="93" font-size="11" fill="#666" text-anchor="end">n=1</text>
+      <rect id="w4-c00" class="w4-cell" x="52" y="35" width="46" height="32" fill="#e8eef4"/>
+      <rect id="w4-c01" class="w4-cell" x="98" y="35" width="46" height="32" fill="#e8eef4"/>
+      <rect id="w4-c10" class="w4-cell" x="52" y="77" width="46" height="32" fill="#e8eef4"/>
+      <rect id="w4-c11" class="w4-cell" x="98" y="77" width="46" height="32" fill="#e8eef4"/>
+      <text x="75" y="56" text-anchor="middle" font-size="15">1</text>
+      <text x="121" y="56" text-anchor="middle" font-size="15">3</text>
+      <text x="75" y="98" text-anchor="middle" font-size="15">5</text>
+      <text x="121" y="98" text-anchor="middle" font-size="15">7</text>
+      <rect id="w4-g-bn" x="48" y="31" width="100" height="82" fill="none" stroke="#a86f1a" stroke-width="2"/>
+      <rect id="w4-g-ln0" x="48" y="31" width="100" height="40" fill="none" stroke="#a86f1a" stroke-width="2" style="display:none"/>
+      <rect id="w4-g-ln1" x="48" y="73" width="100" height="40" fill="none" stroke="#a86f1a" stroke-width="2" style="display:none"/>
+      <text x="75" y="126" font-size="11" fill="#666" text-anchor="middle">w=0</text>
+      <text x="121" y="126" font-size="11" fill="#666" text-anchor="middle">w=1</text>
+      <text id="w4-mu-bn" x="154" y="76" font-size="14" font-style="italic">μ<tspan dy="3" font-size="10">c</tspan></text>
+      <text id="w4-mu-run" x="154" y="76" font-size="14" font-style="italic" style="display:none">μ̄ <tspan font-size="11" fill="#555">(stored)</tspan></text>
+      <text id="w4-mu-ln0" x="154" y="55" font-size="14" font-style="italic" style="display:none">μ<tspan dy="3" font-size="10">0</tspan></text>
+      <text id="w4-mu-ln1" x="154" y="97" font-size="14" font-style="italic" style="display:none">μ<tspan dy="3" font-size="10">1</tspan></text>
+      <text id="w4-f-bn" x="8" y="144" font-size="13" font-style="italic">μ<tspan dy="3.5" font-size="9.5">c</tspan><tspan dy="-3.5"> = (1/NHW) Σ</tspan><tspan dy="3.5" font-size="9.5">n,h,w</tspan><tspan dy="-3.5"> X</tspan><tspan dy="3.5" font-size="9.5">n,c,h,w</tspan></text>
+      <text id="w4-f-ln" x="8" y="144" font-size="13" font-style="italic" style="display:none">μ<tspan dy="3.5" font-size="9.5">n</tspan><tspan dy="-3.5"> = (1/CHW) Σ</tspan><tspan dy="3.5" font-size="9.5">c,h,w</tspan><tspan dy="-3.5"> X</tspan><tspan dy="3.5" font-size="9.5">n,c,h,w</tspan></text>
+    </svg>
+  </div>
+  <div class="w4-side">
+    <div class="w4-nums">
+      <div id="w4-main">batch: <i>μ</i><sub><i>c</i></sub> = 4, <i>σ</i><sub><i>c</i></sub>² = 5</div>
+      <div id="w4-sub" class="w4-subline">stored running: <i>μ̄</i> = 3.6, <i>σ̄</i>² = 4.4 (updated, unused)</div>
+    </div>
+    <div id="w4-note" class="w4-note">Training: mean and variance come from the current batch; running averages are updated but not used.</div>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('w4');
+  if (!root) return;
+  var X = [[1, 3], [5, 7]];
+  var RUNNING = { mu: 3.6, sigma2: 4.4 };
+  var state = { norm: 'bn', phase: 'train' };
+
+  function el(id) { return document.getElementById(id); }
+  function show(node, on) { node.style.display = on ? '' : 'none'; }
+  function mean(a) { var s = 0, i; for (i = 0; i < a.length; i++) s += a[i]; return s / a.length; }
+  function pvar(a, m) { var s = 0, i; for (i = 0; i < a.length; i++) s += (a[i] - m) * (a[i] - m); return s / a.length; }
+  function r2(x) { return String(Math.round(x * 100) / 100); }
+
+  function render() {
+    var bn = state.norm === 'bn', evalPhase = state.phase === 'eval';
+    [['w4-b-bn', bn], ['w4-b-ln', !bn], ['w4-b-train', !evalPhase], ['w4-b-eval', evalPhase]].forEach(function (p) {
+      var b = el(p[0]);
+      b.classList.toggle('on', p[1]);
+      b.setAttribute('aria-pressed', p[1] ? 'true' : 'false');
+    });
+
+    show(el('w4-g-bn'), bn);
+    show(el('w4-g-ln0'), !bn);
+    show(el('w4-g-ln1'), !bn);
+    show(el('w4-mu-bn'), bn && !evalPhase);
+    show(el('w4-mu-run'), bn && evalPhase);
+    show(el('w4-mu-ln0'), !bn);
+    show(el('w4-mu-ln1'), !bn);
+    show(el('w4-f-bn'), bn);
+    show(el('w4-f-ln'), !bn);
+
+    var tintA = '#e8eef4', tintB = '#ececec';
+    el('w4-c00').setAttribute('fill', tintA);
+    el('w4-c01').setAttribute('fill', tintA);
+    el('w4-c10').setAttribute('fill', bn ? tintA : tintB);
+    el('w4-c11').setAttribute('fill', bn ? tintA : tintB);
+
+    var all = X[0].concat(X[1]);
+    var mAll = mean(all), vAll = pvar(all, mAll);
+    var m0 = mean(X[0]), v0 = pvar(X[0], m0);
+    var m1 = mean(X[1]), v1 = pvar(X[1], m1);
+
+    var main, sub, note;
+    if (bn && !evalPhase) {
+      main = 'batch: <i>μ</i><sub><i>c</i></sub> = ' + r2(mAll) + ', <i>σ</i><sub><i>c</i></sub>² = ' + r2(vAll);
+      sub = 'stored running: <i>μ̄</i> = ' + RUNNING.mu + ', <i>σ̄</i>² = ' + RUNNING.sigma2 + ' (updated, unused)';
+      note = 'Training: mean and variance come from the current batch; running averages are updated but not used.';
+    } else if (bn) {
+      main = 'stored running: <i>μ̄</i> = ' + RUNNING.mu + ', <i>σ̄</i>² = ' + RUNNING.sigma2;
+      sub = 'this batch: <i>μ</i> = ' + r2(mAll) + ', <i>σ</i>² = ' + r2(vAll) + ' — not used';
+      note = "Evaluation: BatchNorm normalizes with the stored running averages; this batch's own statistics are ignored.";
+    } else {
+      main = '<i>μ</i>₀ = ' + r2(m0) + ', <i>σ</i>₀² = ' + r2(v0) + ' · <i>μ</i>₁ = ' + r2(m1) + ', <i>σ</i>₁² = ' + r2(v1);
+      sub = 'each sample over CHW = ' + X[0].length + ' entries; nothing stored';
+      note = evalPhase
+        ? 'Evaluation changes nothing for LayerNorm: it has no stored statistics; its axes stay (c,h,w) per sample.'
+        : 'LayerNorm computes statistics per sample over (c,h,w); no statistics are stored.';
+    }
+    el('w4-main').innerHTML = main;
+    el('w4-sub').innerHTML = sub;
+    el('w4-note').innerHTML = note;
+  }
+
+  el('w4-b-bn').addEventListener('click', function () { state.norm = 'bn'; render(); });
+  el('w4-b-ln').addEventListener('click', function () { state.norm = 'ln'; render(); });
+  el('w4-b-train').addEventListener('click', function () { state.phase = 'train'; render(); });
+  el('w4-b-eval').addEventListener('click', function () { state.phase = 'eval'; render(); });
+
+  render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">During backpropagation, $\mu$ and $\sigma^2$ depend on every input $x_i$ in the normalized group of size $M$ ($M = NHW$ for 4D BatchNorm). Letting $\hat{x}_i = (x_i - \mu)/\sqrt{\sigma^2 + \epsilon}$ and $g_i = \partial L / \partial y_i$, <strong>★ Memorise:</strong> the BatchNorm backward pass is</p>
+<div class="dm in-el">$$
+\frac{\partial L}{\partial x_i}
+= \frac{\gamma}{M\sqrt{\sigma^2+\epsilon}}
+\left[
+M g_i - \sum_{j=1}^M g_j - \hat{x}_i \sum_{j=1}^M g_j \hat{x}_j
+\right]
+$$</div>
+<ul>
+<li class="in-el"><strong>Direct gradient ($M g_i$):</strong> the standard derivative if $\mu$ and $\sigma^2$ were fixed.</li>
+<li class="in-el"><strong>Shared-mean correction ($-\sum_j g_j$):</strong> accounts for how shifting $x_i$ shifts $\mu$ for every entry.</li>
+<li class="in-el"><strong>Shared-variance correction ($-\hat{x}_i \sum_j g_j \hat{x}_j$):</strong> accounts for how changing $x_i$ rescales $\sigma^2$ for every entry.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">For $x = [0, 1, 2]$, $g = [1, 0, 0]$, $\gamma = 1$, and $\epsilon = 0$, we get $M = 3$, $\mu = 1$, $\sigma^2 = 2/3$, and $\hat{x} = [-\sqrt{3/2}, 0, \sqrt{3/2}]$. Plugging in $\sum_j g_j = 1$ and $\sum_j g_j \hat{x}_j = -\sqrt{3/2}$ yields</p>
+<div class="dm in-el">$$
+\nabla_x L = \frac{1}{\sqrt{6}}\left[\frac{1}{2}, -1, \frac{1}{2}\right]
+$$</div>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not swap BatchNorm and LayerNorm reduction axes, and never treat batch statistics $\mu$ and $\sigma^2$ as constants during training-time backpropagation—dropping the two correction terms breaks the gradient.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">RMSNorm Jacobian</h3>
+<p class="in-el"><strong>★ Memorise:</strong> On the exam, RMSNorm uses the parameter-free form for $X \in \mathbb{R}^d$ ($X \neq 0$), whose Jacobian $J = \partial Z / \partial X \in \mathbb{R}^{d \times d}$ is a scaled orthogonal projection:</p>
+<div class="dm in-el">$$
+Z = \frac{\sqrt{d}\,X}{\|X\|_2}, \qquad
+J = \frac{\sqrt{d}}{\|X\|_2}\left(I - \frac{XX^\top}{\|X\|_2^2}\right)
+$$</div>
+<p class="in-el">Perturbations parallel to $X$ only rescale $X$ and disappear because $Z$ is scale-invariant; perturbations orthogonal to $X$ survive. For $X = (3, 4)^\top$ and $d = 2$, we have $\|X\|_2 = 5$ and</p>
+<div class="dm in-el">$$
+J = \frac{\sqrt{2}}{5}\begin{bmatrix} 16/25 &amp; -12/25 \\ -12/25 &amp; 9/25 \end{bmatrix}, \qquad
+JX = \frac{\sqrt{2}}{5}\begin{bmatrix} (48-48)/25 \\ (-36+36)/25 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}
+$$</div>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Practical RMSNorm implementations include a small $\epsilon$ inside the denominator and a learned per-feature scale $\gamma$. Do not silently substitute that practical form when asked for the parameter-free exam Jacobian above.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Residual Connections: PreNorm vs. PostNorm</h3>
+<p class="in-el">A residual block computes $y = x + F(x)$ for $x, y \in \mathbb{R}^d$. <strong>★ Memorise:</strong> its Jacobian adds an identity path, $J = I + J_F$, where $J_F = \partial F / \partial x$. For a two-layer ReLU branch $F(x) = W_2 \operatorname{ReLU}(W_1 x)$, this becomes $J = I + W_2 D W_1$, with $D$ the diagonal binary ReLU mask ($D_{kk} = 1$ if $(W_1 x)_k \gt 0$, else $0$).</p>
+<p class="in-el">Placement of normalization relative to the skip connection changes the matrix product order. <strong>★ Memorise:</strong></p>
+<div class="dm in-el">$$
+\text{PreNorm: }\; y = x + F(\operatorname{LN}(x)) \implies J_{\mathrm{pre}} = I + J_F J_{\mathrm{LN}}
+$$</div>
+<div class="dm in-el">$$
+\text{PostNorm: }\; y = \operatorname{LN}(x + F(x)) \implies J_{\mathrm{post}} = J_{\mathrm{LN}}(I + J_F)
+$$</div>
+<p class="in-el">With illustrative local Jacobians $J_F = 0.2I$ and $J_{\mathrm{LN}} = 0.5I$, PreNorm gives $J_{\mathrm{pre}} = 1.1I$, whereas PostNorm gives $J_{\mathrm{post}} = 0.6I$. PreNorm preserves a clean, unnormalized identity gradient highway across blocks, while PostNorm passes the entire residual sum through $J_{\mathrm{LN}}$ at every layer.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Residual shortcuts help gradient flow but do not guarantee it: $J_F = -I$ produces $J = 0$. Also, whenever $x$ and $F(x)$ differ in spatial or channel dimensions, the shortcut needs a compatible linear projection (such as a $1 \times 1$ convolution) before addition.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q4">Check yourself: If the residual branch Jacobian is $-I$, what is the total Jacobian?</div>
+<div class="ans" data-q="q4"><p class="in-el">Zero. Because $J = I + J_F = I - I = 0$, the identity shortcut helps optimization in practice but is not an unconditional mathematical guarantee.</p></div>
+</div></section>
+<section class="beat pstart" id="S5"><div class="stage">
+<h2 class="in-el">From Images to Graphs: Message Passing and DiffPool</h2>
+<p class="in-el">An image lives on a regular grid, so a filter can assign fixed weights to "up," "left," or "down-right." A graph has no canonical grid. How can we share local computations when a node's neighbours have no natural ordering?</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Message Passing and Permutation Symmetry</h3>
+<p class="in-el">Consider a graph with $n$ nodes, where node $i \in \{1,\dots,n\}$ carries embedding $h_i \in \mathbb{R}^d$, neighbour set $\mathcal{N}(i)$, and optional edge features $e_{ij} \in \mathbb{R}^{d_e}$. <strong>★ Memorise:</strong> one message-passing layer computes a neighbourhood message $m_i$ and updates each node to $h_i' \in \mathbb{R}^{d'}$:</p>
+<div class="dm in-el">$$m_i = \operatorname{AGG}_{j \in \mathcal{N}(i)} \phi(h_i, h_j, e_{ij}), \qquad h_i' = \psi(h_i, m_i)$$</div>
+<p class="in-el">Because $\mathcal{N}(i)$ is an unordered set, $\operatorname{AGG}$ must be <strong>permutation invariant</strong>: reordering a node's neighbours leaves $m_i$ unchanged. Applying the same shared $\phi$ and $\psi$ at every node makes the layer <strong>permutation equivariant</strong>: relabeling the graph's nodes permutes the output embeddings $h_i'$ in the exact same way (<strong>★ Memorise</strong>).</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Standard symmetric aggregators are $\operatorname{SUM}$, $\operatorname{MEAN}$, and $\operatorname{MAX}$. For example, $\operatorname{SUM}\{1, 2, 3\} = 6$ regardless of how those three neighbours are ordered, whereas positional weights would output a different number after reordering.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Receptive Fields, Pooling, and Depth Limits</h3>
+<ul>
+<li class="in-el"><strong>Receptive fields:</strong> One message-passing layer propagates information one hop; stacking $L$ layers gives each node a receptive field of up to $L$ hops.</li>
+<li class="in-el"><strong>Node vs. graph readout:</strong> Node-level tasks predict directly from each $h_i$. Graph-level tasks pool all $n$ nodes with a symmetric readout into one permutation-invariant vector: $h_G = \operatorname{SUM/MEAN/MAX}_{i=1}^{n} h_i$.</li>
+<li class="in-el"><strong>Why naive depth fails:</strong> Stacking too many layers causes <em>over-smoothing</em> (repeated neighbourhood mixing makes node embeddings converge and lose distinction) and <em>over-squashing</em> (large, often exponentially growing $L$-hop neighbourhoods are bottlenecked into a single fixed-size vector $h_i$).</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Hierarchical Coarsening with DiffPool</h3>
+<p class="in-el">Instead of collapsing a graph in one global step, <strong>DiffPool</strong> learns a soft cluster-assignment matrix $S \in \mathbb{R}^{n \times k}$ mapping $n$ nodes to $k$ supernodes ($k \lt n$), with $S_{ia} \ge 0$ and $\sum_{a=1}^{k} S_{ia} = 1$. Given node features $X \in \mathbb{R}^{n \times d}$ and adjacency matrix $A \in \mathbb{R}^{n \times n}$, <strong>★ Memorise</strong> the coarsened graph:</p>
+<div class="dm in-el">$$X' = S^\top X \in \mathbb{R}^{k \times d}, \qquad A' = S^\top A S \in \mathbb{R}^{k \times k}$$</div>
+<p class="in-el">Node features multiply $S^\top$ once because each node simply distributes its feature row across supernodes. An edge connects two endpoints, so $A'_{ab} = \sum_{i,j} S_{ia} A_{ij} S_{jb}$ weights $A_{ij}$ by the cluster assignments of <em>both</em> $i$ and $j$. Follow one edge with $S_{i1} = 0.8$, $S_{j2} = 0.7$, and $A_{ij} = 1$: its contribution to the new edge between supernodes $1$ and $2$ is $0.8 \times 1 \times 0.7 = 0.56$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Adjust the $S_{i1}$, $S_{j2}$, and original edge weight $A_{ij}$ sliders below to see how one edge splits its weight across supernode connections.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W5">
+<div id="w5" class="widget">
+<style>
+#w5 {
+  max-width: 720px;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 15px;
+  color: #000;
+  background: #fff;
+}
+#w5 * { box-sizing: border-box; }
+#w5 .w5-instr {
+  margin: 0 0 2px 0;
+  font-size: 13px;
+  color: #555;
+}
+#w5 svg { display: block; width: 100%; height: auto; }
+#w5 .w5-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+#w5 .w5-row label {
+  flex: 0 0 108px;
+  white-space: nowrap;
+}
+#w5 .w5-row label i { font-style: italic; }
+#w5 .w5-row label sub { font-size: 11px; }
+#w5 .w5-row label .w5-val {
+  font-family: Consolas, monospace;
+  font-size: 13px;
+  margin-left: 4px;
+}
+#w5 .w5-row input[type=range] {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  accent-color: #a86f1a;
+}
+</style>
+<p class="w5-instr">Drag the sliders: the edge splits between supernodes, contributing &Delta;A&prime;<sub>12</sub> = S<sub>i1</sub>&middot;A<sub>ij</sub>&middot;S<sub>j2</sub>.</p>
+<svg viewBox="0 0 694 210" role="img" aria-label="One edge distributed to supernodes">
+  <defs>
+    <marker id="w5arr" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#a86f1a"/>
+    </marker>
+  </defs>
+  <!-- original edge -->
+  <line id="w5-e" x1="100" y1="74" x2="100" y2="151" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+  <text x="112" y="118" font-size="12" font-style="italic">A<tspan font-size="9" dy="2">ij</tspan><tspan dy="-2" font-family="Consolas, monospace" font-style="normal" dx="4" id="w5-ta">1.00</tspan></text>
+  <!-- soft assignment arrows -->
+  <line id="w5-a-i1" x1="114" y1="55" x2="410" y2="46" stroke="#a86f1a" marker-end="url(#w5arr)"/>
+  <line id="w5-a-i2" x1="114" y1="66" x2="410" y2="169" stroke="#a86f1a" marker-end="url(#w5arr)"/>
+  <line id="w5-a-j1" x1="114" y1="155" x2="410" y2="51" stroke="#a86f1a" marker-end="url(#w5arr)"/>
+  <line id="w5-a-j2" x1="114" y1="160" x2="410" y2="179" stroke="#a86f1a" marker-end="url(#w5arr)"/>
+  <text id="w5-v-i1" x="263" y="42" font-size="11" text-anchor="middle" fill="#a86f1a" font-family="Consolas, monospace">0.80</text>
+  <text id="w5-v-i2" x="180" y="80" font-size="11" text-anchor="middle" fill="#a86f1a" font-family="Consolas, monospace">0.20</text>
+  <text id="w5-v-j1" x="180" y="151" font-size="11" text-anchor="middle" fill="#a86f1a" font-family="Consolas, monospace">0.30</text>
+  <text id="w5-v-j2" x="263" y="185" font-size="11" text-anchor="middle" fill="#a86f1a" font-family="Consolas, monospace">0.70</text>
+  <!-- original nodes -->
+  <circle cx="100" cy="60" r="14" fill="#fff" stroke="#000" stroke-width="1"/>
+  <text x="100" y="65" font-size="14" font-style="italic" text-anchor="middle">i</text>
+  <circle cx="100" cy="165" r="14" fill="#fff" stroke="#000" stroke-width="1"/>
+  <text x="100" y="170" font-size="14" font-style="italic" text-anchor="middle">j</text>
+  <!-- supernodes -->
+  <circle cx="430" cy="45" r="16" fill="#f2f2f2" stroke="#555" stroke-width="1"/>
+  <text x="430" y="50" font-size="14" text-anchor="middle">1</text>
+  <circle cx="430" cy="175" r="16" fill="#f2f2f2" stroke="#555" stroke-width="1"/>
+  <text x="430" y="180" font-size="14" text-anchor="middle">2</text>
+  <!-- new adjacency matrix -->
+  <text x="526" y="44" font-size="12" font-style="italic" text-anchor="middle">A&#8242; = S<tspan dy="-4" font-size="9">T</tspan><tspan dy="4" font-size="12">AS</tspan></text>
+  <text x="509" y="56" font-size="11" text-anchor="middle">1</text>
+  <text x="543" y="56" font-size="11" text-anchor="middle">2</text>
+  <text x="486" y="81" font-size="11" text-anchor="end">1</text>
+  <text x="486" y="115" font-size="11" text-anchor="end">2</text>
+  <rect x="492" y="60" width="34" height="34" fill="none" stroke="#ccc" stroke-width="1"/>
+  <rect x="526" y="60" width="34" height="34" fill="none" stroke="#ccc" stroke-width="1"/>
+  <rect x="492" y="94" width="34" height="34" fill="none" stroke="#ccc" stroke-width="1"/>
+  <rect x="526" y="94" width="34" height="34" fill="none" stroke="#ccc" stroke-width="1"/>
+  <rect id="w5-cell" x="526" y="60" width="34" height="34" fill="#a86f1a" fill-opacity="0.12" stroke="#a86f1a" stroke-width="1"/>
+  <text x="509" y="81" font-size="11" text-anchor="middle" fill="#999">&middot;</text>
+  <text x="509" y="115" font-size="11" text-anchor="middle" fill="#999">&middot;</text>
+  <text x="543" y="115" font-size="11" text-anchor="middle" fill="#999">&middot;</text>
+  <text id="w5-t12" x="543" y="81" font-size="12" font-weight="bold" text-anchor="middle" fill="#a86f1a" font-family="Consolas, monospace">0.56</text>
+  <text id="w5-res" x="526" y="150" font-size="13" text-anchor="middle">&Delta;A&#8242;<tspan font-size="10" dy="2">12</tspan><tspan dy="-2" font-family="Consolas, monospace" dx="4">= 0.56</tspan></text>
+</svg>
+<div class="w5-row">
+  <label><i>S</i><sub>i1</sub> <span class="w5-val" id="w5-out-i1">0.80</span></label>
+  <input type="range" id="w5-in-i1" min="0" max="1" step="0.01" value="0.8">
+</div>
+<div class="w5-row">
+  <label><i>S</i><sub>j2</sub> <span class="w5-val" id="w5-out-j2">0.70</span></label>
+  <input type="range" id="w5-in-j2" min="0" max="1" step="0.01" value="0.7">
+</div>
+<div class="w5-row">
+  <label><i>A</i><sub>ij</sub> <span class="w5-val" id="w5-out-a">1.00</span></label>
+  <input type="range" id="w5-in-a" min="0" max="2" step="0.1" value="1">
+</div>
+<script>
+(function () {
+  var root = document.getElementById("w5");
+  var inS1 = root.querySelector("#w5-in-i1");
+  var inS2 = root.querySelector("#w5-in-j2");
+  var inA = root.querySelector("#w5-in-a");
+  var outS1 = root.querySelector("#w5-out-i1");
+  var outS2 = root.querySelector("#w5-out-j2");
+  var outA = root.querySelector("#w5-out-a");
+  var arr = {
+    i1: root.querySelector("#w5-a-i1"),
+    i2: root.querySelector("#w5-a-i2"),
+    j1: root.querySelector("#w5-a-j1"),
+    j2: root.querySelector("#w5-a-j2")
+  };
+  var lab = {
+    i1: root.querySelector("#w5-v-i1"),
+    i2: root.querySelector("#w5-v-i2"),
+    j1: root.querySelector("#w5-v-j1"),
+    j2: root.querySelector("#w5-v-j2")
+  };
+  var edge = root.querySelector("#w5-e");
+  var tA = root.querySelector("#w5-ta");
+  var t12 = root.querySelector("#w5-t12");
+  var res = root.querySelector("#w5-res");
+
+  function setArrow(el, textEl, s) {
+    el.setAttribute("stroke-width", (1 + 5 * s).toFixed(2));
+    el.setAttribute("stroke-opacity", (0.25 + 0.75 * s).toFixed(3));
+    textEl.textContent = s.toFixed(2);
+  }
+
+  function update() {
+    var s1 = +inS1.value;
+    var s2 = +inS2.value;
+    var a = +inA.value;
+    setArrow(arr.i1, lab.i1, s1);
+    setArrow(arr.i2, lab.i2, 1 - s1);
+    setArrow(arr.j1, lab.j1, 1 - s2);
+    setArrow(arr.j2, lab.j2, s2);
+    edge.setAttribute("stroke-width", (1 + 3 * a).toFixed(2));
+    tA.textContent = a.toFixed(2);
+    outS1.textContent = s1.toFixed(2);
+    outS2.textContent = s2.toFixed(2);
+    outA.textContent = a.toFixed(2);
+    var d = s1 * a * s2;
+    t12.textContent = d.toFixed(2);
+    res.textContent = "";
+    res.textContent = "\u0394A\u2032";
+    var sub = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+    sub.setAttribute("font-size", "10");
+    sub.setAttribute("dy", "2");
+    sub.textContent = "12";
+    res.appendChild(sub);
+    var rest = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+    rest.setAttribute("dy", "-2");
+    rest.setAttribute("font-family", "Consolas, monospace");
+    rest.setAttribute("dx", "4");
+    rest.textContent = "= " + d.toFixed(2);
+    res.appendChild(rest);
+  }
+
+  [inS1, inS2, inA].forEach(function (el) {
+    el.addEventListener("input", update);
+  });
+  update();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Because $S \in \mathbb{R}^{n \times k}$ is rectangular ($k \lt n$), it is not invertible. Treat $S^\top A S$ as a learned lossy compression into supernodes, never as an invertible change of basis.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q5">If we reorder a node's three neighbours, should a SUM aggregator change? What happens to node embeddings after relabeling the entire graph?</div>
+<div class="ans" data-q="q5"><p class="in-el">The SUM aggregate stays unchanged (permutation invariance), while the node embeddings undergo the corresponding relabeling permutation (permutation equivariance).</p></div>
+</div></section>
+<section class="beat pstart" id="S6"><div class="stage">
+<h2 class="in-el">Learning Without Labels: Autoencoders, PCA and SVD</h2>
+<p class="in-el">So far, our CNNs, normalization layers, residuals, and GNNs have all relied on supervised labels to guide training. <strong>If we do not have labels telling a model what the correct answer is, what can we ask it to learn?</strong></p>
+<p class="in-el">Self-supervised learning creates proxy targets from the data itself. An <strong>autoencoder</strong> compresses an input $x \in \mathbb{R}^m$ through an <strong>encoder</strong> $f_\theta: \mathbb{R}^m \to \mathbb{R}^k$ into a <strong>latent representation</strong> $z = f_\theta(x) \in \mathbb{R}^k$, then applies a <strong>decoder</strong> $g_\phi: \mathbb{R}^k \to \mathbb{R}^m$ to produce a reconstruction $\hat{x} = g_\phi(z) \in \mathbb{R}^m$. <strong>★ Memorise</strong> the reconstruction objective:</p>
+<div class="dm in-el">$$
+\min_{\theta,\phi}\ \mathbb{E}\|x - g_\phi(f_\theta(x))\|_2^2.
+$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">A tight <strong>bottleneck</strong> ($k \ll m$) forces the encoder to compress away redundancy and retain the structure needed to rebuild $x$. We evaluate $z$ on downstream tasks via <strong>linear probing</strong>: freeze $f_\theta$ and train a linear predictor on $z$. Larger $k$ lowers reconstruction error, yet too wide a bottleneck can hurt linear-probe accuracy by passing through irrelevant detail.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Denoising and Masking</h3>
+<p class="in-el">Without a bottleneck ($k \ge m$) or other constraints, an autoencoder can achieve zero loss with the trivial identity map $g_\phi(f_\theta(x)) = x$. Two constraints block that shortcut:</p>
+<ul>
+<li class="in-el"><strong>Denoising:</strong> corrupt the input with noise $\epsilon \in \mathbb{R}^m$ to get $\tilde{x} = x + \epsilon$, while keeping the clean target $x$. If $x = (2, 0)^\top$ is corrupted to $\tilde{x} = (2, 1)^\top$, the target remains $(2, 0)^\top$.</li>
+<li class="in-el"><strong>Masking:</strong> hide subsets of input coordinates and reconstruct the missing entries from the visible context.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Linear Autoencoders, PCA and SVD</h3>
+<p class="in-el">Restricting $f_\theta$ and $g_\phi$ to linear maps $W_1 \in \mathbb{R}^{k \times m}$ and $W_2 \in \mathbb{R}^{m \times k}$ connects autoencoders directly to PCA. For centered data $X \in \mathbb{R}^{m \times n}$ whose columns are $x^{(1)}, \dots, x^{(n)} \in \mathbb{R}^m$, <strong>★ Memorise</strong> the SVD and PCA projection:</p>
+<div class="dm in-el">$$
+X = U \Sigma V^\top, \qquad z = U_k^\top x \in \mathbb{R}^k, \qquad \hat{x} = U_k U_k^\top x \in \mathbb{R}^m,
+$$</div>
+<p class="in-el">where $U \in \mathbb{R}^{m \times m}$ and $V \in \mathbb{R}^{n \times n}$ have orthonormal columns, $\Sigma \in \mathbb{R}^{m \times n}$ holds singular values $\sigma_1 \ge \dots \ge \sigma_{\min(m,n)} \ge 0$, and $U_k \in \mathbb{R}^{m \times k}$ contains the top $k$ left singular vectors. A linear autoencoder solves</p>
+<div class="dm in-el">$$
+\min_{W_1, W_2}\ \|X - W_2 W_1 X\|_F^2.
+$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Since $\operatorname{rank}(W_2 W_1) \le k$, the best rank-$k$ Frobenius-norm approximation to $X$ is $U_k U_k^\top X$. When $\sigma_k \gt \sigma_{k+1}$, the top-$k$ principal subspace is unique, so optimal reconstructions span the exact PCA subspace. For $k = 1$ with leading direction $e_1 = (1, 0)^\top$ and $x = (3, 4)^\top$, PCA gives $z = e_1^\top x = 3$ and $\hat{x} = (3, 0)^\top$.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> A linear autoencoder recovers the optimal PCA <em>subspace</em>, not necessarily the orthonormal PCA basis $U_k$ in its weights. For any invertible $A \in \mathbb{R}^{k \times k}$, replacing $(W_1, W_2)$ with $(A W_1, W_2 A^{-1})$ leaves $W_2 W_1$ unchanged—the factorization is not unique.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q6">Why is reconstructing the corrupted input in a denoising autoencoder incorrect?</div>
+<div class="ans" data-q="q6"><p class="in-el">It rewards preserving noise instead of learning to recover the clean signal.</p></div>
+</div></section>
+<section class="beat pstart" id="S7"><div class="stage">
+<h2 class="in-el">Purification Through Regularization: Spectral Shrinkage</h2>
+<p class="in-el"><em>A square linear autoencoder can simply learn the identity function. How can regularization turn reconstruction into a meaningful filtering operation?</em></p>
+<p class="in-el">For data $X \in \mathbb{R}^{d \times n}$ ($d$ features, $n$ samples) and a square map $W \in \mathbb{R}^{d \times d}$, minimizing the unregularized objective $\min_W \|X - WX\|_F^2$ has $W = I$ as a zero-loss minimizer (unique if $X$ has full row rank; otherwise any $W$ with $WX = X$ is also optimal), copying everything without filtering. Adding a Frobenius penalty separates reconstruction from capacity control.</p>
+<p class="in-el"><strong>★ Memorise:</strong> The ridge-regularized purification objective balances reconstruction loss against regularization loss ($\lambda \gt 0$):</p>
+<div class="dm in-el">$$\min_W \underbrace{\|X - WX\|_F^2}_{\text{reconstruction loss}} + \underbrace{\lambda \|W\|_F^2}_{\text{regularization loss}}$$</div>
+<p class="in-el">Given the SVD $X = U\Sigma V^\top$ with orthogonal $U \in \mathbb{R}^{d \times d}$, $V \in \mathbb{R}^{n \times n}$, and ordered singular values $\sigma_1 \ge \dots \ge \sigma_d \ge 0$ (zero-padded if $d \gt n$), the optimal purifier and its spectral shrinkage factors $r_i$ are:</p>
+<div class="dm in-el">$$\hat{W} = U \operatorname{diag}(r_1, \dots, r_d) U^\top, \qquad r_i = \frac{\sigma_i^2}{\sigma_i^2 + \lambda}$$</div>
+<ul>
+<li class="in-el"><strong>Large $\sigma_i$ ($\sigma_i^2 \gg \lambda$):</strong> $r_i \approx 1$, retaining most of the direction.</li>
+<li class="in-el"><strong>Small $\sigma_i$ ($\sigma_i^2 \ll \lambda$):</strong> $r_i \approx 0$, strongly attenuating the direction.</li>
+<li class="in-el"><strong>Larger $\lambda$:</strong> shrinks every direction more aggressively.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">For $\sigma_1 = 4$, $\sigma_2 = 1$, and $\lambda = 1$, we obtain $r_1 = \frac{16}{17} \approx 0.941$ and $r_2 = \frac{1}{2} = 0.5$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Boundary-Condition Tuning</h3>
+<p class="in-el">Suppose we must preserve the first three directions by at least $80\%$ ($r_i \ge 0.8$ for $i \le 3$) and suppress the rest to at most $50\%$ ($r_i \le 0.5$ for $i \ge 4$). Because $r_i$ increases monotonically with $\sigma_i$, only the boundary singular values $\sigma_3 = 4$ and $\sigma_4 = 1$ bind:</p>
+<div class="dm in-el">$$\frac{16}{16 + \lambda} \ge 0.8 \implies \lambda \le 4, \qquad \frac{1}{1 + \lambda} \le 0.5 \implies \lambda \ge 1 \implies 1 \le \lambda \le 4$$</div>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not assume small singular values always represent noise. Low variance only measures energy in $X$; without extra assumptions (such as a low-rank signal plus isotropic noise), shrinkage can suppress rare but informative directions.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q7">Check yourself: For $\sigma = 2$ and $\lambda = 2$, what is the shrinkage factor?</div>
+<div class="ans" data-q="q7"><p class="in-el">$r = \frac{2^2}{2^2 + 2} = \frac{4}{6} = \frac{2}{3}$.</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="tbl in-el"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>PCA Projection</th>
+<th>Spectral Shrinkage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Filter weights $r_i$</td>
+<td>Hard step ($1$ for $i \le k$, $0$ for $i \gt k$)</td>
+<td>Smooth curve $\frac{\sigma_i^2}{\sigma_i^2 + \lambda} \in [0, 1)$</td>
+</tr>
+<tr>
+<td>Control knob</td>
+<td>Rank $k$ (discrete)</td>
+<td>Penalty $\lambda \gt 0$ (continuous)</td>
+</tr>
+<tr>
+<td>Output rank</td>
+<td>At most rank $k$ (exactly $k$ if $\sigma_k &gt; 0$)</td>
+<td>Equals $\operatorname{rank}(X)$</td>
+</tr>
+</tbody>
+</table></div>
+</div></section>
+<div class="tail"></div>
+</main>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const els = [...document.querySelectorAll(".in-el")], beats = [...document.querySelectorAll(".beat")];
+  const items = [...document.querySelectorAll(".ans")].map(a => ({ a, q: document.getElementById(a.dataset.q), y0: null, done: false }));
+  if (!reduce) document.documentElement.classList.add("m");
+  else { const s = document.createElement("style"); s.textContent = ".ans:not(.shown){visibility:hidden}"; document.head.append(s); }
+  // each block appears when it is reached, one after another in reading order
+  let next = 0;
+  const show = e => { if (e.classList.contains("on") || e.dataset.w) return; e.dataset.w = 1;
+    const now = performance.now(); next = Math.max(now, next + 110); if (next - now > 900) next = now + 900;
+    setTimeout(() => e.classList.add("on"), next - now); };
+  // question first: the answer keeps its place and appears after a further 28vh (24vh on phones) of scrolling
+  const tick = () => {
+    const H = innerHeight, need = H * (innerWidth <= 600 ? .24 : .28);
+    items.forEach(it => { if (it.done) return;
+      const q = it.q.getBoundingClientRect(), a = it.a.getBoundingClientRect();
+      const vis = Math.min(q.bottom, H) - Math.max(q.top, 0);
+      if (it.y0 === null && vis >= Math.min(q.height, H) * .5) it.y0 = scrollY;
+      if ((it.y0 !== null && scrollY - it.y0 >= need && a.top <= H * .62) || a.bottom < 0 ||
+          (it.y0 !== null && scrollY > 0 && scrollY + H >= document.documentElement.scrollHeight - 4)) { it.done = true; it.a.classList.add("shown"); } });
+    els.forEach(e => { if (e.dataset.w) return; const p = e.closest(".ans"); if (p && !p.classList.contains("shown")) return;
+      if (e.getBoundingClientRect().top < H * .88) show(e); });
+    beats.forEach(b => b.classList.toggle("past", b.getBoundingClientRect().bottom < H * .3));
+  };
+  let raf = 0; const ask = () => { raf = raf || requestAnimationFrame(() => { raf = 0; tick(); }); };
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); addEventListener("load", ask); tick();
+  document.addEventListener("focusin", e => { const x = e.target.closest(".in-el"); if (x) x.classList.add("on"); });
+  addEventListener("beforeprint", () => { items.forEach(i => { i.done = true; i.a.classList.add("shown"); }); els.forEach(e => e.classList.add("on")); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS182 Final Review — Generative Models</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'widget'
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
+<style>
+:root{--ink:#1d1d1b;--muted:#6b6a66;--paper:#faf9f6;--surface:#f1efe9;--accent:#a86f1a;--rule:rgba(0,0,0,.12);--serif:"Times New Roman",Times,serif;--ease:cubic-bezier(.22,1,.36,1)}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 19px/1.6 var(--serif);-webkit-font-smoothing:antialiased}
+main{padding:0 32px}
+a{color:var(--accent);text-underline-offset:3px}
+.beat{min-height:56svh;padding:9svh 0;display:flex;align-items:center;justify-content:center}
+.beat.pstart{padding-top:20svh}
+.beat.intro{min-height:92svh}
+.stage{width:100%;max-width:720px;min-width:0}
+.eyebrow{font-size:13px;line-height:1.2;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font:400 46px/1.12 var(--serif);margin:0 0 14px;letter-spacing:-.005em}
+h2:not(.wbox *){font:400 38px/1.15 var(--serif);margin:0 0 28px;letter-spacing:-.005em}
+h3:not(.wbox *){font:400 28px/1.25 var(--serif);margin:0 0 22px}
+.stage p:not(.wbox *){margin:0 0 22px}
+.stage p.eyebrow:not(.wbox *){margin:0 0 14px}
+.stage p.subtitle:not(.wbox *){color:var(--muted);margin-bottom:26px}
+.stage p.dl:not(.wbox *){font-size:17px;margin-bottom:44px}
+.toc{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+.toc li{margin:0;border-bottom:1px solid var(--rule)}
+.toc a{display:block;padding:11px 0;color:var(--ink);text-decoration:none}
+.toc a:hover{color:var(--accent)}
+.stage ul:not(.toc):not(.wbox *),.stage ol:not(.wbox *){margin:0 0 24px;padding-left:1.25em}
+.stage ul:not(.toc)>li:not(.wbox *),.stage ol>li:not(.wbox *){margin:0 0 14px}
+.stage li::marker{color:var(--accent)}
+.dm{margin:8px 0 26px;font-size:20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.dm mjx-container[display="true"]{margin:0!important}
+mjx-container{scrollbar-width:none}
+mjx-container::-webkit-scrollbar,.dm::-webkit-scrollbar{display:none}
+code,pre{font-family:Consolas,"Courier New",monospace;font-size:.84em}
+code{overflow-wrap:anywhere}
+pre:not(.wbox *){background:var(--surface);border-radius:14px;padding:24px 28px;margin:6px 0 26px;overflow-x:auto;line-height:1.6;font-size:16px}
+pre:not(.wbox *) code{font-size:1em;overflow-wrap:normal}
+.tbl{overflow-x:auto;margin:6px 0 26px}
+.tbl table{border-collapse:collapse;width:100%;font-size:17px}
+.tbl th,.tbl td{border-bottom:1px solid var(--rule);padding:12px 12px 12px 0;text-align:left;vertical-align:top}
+.tbl th{font-weight:400;color:var(--muted);font-size:15px}
+.pitfall{border-left:2px solid var(--accent);padding:2px 0 2px 24px;margin:34px 0 22px}
+.pitfall>:last-child,.pitfall p:last-child{margin-bottom:0!important}
+.pitfall>strong:first-child,.pitfall>p:first-child>strong:first-child{display:block;font-weight:400;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.prompt{background:var(--surface);border-radius:14px;padding:30px 34px;font-size:20px;line-height:1.55}
+.ans{margin-top:34px}
+.stage>:last-child:not(.wbox *),.ans>:last-child:not(.wbox *){margin-bottom:0!important}
+.wbox{margin:30px 0 0}
+.wbox>.widget>[id^="w"]{max-width:none!important;border:1px solid var(--rule)!important;border-radius:14px!important;padding:24px 26px!important;background:#fff!important}
+.wbox input{accent-color:var(--accent)}
+@media(max-width:600px){.wbox{margin-left:-14px;margin-right:-14px}}
+@media(min-width:900px){.wbox{margin-left:-50px;margin-right:-50px}.stage mjx-container[display="true"]>svg{max-width:100%;height:auto}}
+.tail{height:40svh}
+/* scroll reveal */
+.m .in-el{opacity:0;transform:translateY(14px);transition:opacity 520ms var(--ease),transform 520ms var(--ease)}
+.m .in-el.on{opacity:1;transform:none}
+.m .beat{transition:opacity 600ms var(--ease)}
+.m .beat.past{opacity:.72}
+.m .beat.past:hover,.m .beat.past:focus-within{opacity:1}
+@media(max-width:600px){
+ body{font-size:18px}main{padding:0 20px}
+ .beat{min-height:auto;padding:44px 0;align-items:flex-start}.beat.pstart{padding-top:110px}.beat.intro{padding-top:64px}
+ h1{font-size:34px}h2:not(.wbox *){font-size:30px}h3:not(.wbox *){font-size:24px}.dm{font-size:18px}
+ pre:not(.wbox *){padding:18px 16px;font-size:14px}.prompt{padding:22px 18px;font-size:18px}
+ .wbox>.widget>[id^="w"]{padding:14px 12px!important}
+ mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
+}
+@media print{.beat{min-height:0;padding:12px 0}.tail{display:none}}
+#w3svg{max-width:100%;height:auto}
+.stage mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.asm{background:var(--surface);border-radius:14px;padding:8px 28px;margin:6px 0 26px}
+.ar{display:grid;grid-template-columns:118px minmax(0,1fr);padding:18px 0;align-items:baseline}
+.ar+.ar{border-top:1px solid var(--rule)}
+.al{font-style:italic;color:var(--muted);font-size:18px}
+.asm pre:not(.wbox *){background:none;border-radius:0;padding:0;margin:0}
+.stage p.casep:not(.wbox *){margin:0 0 18px}
+.case+.case{margin-top:34px}
+.prompt .ql{display:block}
+.prompt pre:not(.wbox *){background:var(--paper);margin:16px 0;padding:16px 20px}
+.prompt pre:last-child{margin-bottom:0!important}
+@media(max-width:600px){.asm{padding:4px 18px}.ar{grid-template-columns:1fr;gap:8px;padding:14px 0}}
+</style>
+</head>
+<body>
+<main>
+<section class="beat intro"><div class="stage">
+<p class="eyebrow in-el">CS182 Final Review</p>
+<h1 class="in-el">Generative Models</h1>
+<p class="subtitle in-el">Four ways to learn a distribution you can sample from</p>
+<p class="dl in-el"><a download="" href="cs182-generative-models.pdf">Download PDF</a> · <a href="./">All topics</a></p>
+<ul class="toc in-el"><li><a href="#S1">A Correct Prediction Is Not a Correct Distribution</a></li><li><a href="#S2">From Distributions to Sequences: Autoregressive Generation and Gradients Through Sampling</a></li><li><a href="#S3">Variational Autoencoders: Why Latent Variables Need an ELBO</a></li><li><a href="#S4">Information Bottleneck: Compress What Does Not Matter</a></li><li><a href="#S5">Generative Adversarial Networks: Distribution Matching as a Game</a></li><li><a href="#S6">DDPM Forward Process: Deriving the Gaussian Marginals and Posterior</a></li><li><a href="#S7">Learning to Reverse Diffusion: Noise Prediction and Stochastic Sampling</a></li><li><a href="#S8">DDIM and Discrete Diffusion: Changing Where Randomness Enters</a></li></ul>
+</div></section>
+<section class="beat pstart" id="S1"><div class="stage">
+<h2 class="in-el">A Correct Prediction Is Not a Correct Distribution</h2>
+<p class="in-el">Two models predict the same most likely outcome. Are they equally good generative models? Suppose the true binary distribution is $P = (0.6, 0.4)$, while a model assigns $Q = (0.99, 0.01)$. Both pick the first outcome, yet $Q$ is drastically overconfident. Generative modeling is not merely about predicting the right answer; it is about representing the underlying distribution.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Measuring Distribution Mismatch</h3>
+<p class="in-el">Three quantities formalize uncertainty and distribution mismatch (using base-2 logarithms for <strong>bits</strong>, or natural logarithms for <strong>nats</strong>):</p>
+<div class="dm in-el">$$H(P) = -\sum_x P(x)\log P(x), \qquad H(P, Q) = -\sum_x P(x)\log Q(x), \qquad D_{\mathrm{KL}}(P \| Q) = \sum_x P(x)\log\frac{P(x)}{Q(x)}.$$</div>
+<p class="in-el">They are linked by one central identity:</p>
+<div class="dm in-el">$$\boxed{H(P, Q) = H(P) + D_{\mathrm{KL}}(P \| Q)}$$</div>
+<ul>
+<li class="in-el"><strong>Entropy</strong> $H(P)$: inherent uncertainty in the true distribution.</li>
+<li class="in-el"><strong>Cross-entropy</strong> $H(P, Q)$: average surprise when encoding outcomes with the model's probabilities.</li>
+<li class="in-el"><strong>KL divergence</strong> $D_{\mathrm{KL}}(P \| Q)$: additional surprise caused by incorrect beliefs.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">For $P = (0.6, 0.4)$ and $Q = (0.99, 0.01)$ in bits:</p>
+<div class="dm in-el">$$\begin{aligned}
+H(P) &amp;= -0.6\log_2(0.6) - 0.4\log_2(0.4) \approx 0.4422 + 0.5288 \approx 0.971\text{ bits}, \\
+H(P, Q) &amp;= -0.6\log_2(0.99) - 0.4\log_2(0.01) \approx 0.0087 + 2.6575 \approx 2.666\text{ bits}, \\
+D_{\mathrm{KL}}(P \| Q) &amp;= H(P, Q) - H(P) \approx 2.666 - 0.971 = 1.695\text{ bits}.
+\end{aligned}$$</div>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Perfect distribution matching ($Q = P$) makes KL divergence zero, not cross-entropy. Cross-entropy bottoms out at $H(P)$, because the true distribution's inherent uncertainty cannot be removed.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Move the $p = P(A)$ and $q = Q(A)$ sliders to see how cross-entropy splits into entropy plus KL divergence, how KL vanishes when $q = p$, and how it blows up when $q$ hits $0$ or $1$ while $P$ puts mass on both outcomes.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W1">
+<div id="w1" class="widget">
+<style>
+#w1{font-family:"Times New Roman",Times,serif;font-size:15px;color:#000;background:#fff;box-sizing:border-box;max-width:720px;width:100%;border:1px solid #ccc;padding:8px 12px;line-height:1.35;}
+#w1 *{box-sizing:border-box;}
+#w1 .w1-ctls{display:flex;gap:14px;margin-bottom:4px;}
+#w1 .w1-ctl{flex:1 1 0;min-width:0;display:block;}
+#w1 .w1-ctlhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;}
+#w1 .w1-ctlval{font-family:Consolas,monospace;font-size:13px;color:#333;white-space:nowrap;}
+#w1 input[type="range"]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:20px;margin:2px 0 0;background:transparent;cursor:pointer;}
+#w1 input[type="range"]:focus{outline:1px solid #a86f1a;outline-offset:2px;}
+#w1 input[type="range"]::-webkit-slider-runnable-track{height:2px;background:#ccc;}
+#w1 input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:12px;margin-top:-5px;border-radius:50%;background:#a86f1a;border:none;}
+#w1 input[type="range"]::-moz-range-track{height:2px;background:#ccc;}
+#w1 input[type="range"]::-moz-range-thumb{width:12px;height:12px;border:none;border-radius:50%;background:#a86f1a;}
+#w1 svg{display:block;width:100%;height:116px;margin-top:2px;}
+#w1 svg text{font-family:"Times New Roman",Times,serif;}
+#w1 .w1-t{font-size:12px;fill:#555;}
+#w1 .w1-it{font-style:italic;}
+#w1 .w1-bv{font-family:Consolas,monospace;font-size:10px;fill:#777;}
+#w1 .w1-bl{font-size:11px;fill:#333;}
+#w1 .w1-eq{font-size:12px;color:#555;margin:4px 0 2px;}
+#w1 .w1-row{display:flex;align-items:center;gap:8px;margin:2px 0;}
+#w1 .w1-rowlabel{flex:0 0 auto;width:136px;font-size:13px;white-space:nowrap;}
+#w1 .w1-track{flex:1 1 0;min-width:40px;height:10px;border:1px solid #ccc;background:#fff;position:relative;}
+#w1 .w1-fill{position:absolute;top:0;left:0;bottom:0;width:0;transition:width .12s linear;}
+#w1 .w1-fen{background:#999;}
+#w1 .w1-fce{background:#555;}
+#w1 .w1-fkl{background:#a86f1a;}
+#w1 .w1-rowval{flex:0 0 auto;width:56px;text-align:right;font-family:Consolas,monospace;font-size:13px;white-space:nowrap;}
+@media (prefers-reduced-motion: reduce){#w1 .w1-fill{transition:none;}}
+</style>
+<div class="w1-ctls">
+  <label class="w1-ctl">
+    <span class="w1-ctlhead"><span><i>p</i> = <i>P</i>(<i>A</i>)</span><span class="w1-ctlval" id="w1-pv">0.60</span></span>
+    <input type="range" id="w1-p" min="0" max="1" step="0.01" value="0.6" aria-label="p, probability of A under P">
+  </label>
+  <label class="w1-ctl">
+    <span class="w1-ctlhead"><span><i>q</i> = <i>Q</i>(<i>A</i>)</span><span class="w1-ctlval" id="w1-qv">0.99</span></span>
+    <input type="range" id="w1-q" min="0" max="1" step="0.01" value="0.99" aria-label="q, probability of A under Q">
+  </label>
+</div>
+<svg id="w1-svg" role="img" aria-label="Bar charts of the distributions P and Q"></svg>
+<div class="w1-eq">cross-entropy = entropy + KL (values in bits)</div>
+<div class="w1-row"><span class="w1-rowlabel">entropy <i>H</i>(<i>P</i>)</span><div class="w1-track"><div class="w1-fill w1-fen" id="w1-fen"></div></div><span class="w1-rowval" id="w1-v-hp">0.000</span></div>
+<div class="w1-row"><span class="w1-rowlabel">cross-entropy <i>H</i>(<i>P</i>,<i>Q</i>)</span><div class="w1-track"><div class="w1-fill w1-fce" id="w1-fce"></div></div><span class="w1-rowval" id="w1-v-hce">0.000</span></div>
+<div class="w1-row"><span class="w1-rowlabel">KL(<i>P</i>‖<i>Q</i>)</span><div class="w1-track"><div class="w1-fill w1-fkl" id="w1-fkl"></div></div><span class="w1-rowval" id="w1-v-kl">0.000</span></div>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  var pIn=$('w1-p'),qIn=$('w1-q'),pv=$('w1-pv'),qv=$('w1-qv'),svg=$('w1-svg');
+  var vHp=$('w1-v-hp'),vHce=$('w1-v-hce'),vKl=$('w1-v-kl');
+  var fEn=$('w1-fen'),fCe=$('w1-fce'),fKl=$('w1-fkl');
+  var INF='\u221E';
+  function L(x){return x>0?-Math.log2(x):Infinity;}
+  function ent(x){return x>0?-x*Math.log2(x):0;}
+  function draw(p,q,hp,hce,inf,kl){
+    var w=svg.clientWidth;
+    var base=98,maxH=68,gap=20;
+    var cw=(w-gap)/2;
+    function chart(x0,c,probs,prefix,lab,fill){
+      var bw=Math.min(46,(c-24)/2),cx=x0+c/2,s='';
+      s+='<text class="w1-t" x="'+cx+'" y="10" text-anchor="middle">'+lab+'</text>';
+      s+='<line x1="'+(x0+6)+'" y1="'+base+'" x2="'+(x0+c-6)+'" y2="'+base+'" stroke="#999" stroke-width="1"/>';
+      var labs=['A','\u00ACA'];
+      for(var i=0;i<2;i++){
+        var h=probs[i]*maxH,bx=cx+(i===0?-bw-5:5),bcx=bx+bw/2;
+        s+='<rect class="w1-bar w1-'+prefix+(i===0?'A':'B')+'" x="'+bx+'" y="'+(base-h)+'" width="'+bw+'" height="'+h+'" fill="'+fill+'"/>';
+        s+='<text class="w1-bv" x="'+bcx+'" y="'+(base-h-4)+'" text-anchor="middle">'+probs[i].toFixed(2)+'</text>';
+        s+='<text class="w1-bl" x="'+bcx+'" y="110" text-anchor="middle"><tspan class="w1-it">'+labs[i]+'</tspan></text>';
+      }
+      return s;
+    }
+    svg.innerHTML=chart(0,cw,[p,1-p],'p','<tspan class="w1-it">P</tspan> (true)','#444')
+      +chart(cw+gap,w-cw-gap,[q,1-q],'q','<tspan class="w1-it">Q</tspan> (model)','#888');
+    var maxS=inf?hp+0.5:Math.max(1,hce);
+    fEn.style.width=(inf?hp/(hp+0.5):hp/maxS)*100+'%';
+    fCe.style.width=(inf?100:hce/maxS)*100+'%';
+    fKl.style.width=(inf?100:kl/maxS)*100+'%';
+  }
+  function render(){
+    var p=parseFloat(pIn.value),q=parseFloat(qIn.value);
+    pv.textContent=p.toFixed(2);
+    qv.textContent=q.toFixed(2);
+    var hp=ent(p)+ent(1-p);
+    var t1=p>0?p*L(q):0,t2=p<1?(1-p)*L(1-q):0;
+    var hce=t1+t2;
+    var inf=!isFinite(hce);
+    var kl=inf?Infinity:hce-hp;
+    if(!inf&&Math.abs(kl)<1e-12)kl=0;
+    vHp.textContent=hp.toFixed(3);
+    vHce.textContent=inf?INF:hce.toFixed(3);
+    vKl.textContent=inf?INF:kl.toFixed(3);
+    draw(p,q,hp,hce,inf,kl);
+  }
+  pIn.addEventListener('input',render);
+  qIn.addEventListener('input',render);
+  window.addEventListener('resize',render);
+  render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Maximum Likelihood and KL Asymmetry</h3>
+<p class="in-el">Given $N$ samples with empirical distribution $\hat{P}_N$, maximizing log-likelihood is equivalent to minimizing negative log-likelihood (NLL), cross-entropy, and forward KL:</p>
+<div class="dm in-el">$$\max_\theta \sum_{i=1}^N \log Q_\theta(x_i) \iff \min_\theta H(\hat{P}_N, Q_\theta) \iff \min_\theta D_{\mathrm{KL}}(\hat{P}_N \| Q_\theta).$$</div>
+<p class="in-el">Because $\hat{P}_N$ is fixed by the observed data, its entropy $H(\hat{P}_N)$ does not depend on $\theta$. For instance, after observing two white balls and one black ball, Model $A$ with $(0.9, 0.1)$ and Model $B$ with $(0.6, 0.4)$ yield dataset likelihoods:</p>
+<div class="dm in-el">$$L_A = 0.9^2(0.1) = 0.81 \times 0.1 = 0.081, \qquad L_B = 0.6^2(0.4) = 0.36 \times 0.4 = 0.144.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Model $B$ explains the dataset better, even though both models predict white.</p>
+<p class="in-el">KL divergence is asymmetric: $D_{\mathrm{KL}}(P \| Q)$ and $D_{\mathrm{KL}}(Q \| P)$ penalize errors differently. <strong>Forward KL</strong> $D_{\mathrm{KL}}(P \| Q)$ heavily penalizes missing a mode where $P(x) \gt 0$ (infinite cost if $Q(x) = 0$), tending to be <em>mode-covering</em> under restricted model capacity. <strong>Reverse KL</strong> $D_{\mathrm{KL}}(Q \| P)$ infinitely penalizes assigning probability to impossible events where $P(x) = 0$, tending to be <em>mode-seeking</em> under restricted capacity; both are tendencies, not universal guarantees. Finally, distinguish <strong>Shannon information</strong> (uncertainty of outcomes under a distribution) from <strong>Fisher information</strong> (sensitivity of a model's log-likelihood to changes in its parameters $\theta$).</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q1">For $P = (0.5, 0.5)$ and $Q = (1, 0)$, what are the forward and reverse KL divergences?</div>
+<div class="ans" data-q="q1"><p class="in-el">Forward KL is infinite because $Q$ assigns zero probability to an outcome with $P(x) = 0.5 \gt 0$, giving $0.5\log_2(0.5 / 0) = \infty$. Reverse KL is $D_{\mathrm{KL}}(Q \| P) = 1\log_2(1 / 0.5) + 0 = 1\text{ bit}$ (using the convention $0\log_2 0 = 0$).</p></div>
+</div></section>
+<section class="beat pstart" id="S2"><div class="stage">
+<h2 class="in-el">From Distributions to Sequences: Autoregressive Generation and Gradients Through Sampling</h2>
+<p class="in-el">How can we generate a complex sequence one token at a time, and how can we train a model when its generated tokens are discrete?</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Autoregressive Factorization and Causal Masking</h3>
+<p class="in-el">By the chain rule of probability, any joint distribution over a sequence factors into conditional next-token distributions:</p>
+<div class="dm in-el">$$p(x_1,\ldots,x_n) = \prod_{i=1}^{n} p(x_i \mid x_{\lt i}).$$</div>
+<p class="in-el">Here $x_{\lt i} = (x_1, \ldots, x_{i-1})$ denotes all tokens preceding position $i$. For a three-token sentence, the joint probability is</p>
+<div class="dm in-el">$$P(\text{I},\,\text{love},\,\text{you}) = P(\text{I})\,P(\text{love}\mid \text{I})\,P(\text{you}\mid \text{I},\,\text{love}).$$</div>
+<ul>
+<li class="in-el"><strong>Training:</strong> The model receives ground-truth prefixes, and a causal mask blocks position $i$ from accessing any future position $j \gt i$, allowing all next-token losses to be computed in parallel.</li>
+<li class="in-el"><strong>Generation:</strong> Sampling starts from <code>BOS</code> and feeds each newly sampled token back into the model one step at a time.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not confuse parallel training computation with autoregressive generation. During training we already have the full ground-truth sequence, so every conditional loss runs in parallel; at generation time, token $i$ cannot be sampled until tokens $x_{\lt i}$ exist.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Gradients Through Discrete Sampling: Score-Function Estimator</h3>
+<p class="in-el">Ordinary backpropagation fails across a discrete sample $x \sim p_\theta$ because sampling is non-differentiable with respect to $\theta$. To optimize an expected reward $J(\theta) = \mathbb{E}_{x \sim p_\theta}[R(x)]$, expand the gradient and apply the log-derivative identity $\nabla_\theta p_\theta(x) = p_\theta(x)\nabla_\theta \log p_\theta(x)$:</p>
+<div class="dm in-el">$$\nabla_\theta J(\theta) = \sum_x R(x)\nabla_\theta p_\theta(x) = \sum_x R(x)\,p_\theta(x)\nabla_\theta \log p_\theta(x),$$</div>
+<div class="dm in-el">$$\boxed{\nabla_\theta J(\theta) = \mathbb{E}_{x \sim p_\theta}\!\left[R(x)\nabla_\theta \log p_\theta(x)\right]}$$</div>
+<p class="in-el">This score-function (REINFORCE) estimator is approximated via Monte Carlo by averaging $R(x)\nabla_\theta \log p_\theta(x)$ over sampled trajectories. Shifting the reward by a constant baseline, $R(x) \longrightarrow R(x) - b$, leaves the expected gradient unchanged because $\mathbb{E}_{x \sim p_\theta}[b\nabla_\theta \log p_\theta(x)] = b\nabla_\theta \sum_x p_\theta(x) = 0$, while often reducing variance.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Reparameterization for Continuous Distributions</h3>
+<p class="in-el">When a variable is continuous, reparameterization moves randomness into parameter-independent noise:</p>
+<div class="dm in-el">$$z = \mu + \sigma\epsilon, \qquad \epsilon \sim \mathcal{N}(0,1), \qquad \frac{\partial z}{\partial \mu} = 1, \qquad \frac{\partial z}{\partial \sigma} = \epsilon.$$</div>
+<p class="in-el">For $\mu = 3$, $\sigma = 2$, and $\epsilon = 0.75$, we obtain $z = 3 + 2(0.75) = 4.5$. With loss $L = (z - 10)^2$, the derivative is $\frac{\partial L}{\partial z} = 2(4.5 - 10) = -11$, so the chain rule gives</p>
+<div class="dm in-el">$$\boxed{\frac{\partial L}{\partial \mu} = (-11)(1) = -11, \qquad \frac{\partial L}{\partial \sigma} = (-11)(0.75) = -8.25}$$</div>
+<div class="tbl in-el"><table>
+<thead>
+<tr>
+<th>Score-function</th>
+<th>Reparameterization</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Differentiates through log probability</td>
+<td>Differentiates through a transformed sample</td>
+</tr>
+<tr>
+<td>Handles discrete sampling</td>
+<td>Naturally handles continuous distributions</td>
+</tr>
+<tr>
+<td>Often higher variance</td>
+<td>Generally lower variance</td>
+</tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q2">Why does a causal mask matter even though all training positions are evaluated in parallel?</div>
+<div class="ans" data-q="q2"><p class="in-el">Parallel computation does not mean unrestricted information access. The mask ensures each position only uses its permitted prefix, preventing future-token leakage.</p></div>
+</div></section>
+<section class="beat pstart" id="S3"><div class="stage">
+<h2 class="in-el">Variational Autoencoders: Why Latent Variables Need an ELBO</h2>
+<p class="in-el">How can a generative model learn a useful latent representation when the likelihood requires integrating over hidden variables? A plain autoencoder maps an input $x$ to a code $z$ and back, but because its latent codes are unconstrained, empty regions of latent space can fail to decode meaningfully. A variational autoencoder (VAE) fixes this by giving $z$ a probabilistic structure:</p>
+<div class="dm in-el">$$x \xrightarrow{q_\phi(z|x)} z \xrightarrow{p_\theta(x|z)} x$$</div>
+<ul>
+<li class="in-el"><strong>Encoder</strong> $q_\phi(z|x)$: approximates the intractable true posterior $p_\theta(z|x)$ over latent variables.</li>
+<li class="in-el"><strong>Decoder</strong> $p_\theta(x|z)$: models the conditional distribution of observations given $z$.</li>
+<li class="in-el"><strong>Prior</strong> $p(z) = \mathcal{N}(0, I)$: provides a known distribution from which new latent samples can be drawn.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">To train by maximum likelihood, we would optimize the marginal likelihood</p>
+<div class="dm in-el">$$p_\theta(x) = \int p_\theta(x|z)p(z)\,dz.$$</div>
+<p class="in-el">With a neural decoder, this integral has no closed form and cannot be maximized directly.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Deriving the ELBO</h3>
+<p class="in-el">Instead of integrating directly, we bound $\ln p_\theta(x)$ using the non-negativity of KL divergence between the variational approximation $q_\phi(z|x)$ and the true posterior $p_\theta(z|x)$:</p>
+<div class="dm in-el">$$D_{\mathrm{KL}}(q_\phi(z|x)\|p_\theta(z|x)) = \int q_\phi(z|x)\ln\frac{q_\phi(z|x)}{p_\theta(z|x)}\,dz \geq 0.$$</div>
+<p class="in-el">Bayes' rule gives $\ln p_\theta(z|x) = \ln p_\theta(x|z) + \ln p(z) - \ln p_\theta(x)$. Substituting this expression and using $\int q_\phi(z|x)\,dz = 1$ pulls $\ln p_\theta(x)$ out of the integral. Rearranging yields</p>
+<div class="dm in-el">$$\boxed{\begin{aligned}
+\ln p_\theta(x) ={}&amp; D_{\mathrm{KL}}(q_\phi(z|x)\|p_\theta(z|x)) \\
+&amp;+ \mathbb{E}_q[\ln p_\theta(x|z)] - D_{\mathrm{KL}}(q_\phi(z|x)\|p(z)).
+\end{aligned}}$$</div>
+<p class="in-el">Dropping the non-negative posterior KL term leaves the Evidence Lower Bound:</p>
+<div class="dm in-el">$$\boxed{\mathrm{ELBO} = \mathbb{E}_q[\ln p_\theta(x|z)] - D_{\mathrm{KL}}(q_\phi(z|x)\|p(z)).}$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">The ELBO balances two competing forces: <strong>reconstruction</strong> ($\mathbb{E}_q[\ln p_\theta(x|z)]$), which pushes $z$ to retain information about $x$, and <strong>regularization</strong> ($-D_{\mathrm{KL}}(q_\phi(z|x)\|p(z))$), which keeps encoded distributions close to the prior. The exact gap is $\ln p_\theta(x) - \mathrm{ELBO} = D_{\mathrm{KL}}(q_\phi(z|x)\|p_\theta(z|x))$, so for fixed $\theta$ maximizing the ELBO over $\phi$ minimizes this KL, while joint optimization raises a lower bound on $\ln p_\theta(x)$ (not necessarily $\ln p_\theta(x)$ monotonically).</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Closed-Form Gaussian KL</h3>
+<p class="in-el">For a univariate Gaussian encoder $q = \mathcal{N}(\mu, \sigma^2)$ and standard normal prior $p = \mathcal{N}(0, 1)$, we compute the KL in nats using natural logarithms. Writing both log densities and subtracting cancels the $-\frac{1}{2}\ln(2\pi)$ constants:</p>
+<div class="dm in-el">$$\ln q(z) - \ln p(z) = -\frac{1}{2}\ln\sigma^2 - \frac{(z-\mu)^2}{2\sigma^2} + \frac{z^2}{2}.$$</div>
+<p class="in-el">Taking the expectation under $q$ and substituting the two moments $\mathbb{E}_q[(z-\mu)^2] = \sigma^2$ and $\mathbb{E}_q[z^2] = \mu^2 + \sigma^2$ gives</p>
+<div class="dm in-el">$$\boxed{D_{\mathrm{KL}}(q\|p) = \mathbb{E}_q[\ln q(z) - \ln p(z)] = \frac{1}{2}(\mu^2 + \sigma^2 - 1 - \ln\sigma^2).}$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">For a $d$-dimensional diagonal Gaussian with independent coordinates, the log ratios add across dimensions:</p>
+<div class="dm in-el">$$D_{\mathrm{KL}}(q\|p) = \frac{1}{2}\sum_{j=1}^{d}(\mu_j^2 + \sigma_j^2 - 1 - \ln\sigma_j^2).$$</div>
+<p class="in-el">For example, when $\mu = 1$ and $\sigma^2 = 4$,</p>
+<div class="dm in-el">$$D_{\mathrm{KL}} = \frac{1}{2}(1^2 + 4 - 1 - \ln 4) = \frac{1}{2}(4 - 1.386) \approx 1.307\text{ nats},$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">whereas $\mu = 0$ and $\sigma = 1$ gives zero penalty. Adjust the mean $\mu$ and variance $\sigma^2$ below to see how shifting away from $0$ and $1$ raises the KL divergence.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W2">
+<div id="w2" class="widget">
+  <style>
+    #w2 { max-width: 720px; box-sizing: border-box; padding: 8px 12px; border: 1px solid #ccc; background: #fff; font-family: "Times New Roman", Times, serif; font-size: 15px; color: #1a1a1a; line-height: 1.35; }
+    #w2 .w2-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-bottom: 4px; }
+    #w2 .w2-kl b { font-family: Consolas, monospace; font-weight: 700; color: #a86f1a; }
+    #w2 .w2-parts { color: #555; font-size: 14px; }
+    #w2 .w2-parts b { font-family: Consolas, monospace; font-weight: 400; font-size: 13px; color: #333; }
+    #w2 .w2-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 5px; color: #333; font-size: 14px; }
+    #w2 .w2-sw { display: inline-block; width: 18px; height: 0; border-top: 3px solid; margin-right: 6px; vertical-align: 3px; }
+    #w2 .w2-sw-p { border-top-color: #7f7f7f; }
+    #w2 .w2-sw-q { border-top-color: #a86f1a; }
+    #w2 svg { display: block; }
+    #w2 .w2-ctl { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+    #w2 .w2-ctl label { width: 24px; }
+    #w2 .w2-ctl output { display: inline-block; font-family: Consolas, monospace; font-size: 13px; width: 36px; text-align: right; color: #333; }
+    #w2 .w2-ctl input[type=range] { flex: 1; min-width: 0; margin: 0; height: 18px; accent-color: #a86f1a; }
+    #w2 .w2-note { margin-top: 7px; font-size: 13px; font-style: italic; color: #555; }
+  </style>
+  <div class="w2-head">
+    <span class="w2-kl">KL(q&#8214;p) = <b id="w2-kl">1.307</b> nats</span>
+    <span class="w2-parts">&#956; <b id="w2-km">0.500</b> + &#963;&sup2; <b id="w2-kv">0.807</b></span>
+  </div>
+  <div class="w2-legend">
+    <span class="w2-key"><i class="w2-sw w2-sw-p"></i>p = N(0,1)</span>
+    <span class="w2-key"><i class="w2-sw w2-sw-q"></i>q = N(&#956;, &#963;&sup2;)</span>
+  </div>
+  <svg id="w2-plot" role="img" aria-label="Standard normal prior and adjustable posterior densities"></svg>
+  <div class="w2-ctl">
+    <label for="w2-mu">&#956;</label>
+    <output id="w2-mu-v">1.0</output>
+    <input id="w2-mu" type="range" min="-3" max="3" step="0.1" value="1">
+  </div>
+  <div class="w2-ctl">
+    <label for="w2-var">&#963;&sup2;</label>
+    <output id="w2-var-v">4.0</output>
+    <input id="w2-var" type="range" min="0.1" max="4" step="0.1" value="4">
+  </div>
+  <div class="w2-note">KL = &#189;&#956;&sup2; + &#189;(&#963;&sup2;&#8722;1&#8722;ln &#963;&sup2;), zero at &#956;=0, &#963;&sup2;=1.</div>
+  <script>
+  (function () {
+    var root = document.getElementById('w2');
+    if (!root) return;
+    var svg = document.getElementById('w2-plot');
+    var muIn = document.getElementById('w2-mu');
+    var varIn = document.getElementById('w2-var');
+    var muOut = document.getElementById('w2-mu-v');
+    var varOut = document.getElementById('w2-var-v');
+    var klOut = document.getElementById('w2-kl');
+    var kmOut = document.getElementById('w2-km');
+    var kvOut = document.getElementById('w2-kv');
+    var NS = 'http://www.w3.org/2000/svg';
+    var SQ2PI = Math.sqrt(2 * Math.PI);
+    var H = 180, ML = 34, MR = 10, MT = 10, MB = 22;
+    var X0 = -4, X1 = 4, YMAX = 1.4, NPTS = 280;
+
+    function fmt1(x) { return x.toFixed(1).replace('-', '\u2212'); }
+    function priorPdf(z) { return Math.exp(-0.5 * z * z) / SQ2PI; }
+    function postPdf(z, mu, v) { return Math.exp(-(z - mu) * (z - mu) / (2 * v)) / (Math.sqrt(v) * SQ2PI); }
+
+    function el(name, attrs) {
+      var e = document.createElementNS(NS, name);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      svg.appendChild(e);
+      return e;
+    }
+    function txt(x, y, s, anchor) {
+      var t = el('text', { x: x, y: y, 'text-anchor': anchor || 'middle', 'font-size': 12, fill: '#555' });
+      t.textContent = s;
+      return t;
+    }
+
+    function draw(mu, v) {
+      var W = Math.max(300, root.clientWidth - 24);
+      svg.setAttribute('width', W);
+      svg.setAttribute('height', H);
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      var plotW = W - ML - MR, plotH = H - MT - MB;
+      function X(z) { return ML + (z - X0) / (X1 - X0) * plotW; }
+      function Y(d) { return (H - MB) - d / YMAX * plotH; }
+      el('line', { x1: ML, y1: MT - 2, x2: ML, y2: H - MB, stroke: '#ccc' });
+      el('line', { x1: ML, y1: H - MB, x2: W - MR, y2: H - MB, stroke: '#ccc' });
+      var xt = [-4, -2, 0, 2, 4], i, z, x, d, y;
+      for (i = 0; i < xt.length; i++) {
+        z = xt[i]; x = X(z);
+        el('line', { x1: x, y1: H - MB, x2: x, y2: H - MB + 4, stroke: '#999' });
+        txt(x, H - MB + 16, z < 0 ? '\u2212' + (-z) : String(z));
+      }
+      var yt = [0.5, 1];
+      for (i = 0; i < yt.length; i++) {
+        d = yt[i]; y = Y(d);
+        el('line', { x1: ML - 4, y1: y, x2: ML, y2: y, stroke: '#999' });
+        txt(ML - 7, y + 4, d.toFixed(1), 'end');
+      }
+      var priorPts = [], postPts = [];
+      for (i = 0; i <= NPTS; i++) {
+        var zz = X0 + (X1 - X0) * i / NPTS;
+        priorPts.push(X(zz).toFixed(2) + ' ' + Y(priorPdf(zz)).toFixed(2));
+        postPts.push(X(zz).toFixed(2) + ' ' + Y(postPdf(zz, mu, v)).toFixed(2));
+      }
+      var dPrior = 'M' + priorPts.join('L');
+      var dPost = 'M' + postPts.join('L');
+      var dFill = dPost + 'L' + X(X1).toFixed(2) + ' ' + Y(0).toFixed(2) + 'L' + X(X0).toFixed(2) + ' ' + Y(0).toFixed(2) + 'Z';
+      el('path', { d: dFill, fill: 'rgba(168,111,26,0.10)', stroke: 'none', id: 'w2-post-fill' });
+      el('path', { d: dPrior, fill: 'none', stroke: '#7f7f7f', 'stroke-width': 1.5, id: 'w2-prior-path' });
+      el('path', { d: dPost, fill: 'none', stroke: '#a86f1a', 'stroke-width': 2, id: 'w2-post-path' });
+      el('line', { x1: X(mu), y1: H - MB - 6, x2: X(mu), y2: H - MB, stroke: '#a86f1a', 'stroke-width': 1.5 });
+    }
+
+    function update() {
+      var mu = parseFloat(muIn.value);
+      var v = parseFloat(varIn.value);
+      muOut.textContent = fmt1(mu);
+      varOut.textContent = fmt1(v);
+      var km = 0.5 * mu * mu;
+      var kv = 0.5 * (v - 1 - Math.log(v));
+      kmOut.textContent = km.toFixed(3);
+      kvOut.textContent = kv.toFixed(3);
+      klOut.textContent = (km + kv).toFixed(3);
+      draw(mu, v);
+    }
+
+    muIn.addEventListener('input', update);
+    varIn.addEventListener('input', update);
+    if (window.ResizeObserver) new ResizeObserver(update).observe(root);
+    window.addEventListener('resize', update);
+    update();
+  })();
+  </script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Latent dimensions in a VAE are not automatically interpretable or disentangled, because an isotropic prior does not align coordinates with semantic factors. In the Gaussian KL formula, always use natural logarithms (nats) and variance $\sigma^2$, not standard deviation $\sigma$, in both the quadratic and logarithmic terms.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q3">What is the KL divergence when $\mu = 0$ and $\sigma = 1$?</div>
+<div class="ans" data-q="q3"><p class="in-el">Zero nats, because the approximate posterior $\mathcal{N}(0, 1)$ equals the standard normal prior: $\frac{1}{2}(0^2 + 1^2 - 1 - \ln 1) = 0$.</p></div>
+</div></section>
+<section class="beat pstart" id="S4"><div class="stage">
+<h2 class="in-el">Information Bottleneck: Compress What Does Not Matter</h2>
+<p class="in-el">A VAE tries to reconstruct its input $X$, so its latent code $Z$ must preserve details needed to rebuild every pixel. What if we care about predicting a target $Y$ instead?</p>
+<p class="in-el">The <strong>information bottleneck (IB)</strong> replaces reconstruction with a trade-off between compression and prediction, measured by mutual information $I(A;B) = D_{\mathrm{KL}}(p(a,b) \| p(a)p(b))$ (using natural logarithms, in nats):</p>
+<div class="dm in-el">$$\min\; I(X;Z) - \beta I(Z;Y).$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">We want $Z$ to retain as little information about $X$ as possible (small $I(X;Z)$) while keeping everything predictive of $Y$ (large $I(Z;Y)$), with $\beta \gt 0$ setting the balance. Because both mutual informations are intractable for neural networks, the <strong>variational information bottleneck (VIB)</strong> bounds each term.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Compression Upper Bound</h3>
+<p class="in-el">Let $q_\phi(z|x)$ be the encoder, $r(z)$ a chosen prior, and $q(z) = \int p(x)q_\phi(z|x)\,dx$ the aggregated posterior. Start from the expected encoder-to-prior KL divergence and insert $q(z)$:</p>
+<div class="dm in-el">$$\begin{aligned}
+\mathbb{E}_{p(x)}\bigl[D_{\mathrm{KL}}(q_\phi(z|x)\|r(z))\bigr]
+&amp;= \mathbb{E}_{p(x)q_\phi(z|x)}\!\left[\log\frac{q_\phi(z|x)}{r(z)}\right] \\
+&amp;= \mathbb{E}_{p(x)q_\phi(z|x)}\!\left[\log\frac{q_\phi(z|x)}{q(z)} + \log\frac{q(z)}{r(z)}\right] \\
+&amp;= I(X;Z) + D_{\mathrm{KL}}(q(z)\|r(z)).
+\end{aligned}$$</div>
+<p class="in-el">Because KL divergence is non-negative, dropping $D_{\mathrm{KL}}(q(z)\|r(z))$ gives a tractable upper bound:</p>
+<div class="dm in-el">$$I(X;Z) \le \mathbb{E}_{p(x)}\bigl[D_{\mathrm{KL}}(q_\phi(z|x)\|r(z))\bigr].$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Predictive Lower Bound and Practical Objective</h3>
+<p class="in-el">Introduce a variational classifier $r_\psi(y|z)$ approximating $p(y|z)$. Its expected cross-entropy decomposes as</p>
+<div class="dm in-el">$$\mathbb{E}[-\log r_\psi(y|z)] = H(Y|Z) + \mathbb{E}_{Z}\bigl[D_{\mathrm{KL}}(p(y|z)\|r_\psi(y|z))\bigr],$$</div>
+<p class="in-el">so $H(Y|Z) \le \mathbb{E}[-\log r_\psi(y|z)]$. Substituting into $I(Z;Y) = H(Y) - H(Y|Z)$ yields the lower bound</p>
+<div class="dm in-el">$$I(Z;Y) \ge H(Y) + \mathbb{E}[\log r_\psi(y|z)].$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Replacing $I(X;Z)$ with its upper bound and $I(Z;Y)$ with its lower bound in $I(X;Z) - \beta I(Z;Y)$ upper-bounds the objective by $\mathbb{E}_{p(x)}\bigl[D_{\mathrm{KL}}(q_\phi(z|x)\|r(z))\bigr] - \beta H(Y) + \beta\,\mathbb{E}[-\log r_\psi(y|z)]$. Dividing by $\beta$, setting $\lambda = 1/\beta$, and dropping the constant $-H(Y)$ produces the trainable VIB objective:</p>
+<div class="dm in-el">$$L_{\mathrm{VIB}} = \mathbb{E}[-\log r_\psi(y|z)] + \lambda\,\mathbb{E}_{p(x)}\bigl[D_{\mathrm{KL}}(q_\phi(z|x)\|r(z))\bigr].$$</div>
+<p class="in-el">The first term penalizes prediction error; the second applies compression pressure toward $r(z)$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Worked Binary Example</h3>
+<p class="in-el">Let $X = Y = Z \in \{0,1\}$ with equal probabilities, a uniform prior $r(z) = 1/2$, and a deterministic encoder ($q_\phi(z|x) = 1$ when $z = x$). Then $I(X;Z) = I(Z;Y) = \ln 2 \approx 0.6931\text{ nats}$. Since $q(z) = r(z)$, the compression bound is tight: for each $x$, $D_{\mathrm{KL}}(q_\phi(z|x)\|r(z)) = \ln(1/0.5) = \ln 2 \approx 0.6931\text{ nats}$, so $\mathbb{E}_{p(x)}[D_{\mathrm{KL}}] \approx 0.6931\text{ nats}$. If the classifier assigns probability $0.9$ to the correct label, its cross-entropy is $-\ln 0.9 \approx 0.1054\text{ nats}$, giving the predictive lower bound</p>
+<div class="dm in-el">$$I(Z;Y) \ge \ln 2 + \ln 0.9 \approx 0.6931 - 0.1054 \approx 0.5878\text{ nats}.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Adjust $\beta$ and the classifier's correct-label probability $c$ below to see how the predictive bound and the two objective terms shift.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W3">
+<div id="w3" class="widget">
+<style>
+#w3{max-width:720px;box-sizing:border-box;padding:8px 12px;border:1px solid #ccc;background:#fff;font-family:"Times New Roman",Times,serif;font-size:15px;color:#000;}
+#w3 .w3c{display:flex;flex-wrap:wrap;gap:4px 24px;margin:0 0 6px;}
+#w3 .w3c label{display:flex;align-items:center;gap:8px;white-space:nowrap;}
+#w3 .w3c input[type=range]{width:170px;accent-color:#a86f1a;margin:0;}
+#w3 .w3v{font-family:Consolas,monospace;font-size:13px;min-width:34px;}
+#w3 svg{display:block;width:100%;height:auto;}
+#w3 svg text{font-family:"Times New Roman",Times,serif;fill:#000;}
+#w3 svg .rl{font-style:italic;font-size:15px;}
+#w3 svg .lv{font-size:13px;}
+#w3 svg .tk{font-size:11px;fill:#555;}
+#w3 .ro{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:5px;}
+#w3 .ro .n{font-family:Consolas,monospace;font-size:13px;}
+#w3 .ro .u{color:#777;font-size:12px;}
+</style>
+<div class="w3c">
+<label><i>&beta;</i> = <span class="w3v" id="w3-bv">1.0</span><input type="range" id="w3-beta" min="0.1" max="4" step="0.1" value="1" aria-label="beta"></label>
+<label><i>c</i> = <span class="w3v" id="w3-cv">0.90</span><input type="range" id="w3-c" min="0.51" max="0.99" step="0.01" value="0.9" aria-label="c"></label>
+</div>
+<svg viewBox="0 0 696 116" role="img" aria-label="VIB variational bounds and two-term objective breakdown">
+<text class="rl" x="104" y="18" text-anchor="end">I(X;Z) &#8804; KL</text>
+<rect x="110" y="10" width="570" height="16" fill="#fff" stroke="#ccc"/>
+<rect id="w3-b1" x="110" y="10" width="395.1" height="16" fill="#999"/>
+<line id="w3-k1" x1="505.1" x2="505.1" y1="8" y2="28" stroke="#000" stroke-dasharray="3 2"/>
+<text id="w3-l1" class="lv" x="511" y="18" dominant-baseline="central">0.6931</text>
+<text class="rl" x="104" y="46" text-anchor="end">I(Z;Y) &#8805; lb</text>
+<rect x="110" y="38" width="570" height="16" fill="#fff" stroke="#ccc"/>
+<rect id="w3-b2" x="110" y="38" width="335.0" height="16" fill="#a86f1a"/>
+<line id="w3-k2" x1="445" x2="445" y1="36" y2="56" stroke="#a86f1a" stroke-dasharray="3 2"/>
+<text id="w3-l2" class="lv" x="451" y="46" dominant-baseline="central">0.5878</text>
+<text class="rl" x="104" y="74" text-anchor="end">L<tspan dy="3" font-size="10">VIB</tspan></text>
+<rect x="110" y="66" width="570" height="16" fill="#fff" stroke="#ccc"/>
+<rect id="w3-s1" x="110" y="66" width="60.1" height="16" fill="#a86f1a"/>
+<rect id="w3-s2" x="170.1" y="66" width="395.1" height="16" fill="#999"/>
+<line id="w3-k3" x1="565.2" x2="565.2" y1="64" y2="84" stroke="#000" stroke-dasharray="3 2"/>
+<text id="w3-sl1" x="140" y="74" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#fff">CE</text>
+<text id="w3-sl2" x="367.6" y="74" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#000">ln2/&#946;</text>
+<text id="w3-l3" class="lv" x="571.2" y="74" dominant-baseline="central">0.7985</text>
+<path id="w3-ch" d="M682 66 L691 74 L682 82 Z" fill="#999" style="display:none"/>
+<line x1="110" y1="96" x2="680" y2="96" stroke="#000"/>
+<line x1="110" y1="96" x2="110" y2="101" stroke="#000"/><text class="tk" x="110" y="113" text-anchor="middle">0</text>
+<line x1="224" y1="96" x2="224" y2="101" stroke="#000"/><text class="tk" x="224" y="113" text-anchor="middle">0.2</text>
+<line x1="338" y1="96" x2="338" y2="101" stroke="#000"/><text class="tk" x="338" y="113" text-anchor="middle">0.4</text>
+<line x1="452" y1="96" x2="452" y2="101" stroke="#000"/><text class="tk" x="452" y="113" text-anchor="middle">0.6</text>
+<line x1="566" y1="96" x2="566" y2="101" stroke="#000"/><text class="tk" x="566" y="113" text-anchor="middle">0.8</text>
+<line x1="680" y1="96" x2="680" y2="101" stroke="#000"/><text class="tk" x="680" y="113" text-anchor="middle">1.0</text>
+</svg>
+<div class="ro">
+<span><i>CE</i> = &#8722;ln <i>c</i> = <span class="n" id="w3-rce">0.1054</span></span>
+<span>ln2/<i>&beta;</i> = <span class="n" id="w3-rpen">0.6931</span></span>
+<span>ln2 + ln <i>c</i> = <span class="n" id="w3-rlb">0.5878</span></span>
+<span>1/<i>&beta;</i> = <span class="n" id="w3-rcoef">1.00</span></span>
+<span><i>L</i><sub>VIB</sub> = <span class="n" id="w3-rl">0.7985</span></span>
+<span class="u">values in nats</span>
+</div>
+<script>
+(function(){
+"use strict";
+var d=document;
+function g(id){return d.getElementById(id);}
+var beta=g("w3-beta"),csel=g("w3-c");
+var b1=g("w3-b1"),k1=g("w3-k1"),l1=g("w3-l1"),
+    b2=g("w3-b2"),k2=g("w3-k2"),l2=g("w3-l2"),
+    s1=g("w3-s1"),s2=g("w3-s2"),k3=g("w3-k3"),l3=g("w3-l3"),
+    sl1=g("w3-sl1"),sl2=g("w3-sl2"),ch=g("w3-ch");
+var LN2=Math.LN2,X0=110,S=570,XE=680;
+function render(){
+  var b=+beta.value,c=+csel.value;
+  var ce=-Math.log(c),lb=LN2+Math.log(c),pen=LN2/b,L=ce+pen,coef=1/b;
+  var w1=LN2*S;
+  b1.setAttribute("width",w1);
+  k1.setAttribute("x1",X0+w1);k1.setAttribute("x2",X0+w1);
+  l1.setAttribute("x",X0+w1+6);l1.textContent=LN2.toFixed(4);
+  var w2=lb*S;
+  b2.setAttribute("width",w2);
+  k2.setAttribute("x1",X0+w2);k2.setAttribute("x2",X0+w2);
+  l2.setAttribute("x",X0+w2+6);l2.textContent=lb.toFixed(4);
+  var wce=ce*S,wpen=pen*S,clip=L>1;
+  if(clip){wpen=XE-(X0+wce);ch.style.display="";}else{ch.style.display="none";}
+  s1.setAttribute("width",wce);
+  s2.setAttribute("x",X0+wce);s2.setAttribute("width",Math.max(wpen,0));
+  var endX=X0+Math.min(L,1)*S;
+  k3.setAttribute("x1",endX);k3.setAttribute("x2",endX);
+  if(!clip&&endX<=640){l3.setAttribute("text-anchor","start");l3.setAttribute("x",endX+6);l3.setAttribute("fill","#000");}
+  else{l3.setAttribute("text-anchor","end");l3.setAttribute("x",clip?675:endX-5);l3.setAttribute("fill","#000");}
+  l3.textContent=L.toFixed(4);
+  sl1.setAttribute("x",X0+wce/2);sl1.style.display=wce>=46?"":"none";
+  var gEnd=clip?XE:X0+wce+wpen;
+  sl2.setAttribute("x",(X0+wce+gEnd)/2);sl2.style.display=wpen>=46?"":"none";
+  g("w3-bv").textContent=b.toFixed(1);
+  g("w3-cv").textContent=c.toFixed(2);
+  g("w3-rce").textContent=ce.toFixed(4);
+  g("w3-rpen").textContent=pen.toFixed(4);
+  g("w3-rlb").textContent=lb.toFixed(4);
+  g("w3-rcoef").textContent=coef.toFixed(2);
+  g("w3-rl").textContent=L.toFixed(4);
+}
+beta.addEventListener("input",render);
+csel.addEventListener("input",render);
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> VIB is not guaranteed to outperform a plain classifier. Excessive compression (small $\beta$, large $\lambda$) can erase predictive information about $Y$.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q4">If $\beta = 2$, what is $\lambda$?</div>
+<div class="ans" data-q="q4"><p class="in-el">$\lambda = 1/\beta = 1/2$. Increasing $\beta$ reduces the relative weight of the compression penalty.</p></div>
+</div></section>
+<section class="beat pstart" id="S5"><div class="stage">
+<h2 class="in-el">Generative Adversarial Networks: Distribution Matching as a Game</h2>
+<p class="in-el">Can we learn to generate realistic samples without directly optimizing a likelihood? Rather than writing down a tractable density or variational bound, a Generative Adversarial Network (GAN) turns distribution matching into a two-player game. A generator $G(z)$ maps random noise $z$ to samples from a model distribution $Q$, while a discriminator $D(x) \in (0, 1)$ estimates the probability that $x$ comes from the true data distribution $P$ rather than $Q$. Using natural logarithms (nats), they play the minimax game</p>
+<div class="dm in-el">$$\min_G \max_D V(D, G), \qquad V(D, G) = \mathbb{E}_P[\ln D(x)] + \mathbb{E}_Q[\ln(1 - D(x))].$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Optimal Discriminator and Jensen–Shannon Divergence</h3>
+<p class="in-el">Hold the generator $G$ fixed and maximize $V(D, G)$ pointwise over $x$. Writing $p = p(x)$, $q = q(x)$, and $d = D(x)$, we maximize $f(d) = p\ln d + q\ln(1 - d)$. Differentiating and setting the derivative to zero gives</p>
+<div class="dm in-el">$$f'(d) = \frac{p}{d} - \frac{q}{1 - d} = 0 \implies p(1 - d) = qd \implies p = d(p + q),$$</div>
+<p class="in-el">so the optimal discriminator for a fixed generator is</p>
+<div class="dm in-el">$$D^*(x) = \frac{p(x)}{p(x) + q(x)}.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Because $f''(d) = -\frac{p}{d^2} - \frac{q}{(1 - d)^2} \lt 0$, this stationary point is a strict maximum. At equilibrium $P = Q$, we get $D^*(x) = \frac{1}{2}$ everywhere: the discriminator can do no better than a fair coin flip.</p>
+<p class="in-el">Now substitute $D^*$ into $V(D, G)$ to see what the outer minimization over $G$ optimizes. Define the midpoint mixture $M = \frac{P + Q}{2}$, so $p + q = 2m$. Then</p>
+<div class="dm in-el">$$\begin{aligned}
+V(D^*, G) &amp;= \mathbb{E}_P\!\left[\ln\frac{p}{p + q}\right] + \mathbb{E}_Q\!\left[\ln\frac{q}{p + q}\right] \\
+&amp;= \mathbb{E}_P\!\left[\ln\frac{p}{2m}\right] + \mathbb{E}_Q\!\left[\ln\frac{q}{2m}\right] \\
+&amp;= D_{\mathrm{KL}}(P \| M) + D_{\mathrm{KL}}(Q \| M) - 2\ln 2.
+\end{aligned}$$</div>
+<p class="in-el">Recalling that $JS(P, Q) = \frac{1}{2}D_{\mathrm{KL}}(P \| M) + \frac{1}{2}D_{\mathrm{KL}}(Q \| M)$, we obtain</p>
+<div class="dm in-el">$$V(D^*, G) = 2\,JS(P, Q) - \ln 4.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Idealized GAN optimization—where $D$ always reaches $D^*$—therefore minimizes $JS(P, Q)$, achieving its minimum of $-\ln 4$ if and only if $P = Q$.</p>
+<p class="in-el">For a concrete check, take $P = (0.8, 0.2)$ and $Q = (0.2, 0.8)$. Then $M = (0.5, 0.5)$ and $D^* = (0.8, 0.2)$. By symmetry, $D_{\mathrm{KL}}(P \| M) = D_{\mathrm{KL}}(Q \| M)$, so</p>
+<div class="dm in-el">$$JS(P, Q) = 0.8\ln\frac{0.8}{0.5} + 0.2\ln\frac{0.2}{0.5} = 0.8\ln 1.6 + 0.2\ln 0.4 \approx 0.376 - 0.183 = 0.193\text{ nats}.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Non-Saturating Loss and Training Pitfalls</h3>
+<p class="in-el">Early in training, $G$ produces poor samples that $D$ easily rejects ($D(G(z)) \approx 0$). Under the original minimax generator loss $L_G = \mathbb{E}_z[\ln(1 - D(G(z)))]$, the gradient vanishes right when $G$ needs it most. Practitioners instead minimize the non-saturating loss</p>
+<div class="dm in-el">$$L_G^{\mathrm{NS}} = -\mathbb{E}_z[\ln D(G(z))].$$</div>
+<p class="in-el">To compare their gradients with respect to the discriminator's pre-sigmoid logit $a$ (rather than directly the generator parameters), write $D = \operatorname{sigmoid}(a)$ with $\frac{dD}{da} = D(1 - D)$. The chain rule gives</p>
+<div class="dm in-el">$$\frac{\partial \ln(1 - D)}{\partial a} = \frac{-D(1 - D)}{1 - D} = -D, \qquad \frac{\partial (-\ln D)}{\partial a} = \frac{-D(1 - D)}{D} = -(1 - D).$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">At $D = 0.01$, the minimax derivative is $-0.01$ while the non-saturating derivative is $-0.99$, preserving a much stronger gradient signal.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> The non-saturating loss changes gradient dynamics, not the desired equilibrium: both objectives still target $P = Q$, where $D^*(x) = \frac{1}{2}$.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Try moving $p = P(A)$ and $q = Q(A)$ together to watch $D^*$ flatten and $JS(P, Q)$ vanish, then slide $d = D(G(z))$ down to $0.01$ to compare the two generator gradients.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W4">
+<div id="w4" class="widget">
+<style>
+#w4{max-width:720px;box-sizing:border-box;padding:8px 12px;border:1px solid #ccc;background:#fff;font-family:"Times New Roman",Times,serif;font-size:15px;color:#000;}
+#w4 .w4c{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 8px;}
+#w4 .w4c label{flex:1 1 150px;min-width:150px;display:flex;flex-direction:column;}
+#w4 .w4lab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;}
+#w4 .w4v{font-family:Consolas,monospace;font-size:12px;}
+#w4 input[type=range]{width:100%;height:20px;margin:2px 0 0;padding:0;accent-color:#a86f1a;}
+#w4 .w4svg{width:100%;}
+#w4 svg{display:block;width:100%;}
+#w4 svg text{font-family:"Times New Roman",Times,serif;fill:#000;}
+#w4 .w4hint{margin:6px 0 0;font-size:12px;color:#555;}
+</style>
+<div class="w4c">
+<label><span class="w4lab"><span><i>p</i> = <i>P</i>(<i>A</i>)</span><output class="w4v" id="w4-pv">0.80</output></span><input type="range" id="w4-p" min="0" max="1" step="0.01" value="0.8" aria-label="p = P(A), real distribution"></label>
+<label><span class="w4lab"><span><i>q</i> = <i>Q</i>(<i>A</i>)</span><output class="w4v" id="w4-qv">0.20</output></span><input type="range" id="w4-q" min="0" max="1" step="0.01" value="0.2" aria-label="q = Q(A), generated distribution"></label>
+<label><span class="w4lab"><span><i>d</i> = <i>D</i>(<i>G</i>(<i>z</i>))</span><output class="w4v" id="w4-dv">0.01</output></span><input type="range" id="w4-d" min="0.01" max="0.99" step="0.01" value="0.01" aria-label="d = D(G(z)), discriminator output on a fake sample"></label>
+</div>
+<div class="w4svg" id="w4-svg"></div>
+<p class="w4hint">Move <i>p</i>, <i>q</i> to match distributions; move <i>d</i> to compare generator gradients.</p>
+<script>
+(function(){
+"use strict";
+var ACCENT="#a86f1a",TRACK="#ececec",GREY="#6e6e6e",SEC="#555";
+var LN2=Math.LN2,LN4=2*Math.LN2;
+var st={p:0.8,q:0.2,d:0.01};
+var el={},svg=document.getElementById("w4-svg");
+["p","q","d"].forEach(function(k){el[k]=document.getElementById("w4-"+k);el[k+"o"]=document.getElementById("w4-"+k+"v");});
+function f2(x){return x.toFixed(2);}
+function f3(x){return x.toFixed(3);}
+// x*ln(x/y) with the 0*ln(0)=0 convention (m_A=0 only when p=q=0, m_B=0 only when p=q=1)
+function term(x,y){return x>0?x*Math.log(x/y):0;}
+function compute(){
+  var p=st.p,q=st.q;
+  var mA=(p+q)/2,mB=(2-p-q)/2;
+  var js=0.5*(term(p,mA)+term(1-p,mB)+term(q,mA)+term(1-q,mB));
+  // D* undefined where both masses vanish (p=q=0 or p=q=1): use the indifferent limit 0.5
+  var da=(p+q)>0?p/(p+q):0.5;
+  var db=(2-p-q)>0?(1-p)/(2-p-q):0.5;
+  return {js:js,v:2*js-LN4,da:da,db:db,g1:-st.d,g2:-(1-st.d)};
+}
+function T(x,y,c,o){o=o||{};
+  var s="font-size:"+(o.fs||11)+"px;"+(o.mono?"font-family:Consolas,monospace;":"")+(o.fill?"fill:"+o.fill+";":"");
+  return '<text'+(o.id?' id="'+o.id+'"':"")+' x="'+x+'" y="'+y+'" style="'+s+'"'+(o.a?' text-anchor="'+o.a+'"':"")+'>'+c+'</text>';}
+function it(s){return '<tspan font-style="italic">'+s+'</tspan>';}
+function mo(s,id){return '<tspan style="font-family:Consolas,monospace"'+(id?' id="'+id+'"':"")+'>'+s+'</tspan>';}
+function R(x,y,w,h,f,ex){return '<rect x="'+x+'" y="'+y+'" width="'+Math.max(0,w)+'" height="'+Math.max(0,h)+'" fill="'+f+'"'+(ex||"")+'/>';}
+function L(x1,y1,x2,y2,st2,wd,dash){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+st2+'" stroke-width="'+(wd||1)+'"'+(dash?' stroke-dasharray="'+dash+'"':"")+'/>';}
+function chart(x0,y0,w,plotH,c){
+  var s="",ly=y0+10;
+  s+=R(x0,ly-9,9,9,"#000");
+  s+=T(x0+13,ly,it("P")+" (real)",{fs:10});
+  s+=R(x0+66,ly-9,9,9,ACCENT);
+  s+=T(x0+79,ly,it("Q")+" (fake)",{fs:10});
+  var top=y0+28,base=top+plotH;
+  var px=x0+2,pw=w-4,gw=(pw-12)/2,bw=Math.min(34,(gw-10)/2);
+  function group(gx,pv,qv,lab,idp,idq){
+    var bx=gx+(gw-(2*bw+4))/2,ph=pv*plotH,qh=qv*plotH;
+    s+='<rect id="'+idp+'" x="'+bx+'" y="'+(base-ph)+'" width="'+bw+'" height="'+ph+'" fill="#000"/>';
+    s+='<rect id="'+idq+'" x="'+(bx+bw+4)+'" y="'+(base-qh)+'" width="'+bw+'" height="'+qh+'" fill="'+ACCENT+'"/>';
+    s+=T(bx+bw/2,base-ph-3,f2(pv),{fs:9,a:"middle",mono:1});
+    s+=T(bx+bw+4+bw/2,base-qh-3,f2(qv),{fs:9,a:"middle",mono:1});
+    s+=T(gx+gw/2,base+13,lab,{fs:11,a:"middle"});
+  }
+  group(px,st.p,st.q,"A","w4-barPA","w4-barQA");
+  group(px+gw+12,1-st.p,1-st.q,"B","w4-barPB","w4-barQB");
+  s+=L(px,base,px+pw,base,"#000",1);
+  s+=T(x0,base+28,it("D")+"*("+it("A")+") = "+mo(f2(c.da),"w4-dav")+"&#160;&#160;&#160;"+it("D")+"*("+it("B")+") = "+mo(f2(c.db),"w4-dbv"),{fs:11});
+  return {s:s,h:plotH+60};
+}
+function jsPanel(x0,y0,w,c){
+  var s="";
+  s+=T(x0,y0+10,(w<170?"JS":"JS divergence")+" (nats)",{fs:11});
+  s+=T(x0,y0+30,f3(c.js),{fs:14,mono:1,id:"w4-jsv"});
+  s+=R(x0,y0+38,w,8,TRACK,' stroke="#ccc" stroke-width="1"');
+  s+=R(x0,y0+38,Math.max(0,Math.min(1,c.js/LN2))*w,8,ACCENT);
+  s+=T(x0,y0+58,"0",{fs:9,fill:SEC});
+  s+=T(x0+w,y0+58,"ln 2",{fs:9,a:"end",fill:SEC});
+  return {s:s,h:62};
+}
+function vPanel(x0,y0,w,c){
+  var s="";
+  s+=T(x0,y0+10,it("V")+"("+it("D")+"*, "+it("G")+")",{fs:11});
+  if(w>=170)s+=T(x0+w,y0+10,mo("2JS - ln 4"),{fs:9,a:"end",fill:SEC});
+  s+=T(x0,y0+30,f3(c.v),{fs:14,mono:1,id:"w4-vv"});
+  s+=R(x0,y0+38,w,8,TRACK,' stroke="#ccc" stroke-width="1"');
+  s+=R(x0,y0+38,Math.max(0,Math.min(1,(c.v+LN4)/LN4))*w,8,GREY);
+  s+=T(x0,y0+58,"-ln 4",{fs:9,fill:SEC});
+  s+=T(x0+w,y0+58,"0",{fs:9,a:"end",fill:SEC});
+  return {s:s,h:62};
+}
+function gradPanel(x0,y0,w,c){
+  var s="";
+  s+=T(x0,y0+10,"Generator gradients",{fs:11});
+  s+=T(x0,y0+28,"minimax&#160;&#160;"+mo("g = -d"),{fs:10.5});
+  s+=T(x0+w,y0+28,f2(c.g1),{fs:11,a:"end",mono:1,id:"w4-g1v"});
+  s+=R(x0,y0+33,w,8,TRACK,' stroke="#ccc" stroke-width="1"');
+  s+=R(x0,y0+33,st.d*w,8,GREY);
+  s+=T(x0,y0+53,"non-sat&#160;&#160;"+mo("g = -(1-d)"),{fs:10.5});
+  s+=T(x0+w,y0+53,f2(c.g2),{fs:11,a:"end",mono:1,id:"w4-g2v"});
+  s+=R(x0,y0+58,w,8,TRACK,' stroke="#ccc" stroke-width="1"');
+  s+=R(x0,y0+58,(1-st.d)*w,8,ACCENT);
+  return {s:s,h:66};
+}
+function draw(){
+  var W=svg.clientWidth;
+  if(W<50)return;
+  var c=compute(),s="",H;
+  if(W>=560){
+    var gap=16,colW=(W-2*gap)/3,x1=colW+gap,x2=2*(colW+gap);
+    s+=chart(0,0,colW,132,c).s;
+    s+=jsPanel(x1,0,colW,c).s;
+    s+=vPanel(x1,70,colW,c).s;
+    s+=gradPanel(x2,0,colW,c).s;
+    H=196;
+  }else{
+    var ch=chart(0,0,W,100,c),y1=ch.h+12,y2=y1+12,half=(W-20)/2,y3=y2+62+12;
+    s+=ch.s;
+    s+=L(0,y1,W,y1,"#ccc",1);
+    s+=jsPanel(0,y2,half,c).s;
+    s+=vPanel(half+20,y2,half,c).s;
+    s+=L(0,y3,W,y3,"#ccc",1);
+    s+=gradPanel(0,y3+12,W,c).s;
+    H=y3+12+66+6;
+  }
+  svg.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" role="img" aria-label="Real and generated two-outcome distributions, optimal discriminator D* for both outcomes, JS divergence, optimal GAN value and generator gradient comparison">'+s+'</svg>';
+}
+["p","q","d"].forEach(function(k){
+  el[k].addEventListener("input",function(){
+    st[k]=parseFloat(el[k].value);
+    el[k+"o"].textContent=f2(st[k]);
+    draw();
+  });
+});
+if(window.ResizeObserver){new ResizeObserver(draw).observe(svg);}
+window.addEventListener("resize",draw);
+draw();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Even with $L_G^{\mathrm{NS}}$, adversarial training remains fragile. An excessively strong discriminator can still starve $G$ of useful gradients, simultaneous updates can cause oscillation instead of convergence, and <em>mode collapse</em> occurs when $G$ fools $D$ by concentrating on a few high-scoring outputs while ignoring other modes of $P$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q5">When $D = 0.01$, which loss provides the stronger gradient with respect to the discriminator logit?</div>
+<div class="ans" data-q="q5"><p class="in-el">The non-saturating loss, with derivative $-0.99$ rather than $-0.01$.</p></div>
+</div></section>
+<section class="beat pstart" id="S6"><div class="stage">
+<h2 class="in-el">DDPM Forward Process: Deriving the Gaussian Marginals and Posterior</h2>
+<p class="in-el">Rather than matching distributions through an adversarial game, diffusion models construct a known corruption process and learn to invert it. If we deliberately destroy an image by adding Gaussian noise, can we describe exactly how noisy it becomes and what the previous state probably was?</p>
+<p class="in-el">Let $\beta_t \in (0, 1)$ be a noise schedule, with $\alpha_t = 1 - \beta_t$ and cumulative product $\bar\alpha_t = \prod_{s=1}^{t} \alpha_s$. Each <strong>forward transition</strong> shrinks the previous state and injects isotropic Gaussian noise:</p>
+<div class="dm in-el">$$q(x_t \mid x_{t-1}) = \mathcal{N}\!\left(\sqrt{\alpha_t}\,x_{t-1},\, \beta_t I\right).$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">To find the <strong>forward marginal</strong> $q(x_t \mid x_0)$ without simulating intermediate steps, unroll two transitions using independent standard Gaussian noises $\epsilon_1, \epsilon_2 \sim \mathcal{N}(0, I)$:</p>
+<div class="dm in-el">$$x_1 = \sqrt{\alpha_1}\,x_0 + \sqrt{\beta_1}\,\epsilon_1,$$</div>
+<div class="dm in-el">$$x_2 = \sqrt{\alpha_2\alpha_1}\,x_0 + \sqrt{\alpha_2\beta_1}\,\epsilon_1 + \sqrt{\beta_2}\,\epsilon_2.$$</div>
+<p class="in-el">Because $\epsilon_1$ and $\epsilon_2$ are independent, their linear combination is Gaussian with variance equal to the sum of the individual variances:</p>
+<div class="dm in-el">$$\alpha_2\beta_1 + \beta_2 = \alpha_2(1 - \alpha_1) + (1 - \alpha_2) = 1 - \alpha_1\alpha_2.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Generalizing by induction gives the closed-form forward marginal and its equivalent sampling rule for any step $t$:</p>
+<div class="dm in-el">$$q(x_t \mid x_0) = \mathcal{N}\!\left(\sqrt{\bar\alpha_t}\,x_0,\, (1 - \bar\alpha_t)I\right), \qquad x_t = \sqrt{\bar\alpha_t}\,x_0 + \sqrt{1 - \bar\alpha_t}\,\epsilon,$$</div>
+<p class="in-el">with $\epsilon \sim \mathcal{N}(0, I)$. For a two-step schedule with $\beta_1 = \beta_2 = 0.1$, we have $\alpha_1 = \alpha_2 = 0.9$ and $\bar\alpha_2 = 0.81$, so $x_2 \mid x_0 \sim \mathcal{N}(0.9\,x_0,\, 0.19I)$.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Writing $\bar\alpha_t = \alpha^t$ works only for a constant noise schedule. When $\beta_t$ changes across steps, you must multiply $\prod_{s=1}^{t} \alpha_s$.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Deriving the Tractable Posterior</h3>
+<p class="in-el">Conditioned on the clean image $x_0$, Bayes' rule and the Markov property give the exact <strong>posterior</strong>:</p>
+<div class="dm in-el">$$q(x_{t-1} \mid x_t, x_0) \propto q(x_t \mid x_{t-1})\,q(x_{t-1} \mid x_0).$$</div>
+<p class="in-el">Viewed as functions of $x_{t-1}$, this is a product of two Gaussian factors with means $x_t/\sqrt{\alpha_t}$ and $\sqrt{\bar\alpha_{t-1}}\,x_0$ and variances $\beta_t/\alpha_t$ and $1 - \bar\alpha_{t-1}$, respectively. Expanding the exponent in $x_{t-1}$ sums their precisions (the coefficients of $\|x_{t-1}\|^2$):</p>
+<div class="dm in-el">$$\tilde\beta_t^{-1} = \frac{\alpha_t}{\beta_t} + \frac{1}{1 - \bar\alpha_{t-1}} = \frac{\alpha_t(1 - \bar\alpha_{t-1}) + (1 - \alpha_t)}{\beta_t(1 - \bar\alpha_{t-1})} = \frac{1 - \bar\alpha_t}{\beta_t(1 - \bar\alpha_{t-1})}.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Inverting gives the posterior variance $\tilde\beta_t$, and combining the precision-weighted linear terms gives the posterior mean $\tilde\mu_t$:</p>
+<div class="dm in-el">$$\tilde\beta_t = \frac{1 - \bar\alpha_{t-1}}{1 - \bar\alpha_t}\beta_t, \qquad \tilde\mu_t = \frac{\sqrt{\bar\alpha_{t-1}}\,\beta_t}{1 - \bar\alpha_t}x_0 + \frac{\sqrt{\alpha_t}(1 - \bar\alpha_{t-1})}{1 - \bar\alpha_t}x_t.$$</div>
+<p class="in-el">In one dimension with $\beta_1 = \beta_2 = 0.1$, $x_0 = 2$, and $x_2 = 1.5$, we have $1 - \bar\alpha_1 = 0.1$ and $1 - \bar\alpha_2 = 0.19$:</p>
+<div class="dm in-el">$$\tilde\beta_2 = \frac{0.1}{0.19}(0.1) \approx 0.05263, \qquad \tilde\mu_2 = \frac{\sqrt{0.9}(0.1)}{0.19}(2 + 1.5) \approx 1.748,$$</div>
+<p class="in-el">yielding $q(x_1 \mid x_2, x_0) = \mathcal{N}(1.748,\, 0.05263)$—much narrower than the forward marginal $\mathcal{N}(1.8,\, 0.19)$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Adjust $\beta_1$, $\beta_2$, $x_0$, and $x_2$ below to see how the posterior stays narrower than the forward marginal while its mean is a positively weighted linear combination of $x_0$ and $x_2$ (weights sum to less than $1$, so not generally a convex interpolation).</p>
+<div class="wbox in-el"><div class="widget" data-widget="W5">
+<div id="w5" class="widget">
+<style>
+#w5{max-width:720px;box-sizing:border-box;padding:8px 12px;border:1px solid #ccc;background:#fff;font-family:"Times New Roman",Times,serif;font-size:15px;color:#000;}
+#w5 .w5c{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 6px;}
+#w5 .w5c label{flex:1 1 150px;min-width:150px;display:flex;align-items:center;gap:6px;}
+#w5 .w5n{white-space:nowrap;}
+#w5 input[type=range]{flex:1 1 50px;min-width:50px;height:20px;margin:0;padding:0;accent-color:#a86f1a;}
+#w5 .w5v{font-family:Consolas,monospace;font-size:12px;min-width:44px;text-align:right;}
+#w5 .w5svg{width:100%;}
+#w5 svg{display:block;width:100%;}
+#w5 svg text{font-family:"Times New Roman",Times,serif;}
+#w5 .w5hint{margin:6px 0 0;font-size:12px;color:#555;}
+</style>
+<div class="w5c">
+<label><span class="w5n"><i>&beta;</i>&#8321;</span><input type="range" id="w5-b1" min="0.01" max="0.3" step="0.01" value="0.1" aria-label="beta 1"><output class="w5v" id="w5-b1v">0.10</output></label>
+<label><span class="w5n"><i>&beta;</i>&#8322;</span><input type="range" id="w5-b2" min="0.01" max="0.3" step="0.01" value="0.1" aria-label="beta 2"><output class="w5v" id="w5-b2v">0.10</output></label>
+<label><span class="w5n"><i>x</i>&#8320;</span><input type="range" id="w5-x0" min="-3" max="3" step="0.1" value="2" aria-label="x0, clean state"><output class="w5v" id="w5-x0v">2.0</output></label>
+<label><span class="w5n"><i>x</i>&#8322;</span><input type="range" id="w5-x2" min="-3" max="3" step="0.1" value="1.5" aria-label="x2, observed noisy state"><output class="w5v" id="w5-x2v">1.5</output></label>
+</div>
+<div class="w5svg" id="w5-svg"></div>
+<p class="w5hint">Move the sliders to update curves and stats.</p>
+<script>
+(function(){
+"use strict";
+var ACCENT="#a86f1a";
+var MINX=-4.5,MAXX=4.5,SQ2PI=Math.sqrt(2*Math.PI);
+var svg=document.getElementById("w5-svg");
+function rd(k){return parseFloat(document.getElementById("w5-"+k).value);}
+function fm(v,d){var s=v.toFixed(d);return s.charAt(0)==="-"?"\u2212"+s.slice(1):s;}
+function f2(x){return fm(x,2);}
+function f3(x){return fm(x,3);}
+function f5(x){return fm(x,5);}
+function T(x,y,c,o){o=o||{};
+  var s="font-size:"+o.fs+"px;"+(o.fill?"fill:"+o.fill+";":"");
+  return '<text'+(o.id?' id="'+o.id+'"':"")+' x="'+x+'" y="'+y+'" style="'+s+'"'+(o.a?' text-anchor="'+o.a+'"':"")+'>'+c+'</text>';}
+function it(s){return '<tspan font-style="italic">'+s+'</tspan>';}
+function LN(x1,y1,x2,y2,st,wd,dash){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+st+'" stroke-width="'+(wd||1)+'"'+(dash?' stroke-dasharray="'+dash+'"':"")+'/>';}
+function compute(){
+  var b1=rd("b1"),b2=rd("b2"),x0=rd("x0"),x2=rd("x2");
+  var a1=1-b1,a2=1-b2,abar=a1*a2;
+  var fMean=Math.sqrt(abar)*x0,fVar=1-abar;
+  var tVar=(1-a1)/(1-abar)*b2;
+  var tMean=(Math.sqrt(a1)*b2/(1-abar))*x0+(Math.sqrt(a2)*(1-a1)/(1-abar))*x2;
+  return {abar:abar,fMean:fMean,fVar:fVar,tMean:tMean,tVar:tVar};
+}
+function draw(){
+  var W=svg.clientWidth;
+  if(W<50)return;
+  var c=compute();
+  var H=W<400?190:236;
+  var Lm=8,Rm=W-8,base=H-26,TOPY=48;
+  var fStd=Math.sqrt(c.fVar),tStd=Math.sqrt(c.tVar);
+  var vMax=Math.max(1/(fStd*SQ2PI),1/(tStd*SQ2PI))*1.06;
+  function px(x){return Lm+(x-MINX)/(MAXX-MINX)*(Rm-Lm);}
+  function py(v){return base-(v/vMax)*(base-TOPY);}
+  function curve(mu,std){
+    var n=180,d="";
+    for(var i=0;i<=n;i++){
+      var x=MINX+(MAXX-MINX)*i/n;
+      var v=Math.exp(-(x-mu)*(x-mu)/(2*std*std))/(std*SQ2PI);
+      d+=(i?"L":"M")+px(x).toFixed(2)+" "+py(v).toFixed(2);
+    }
+    return d;
+  }
+  var s="";
+  s+=LN(px(0),TOPY-2,px(0),base,"#ccc",1);
+  s+=LN(Lm,base,Rm,base,"#999",1);
+  [-4,-2,0,2,4].forEach(function(t){
+    s+=LN(px(t),base,px(t),base+4,"#999",1);
+    s+=T(px(t),base+15,(t<0?"\u2212"+(-t):""+t),{fs:11,a:"middle",fill:"#555"});
+  });
+  var dF=curve(c.fMean,fStd),dT=curve(c.tMean,tStd);
+  s+='<path d="'+dF+'L'+Rm+' '+base+'L'+Lm+' '+base+'Z" fill="#666" fill-opacity="0.12"/>';
+  s+='<path d="'+dF+'" fill="none" stroke="#666" stroke-width="1.5"/>';
+  s+='<path d="'+dT+'L'+Rm+' '+base+'L'+Lm+' '+base+'Z" fill="'+ACCENT+'" fill-opacity="0.10"/>';
+  s+='<path d="'+dT+'" fill="none" stroke="'+ACCENT+'" stroke-width="2"/>';
+  s+=LN(px(c.fMean),base,px(c.fMean),py(1/(fStd*SQ2PI))-6,"#666",1,"4 3");
+  s+=LN(px(c.tMean),base,px(c.tMean),py(1/(tStd*SQ2PI))-6,ACCENT,1,"4 3");
+  s+=T(Lm+2,14,it("q(x\u2082|x\u2080)")+"  \u03BC="+f3(c.fMean)+"  \u03C3\u00B2="+f3(c.fVar),{fs:13,fill:"#555",id:"w5-finfo"});
+  s+=T(Lm+2,30,it("q(x\u2081|x\u2082,x\u2080)")+"  \u03BC\u0303="+f3(c.tMean)+"  \u03B2\u0303\u2082="+f5(c.tVar),{fs:13,fill:ACCENT,id:"w5-tinfo"});
+  s+=T(Rm-2,14,it("\u03B1\u0304\u2082")+" = "+f2(c.abar),{fs:13,a:"end",fill:"#555",id:"w5-abar"});
+  svg.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" role="img" aria-label="Forward marginal q(x2|x0) and posterior q(x1|x2,x0) Gaussian curves on a common axis">'+s+'</svg>';
+}
+["b1","b2","x0","x2"].forEach(function(k){
+  var inp=document.getElementById("w5-"+k),out=document.getElementById("w5-"+k+"v");
+  inp.addEventListener("input",function(){
+    out.textContent=k.charAt(0)==="b"?f2(parseFloat(inp.value)):fm(parseFloat(inp.value),1);
+    draw();
+  });
+});
+if(window.ResizeObserver){new ResizeObserver(draw).observe(svg);}
+window.addEventListener("resize",draw);
+draw();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">The catch is clear: $q(x_{t-1} \mid x_t, x_0)$ depends on $x_0$, which is unavailable during generation. To sample from pure noise, we must approximate it with a <strong>learned reverse distribution</strong> $p_\theta(x_{t-1} \mid x_t)$—noting that $\tilde\beta_t$ is this exact posterior variance, not the only possible reverse-process variance $\sigma_t^2$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q6">For the two-step schedule $\beta_1 = \beta_2 = 0.1$, what is the variance of $x_2 \mid x_0$?</div>
+<div class="ans" data-q="q6"><p class="in-el">$0.19I$, obtained by adding the variances of the two independent noise terms: $\alpha_2\beta_1 + \beta_2 = 0.9(0.1) + 0.1 = 0.19$, which matches $1 - \bar\alpha_2 = 1 - 0.81$.</p></div>
+</div></section>
+<section class="beat pstart" id="S7"><div class="stage">
+<h2 class="in-el">Learning to Reverse Diffusion: Noise Prediction and Stochastic Sampling</h2>
+<p class="in-el">The forward process tells us exactly how much noise we added. Can we train a neural network to predict that noise and use it to reverse the process?</p>
+<p class="in-el">Yes—and supervision comes for free. Sample a clean training image $x_0$, a timestep $t$, and independent Gaussian noise $\epsilon \sim \mathcal{N}(0, I)$, then construct the noisy image from the forward marginal $q(x_t \mid x_0)$:</p>
+<div class="dm in-el">$$x_t = \sqrt{\bar\alpha_t}x_0 + \sqrt{1-\bar\alpha_t}\epsilon.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Because we injected $\epsilon$ ourselves, the ground-truth noise is already known without separate labeling. We train a denoiser $\epsilon_\theta(x_t, t)$ to recover this noise component under the simplified objective:</p>
+<div class="dm in-el">$$L_{\mathrm{simple}} = \mathbb{E}_{x_0, t, \epsilon}\left[\|\epsilon - \epsilon_\theta(x_t, t)\|^2\right].$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">From Noise Prediction to the Reverse Mean</h3>
+<p class="in-el">Solving the forward marginal for $x_0$ and replacing the unknown noise $\epsilon$ with $\epsilon_\theta(x_t, t)$ produces a clean-image estimate:</p>
+<div class="dm in-el">$$\hat x_0 = \frac{x_t - \sqrt{1-\bar\alpha_t}\,\epsilon_\theta(x_t, t)}{\sqrt{\bar\alpha_t}}.$$</div>
+<p class="in-el">Substituting $\hat x_0$ into the true posterior mean of $q(x_{t-1} \mid x_t, x_0)$—and simplifying with $\bar\alpha_t = \alpha_t \bar\alpha_{t-1}$ and $\beta_t = 1 - \alpha_t$—gives the reverse mean:</p>
+<div class="dm in-el">$$\begin{aligned}\mu_\theta(x_t, t) &amp;= \frac{\sqrt{\bar\alpha_{t-1}}\,\beta_t}{1 - \bar\alpha_t}\cdot\frac{x_t - \sqrt{1 - \bar\alpha_t}\,\epsilon_\theta(x_t, t)}{\sqrt{\bar\alpha_t}} + \frac{\sqrt{\alpha_t}(1 - \bar\alpha_{t-1})}{1 - \bar\alpha_t}x_t \\ &amp;= \frac{1}{\sqrt{\alpha_t}}\left(x_t - \frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\epsilon_\theta(x_t, t)\right).\end{aligned}$$</div>
+<p class="in-el">Predicting noise is therefore an alternative parameterization of the reverse mean $\mu_\theta(x_t, t)$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Reverse Sampling and Why Variance Matters</h3>
+<p class="in-el">The learned reverse distribution is Gaussian, $p_\theta(x_{t-1} \mid x_t) = \mathcal{N}(\mu_\theta(x_t, t), \sigma_t^2 I)$, so each sampling step adds fresh independent noise $\epsilon \sim \mathcal{N}(0, I)$:</p>
+<div class="dm in-el">$$x_{t-1} = \mu_\theta(x_t, t) + \sigma_t \epsilon.$$</div>
+<p class="in-el">Here $\sigma_t^2$ can be fixed to the posterior variance $\tilde\beta_t$ or to another specified schedule.</p>
+<p class="in-el">Why keep the stochastic term $\sigma_t \epsilon$? For independent $X$ and unit-variance noise $\epsilon$, variances add quadratically:</p>
+<div class="dm in-el">$$\operatorname{Var}(aX + b\epsilon) = a^2\operatorname{Var}(X) + b^2.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">With $\operatorname{Var}(X) = 1$, a balanced combination preserves unit variance:</p>
+<div class="dm in-el">$$\operatorname{Var}(0.8X + 0.6\epsilon) = 0.8^2(1) + 0.6^2 = 0.64 + 0.36 = 1.$$</div>
+<p class="in-el">Removing the fresh noise leaves $\operatorname{Var}(0.8X) = 0.8^2(1) = 0.64$. Deleting a stochastic term without compensating for its variance changes the sampling distribution.</p>
+<p class="in-el">More fundamentally, predicting a conditional mean is not sampling a conditional distribution. For a black-or-white outcome $X \in \{0, 10\}$ with $P(X=0) = P(X=10) = 0.5$, the MSE-optimal prediction is the conditional mean $0.5(0) + 0.5(10) = 5$—an average value that never actually occurs.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not equate $L_{\mathrm{simple}}$ with every weighted ELBO formulation: the full variational bound weights timesteps differently. Likewise, do not confuse predicting a conditional mean with stochastic sampling from a conditional distribution.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q7">If the random component is removed from $0.8X + 0.6\epsilon$ (with $\operatorname{Var}(X) = 1$ and independent unit-variance $\epsilon$), what happens to the variance?</div>
+<div class="ans" data-q="q7"><p class="in-el">It falls from $1$ to $0.64$: $\operatorname{Var}(0.8X) = 0.8^2(1) = 0.64$, losing the $0.6^2 = 0.36$ variance contributed by the independent noise term.</p></div>
+</div></section>
+<section class="beat pstart" id="S8"><div class="stage">
+<h2 class="in-el">DDIM and Discrete Diffusion: Changing Where Randomness Enters</h2>
+<p class="in-el">Must a diffusion model introduce new random noise at every reverse step, or can it follow a deterministic path? Using the same trained noise predictor $\hat\epsilon = \epsilon_\theta(x_t, t)$, Denoising Diffusion Implicit Models (DDIM) update $x_t$ to $x_{t-1}$ via</p>
+<div class="dm in-el">$$x_{t-1} = \sqrt{\bar\alpha_{t-1}}\,\hat x_0 + \sqrt{1 - \bar\alpha_{t-1} - \sigma_t^2}\,\hat\epsilon + \sigma_t z, \qquad z \sim \mathcal{N}(0, I),$$</div>
+<p class="in-el">with per-step noise scale controlled by $\eta \in [0, 1]$:</p>
+<div class="dm in-el">$$\sigma_t(\eta) = \eta \sqrt{\frac{1 - \bar\alpha_{t-1}}{1 - \bar\alpha_t}\left(1 - \frac{\bar\alpha_t}{\bar\alpha_{t-1}}\right)}.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Setting $\eta = 1$ recovers DDPM's posterior variance for adjacent steps. Setting $\eta = 0$ removes fresh per-step noise ($\sigma_t = 0$) and makes the sampling path deterministic, conditional on the initial noise $x_T$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Variance Redistribution</h3>
+<p class="in-el">Removing random noise reallocates the marginal forward-noise budget into the predicted-noise term; conditional on fixed $x_t$, the fresh sampling variance is only $\sigma_t^2 I$. Because $(1 - \bar\alpha_{t-1} - \sigma_t^2) + \sigma_t^2 = 1 - \bar\alpha_{t-1}$, shrinking $\sigma_t^2$ increases the coefficient $\sqrt{1 - \bar\alpha_{t-1} - \sigma_t^2}$ to preserve the target noise level at step $t - 1$.</p>
+<p class="in-el">Consider a two-step schedule with $\beta_1 = \beta_2 = 0.1$, giving $\bar\alpha_1 = 0.9$ and $\bar\alpha_2 = 0.9^2 = 0.81$. At $t = 2$, $1 - \bar\alpha_1 = 0.1$, $1 - \bar\alpha_2 = 0.19$, and $1 - \bar\alpha_2 / \bar\alpha_1 = 0.1$. For $\eta = 1$,</p>
+<div class="dm in-el">$$\sigma_2^2(1) = 1^2 \cdot \frac{0.1}{0.19}(0.1) \approx 0.05263, \qquad \sqrt{0.1 - 0.05263} = \sqrt{0.04737}.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">At $\eta = 0$, $\sigma_2^2(0) = 0$, so the predicted-noise coefficient increases to $\sqrt{0.1 - 0} = \sqrt{0.1}$.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Deterministic DDIM is not simply DDPM with its random term deleted. Dropping $\sigma_t z$ without raising the $\hat\epsilon$ coefficient leaves the step with too little variance relative to $\bar\alpha_{t-1}$.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Drag the $\eta$ slider between $0$ and $1$ to see fresh-noise variance shift into the predicted-noise coefficient while their total stays $0.1$.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W6">
+<div id="w6" class="widget">
+<style>
+#w6{max-width:720px;width:100%;box-sizing:border-box;border:1px solid #ccc;padding:8px 12px;background:#fff;font-family:"Times New Roman",Times,serif;font-size:15px;color:#333}
+#w6 .w6-row{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+#w6 .w6-row label{font-style:italic}
+#w6 .w6-row input[type=range]{flex:1;max-width:440px;margin:0;accent-color:#a86f1a}
+#w6 .w6-row .w6-val{min-width:42px;text-align:right}
+#w6 svg{display:block;font-family:"Times New Roman",Times,serif}
+</style>
+<div class="w6-row">
+<label for="w6-eta">η</label>
+<input id="w6-eta" type="range" min="0" max="1" step="0.01" value="0" aria-label="η">
+<span class="w6-val" id="w6-etaval">0.00</span>
+</div>
+<svg id="w6-svg" role="img" aria-label="DDIM variance redistribution between predicted noise and fresh noise"></svg>
+<script>
+(function(){
+"use strict";
+var svg=document.getElementById('w6-svg');
+var valEl=document.getElementById('w6-etaval');
+var slider=document.getElementById('w6-eta');
+var NS='http://www.w3.org/2000/svg';
+var ACCENT='#a86f1a',FRESH='#a6a6a6',DARK='#333',MID='#555',LINE='#666';
+var eta=0,B=480,xm=0,barY=52;
+var accent,fresh,predLab,freshLab,sigLab,ceLab;
+
+function setParts(t,parts){
+  while(t.firstChild)t.removeChild(t.firstChild);
+  var dy=0;
+  for(var i=0;i<parts.length;i++){
+    var p=parts[i],ts=document.createElementNS(NS,'tspan');
+    var tgt=p.sub?3:(p.sup?-5:0);
+    if(tgt!==dy){ts.setAttribute('dy',String(tgt-dy));dy=tgt;}
+    if(p.it)ts.setAttribute('font-style','italic');
+    if(p.sub||p.sup)ts.setAttribute('font-size','10');
+    ts.textContent=p.t;
+    t.appendChild(ts);
+  }
+}
+function mktext(x,y,anchor,fill,size,tag,parts){
+  var t=document.createElementNS(NS,'text');
+  t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('text-anchor',anchor);
+  t.setAttribute('fill',fill);t.setAttribute('font-size',size);
+  if(tag)t.setAttribute('data-t',tag);
+  setParts(t,parts);svg.appendChild(t);return t;
+}
+function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e;}
+function fmt(x,dp){var s=x.toFixed(dp);return s.indexOf('.')<0?s:s.replace(/0+$/,'').replace(/\.$/,'');}
+function sigma2(){return eta*eta*(0.1/0.19)*0.1;}
+function predParts(){return [{t:'predicted noise '},{t:'V',it:1},{t:'pred',sub:1},{t:' = '},{t:fmt(0.1-sigma2(),5)}];}
+function freshParts(){return [{t:'fresh noise '},{t:'V',it:1},{t:'fresh',sub:1},{t:' = '},{t:fmt(sigma2(),5)}];}
+
+function render(){
+  var W=Math.max(280,(svg.parentNode.clientWidth||718)-24);
+  svg.setAttribute('width',W);
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  var wide=W>=500;
+  B=wide?480:W;
+  xm=Math.round((W-B)/2);
+  if(wide){
+    mktext(Math.round(W/2),16,'middle',MID,15,null,[{t:'Drag '},{t:'η',it:1},{t:'. The split shifts, but total variance stays 0.1.'}]);
+    barY=52;
+    predLab=mktext(xm,44,'start',ACCENT,15,'vpred',predParts());
+    freshLab=mktext(xm+B,44,'end',MID,15,'vfresh',freshParts());
+  }else{
+    mktext(Math.round(W/2),16,'middle',MID,15,null,[{t:'Drag '},{t:'η',it:1},{t:'. The split shifts, but total variance stays 0.1.'}]);
+    barY=62;
+    predLab=mktext(0,34,'start',ACCENT,15,'vpred',predParts());
+    freshLab=mktext(0,53,'start',MID,15,'vfresh',freshParts());
+  }
+  accent=el('rect',{x:xm,y:barY,width:0,height:26,fill:ACCENT,'data-r':'mainA'});
+  fresh=el('rect',{x:xm,y:barY,width:0,height:26,fill:FRESH,'data-r':'mainF'});
+  el('rect',{x:xm,y:barY,width:B,height:26,fill:'none',stroke:LINE,'stroke-width':1});
+  el('line',{x1:xm,y1:barY+26,x2:xm,y2:barY+32,stroke:LINE,'stroke-width':1});
+  el('line',{x1:xm+B,y1:barY+26,x2:xm+B,y2:barY+32,stroke:LINE,'stroke-width':1});
+  var ty=barY+44;
+  mktext(xm,ty,wide?'middle':'start',MID,12,null,[{t:'0'}]);
+  mktext(xm+B,ty,wide?'middle':'end',MID,12,null,[{t:'0.1'}]);
+  var rx=wide?Math.round(W/2):0;
+  sigLab=mktext(rx,ty+24,wide?'middle':'start',DARK,15,'sig',[]);
+  ceLab=mktext(rx,ty+44,wide?'middle':'start',DARK,15,'ce',[]);
+  var cLab=ty+68,cTop=cLab+8,gap=30;
+  var bw=Math.min(200,Math.floor((W-gap)/2));
+  var cx=Math.round((W-(bw*2+gap))/2),x0=cx,x1=cx+bw+gap;
+  var s21=0.01/0.19,w1=Math.round(bw*(0.1-s21)/0.1);
+  mktext(x0+bw/2,cLab,'middle',DARK,15,null,[{t:'η',it:1},{t:' = 0'}]);
+  mktext(x1+bw/2,cLab,'middle',DARK,15,null,[{t:'η',it:1},{t:' = 1'}]);
+  el('rect',{x:x0,y:cTop,width:bw,height:14,fill:ACCENT});
+  el('rect',{x:x0,y:cTop,width:bw,height:14,fill:'none',stroke:LINE,'stroke-width':1});
+  el('rect',{x:x1,y:cTop,width:w1,height:14,fill:ACCENT});
+  el('rect',{x:x1+w1,y:cTop,width:bw-w1,height:14,fill:FRESH});
+  el('rect',{x:x1,y:cTop,width:bw,height:14,fill:'none',stroke:LINE,'stroke-width':1});
+  svg.setAttribute('height',cTop+26);
+  update();
+}
+
+function update(){
+  var s2=sigma2(),vp=0.1-s2,wp=vp/0.1*B;
+  accent.setAttribute('width',wp);
+  fresh.setAttribute('x',xm+wp);
+  fresh.setAttribute('width',Math.max(0,B-wp));
+  setParts(predLab,predParts());
+  setParts(freshLab,freshParts());
+  setParts(sigLab,[{t:'σ',it:1},{t:'2',sub:1},{t:'2',sup:1},{t:'('},{t:'η',it:1},{t:') = '},{t:fmt(s2,5)}]);
+  setParts(ceLab,[{t:'c',it:1},{t:'ε',sub:1},{t:' = √'},{t:fmt(vp,5)},{t:' ≈ '},{t:fmt(Math.sqrt(vp),4)}]);
+  valEl.textContent=eta.toFixed(2);
+}
+
+slider.addEventListener('input',function(){eta=parseFloat(slider.value)||0;update();});
+window.addEventListener('resize',render);
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<ul>
+<li class="in-el"><strong>Speed versus quality:</strong> DDIM can skip timesteps, accelerating inference with fewer network evaluations, though aggressive skipping can degrade quality.</li>
+<li class="in-el"><strong>Where randomness enters:</strong> Even at $\eta = 0$, different initial draws of $x_T$ yield different generated samples.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">From Continuous to Discrete Diffusion</h3>
+<p class="in-el">Diffusion does not require Gaussian noise. For binary tokens (<code>0</code> or <code>1</code>), replace Gaussian perturbations with independent probabilistic flips. With an independent $10\%$ flip probability per step, a <code>0</code> returns to <code>0</code> after two steps by flipping zero times or twice:</p>
+<div class="dm in-el">$$P(x_2 = 0 \mid x_0 = 0) = 0.9^2 + 0.1^2 = 0.81 + 0.01 = 0.82.$$</div>
+<p class="in-el">Repeated independent flips push the distribution toward uniform. Reverse inference then uses Bayes' rule:</p>
+<div class="dm in-el">$$P(x_{t-1} \mid x_t) = \frac{P(x_t \mid x_{t-1})\,P(x_{t-1})}{P(x_t)}.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Across continuous and discrete data alike, the core principle holds: define a forward corruption process, learn its reverse, and generate new samples from noise.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q8">In the two-step example, what happens to the predicted-noise coefficient when $\eta$ decreases from $1$ to $0$?</div>
+<div class="ans" data-q="q8"><p class="in-el">It increases from $\sqrt{0.04737}$ to $\sqrt{0.1}$, compensating for the removed fresh-noise variance.</p></div>
+</div></section>
+<div class="tail"></div>
+</main>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const els = [...document.querySelectorAll(".in-el")], beats = [...document.querySelectorAll(".beat")];
+  const items = [...document.querySelectorAll(".ans")].map(a => ({ a, q: document.getElementById(a.dataset.q), y0: null, done: false }));
+  if (!reduce) document.documentElement.classList.add("m");
+  else { const s = document.createElement("style"); s.textContent = ".ans:not(.shown){visibility:hidden}"; document.head.append(s); }
+  // each block appears when it is reached, one after another in reading order
+  let next = 0;
+  const show = e => { if (e.classList.contains("on") || e.dataset.w) return; e.dataset.w = 1;
+    const now = performance.now(); next = Math.max(now, next + 110); if (next - now > 900) next = now + 900;
+    setTimeout(() => e.classList.add("on"), next - now); };
+  // question first: the answer keeps its place and appears after a further 28vh (24vh on phones) of scrolling
+  const tick = () => {
+    const H = innerHeight, need = H * (innerWidth <= 600 ? .24 : .28);
+    items.forEach(it => { if (it.done) return;
+      const q = it.q.getBoundingClientRect(), a = it.a.getBoundingClientRect();
+      const vis = Math.min(q.bottom, H) - Math.max(q.top, 0);
+      if (it.y0 === null && vis >= Math.min(q.height, H) * .5) it.y0 = scrollY;
+      if ((it.y0 !== null && scrollY - it.y0 >= need && a.top <= H * .62) || a.bottom < 0 ||
+          (it.y0 !== null && scrollY > 0 && scrollY + H >= document.documentElement.scrollHeight - 4)) { it.done = true; it.a.classList.add("shown"); } });
+    els.forEach(e => { if (e.dataset.w) return; const p = e.closest(".ans"); if (p && !p.classList.contains("shown")) return;
+      if (e.getBoundingClientRect().top < H * .88) show(e); });
+    beats.forEach(b => b.classList.toggle("past", b.getBoundingClientRect().bottom < H * .3));
+  };
+  let raf = 0; const ask = () => { raf = raf || requestAnimationFrame(() => { raf = 0; tick(); }); };
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); addEventListener("load", ask); tick();
+  document.addEventListener("focusin", e => { const x = e.target.closest(".in-el"); if (x) x.classList.add("on"); });
+  addEventListener("beforeprint", () => { items.forEach(i => { i.done = true; i.a.classList.add("shown"); }); els.forEach(e => e.classList.add("on")); });
+})();
+</script>
+</body>
+</html>

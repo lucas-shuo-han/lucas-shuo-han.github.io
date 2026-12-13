@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS61C Final Review — C & Memory Management</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'widget'
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
+<style>
+:root{--ink:#1d1d1b;--muted:#6b6a66;--paper:#faf9f6;--surface:#f1efe9;--accent:#a86f1a;--rule:rgba(0,0,0,.12);--serif:"Times New Roman",Times,serif;--ease:cubic-bezier(.22,1,.36,1)}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 19px/1.6 var(--serif);-webkit-font-smoothing:antialiased}
+main{padding:0 32px}
+a{color:var(--accent);text-underline-offset:3px}
+.beat{min-height:56svh;padding:9svh 0;display:flex;align-items:center;justify-content:center}
+.beat.pstart{padding-top:20svh}
+.beat.intro{min-height:92svh}
+.stage{width:100%;max-width:720px;min-width:0}
+.eyebrow{font-size:13px;line-height:1.2;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font:400 46px/1.12 var(--serif);margin:0 0 14px;letter-spacing:-.005em}
+h2:not(.wbox *){font:400 38px/1.15 var(--serif);margin:0 0 28px;letter-spacing:-.005em}
+h3:not(.wbox *){font:400 28px/1.25 var(--serif);margin:0 0 22px}
+.stage p:not(.wbox *){margin:0 0 22px}
+.stage p.eyebrow:not(.wbox *){margin:0 0 14px}
+.stage p.subtitle:not(.wbox *){color:var(--muted);margin-bottom:26px}
+.stage p.dl:not(.wbox *){font-size:17px;margin-bottom:44px}
+.toc{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+.toc li{margin:0;border-bottom:1px solid var(--rule)}
+.toc a{display:block;padding:11px 0;color:var(--ink);text-decoration:none}
+.toc a:hover{color:var(--accent)}
+.stage ul:not(.toc):not(.wbox *),.stage ol:not(.wbox *){margin:0 0 24px;padding-left:1.25em}
+.stage ul:not(.toc)>li:not(.wbox *),.stage ol>li:not(.wbox *){margin:0 0 14px}
+.stage li::marker{color:var(--accent)}
+.dm{margin:8px 0 26px;font-size:20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.dm mjx-container[display="true"]{margin:0!important}
+mjx-container{scrollbar-width:none}
+mjx-container::-webkit-scrollbar,.dm::-webkit-scrollbar{display:none}
+code,pre{font-family:Consolas,"Courier New",monospace;font-size:.84em}
+code{overflow-wrap:anywhere}
+pre:not(.wbox *){background:var(--surface);border-radius:14px;padding:24px 28px;margin:6px 0 26px;overflow-x:auto;line-height:1.6;font-size:16px}
+pre:not(.wbox *) code{font-size:1em;overflow-wrap:normal}
+.tbl{overflow-x:auto;margin:6px 0 26px}
+.tbl table{border-collapse:collapse;width:100%;font-size:17px}
+.tbl th,.tbl td{border-bottom:1px solid var(--rule);padding:12px 12px 12px 0;text-align:left;vertical-align:top}
+.tbl th{font-weight:400;color:var(--muted);font-size:15px}
+.pitfall{border-left:2px solid var(--accent);padding:2px 0 2px 24px;margin:34px 0 22px}
+.pitfall>:last-child,.pitfall p:last-child{margin-bottom:0!important}
+.pitfall>strong:first-child,.pitfall>p:first-child>strong:first-child{display:block;font-weight:400;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.prompt{background:var(--surface);border-radius:14px;padding:30px 34px;font-size:20px;line-height:1.55}
+.ans{margin-top:34px}
+.stage>:last-child:not(.wbox *),.ans>:last-child:not(.wbox *){margin-bottom:0!important}
+.wbox{margin:30px 0 0}
+.wbox>.widget>[id^="w"]{max-width:none!important;border:1px solid var(--rule)!important;border-radius:14px!important;padding:24px 26px!important;background:#fff!important}
+.wbox input{accent-color:var(--accent)}
+@media(max-width:600px){.wbox{margin-left:-14px;margin-right:-14px}}
+@media(min-width:900px){.wbox{margin-left:-50px;margin-right:-50px}.stage mjx-container[display="true"]>svg{max-width:100%;height:auto}}
+.tail{height:40svh}
+/* scroll reveal */
+.m .in-el{opacity:0;transform:translateY(14px);transition:opacity 520ms var(--ease),transform 520ms var(--ease)}
+.m .in-el.on{opacity:1;transform:none}
+.m .beat{transition:opacity 600ms var(--ease)}
+.m .beat.past{opacity:.72}
+.m .beat.past:hover,.m .beat.past:focus-within{opacity:1}
+@media(max-width:600px){
+ body{font-size:18px}main{padding:0 20px}
+ .beat{min-height:auto;padding:44px 0;align-items:flex-start}.beat.pstart{padding-top:110px}.beat.intro{padding-top:64px}
+ h1{font-size:34px}h2:not(.wbox *){font-size:30px}h3:not(.wbox *){font-size:24px}.dm{font-size:18px}
+ pre:not(.wbox *){padding:18px 16px;font-size:14px}.prompt{padding:22px 18px;font-size:18px}
+ .wbox>.widget>[id^="w"]{padding:14px 12px!important}
+ mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
+}
+@media print{.beat{min-height:0;padding:12px 0}.tail{display:none}}
+#w3svg{max-width:100%;height:auto}
+.stage mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.asm{background:var(--surface);border-radius:14px;padding:8px 28px;margin:6px 0 26px}
+.ar{display:grid;grid-template-columns:118px minmax(0,1fr);padding:18px 0;align-items:baseline}
+.ar+.ar{border-top:1px solid var(--rule)}
+.al{font-style:italic;color:var(--muted);font-size:18px}
+.asm pre:not(.wbox *){background:none;border-radius:0;padding:0;margin:0}
+.stage p.casep:not(.wbox *){margin:0 0 18px}
+.case+.case{margin-top:34px}
+.prompt .ql{display:block}
+.prompt pre:not(.wbox *){background:var(--paper);margin:16px 0;padding:16px 20px}
+.prompt pre:last-child{margin-bottom:0!important}
+@media(max-width:600px){.asm{padding:4px 18px}.ar{grid-template-columns:1fr;gap:8px;padding:14px 0}}
+</style>
+</head>
+<body>
+<main>
+<section class="beat intro"><div class="stage">
+<p class="eyebrow in-el">CS61C Final Review</p>
+<h1 class="in-el">C &amp; Memory Management</h1>
+<p class="subtitle in-el">Follow the bytes: addresses, lifetimes, and the heap</p>
+<p class="dl in-el"><a download="" href="cs61c-c-memory.pdf">Download PDF</a> · <a href="./">All topics</a></p>
+<ul class="toc in-el"><li><a href="#S1">Memory Has Addresses; Types Give Them Meaning</a></li><li><a href="#S2">Copying a Value Is Not Always Copying Its Data</a></li><li><a href="#S3">Where an Object Lives Determines When It Dies</a></li><li><a href="#S4">Heap Memory: Ownership, Reachability, and Invalid Access</a></li><li><a href="#S5">Beneath <code>malloc</code>: How an Allocator Manages Memory</a></li><li><a href="#S6">Generic C: Working with Memory Without Knowing Its Type</a></li></ul>
+</div></section>
+<section class="beat pstart" id="S1"><div class="stage">
+<h2 class="in-el">Memory Has Addresses; Types Give Them Meaning</h2>
+<p class="in-el">Why do <code>arr</code> (after decaying to a pointer) and <code>&amp;arr</code> represent the same starting address, yet land on different addresses when you add 1? Because memory is just a flat sequence of byte-addressable locations; C's type system is what gives those bytes meaning.</p>
+<p class="in-el">Every object occupies one or more contiguous bytes starting at a specific address. A <strong>pointer</strong> is itself an object whose stored value is an address. If <code>p</code> has type <code>int *</code>, keep three expressions distinct:</p>
+<ul>
+<li class="in-el"><code>p</code> — the address stored inside <code>p</code> (where it points).</li>
+<li class="in-el"><code>*p</code> — the <code>int</code> value stored at that address (dereferencing).</li>
+<li class="in-el"><code>&amp;p</code> — the address where the pointer variable <code>p</code> itself lives (type <code>int **</code>).</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">An array like <code>int arr[4] = {10, 20, 30, 40};</code> is a single 16-byte storage object, <em>not</em> a pointer variable—you cannot reassign <code>arr</code>. However, in most expressions, an array <strong>decays</strong> into a pointer to its first element (type <code>int *</code>). Two key exceptions prevent decay: <code>sizeof(arr)</code> and <code>&amp;arr</code>.</p>
+<p class="in-el">Pointer arithmetic scales by the size of the <em>pointed-to</em> type, not the size of the pointer itself. Within an array's bounds:</p>
+<div class="dm in-el">$$\operatorname{addr}(p + k) = \operatorname{addr}(p) + k \cdot \operatorname{sizeof}(*p)$$</div>
+<p class="in-el">Array indexing is simply shorthand for this: <code>p[i]</code> is identical to <code>*(p + i)</code>. You may also form a <strong>one-past-the-end</strong> pointer such as <code>arr + 4</code> for loop bounds (though dereferencing it is undefined behavior); forming a pointer beyond that, such as <code>arr + 5</code>, is itself undefined behavior.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Suppose <code>arr</code> starts at <code>0x1000</code>. Because <code>arr</code> decays to <code>int *</code>, <code>arr + 1</code> steps by 4 bytes to <code>0x1004</code>. By contrast, <code>&amp;arr</code> has type <code>int (*)[4]</code> (pointer to the entire 4-element array), so <code>&amp;arr + 1</code> steps by 16 bytes to <code>0x1010</code>.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Switch the pointer expression between <code>arr</code> and <code>&amp;arr</code> and drag the offset $k$ slider to see how the pointed-to type controls the stride and where one-past begins.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W1">
+<div id="w1" class="widget">
+<style>
+#w1{max-width:720px;padding:8px 12px;border:1px solid #ccc;box-sizing:border-box;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.4;color:#000;background:#fff}
+#w1 .hint{margin:0 0 6px;font-style:italic;color:#444}
+#w1 .controls{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;margin:0 0 6px}
+#w1 .ctl{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+#w1 .lbl{color:#444}
+#w1 code,#w1 .mono{font-family:Consolas,monospace;font-size:13px}
+#w1 label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}
+#w1 input[type=radio],#w1 input[type=range]{margin:0;accent-color:#a86f1a}
+#w1 input[type=range]{width:140px}
+#w1 .kval{font-style:italic;min-width:44px}
+#w1 svg{display:block;width:100%;height:auto}
+#w1 .readout{display:flex;flex-wrap:wrap;gap:2px 16px;margin:0;border-top:1px solid #ccc;padding-top:5px}
+#w1 .readout .k{color:#555;font-size:13px;margin-right:5px}
+#w1 .readout .v{font-family:Consolas,monospace;font-size:13px}
+#w1 .v.note{font-style:italic}
+#w1 .v.bad{font-style:italic;color:#a86f1a}
+#w1 .anim{transition:transform 180ms linear}
+@media (prefers-reduced-motion:reduce){#w1 .anim{transition:none}}
+</style>
+<p class="hint">Adjust the pointer expression and offset &mdash; the type sets how far it moves.</p>
+<div class="controls">
+  <span class="ctl"><span class="lbl">Expression</span>
+    <label><input type="radio" name="w1expr" id="w1-r-arr" value="arr" checked><code>arr</code></label>
+    <label><input type="radio" name="w1expr" id="w1-r-addr" value="&amp;arr"><code>&amp;arr</code></label>
+  </span>
+  <span class="ctl"><span class="lbl">Offset <code>k</code></span>
+    <input type="range" id="w1-k" min="0" max="4" step="1" value="1" aria-label="offset k">
+    <span class="kval" id="w1-kval">k = 1</span>
+  </span>
+</div>
+<svg viewBox="0 0 696 120" role="img" aria-label="Memory diagram: four adjacent int cells with a pointer arrow and an extent outline">
+  <g font-family="Consolas,monospace" font-size="14" text-anchor="middle">
+    <rect class="w1-cell" x="150" y="50" width="110" height="42" fill="#ffffff" stroke="#cccccc"/>
+    <rect class="w1-cell" x="260" y="50" width="110" height="42" fill="#ffffff" stroke="#cccccc"/>
+    <rect class="w1-cell" x="370" y="50" width="110" height="42" fill="#ffffff" stroke="#cccccc"/>
+    <rect class="w1-cell" x="480" y="50" width="110" height="42" fill="#ffffff" stroke="#cccccc"/>
+    <text class="w1-cellval" x="205" y="76">10</text>
+    <text class="w1-cellval" x="315" y="76">20</text>
+    <text class="w1-cellval" x="425" y="76">30</text>
+    <text class="w1-cellval" x="535" y="76">40</text>
+  </g>
+  <g font-family="Consolas,monospace" font-size="12" text-anchor="middle">
+    <text class="w1-addr" x="150" y="112" fill="#555555">0x1000</text>
+    <text class="w1-addr" x="260" y="112" fill="#555555">0x1004</text>
+    <text class="w1-addr" x="370" y="112" fill="#555555">0x1008</text>
+    <text class="w1-addr" x="480" y="112" fill="#555555">0x100C</text>
+    <text class="w1-addr" x="590" y="112" fill="#555555">0x1010</text>
+  </g>
+  <rect id="w1-extent" class="anim" x="-5" y="44" width="120" height="54" transform="translate(260,0)" fill="none" stroke="#a86f1a" stroke-width="1.5"/>
+  <g id="w1-arrow" class="anim" transform="translate(260,0)">
+    <line x1="0" y1="10" x2="0" y2="39" stroke="#a86f1a" stroke-width="2"/>
+    <polygon points="-5,38 5,38 0,46" fill="#a86f1a"/>
+  </g>
+  <text id="w1-onelabel" x="598" y="74" font-family="Consolas,monospace" font-size="12" font-style="italic" fill="#a86f1a" visibility="hidden">one-past</text>
+</svg>
+<div class="readout" aria-live="polite">
+  <span><span class="k">expr</span><span class="v" id="w1-vexpr">arr</span></span>
+  <span><span class="k">type</span><span class="v" id="w1-vtype">int *</span></span>
+  <span><span class="k">stride</span><span class="v" id="w1-vstride">4 B</span></span>
+  <span><span class="k">address</span><span class="v" id="w1-vaddr">0x1004</span></span>
+  <span><span class="k">deref</span><span class="v" id="w1-vderef">20</span></span>
+</div>
+<script>
+(function(){
+  var root=document.getElementById('w1');
+  if(!root||root.dataset.w1Init)return;
+  root.dataset.w1Init='1';
+  var slider=root.querySelector('#w1-k'),kval=root.querySelector('#w1-kval'),
+      arrow=root.querySelector('#w1-arrow'),extent=root.querySelector('#w1-extent'),
+      oneLabel=root.querySelector('#w1-onelabel'),
+      vExpr=root.querySelector('#w1-vexpr'),vType=root.querySelector('#w1-vtype'),
+      vStride=root.querySelector('#w1-vstride'),vAddr=root.querySelector('#w1-vaddr'),
+      vDeref=root.querySelector('#w1-vderef'),
+      cells=[].slice.call(root.querySelectorAll('.w1-cell')),
+      addrs=[].slice.call(root.querySelectorAll('.w1-addr')),
+      radios=[].slice.call(root.querySelectorAll('input[name="w1expr"]'));
+  var VALS=[10,20,30,40],X0=150,STEP=110;
+  function info(e){return e==='arr'?{w:4,max:4,type:'int *'}:{w:16,max:1,type:'int (*)[4]'};}
+  function hex(a){return '0x'+a.toString(16).toUpperCase();}
+  var state={expr:'arr',k:1};
+  function render(instant){
+    var inf=info(state.expr),k=state.k,w=inf.w;
+    var addr=4096+k*w,onepast=(k===inf.max);
+    var pos=X0+(addr-4096)/4*STEP;
+    if(instant){arrow.style.transition='none';extent.style.transition='none';}
+    arrow.style.transform='translateX('+pos+'px)';
+    extent.style.transform='translateX('+pos+'px)';
+    if(onepast){extent.style.visibility='hidden';}
+    else{
+      extent.style.visibility='visible';
+      extent.setAttribute('width',state.expr==='arr'?120:450);
+    }
+    oneLabel.style.visibility=onepast?'visible':'hidden';
+    var hi=onepast?-1:(state.expr==='arr'?k:-2);
+    cells.forEach(function(c,i){c.setAttribute('fill',(hi===-2||i===hi)?'#ececec':'#ffffff');});
+    var idx=(addr-4096)/4;
+    addrs.forEach(function(t,i){
+      t.setAttribute('fill',i===idx?'#a86f1a':'#555555');
+      t.setAttribute('font-weight',i===idx?'700':'400');
+    });
+    vExpr.textContent=state.expr;
+    vType.textContent=inf.type;
+    vStride.textContent=w+' B';
+    vAddr.textContent=hex(addr);
+    if(onepast){vDeref.textContent='Cannot dereference.';vDeref.className='v bad';}
+    else if(state.expr==='arr'){vDeref.textContent=String(VALS[k]);vDeref.className='v';}
+    else{vDeref.textContent='whole array (int[4])';vDeref.className='v note';}
+    kval.textContent='k = '+k;
+    if(instant){void arrow.getBoundingClientRect();arrow.style.transition='';extent.style.transition='';}
+  }
+  radios.forEach(function(r){r.addEventListener('change',function(){
+    state.expr=this.value;
+    var inf=info(state.expr);
+    slider.max=String(inf.max);
+    if(state.k>inf.max){state.k=inf.max;}
+    slider.value=String(state.k);
+    render();
+  });});
+  slider.addEventListener('input',function(){state.k=parseInt(this.value,10)||0;render();});
+  render(true);
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Watch operator precedence: <code>*arr + 1</code> dereferences first and adds 1 to the value (<code>11</code>), whereas <code>*(arr + 1)</code> advances the address first and reads the next element (<code>20</code>). Also never assume pointers are 4 bytes—on 64-bit systems, every pointer occupies 8 bytes.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el"><code>sizeof</code> and Function Parameters</h3>
+<p class="in-el">C passes all function arguments by value. An array parameter like <code>void f(int a[4])</code> is silently adjusted by the compiler to <code>int *a</code>; inside <code>f</code>, <code>sizeof(a)</code> is 8, not 16. Likewise, if a function needs to modify a caller's pointer variable, you must pass the pointer's address (<code>int **</code>).</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Expression (64-bit, 4-byte <code>int</code>)</th><th>Type</th><th><code>sizeof</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>arr</code> (<code>int arr[4]</code>)</td><td><code>int[4]</code> (no decay)</td><td>16</td></tr>
+<tr><td><code>&amp;arr</code></td><td><code>int (*)[4]</code></td><td>8</td></tr>
+<tr><td><code>p</code> (<code>int *p</code>)</td><td><code>int *</code></td><td>8</td></tr>
+<tr><td><code>*p</code></td><td><code>int</code></td><td>4</td></tr>
+<tr><td><code>a</code> in <code>void f(int a[4])</code></td><td><code>int *</code> (adjusted)</td><td>8</td></tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q1">Given <code>int arr[4] = {10, 20, 30, 40};</code> at <code>0x1000</code> and <code>int *p = arr + 1;</code>, what are <code>p + 2</code>, <code>*(p + 2)</code>, <code>&amp;arr + 1</code>, and <code>sizeof(p)</code>?</div>
+<div class="ans" data-q="q1"><p class="in-el"><code>p</code> holds <code>0x1004</code>, so <code>p + 2</code> is <code>0x100C</code> and <code>*(p + 2)</code> is <code>40</code>. Because <code>&amp;arr</code> points to the full 16-byte array, <code>&amp;arr + 1</code> is <code>0x1010</code>. Finally, <code>sizeof(p)</code> is <code>8</code> on a 64-bit machine.</p></div>
+</div></section>
+<section class="beat pstart" id="S2"><div class="stage">
+<h2 class="in-el">Copying a Value Is Not Always Copying Its Data</h2>
+<p class="in-el">If two variables hold the same information, does changing one necessarily change the other? In C, the answer depends on whether a copy duplicates the underlying data or only copies an address pointing to it.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Strings and Writable Storage</h3>
+<p class="in-el">A C string is a contiguous sequence of <code>char</code> values terminated by the first null terminator <code>'\0'</code> (byte value $0$); its containing array may hold extra unused storage past that point. Because arrays do not store their own length, <code>strlen</code> scans forward until it finds that terminator:</p>
+<div class="dm in-el">$$\operatorname{strlen}(s) = \min\{i \ge 0 : s[i] = 0\}$$</div>
+<p class="in-el">This requires a valid null-terminated string; without a terminator, <code>strlen</code> reads out of bounds, causing undefined behavior. A string of length $L$ therefore needs at least $L + 1$ bytes of storage. Compare two common declarations:</p>
+<ul>
+<li class="in-el"><code>char s[] = "hello";</code> allocates a writable 6-byte array containing the characters and <code>'\0'</code>. Here <code>sizeof(s)</code> is $6$, while <code>strlen(s)</code> is $5$.</li>
+<li class="in-el"><code>char *p = "hello";</code> allocates an 8-byte pointer initialized to a string literal, typically stored in read-only memory. You may reassign <code>p</code>, but writing to <code>p[0]</code> is undefined behavior.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Library functions follow these same rules. Calling <code>strcpy(dst, src)</code> copies a null-terminated string through <code>'\0'</code>, so <code>dst</code> must provide at least $L + 1$ writable bytes and not overlap <code>src</code>. Calling <code>strcmp(a, b)</code> compares strings lexicographically; check only the <em>sign</em> of its return value (negative, zero, or positive), never a specific nonzero number.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not treat <code>sizeof</code> and <code>strlen</code> as interchangeable, forget the byte for <code>'\0'</code>, or assume that a writable pointer variable implies a writable string literal.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Structs, Pointers, and Aliasing</h3>
+<p class="in-el">Struct assignment (<code>b = a;</code>) copies every member value from <code>a</code> into <code>b</code>. When accessing a struct through a pointer <code>p</code>, the arrow operator <code>p-&gt;x</code> is equivalent to <code>(*p).x</code>.</p>
+<p class="in-el">For a scalar member like <code>int x</code>, struct assignment creates two independent integers. For a pointer member like <code>int *p</code>, it copies only the 8-byte address. Both structs now point to the same object, creating an <strong>alias</strong>: mutating <code>*b.p</code> changes what <code>*a.p</code> sees. Making the pointees independent requires a <strong>deep copy</strong>—explicitly creating separate storage and copying the pointed-to data.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Struct assignment is a shallow copy; C never recursively duplicates objects reached through pointer fields.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Use <strong>Next</strong> and <strong>Previous</strong> to step through the assignments and observe which changes stay local and which affect shared data.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W2">
+<div id="w2" class="widget">
+<style>
+#w2{max-width:720px;width:100%;box-sizing:border-box;border:1px solid #ccc;padding:8px 12px;background:#fff;font-family:"Times New Roman",Times,serif;font-size:15px;color:#000;}
+#w2 .w2top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 6px;}
+#w2 .w2stmt{flex:1 1 220px;min-width:0;display:block;font-family:Consolas,Menlo,monospace;font-size:14px;line-height:1.4;color:#000;background:#f4f4f4;border:1px solid #ccc;border-left:3px solid #a86f1a;padding:4px 8px;white-space:nowrap;overflow-x:auto;}
+#w2 .w2ctl{display:flex;align-items:center;gap:8px;flex:none;}
+#w2 .w2ctl button{font-family:inherit;font-size:14px;line-height:1.3;color:#000;background:#fafafa;border:1px solid #b3b3b3;padding:3px 12px;cursor:pointer;}
+#w2 .w2ctl button:hover:not(:disabled){background:#eee;}
+#w2 .w2ctl button:focus-visible{outline:2px solid #a86f1a;outline-offset:1px;}
+#w2 .w2ctl button:disabled{color:#999;background:#f7f7f7;border-color:#ccc;cursor:default;}
+#w2 .w2step{font-size:13px;color:#444;min-width:36px;text-align:center;}
+#w2 svg{display:block;width:100%;height:auto;}
+#w2 svg text{font-family:"Times New Roman",Times,serif;}
+#w2 .w2mono{font-family:Consolas,Menlo,monospace;}
+#w2 .w2it{font-style:italic;}
+#w2 .w2box{fill:#fff;stroke:#8a8a8a;}
+#w2 .w2div{stroke:#ccc;}
+#w2 .w2hdr{font-size:14px;fill:#000;}
+#w2 .w2lab{font-size:14px;font-style:italic;fill:#333;}
+#w2 .w2val{font-size:14px;fill:#000;}
+#w2 .w2ptr{fill:#a86f1a;}
+#w2 .w2arrow{stroke:#a86f1a;stroke-width:1.4;fill:none;}
+#w2 .w2fl{fill:#a86f1a;opacity:0;}
+#w2 .w2fl.w2flash{animation:w2flash .7s ease-out;}
+#w2 .w2hidden{visibility:hidden;}
+#w2 .w2enter{animation:w2enter .24s ease-out;}
+#w2 .w2read{margin:6px 0 0;font-size:15px;line-height:1.4;color:#000;}
+@keyframes w2flash{0%{opacity:.3}100%{opacity:0}}
+@keyframes w2enter{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+#w2 .w2fl.w2flash,#w2 .w2enter{animation:none;}
+#w2 .w2fl{opacity:0!important;}
+}
+</style>
+<div class="w2top">
+<code id="w2-stmt" class="w2stmt">int n = 5; Box a = {3, &amp;n};</code>
+<div class="w2ctl">
+<button type="button" id="w2-prev" disabled>Previous</button>
+<span class="w2step" id="w2-stepnum">0 / 5</span>
+<button type="button" id="w2-next">Next</button>
+</div>
+</div>
+<svg viewBox="0 0 694 220" role="img" aria-label="Memory diagram: struct objects a and b with fields x and p, pointing to int objects n and m">
+<defs>
+<marker id="w2-arrowhead" viewBox="0 0 10 8" refX="9.5" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+<path d="M0,0 L10,4 L0,8 Z" fill="#a86f1a"/>
+</marker>
+</defs>
+<g id="w2-obj-n">
+<rect class="w2box" x="520" y="28" width="112" height="54"/>
+<line class="w2div" x1="520" y1="50" x2="632" y2="50"/>
+<text class="w2hdr" x="576" y="44" text-anchor="middle">int&#160;<tspan class="w2it">n</tspan></text>
+<rect id="w2-f-n" class="w2fl" x="548" y="53" width="56" height="24" rx="2"/>
+<text id="w2-n-val" class="w2val w2mono" x="576" y="71" text-anchor="middle">5</text>
+</g>
+<g id="w2-obj-m" class="w2hidden">
+<rect class="w2box" x="520" y="118" width="112" height="54"/>
+<line class="w2div" x1="520" y1="140" x2="632" y2="140"/>
+<text class="w2hdr" x="576" y="134" text-anchor="middle">int&#160;<tspan class="w2it">m</tspan></text>
+<rect id="w2-f-m" class="w2fl" x="548" y="143" width="56" height="24" rx="2"/>
+<text id="w2-m-val" class="w2val w2mono" x="576" y="161" text-anchor="middle">99</text>
+</g>
+<g id="w2-obj-a">
+<rect class="w2box" x="12" y="10" width="180" height="90"/>
+<line class="w2div" x1="12" y1="32" x2="192" y2="32"/>
+<line class="w2div" x1="12" y1="66" x2="192" y2="66"/>
+<text class="w2hdr" x="102" y="26" text-anchor="middle"><tspan class="w2it">a</tspan>&#160;: Box</text>
+<text class="w2lab" x="26" y="53">x</text>
+<rect id="w2-f-ax" class="w2fl" x="146" y="36" width="40" height="23" rx="2"/>
+<text id="w2-ax-val" class="w2val w2mono" x="180" y="53" text-anchor="end">3</text>
+<text class="w2lab" x="26" y="87">p</text>
+<text id="w2-ap-val" class="w2val w2mono w2ptr" x="180" y="87" text-anchor="end">&amp;n</text>
+<line id="w2-a-arrow" class="w2arrow" x1="194" y1="83" x2="519" y2="56" marker-end="url(#w2-arrowhead)"/>
+</g>
+<g id="w2-obj-b" class="w2hidden">
+<rect class="w2box" x="12" y="122" width="180" height="90"/>
+<line class="w2div" x1="12" y1="144" x2="192" y2="144"/>
+<line class="w2div" x1="12" y1="178" x2="192" y2="178"/>
+<text class="w2hdr" x="102" y="138" text-anchor="middle"><tspan class="w2it">b</tspan>&#160;: Box</text>
+<text class="w2lab" x="26" y="165">x</text>
+<rect id="w2-f-bx" class="w2fl" x="146" y="148" width="40" height="23" rx="2"/>
+<text id="w2-bx-val" class="w2val w2mono" x="180" y="165" text-anchor="end">3</text>
+<text class="w2lab" x="26" y="199">p</text>
+<rect id="w2-f-bp" class="w2fl" x="146" y="182" width="40" height="23" rx="2"/>
+<text id="w2-bp-val" class="w2val w2mono w2ptr" x="180" y="199" text-anchor="end">&amp;n</text>
+<line id="w2-b-arrow" class="w2arrow" x1="194" y1="195" x2="519" y2="74" marker-end="url(#w2-arrowhead)"/>
+</g>
+</svg>
+<p class="w2read" id="w2-read" aria-live="polite"></p>
+<script>
+(function(){
+"use strict";
+var STEPS=[
+{code:"int n = 5; Box a = {3, &n};",a:{x:3,p:"n"},b:null,n:5,m:null},
+{code:"Box b = a;",a:{x:3,p:"n"},b:{x:3,p:"n"},n:5,m:null},
+{code:"b.x = 10;",a:{x:3,p:"n"},b:{x:10,p:"n"},n:5,m:null},
+{code:"*b.p = 99;",a:{x:3,p:"n"},b:{x:10,p:"n"},n:99,m:null},
+{code:"int m = *b.p; b.p = &m;",a:{x:3,p:"n"},b:{x:10,p:"m"},n:99,m:99},
+{code:"*b.p = 42;",a:{x:3,p:"n"},b:{x:10,p:"m"},n:99,m:42}
+];
+var ENDS={a:{n:[519,56]},b:{n:[519,74],m:[519,156]}};
+function $(id){return document.getElementById(id);}
+var stmt=$("w2-stmt"),stepNum=$("w2-stepnum"),read=$("w2-read"),
+prevB=$("w2-prev"),nextB=$("w2-next"),
+gB=$("w2-obj-b"),gM=$("w2-obj-m"),
+aArr=$("w2-a-arrow"),bArr=$("w2-b-arrow");
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var step=0,animSeq=0;
+function setVal(id,v){$(id).textContent=String(v);}
+function restart(el,cls){
+el.classList.remove(cls);
+void el.getBoundingClientRect();
+el.classList.add(cls);
+}
+function setArrow(line,from,to){
+if(reduce||!from||(from[0]===to[0]&&from[1]===to[1])){
+line.setAttribute("x2",to[0]);
+line.setAttribute("y2",to[1]);
+return;
+}
+var seq=++animSeq,t0=null;
+function tick(ts){
+if(seq!==animSeq)return;
+if(t0===null)t0=ts;
+var k=Math.min(1,(ts-t0)/180),e=1-(1-k)*(1-k);
+line.setAttribute("x2",(from[0]+(to[0]-from[0])*e).toFixed(2));
+line.setAttribute("y2",(from[1]+(to[1]-from[1])*e).toFixed(2));
+if(k<1)requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+}
+function render(i,old){
+var s=STEPS[i],o=old===null?null:STEPS[old];
+stmt.textContent=s.code;
+stepNum.textContent=i+" / "+(STEPS.length-1);
+prevB.disabled=(i===0);
+nextB.disabled=(i===STEPS.length-1);
+setVal("w2-ax-val",s.a.x);
+setVal("w2-ap-val","&"+s.a.p);
+setVal("w2-n-val",s.n);
+if(s.b){setVal("w2-bx-val",s.b.x);setVal("w2-bp-val","&"+s.b.p);}
+if(s.m!==null)setVal("w2-m-val",s.m);
+if(s.b){
+gB.classList.remove("w2hidden");
+if(!(o&&o.b))restart(gB,"w2enter");else gB.classList.remove("w2enter");
+}else{gB.classList.add("w2hidden");gB.classList.remove("w2enter");}
+if(s.m!==null){
+gM.classList.remove("w2hidden");
+if(!(o&&o.m!==null))restart(gM,"w2enter");else gM.classList.remove("w2enter");
+}else{gM.classList.add("w2hidden");gM.classList.remove("w2enter");}
+var aFrom=o?ENDS.a[o.a.p]:null,bFrom=(o&&o.b)?ENDS.b[o.b.p]:null;
+setArrow(aArr,aFrom,ENDS.a[s.a.p]);
+if(s.b)setArrow(bArr,bFrom,ENDS.b[s.b.p]);
+if(o){
+if(s.a.x!==o.a.x)restart($("w2-f-ax"),"w2flash");
+if(s.n!==o.n)restart($("w2-f-n"),"w2flash");
+if(s.b&&o.b){
+if(s.b.x!==o.b.x)restart($("w2-f-bx"),"w2flash");
+if(s.b.p!==o.b.p)restart($("w2-f-bp"),"w2flash");
+}
+if(s.m!==null&&o.m!==null&&s.m!==o.m)restart($("w2-f-m"),"w2flash");
+}
+var f="<em>alias</em>(<em>a</em>.<em>p</em>, <em>b</em>.<em>p</em>) = ";
+if(!s.b){
+read.innerHTML=f+"<strong>\u2014</strong> (<em>b</em> not created yet)";
+}else{
+var al=(s.a.p===s.b.p);
+var det=al?("a.p, b.p \u2192 "+s.a.p):("a.p \u2192 "+s.a.p+", b.p \u2192 "+s.b.p);
+read.innerHTML=f+"<strong>"+(al?"true":"false")+"</strong> ("+det+")";
+}
+}
+prevB.addEventListener("click",function(){if(step>0){var o=step;step--;render(step,o);}});
+nextB.addEventListener("click",function(){if(step<STEPS.length-1){var o=step;step++;render(step,o);}});
+render(0,null);
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q2"><span class="ql">Given <code>typedef struct { int x; int *p; } Box;</code> and:</span><pre><code>int n = 5;
+Box a = {3, &amp;n};
+Box b = a;</code></pre><span class="ql">execute:</span><pre><code>b.x = 10;
+*b.p = 99;</code></pre><span class="ql">What changes?</span></div>
+<div class="ans" data-q="q2"><p class="in-el"><code>a.x = 3</code>, <code>b.x = 10</code>, and <code>n = 99</code>. Both pointer fields refer to the same integer <code>n</code>.</p></div>
+</div></section>
+<section class="beat pstart" id="S3"><div class="stage">
+<h2 class="in-el">Where an Object Lives Determines When It Dies</h2>
+<p class="in-el">When a function returns, which parts of its memory disappear, and which survive? To answer that, we track where each object lives. In the conventional CS61C model, a process's address space is typically organized from high to low addresses as:</p>
+<div class="dm in-el">$$\text{Stack} \to \text{Heap} \to \text{Static/Data} \to \text{Code/Text}$$</div>
+<p class="in-el">This layout is a pedagogical model, not a guarantee about physical addresses or every C implementation, but it captures how four regions govern object lifetimes:</p>
+<ul>
+<li class="in-el"><strong>Stack:</strong> Automatic local variables typically live here and die when their block exits.</li>
+<li class="in-el"><strong>Heap:</strong> Dynamically allocated objects live here until deallocated with <code>free</code> or replaced by a successful <code>realloc</code>.</li>
+<li class="in-el"><strong>Static/Data:</strong> Global variables and local <code>static</code> variables live here for the entire program. Local <code>static</code> initialization happens once, not on every call.</li>
+<li class="in-el"><strong>Code/Text:</strong> Compiled instructions live here for the entire program.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Two distinctions keep this model clear. First, a pointer and its pointee need not share a region: a local pointer on the stack can point to a heap allocation or a static object. Second, <strong>scope</strong> is not <strong>lifetime</strong>. Scope describes where a name is visible in source code; lifetime describes when the object's storage exists. A local <code>static</code> variable has local scope, yet program-long lifetime.</p>
+<p class="in-el">Returning a pointer never extends its pointee's lifetime. Returning a pointer to a heap allocation preserves valid access because the heap object survives the return. Returning a pointer to an automatic local object leaves an invalid reference once the stack frame disappears; dereferencing it is undefined behavior.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Use <strong>Next</strong> and <strong>Previous</strong> to step through two function calls and watch which objects survive each return.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W3">
+<div id="w3" class="widget">
+<style>
+#w3{font-family:'Times New Roman',Times,serif;font-size:15px;line-height:1.35;color:#000;background:#fff;max-width:720px;box-sizing:border-box;padding:8px 12px;border:1px solid #ccc}
+#w3 *,#w3 *::before,#w3 *::after{box-sizing:border-box}
+#w3 .w3-instr{margin:0 0 4px}
+#w3 .w3-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+#w3 .w3-bar button{font-family:'Times New Roman',Times,serif;font-size:14px;line-height:1.2;padding:2px 10px;border:1px solid #999;background:#f7f7f7;color:#000;cursor:pointer}
+#w3 .w3-bar button:hover:not(:disabled){background:#ececec}
+#w3 .w3-bar button:disabled{color:#aaa;border-color:#ccc;cursor:default}
+#w3 .w3-status{margin-left:auto;font-size:13.5px;color:#555}
+#w3 .w3-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+#w3 .w3-diagram{flex:1 1 340px;min-width:0}
+#w3 .w3-diagram svg{display:block;width:100%;height:auto}
+#w3 .w3-side{flex:0 0 200px;min-width:0}
+#w3 .w3-code{font-family:Consolas,'Courier New',monospace;font-size:11.5px;line-height:1.5;border:1px solid #ccc;background:#fff;padding:2px 0}
+#w3 .w3-cl{padding:0 8px;white-space:pre}
+#w3 .w3-cl.cur{background:#f0f0f0;color:#a86f1a}
+#w3 .w3-note{font-size:11px;color:#777;margin-top:4px}
+#w3 .w3-note.body{color:#a86f1a;font-style:italic}
+#w3 svg text{font-family:'Times New Roman',Times,serif}
+#w3 .rgn{fill:none;stroke:#ccc}
+#w3 .rgnlbl{font-size:10.5px;fill:#888;font-style:italic}
+#w3 .box{fill:#fff;stroke:#999}
+#w3 .slot{fill:#fff;stroke:#ccc}
+#w3 .frame{fill:#fff;stroke:#777}
+#w3 .ttl{font-size:10.5px;fill:#555;font-style:italic}
+#w3 .nm{font-size:11.5px;font-style:italic;fill:#000}
+#w3 .val{font-size:11.5px;fill:#000;transition:fill .35s}
+#w3 .val.dim{fill:#8a8a8a;font-style:italic}
+#w3 .val.flash{fill:#a86f1a}
+#w3 g.dead .box{stroke:#999;stroke-dasharray:3 3;fill:#f6f6f6}
+#w3 g.dead text{fill:#8a8a8a;font-style:italic}
+#w3 .grp,#w3 .arr{transition:opacity .2s linear}
+#w3 .arr{fill:none;stroke:#a86f1a;stroke-width:1.3}
+#w3 .arr.dead{stroke:#8a8a8a;stroke-dasharray:4 3}
+#w3 .off{opacity:0}
+@media (prefers-reduced-motion:reduce){#w3 .grp,#w3 .arr,#w3 .val{transition:none}}
+</style>
+<div class="w3-instr">Trace both calls to <i>f</i> step by step.</div>
+<div class="w3-bar">
+<button id="w3-prev" type="button">Previous</button>
+<button id="w3-next" type="button">Next</button>
+<span id="w3-status" aria-live="polite"></span>
+</div>
+<div class="w3-row">
+<div class="w3-diagram">
+<svg id="w3-svg" viewBox="0 0 470 250" role="img" aria-label="Memory diagram">
+<defs>
+<marker id="w3-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L8,4L0,8Z" fill="#a86f1a"/></marker>
+<marker id="w3-ahd" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L8,4L0,8Z" fill="#8a8a8a"/></marker>
+</defs>
+<text class="rgnlbl" x="460" y="15" text-anchor="end">high address</text>
+<rect class="rgn" x="4" y="4" width="462" height="70"/>
+<text class="rgnlbl" x="10" y="15">Stack</text>
+<g id="w3-caller">
+<rect class="frame" x="24" y="22" width="200" height="48"/>
+<text class="ttl" x="30" y="33">caller</text>
+<rect class="slot" x="30" y="38" width="188" height="13"/>
+<text class="nm" x="36" y="48">r1</text>
+<text class="val" id="w3-r1v" x="212" y="48" text-anchor="end">&#8212;</text>
+<rect class="slot" x="30" y="54" width="188" height="13"/>
+<text class="nm" x="36" y="63">r2</text>
+<text class="val" id="w3-r2v" x="212" y="63" text-anchor="end">&#8212;</text>
+</g>
+<g id="w3-fr1" class="grp off">
+<rect class="frame" x="250" y="22" width="200" height="48"/>
+<text class="ttl" x="256" y="33">f &#183; call 1</text>
+<rect class="slot" x="256" y="38" width="188" height="13"/>
+<text class="nm" x="262" y="48">x#1</text>
+<text class="val" x="438" y="48" text-anchor="end">20</text>
+<rect class="slot" x="256" y="54" width="188" height="13"/>
+<text class="nm" x="262" y="63">p#1</text>
+<text class="val" x="438" y="63" text-anchor="end">&#8594; H1</text>
+</g>
+<g id="w3-fr2" class="grp off">
+<rect class="frame" x="250" y="22" width="200" height="48"/>
+<text class="ttl" x="256" y="33">f &#183; call 2</text>
+<rect class="slot" x="256" y="38" width="188" height="13"/>
+<text class="nm" x="262" y="48">x#2</text>
+<text class="val" x="438" y="48" text-anchor="end">20</text>
+<rect class="slot" x="256" y="54" width="188" height="13"/>
+<text class="nm" x="262" y="63">p#2</text>
+<text class="val" x="438" y="63" text-anchor="end">&#8594; H2</text>
+</g>
+<rect class="rgn" x="4" y="78" width="462" height="64"/>
+<text class="rgnlbl" x="10" y="89">Heap</text>
+<g id="w3-h1" class="grp off">
+<rect class="box" x="24" y="98" width="200" height="30"/>
+<text class="nm" x="34" y="117">H1</text>
+<text class="val" id="w3-h1v" x="214" y="117" text-anchor="end"></text>
+</g>
+<g id="w3-h2" class="grp off">
+<rect class="box" x="250" y="98" width="200" height="30"/>
+<text class="nm" x="260" y="117">H2</text>
+<text class="val" id="w3-h2v" x="440" y="117" text-anchor="end"></text>
+</g>
+<rect class="rgn" x="4" y="146" width="462" height="64"/>
+<text class="rgnlbl" x="10" y="157">Static / Data</text>
+<rect class="box" x="24" y="166" width="200" height="30"/>
+<text class="nm" x="34" y="185">g</text>
+<text class="val" id="w3-gv" x="214" y="185" text-anchor="end">10</text>
+<rect class="box" x="250" y="166" width="200" height="30"/>
+<text class="nm" x="260" y="185">y</text>
+<text class="val" id="w3-yv" x="440" y="185" text-anchor="end">30</text>
+<rect class="rgn" x="4" y="214" width="462" height="32"/>
+<text class="rgnlbl" x="10" y="225">Code / Text</text>
+<rect class="box" x="24" y="228" width="56" height="14"/>
+<text class="nm" x="52" y="239" text-anchor="middle">f</text>
+<text class="rgnlbl" x="460" y="225" text-anchor="end">low address</text>
+<path id="w3-ap1" class="arr off" d="M444,61H456V93H124V97" marker-end="url(#w3-ah)"/>
+<path id="w3-ap2" class="arr off" d="M444,61H456V93H340V97" marker-end="url(#w3-ah)"/>
+<path id="w3-ar1" class="arr off" d="M218,46H232V93H124V97" marker-end="url(#w3-ah)"/>
+<path id="w3-ar2" class="arr off" d="M218,61H242V93H340V97" marker-end="url(#w3-ah)"/>
+</svg>
+</div>
+<div class="w3-side">
+<div class="w3-code">
+<div class="w3-cl">int *r1 = f();</div>
+<div class="w3-cl">int *r2 = f();</div>
+<div class="w3-cl">free(r1);</div>
+<div class="w3-cl">free(r2);</div>
+</div>
+<div class="w3-note" id="w3-note">dashed: lifetime ended</div>
+</div>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('w3');
+  if (!root || root.dataset.w3) return;
+  root.dataset.w3 = '1';
+  var $ = function (id) { return document.getElementById(id); };
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var DASH = '\u2014', ARR = '\u2192';
+  var STEPS = [
+    { ev: 'before the calls',      y: 30, H1: null,       H2: null,       f1: 0, f2: 0, r1: DASH, r2: DASH,          aP1: 0, aP2: 0, aR1: 0, aR2: 0, line: -1 },
+    { ev: 'call 1: body runs',     y: 31, H1: '51',       H2: null,       f1: 1, f2: 0, r1: DASH, r2: DASH,          aP1: 1, aP2: 0, aR1: 0, aR2: 0, line: 0 },
+    { ev: 'return 1: r1 ' + ARR + ' H1', y: 31, H1: '51', H2: null,       f1: 0, f2: 0, r1: ARR + ' H1', r2: DASH, aP1: 0, aP2: 0, aR1: 1, aR2: 0, line: 0 },
+    { ev: 'call 2: body runs',     y: 32, H1: '51',       H2: '52',       f1: 0, f2: 1, r1: ARR + ' H1', r2: DASH, aP1: 0, aP2: 1, aR1: 1, aR2: 0, line: 1 },
+    { ev: 'return 2: r2 ' + ARR + ' H2', y: 32, H1: '51', H2: '52',       f1: 0, f2: 0, r1: ARR + ' H1', r2: ARR + ' H2', aP1: 0, aP2: 0, aR1: 1, aR2: 1, line: 1 },
+    { ev: 'free(r1): H1 released', y: 32, H1: 'released', H2: '52',       f1: 0, f2: 0, r1: 'dangling', r2: ARR + ' H2', aP1: 0, aP2: 0, aR1: 2, aR2: 1, line: 2 },
+    { ev: 'free(r2): H2 released', y: 32, H1: 'released', H2: 'released', f1: 0, f2: 0, r1: 'dangling', r2: 'dangling',  aP1: 0, aP2: 0, aR1: 2, aR2: 2, line: 3 }
+  ];
+  var cur = 0, flashTimer = 0;
+  var lines = root.querySelectorAll('.w3-cl');
+  var prevBtn = $('w3-prev'), nextBtn = $('w3-next'), status = $('w3-status'), svg = $('w3-svg');
+  var note = $('w3-note');
+
+  function setArrow(id, mode) {
+    var el = $(id);
+    el.classList.toggle('off', mode === 0);
+    el.classList.toggle('dead', mode === 2);
+    el.setAttribute('marker-end', mode === 2 ? 'url(#w3-ahd)' : 'url(#w3-ah)');
+  }
+  function setHeap(gid, vid, st) {
+    var g = $(gid);
+    g.classList.toggle('off', !st);
+    g.classList.toggle('dead', st === 'released');
+    $(vid).textContent = st === 'released' ? 'released' : (st || '');
+  }
+  function setFrame(id, on) { $(id).classList.toggle('off', !on); }
+  function setPtr(id, s) {
+    var el = $(id);
+    el.textContent = s;
+    el.classList.toggle('dim', s === 'dangling');
+  }
+  function flash(ids) {
+    ids.forEach(function (id) {
+      var el = $(id);
+      el.classList.remove('flash');
+      void el.getBoundingClientRect();
+      el.classList.add('flash');
+    });
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(function () {
+      ids.forEach(function (id) { $(id).classList.remove('flash'); });
+    }, 420);
+  }
+  function changedFlash(a, b) {
+    var ids = [];
+    if (a.y !== b.y) ids.push('w3-yv');
+    [['H1', 'w3-h1v'], ['H2', 'w3-h2v'], ['r1', 'w3-r1v'], ['r2', 'w3-r2v']].forEach(function (p) {
+      var nv = b[p[0]];
+      if (a[p[0]] !== nv && nv && nv !== 'released' && nv !== 'dangling' && nv !== DASH) ids.push(p[1]);
+    });
+    if (ids.length) flash(ids);
+  }
+  function apply(i) {
+    var s = STEPS[i];
+    $('w3-yv').textContent = s.y;
+    setHeap('w3-h1', 'w3-h1v', s.H1);
+    setHeap('w3-h2', 'w3-h2v', s.H2);
+    setPtr('w3-r1v', s.r1);
+    setPtr('w3-r2v', s.r2);
+    setArrow('w3-ap1', s.aP1); setArrow('w3-ap2', s.aP2);
+    setArrow('w3-ar1', s.aR1); setArrow('w3-ar2', s.aR2);
+    setFrame('w3-fr1', s.f1); setFrame('w3-fr2', s.f2);
+    for (var k = 0; k < lines.length; k++) lines[k].classList.toggle('cur', k === s.line);
+    if (i === 1 || i === 3) { note.textContent = 'in f: y++; *p = x + y'; note.classList.add('body'); }
+    else { note.textContent = 'dashed: lifetime ended'; note.classList.remove('body'); }
+    status.textContent = 'Step ' + i + '/6 \u00b7 ' + s.ev;
+    svg.setAttribute('aria-label', 'Memory diagram, step ' + i + ' of 6: ' + s.ev + '.');
+    prevBtn.disabled = i === 0;
+    nextBtn.disabled = i === 6;
+  }
+  function goto(n) {
+    if (n === cur || n < 0 || n > 6) return;
+    var from = cur;
+    cur = n;
+    apply(n);
+    changedFlash(STEPS[from], STEPS[n]);
+    if (!reduce && n > from && (n === 2 || n === 4)) {
+      var fid = n === 2 ? 'w3-fr1' : 'w3-fr2';
+      var aid = n === 2 ? 'w3-ap1' : 'w3-ap2';
+      setFrame(fid, true); setArrow(aid, 1);
+      setTimeout(function () {
+        if (cur === n) { setFrame(fid, false); setArrow(aid, 0); }
+      }, 180);
+    }
+  }
+  prevBtn.addEventListener('click', function () { goto(cur - 1); });
+  nextBtn.addEventListener('click', function () { goto(cur + 1); });
+  apply(0);
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not assume every local variable resides on the stack, that a local <code>static</code> resets on each call, or that a pointer and pointee occupy the same region. Never pass a stack or static address to <code>free</code>; freeing memory that was not dynamically allocated is undefined behavior.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q3">A function increments a local <code>static int y = 30</code> and returns <code>&amp;y</code>. Is the returned pointer valid after the function exits, and what value does it reference after three calls?</div>
+<div class="ans" data-q="q3"><p class="in-el">Yes. The static object survives function return and is initialized only once, so it contains <code>33</code> after three calls.</p></div>
+</div></section>
+<section class="beat pstart" id="S4"><div class="stage">
+<h2 class="in-el">Heap Memory: Ownership, Reachability, and Invalid Access</h2>
+<p class="in-el">How can memory remain allocated when we can no longer access it, or become inaccessible while a pointer still appears to reference it? Unlike stack frames, heap allocations have lifetimes that you control explicitly. Because pointer variables and the heap blocks they target live independently, their states can fall out of sync.</p>
+<p class="in-el">C provides four core heap operations, each of which can fail and return <code>NULL</code> (except <code>free</code>):</p>
+<ul>
+<li class="in-el"><code>malloc(n)</code> allocates $n$ uninitialized bytes.</li>
+<li class="in-el"><code>calloc(k, n)</code> allocates $kn$ zero-filled bytes.</li>
+<li class="in-el"><code>realloc(p, n)</code> for $n &gt; 0$ resizes an existing allocation to $n$ bytes (or acts like <code>malloc(n)</code> if <code>p == NULL</code>); use <code>free(p)</code> rather than <code>realloc(p, 0)</code> to release memory.</li>
+<li class="in-el"><code>free(p)</code> releases a valid allocation previously returned by an allocator.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">For a pointer <code>p</code> to one element, <code>sizeof(*p)</code> gives the element size $s$, and <code>SIZE_MAX</code> (from <code>&lt;stdint.h&gt;</code>) is the largest <code>size_t</code> value. To allocate $k$ elements without <code>size_t</code> overflow, verify <code>k &lt;= SIZE_MAX / sizeof(*p)</code>, then request:</p>
+<div class="dm in-el">$$\text{requested bytes} = k \cdot s$$</div>
+<p class="in-el">When you copy a pointer—for example, <code>int *q = p;</code>—both variables become <em>aliases</em> to the same heap block. Calling <code>free(p)</code> ends that allocation's lifetime, not the lifetime of <code>p</code> or <code>q</code>. Neither pointer is automatically set to <code>NULL</code>, and setting <code>p = NULL;</code> leaves <code>q</code> unchanged. Moreover, you must pass either <code>NULL</code> (which does nothing) or the exact base address of a live allocation; freeing an interior pointer such as <code>p + 1</code> or an already-freed block causes undefined behavior.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Separating allocation lifetime from pointer variables yields three distinct states:</p>
+<ul>
+<li class="in-el"><strong>Valid reference:</strong> the allocation is alive and reachable; you may write within its bounds and read elements after they are initialized.</li>
+<li class="in-el"><strong>Memory leak:</strong> dynamically allocated memory is no longer needed but never freed—most clearly when no retained pointer can reach it to call <code>free</code>. Leaks waste process memory until the program exits—they do not permanently damage hardware.</li>
+<li class="in-el"><strong>Dangling reference:</strong> the allocation is dead, yet a pointer still holds its former address. Dereferencing it is undefined behavior.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not confuse leaks with dangling pointers. A leak is a live allocation that is no longer needed but is never freed (whether or not a pointer still reaches it); a dangling pointer is a lingering reference to a dead block.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Resizing with <code>realloc</code></h3>
+<p class="in-el">When <code>realloc(p, n)</code> succeeds on a block of size $n_{\text{old}}$ with a nonzero requested size $n_{\text{new}} = n$, the allocator preserves the first</p>
+<div class="dm in-el">$$\text{preserved bytes} = \min(n_{\text{old}}, n_{\text{new}})$$</div>
+<p class="in-el">of the old block and ends the original allocation's lifetime. Every previous pointer into the old block—including aliases—becomes invalid, even if <code>realloc</code> expands the block in place and returns the same numeric address. When an allocation grows, any newly added bytes are uninitialized (even if the original block came from <code>calloc</code>) and must be initialized before reading. If <code>realloc</code> fails with a nonzero size, it returns <code>NULL</code> and leaves the original block intact. If <code>realloc</code> fails, assigning directly with <code>p = realloc(p, n);</code> overwrites <code>p</code> with <code>NULL</code> while leaving the original block intact—leaking it if no other alias exists. Always use a temporary pointer:</p>
+<pre class="in-el"><code>int *tmp = realloc(p, n);
+if (tmp != NULL) {
+    p = tmp;
+}</code></pre>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Select a scenario below and use Previous and Next to step through how aliases, <code>free</code>, and <code>realloc</code> change allocation lifetimes and pointer validity.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W4">
+<div id="w4" class="widget">
+<meta charset="utf-8">
+<style>
+#w4{max-width:720px;width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid #ccc;background:#fff;color:#000;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.35}
+#w4 *,#w4 *::before,#w4 *::after{box-sizing:border-box}
+#w4 .w4-ctl{display:flex;align-items:center;gap:8px}
+#w4 .w4-scen{flex:1 1 auto;min-width:96px;height:28px;font-family:"Times New Roman",Times,serif;font-size:14px;color:#000;background:#fff;border:1px solid #ccc;padding:1px 4px}
+#w4 .w4-btn{height:28px;font-family:"Times New Roman",Times,serif;font-size:14px;color:#000;background:#fff;border:1px solid #999;padding:2px 12px;cursor:pointer}
+#w4 .w4-btn:hover{background:#eee}
+#w4 .w4-btn:disabled{opacity:.45;cursor:default;background:#fff}
+#w4 .w4-cap{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:7px}
+#w4 .w4-step{font-size:13px;color:#666;white-space:nowrap}
+#w4 .w4-code{font-family:Consolas,monospace;font-size:14px;white-space:normal;overflow-wrap:anywhere}
+#w4 .w4-stage{margin-top:3px}
+#w4 svg{display:block}
+#w4 .w4-ro{margin-top:5px;font-size:13px;color:#333}
+#w4 .w4-legend{margin-top:2px;font-size:12px;color:#888}
+#w4 svg text{font-family:"Times New Roman",Times,serif;white-space:pre}
+#w4 svg .w4-mono{font-family:Consolas,monospace}
+#w4 svg .w4-pbox{fill:#fff;stroke:#ccc}
+#w4 svg .w4-pbox.w4-v{stroke:#a86f1a}
+#w4 svg .w4-pname{fill:#000}
+#w4 svg .w4-pval.w4-v{fill:#a86f1a}
+#w4 svg .w4-pval.w4-z{fill:#444}
+#w4 svg .w4-pval.w4-i{fill:#999}
+#w4 svg .w4-pval.w4-u{fill:#aaa}
+#w4 svg .w4-blk{fill:#fff;stroke:#ccc}
+#w4 svg .w4-blk.w4-gh{fill:#f4f4f4}
+#w4 svg .w4-hdr{fill:#000}
+#w4 svg .w4-hdr.w4-gh{fill:#999}
+#w4 svg .w4-tag{fill:#999;font-style:italic}
+#w4 svg .w4-cell{fill:#fff;stroke:#ccc}
+#w4 svg .w4-cv{fill:#000}
+#w4 svg .w4-cu{fill:#888;font-style:italic}
+#w4 svg .w4-ar{fill:none}
+#w4 svg .w4-ar.w4-v{stroke:#a86f1a;stroke-width:1.4}
+#w4 svg .w4-ar.w4-d{stroke:#999;stroke-width:1.2;stroke-dasharray:4 3}
+#w4 svg g,#w4 svg line{transition:opacity .2s ease,transform .2s ease}
+#w4 svg .w4-ar{transition:opacity .2s ease,transform .2s ease,stroke .2s ease}
+#w4 svg .w4-pbox,#w4 svg .w4-blk{transition:stroke .2s ease,fill .2s ease}
+#w4 svg .w4-hdr{transition:fill .2s ease}
+#w4 svg .w4-pre{opacity:0;transform:translateY(5px)}
+@media (prefers-reduced-motion:reduce){#w4 svg g,#w4 svg line,#w4 svg .w4-ar,#w4 svg .w4-pbox,#w4 svg .w4-blk,#w4 svg .w4-hdr{transition:none!important}}
+</style>
+<div class="w4-ctl">
+  <select class="w4-scen" aria-label="Scenario">
+    <option value="A">A &middot; Aliasing after free</option>
+    <option value="B">B &middot; Dropped reference</option>
+    <option value="C">C &middot; Failed realloc</option>
+    <option value="D">D &middot; In-place realloc</option>
+    <option value="E">E &middot; Relocated realloc</option>
+  </select>
+  <button type="button" class="w4-btn w4-prev" aria-label="Previous statement">Prev</button>
+  <button type="button" class="w4-btn w4-next" aria-label="Next statement">Next</button>
+</div>
+<div class="w4-cap"><span class="w4-step"></span><code class="w4-code"></code></div>
+<div class="w4-stage"><svg class="w4-svg" role="img" aria-label="Heap diagram: pointer variables on the left, heap allocations with integer cells on the right, solid arrows for valid references, dashed arrows for invalid former references"></svg></div>
+<div class="w4-ro" aria-live="polite"></div>
+<div class="w4-legend">? = unset value &middot; dashed arrow = dangling pointer</div>
+<script>
+(function(){
+'use strict';
+var root=document.getElementById('w4');
+if(!root||root.dataset.w4init)return;
+root.dataset.w4init='1';
+var NS='http://www.w3.org/2000/svg';
+var svg=root.querySelector('.w4-svg');
+var stage=svg.parentNode;
+var stepEl=root.querySelector('.w4-step');
+var codeEl=root.querySelector('.w4-code');
+var roEl=root.querySelector('.w4-ro');
+var prevB=root.querySelector('.w4-prev');
+var nextB=root.querySelector('.w4-next');
+var scenSel=root.querySelector('.w4-scen');
+var ACCENT='#a86f1a';
+
+function el(n,at,par){var x=document.createElementNS(NS,n);if(at)for(var k in at)x.setAttribute(k,at[k]);if(par)par.appendChild(x);return x;}
+function tx(par,at,s){var t=el('text',at,par);t.textContent=s;return t;}
+function V(t){return{s:'valid',a:t};}
+function X(t){return{s:'invalid',a:t};}
+function NUL(){return{s:'null'};}
+function UN(){return{s:'none'};}
+function al(id,addr,bytes,cells,alive){return{id:id,addr:addr,bytes:bytes,cells:cells,alive:alive};}
+function hex(a){return'0x'+a.toString(16).toUpperCase();}
+
+var U3=[null,null,null],I3=[10,20,30],H5=[10,20,30,null,null];
+var SCEN={
+ A:{steps:[
+  {stmt:'int *p = malloc(3 * sizeof(int));',allocs:[al('H1',0x2000,12,U3,true)],ptrs:{p:V('H1'),q:UN(),tmp:UN()}},
+  {stmt:'int *q = p;',allocs:[al('H1',0x2000,12,U3,true)],ptrs:{p:V('H1'),q:V('H1'),tmp:UN()}},
+  {stmt:'free(p);',allocs:[al('H1',0x2000,12,U3,false)],ptrs:{p:X('H1'),q:X('H1'),tmp:UN()}},
+  {stmt:'p = NULL;',allocs:[al('H1',0x2000,12,U3,false)],ptrs:{p:NUL(),q:X('H1'),tmp:UN()}}]},
+ B:{steps:[
+  {stmt:'int *p = malloc(3 * sizeof(int));',allocs:[al('H1',0x2000,12,U3,true)],ptrs:{p:V('H1'),q:UN(),tmp:UN()}},
+  {stmt:'p = NULL;',allocs:[al('H1',0x2000,12,U3,true)],ptrs:{p:NUL(),q:UN(),tmp:UN()}}]},
+ C:{steps:[
+  {stmt:'int *p = malloc(3 * sizeof(int)); /* p[0..2] = 10, 20, 30 */',allocs:[al('H1',0x2000,12,I3,true)],ptrs:{p:V('H1'),q:UN(),tmp:UN()}},
+  {stmt:'int *tmp = realloc(p, 20);',allocs:[al('H1',0x2000,12,I3,true)],ptrs:{p:V('H1'),q:UN(),tmp:NUL()}},
+  {stmt:'if (tmp != NULL) p = tmp;',allocs:[al('H1',0x2000,12,I3,true)],ptrs:{p:V('H1'),q:UN(),tmp:NUL()}}]},
+ D:{steps:[
+  {stmt:'int *p = malloc(3 * sizeof(int)); /* p[0..2] = 10, 20, 30 */',allocs:[al('H1',0x2000,12,I3,true)],ptrs:{p:V('H1'),q:UN(),tmp:UN()}},
+  {stmt:'int *q = p;',allocs:[al('H1',0x2000,12,I3,true)],ptrs:{p:V('H1'),q:V('H1'),tmp:UN()}},
+  {stmt:'int *tmp = realloc(p, 20);',allocs:[al('H1',0x2000,12,U3,false),al('H2',0x2000,20,H5,true)],ptrs:{p:X('H1'),q:X('H1'),tmp:V('H2')}},
+  {stmt:'if (tmp != NULL) p = tmp;',allocs:[al('H1',0x2000,12,U3,false),al('H2',0x2000,20,H5,true)],ptrs:{p:V('H2'),q:X('H1'),tmp:V('H2')}}]},
+ E:{steps:[
+  {stmt:'int *p = malloc(3 * sizeof(int)); /* p[0..2] = 10, 20, 30 */',allocs:[al('H1',0x2000,12,I3,true)],ptrs:{p:V('H1'),q:UN(),tmp:UN()}},
+  {stmt:'int *q = p;',allocs:[al('H1',0x2000,12,I3,true)],ptrs:{p:V('H1'),q:V('H1'),tmp:UN()}},
+  {stmt:'int *tmp = realloc(p, 20);',allocs:[al('H1',0x2000,12,U3,false),al('H2',0x3000,20,H5,true)],ptrs:{p:X('H1'),q:X('H1'),tmp:V('H2')}},
+  {stmt:'if (tmp != NULL) p = tmp;',allocs:[al('H1',0x2000,12,U3,false),al('H2',0x3000,20,H5,true)],ptrs:{p:V('H2'),q:X('H1'),tmp:V('H2')}}]}
+};
+var PTRS=['p','q','tmp'];
+var state={scen:'A',step:0};
+
+var defs=el('defs',null,svg);
+var mv=el('marker',{id:'w4-mv',viewBox:'0 0 8 8',refX:7,refY:4,markerWidth:7,markerHeight:7,orient:'auto'},defs);
+el('path',{d:'M0.5,1 L7,4 L0.5,7 Z',fill:ACCENT},mv);
+var mx=el('marker',{id:'w4-mx',viewBox:'0 0 8 8',refX:4,refY:4,markerWidth:8,markerHeight:8,orient:'auto'},defs);
+el('path',{d:'M1.6,1.6 L6.4,6.4 M6.4,1.6 L1.6,6.4',stroke:'#999','stroke-width':1.3,fill:'none'},mx);
+var gB=el('g',null,svg),gA=el('g',null,svg),gP=el('g',null,svg);
+
+var blocks={},arrows={},pEls={},lastNarrow=null;
+
+function layout(w){
+ var narrow=w<560;
+ var ptrW=narrow?86:118,ptrH=narrow?40:32;
+ var ys=narrow?[8,64,120]:[14,64,114];
+ var heapX=narrow?ptrW+2+24:Math.max(ptrW+60,Math.round(w*0.43));
+ var heapW=Math.max(120,w-heapX-2);
+ return{w:w,narrow:narrow,ptrW:ptrW,ptrH:ptrH,ys:ys,ptrX:2,heapX:heapX,heapW:heapW,slots:[10,80],svgH:narrow?168:154};
+}
+
+function derive(st){
+ var refs={},inv=0;
+ PTRS.forEach(function(n){
+  var p=st.ptrs[n];
+  if(p.s==='valid')refs[p.a]=(refs[p.a]||0)+1;
+  else if(p.s==='invalid')inv++;
+ });
+ var live=0,unreach=0;
+ st.allocs.forEach(function(a){
+  if(a.alive){live++;if(!(refs[a.id]>0))unreach++;}
+ });
+ return{refs:refs,inv:inv,live:live,unreach:unreach};
+}
+
+function buildPointers(lay){
+ for(var k in pEls)pEls[k].g.remove();
+ pEls={};
+ PTRS.forEach(function(n,i){
+  var g=el('g',null,gP);
+  var r=el('rect',{x:lay.ptrX,y:lay.ys[i],width:lay.ptrW,height:lay.ptrH,'class':'w4-pbox'},g);
+  tx(g,{x:lay.narrow?8:10,y:lay.ys[i]+(lay.narrow?16:21),'class':'w4-mono w4-pname','font-size':13},n);
+  var at=lay.narrow?{x:8,y:lay.ys[i]+33,'class':'w4-pval','font-size':12}:{x:lay.ptrX+lay.ptrW-8,y:lay.ys[i]+21,'class':'w4-pval','font-size':12,'text-anchor':'end'};
+  var v=tx(g,at,'');
+  pEls[n]={g:g,r:r,val:v};
+ });
+}
+
+function enter(node,animate){
+ if(!animate)return;
+ node.classList.add('w4-pre');
+ requestAnimationFrame(function(){requestAnimationFrame(function(){node.classList.remove('w4-pre');});});
+}
+function drop(map,key,animate){
+ var e=map[key];if(!e)return;delete map[key];
+ if(!animate){e.g.remove();return;}
+ e.g.classList.add('w4-pre');
+ setTimeout(function(){e.g.remove();},240);
+}
+
+function upsertBlock(a,i,lay,d,animate){
+ var key='al:'+a.id,e=blocks[key],slotY=lay.slots[i],ghost=!a.alive,h=ghost?26:56,fresh=false;
+ if(!e){
+  var g=el('g',null,gB);
+  var r=el('rect',{x:lay.heapX,y:slotY,width:lay.heapW,height:h,'class':'w4-blk'+(ghost?' w4-gh':'')},g);
+  var hdr=tx(g,{x:lay.heapX+8,y:slotY+(ghost?17:15),'class':'w4-mono w4-hdr'+(ghost?' w4-gh':''),'font-size':12},'');
+  var tag=tx(g,{x:lay.heapX+lay.heapW-8,y:slotY+(ghost?17:15),'class':'w4-tag','font-size':11,'text-anchor':'end'},'');
+  var cg=el('g',null,g);
+  e={g:g,r:r,hdr:hdr,tag:tag,cg:cg,sig:null};
+  blocks[key]=e;
+  fresh=true;
+ }
+ e.r.setAttribute('x',lay.heapX);e.r.setAttribute('y',slotY);
+ e.r.setAttribute('width',lay.heapW);e.r.setAttribute('height',h);
+ e.r.setAttribute('class','w4-blk'+(ghost?' w4-gh':''));
+ e.hdr.setAttribute('x',lay.heapX+8);e.hdr.setAttribute('y',slotY+(ghost?17:15));
+ e.hdr.setAttribute('class','w4-mono w4-hdr'+(ghost?' w4-gh':''));
+ e.hdr.textContent=a.id+' \u00b7 '+hex(a.addr)+' \u00b7 '+a.bytes+' B';
+ e.tag.setAttribute('x',lay.heapX+lay.heapW-8);e.tag.setAttribute('y',slotY+(ghost?17:15));
+ e.tag.textContent=ghost?'released':((d.refs[a.id]>0)?'':'unreachable');
+ var n=ghost?0:a.cells.length;
+ var cw=n?Math.max(24,Math.min(60,Math.floor((lay.heapW-16-(n-1)*4)/n))):0;
+ var sig=ghost?'':a.cells.join('|')+'/'+cw;
+ if(sig!==e.sig){
+  while(e.cg.firstChild)e.cg.removeChild(e.cg.firstChild);
+  if(!ghost)a.cells.forEach(function(v,j){
+   var cx=lay.heapX+8+j*(cw+4);
+   el('rect',{x:cx,y:slotY+22,width:cw,height:26,'class':'w4-cell'},e.cg);
+   tx(e.cg,{x:cx+cw/2,y:slotY+40,'class':v===null?'w4-cu':'w4-cv','font-size':v===null?14:15,'text-anchor':'middle'},v===null?'?':String(v));
+  });
+  e.sig=sig;
+ }
+ if(fresh)enter(e.g,animate);
+}
+function upsertArrow(name,p,st,lay,animate){
+ var key='ar:'+name,e=arrows[key],i=0,fresh=false;
+ for(var j=0;j<st.allocs.length;j++)if(st.allocs[j].id===p.a){i=j;break;}
+ var idx=PTRS.indexOf(name);
+ var x1=lay.ptrX+lay.ptrW+2,y1=lay.ys[idx]+lay.ptrH/2,x2=lay.heapX-2,y2=lay.slots[i]+14;
+ var valid=p.s==='valid';
+ if(!e){
+  var l=el('line',{x1:x1,y1:y1,x2:x2,y2:y2,'class':'w4-ar '+(valid?'w4-v':'w4-d'),'marker-end':valid?'url(#w4-mv)':'url(#w4-mx)'},gA);
+  arrows[key]={g:l};e=arrows[key];
+  fresh=true;
+ }else{
+  e.g.setAttribute('x1',x1);e.g.setAttribute('y1',y1);
+  e.g.setAttribute('x2',x2);e.g.setAttribute('y2',y2);
+  e.g.setAttribute('class','w4-ar '+(valid?'w4-v':'w4-d'));
+  e.g.setAttribute('marker-end',valid?'url(#w4-mv)':'url(#w4-mx)');
+ }
+ if(fresh)enter(e.g,animate);
+}
+
+function render(animate){
+ var w=Math.floor(stage.getBoundingClientRect().width);
+ if(!(w>120))w=696;
+ var lay=layout(w);
+ svg.setAttribute('width',lay.w);
+ svg.setAttribute('height',lay.svgH);
+ svg.setAttribute('viewBox','0 0 '+lay.w+' '+lay.svgH);
+ if(lay.narrow!==lastNarrow){buildPointers(lay);lastNarrow=lay.narrow;}
+ var sc=SCEN[state.scen],st=sc.steps[state.step],d=derive(st);
+ var byId={};st.allocs.forEach(function(a){byId[a.id]=a;});
+ PTRS.forEach(function(n){
+  var p=st.ptrs[n],e=pEls[n],v,pv,box;
+  if(p.s==='valid'){v=hex(byId[p.a].addr);pv='w4-pval w4-v';box='w4-pbox w4-v';}
+  else if(p.s==='null'){v='NULL';pv='w4-pval w4-z';box='w4-pbox';}
+  else if(p.s==='invalid'){v='invalid';pv='w4-pval w4-i';box='w4-pbox';}
+  else{v='\u2014';pv='w4-pval w4-u';box='w4-pbox';}
+  e.r.setAttribute('class',box);
+  e.val.textContent=v;
+  e.val.setAttribute('class',pv);
+ });
+ var want={};
+ st.allocs.forEach(function(a,i){want['al:'+a.id]=1;upsertBlock(a,i,lay,d,animate);});
+ for(var k in blocks)if(!want[k])drop(blocks,k,animate);
+ PTRS.forEach(function(n){
+  var p=st.ptrs[n];
+  if(p.s==='valid'||p.s==='invalid')upsertArrow(n,p,st,lay,animate);
+  else drop(arrows,'ar:'+n,animate);
+ });
+ stepEl.textContent='Step '+state.step+' / '+(sc.steps.length-1);
+ codeEl.textContent=st.stmt;
+ roEl.textContent='Live allocs: '+d.live+' \u00b7 Unreachable: '+d.unreach+' \u00b7 Invalid refs: '+d.inv;
+ prevB.disabled=state.step<=0;
+ nextB.disabled=state.step>=sc.steps.length-1;
+}
+
+scenSel.addEventListener('change',function(){state.scen=scenSel.value;state.step=0;render(false);});
+prevB.addEventListener('click',function(){if(state.step>0){state.step--;render(true);}});
+nextB.addEventListener('click',function(){if(state.step<SCEN[state.scen].steps.length-1){state.step++;render(true);}});
+var rafPend=false;
+function onResize(){
+ if(rafPend)return;rafPend=true;
+ requestAnimationFrame(function(){rafPend=false;render(false);});
+}
+if(window.ResizeObserver){try{new ResizeObserver(onResize).observe(stage);}catch(e){}}
+window.addEventListener('resize',onResize);
+render(false);
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Invalid Access Taxonomy</h3>
+<p class="in-el">Most heap bugs are specific violations of lifetime, initialization, or bounds, and each triggers undefined behavior:</p>
+<ul>
+<li class="in-el"><strong>Null dereference:</strong> dereferencing <code>NULL</code> (often after an unchecked allocation failure).</li>
+<li class="in-el"><strong>Uninitialized pointer:</strong> dereferencing a pointer variable that holds an indeterminate address.</li>
+<li class="in-el"><strong>Uninitialized read:</strong> using uninitialized <code>malloc</code> storage as a typed value before writing to it (raw byte copying is separate and does not initialize values).</li>
+<li class="in-el"><strong>Out-of-bounds access:</strong> reading or writing before the start or past the end of an allocation.</li>
+<li class="in-el"><strong>Use-after-free:</strong> dereferencing a dangling pointer after <code>free</code> or a successful <code>realloc</code>.</li>
+<li class="in-el"><strong>Double free:</strong> calling <code>free</code> twice on the same allocation.</li>
+</ul>
+<p class="in-el">To analyze any heap snippet reliably, trace in order: <strong>pointer assignments, then allocation lifetimes, then aliases, then reachability, then access validity</strong>.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q4"><span class="ql">Assume allocation succeeds, then execute:</span><pre><code>int *p = malloc(3 * sizeof(int));
+int *q = p;
+p = NULL;
+free(q);</code></pre><span class="ql">At which point does a memory leak occur? Is <code>q</code> valid afterward?</span></div>
+<div class="ans" data-q="q4"><p class="in-el">No leak occurs. Before <code>free(q)</code>, the allocation remains reachable through <code>q</code> even after <code>p</code> becomes <code>NULL</code>. Afterward, the allocation is dead, so <code>q</code> is a dangling pointer and must not be used.</p></div>
+</div></section>
+<section class="beat pstart" id="S5"><div class="stage">
+<h2 class="in-el">Beneath <code>malloc</code>: How an Allocator Manages Memory</h2>
+<p class="in-el">Why might an allocation fail even when the heap contains more free bytes than we requested? To answer that, look beneath <code>malloc</code> and <code>free</code>.</p>
+<p class="in-el">An allocator treats the heap as a collection of contiguous blocks rather than an undifferentiated pool of bytes. Each block typically stores metadata recording its size and allocation status, while a <strong>free list</strong> tracks available blocks. Exact metadata layouts, alignment rules, and search policies vary across implementations.</p>
+<p class="in-el">When you request memory, the allocator selects a free block large enough for the payload, metadata, and alignment padding. If enough leftover space remains, <strong>splitting</strong> separates the allocated block from an unused remainder. Over time, two kinds of waste emerge:</p>
+<ul>
+<li class="in-el"><strong>Internal fragmentation:</strong> unused bytes wasted <em>inside</em> an allocated block, such as alignment padding or a remainder too small to split.</li>
+<li class="in-el"><strong>External fragmentation:</strong> free bytes scattered across separate blocks, preventing a large contiguous request from fitting.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Suppose a fixed-size heap has $m$ free blocks of sizes $F_1, \dots, F_m$. Its total free space and largest available block are</p>
+<div class="dm in-el">$$F_{\text{total}} = \sum_{i=1}^{m} F_i, \qquad F_{\max} = \max_i F_i.$$</div>
+<p class="in-el">In a fixed-size heap after adjacent free blocks are coalesced, a contiguous allocation requiring $r$ total bytes cannot succeed if $F_{\max} &lt; r$, even when $F_{\text{total}} \ge r$. <strong>Coalescing</strong> merges adjacent free blocks—either during <code>free</code> or later—to restore larger contiguous regions.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Use <strong>Next</strong> and <strong>Previous</strong> to step through the allocation sequence and compare total free space with the largest available free block.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W5">
+<div id="w5" class="widget">
+<style>
+#w5{max-width:720px;box-sizing:border-box;padding:8px 12px;border:1px solid #ccc;background:#fff;color:#000;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.4}
+#w5 *{box-sizing:border-box}
+#w5 svg{display:block;width:100%;height:auto}
+#w5 .w5-instr{color:#555;font-style:italic;margin-bottom:4px}
+#w5 .w5-read{margin-top:4px}
+#w5 .w5-code{font-family:Consolas,monospace;font-size:13px}
+#w5 .w5-op{margin-top:4px;min-height:21px}
+#w5 .w5-ctl{margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#w5 button{font-family:"Times New Roman",Times,serif;font-size:15px;color:#000;background:#fff;border:1px solid #ccc;padding:2px 12px;cursor:pointer}
+#w5 button:disabled{color:#aaa;cursor:default}
+#w5 .w5-step{color:#555}
+#w5 svg rect{shape-rendering:crispEdges}
+#w5 .w5-anim{animation:w5fade .3s ease-out}
+@keyframes w5fade{from{opacity:.35}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#w5 .w5-anim{animation:none}}
+</style>
+<div class="w5-instr">Trace the sequence and compare total free space against the largest free block.</div>
+<svg viewBox="0 0 696 152" role="img" aria-label="Heap allocation diagram" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="w5arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 z" fill="#a86f1a"/>
+    </marker>
+  </defs>
+  <g id="w5svg"></g>
+</svg>
+<div class="w5-read" id="w5-read"></div>
+<div class="w5-op" id="w5-op"></div>
+<div class="w5-ctl">
+  <button id="w5-prev" aria-label="Previous step">Previous</button>
+  <button id="w5-next" aria-label="Next step">Next</button>
+  <span class="w5-step" id="w5-stepn"></span>
+</div>
+<script>
+(function(){
+"use strict";
+var SCALE=7, X0=12;
+var heap, STATES, step;
+function snap(note){STATES.push({heap:heap.map(function(b){return{t:b.t,s:b.s,n:b.n||null,req:b.req||0};}),note:note});}
+function alloc(name,n,note){
+  var a=8*Math.ceil(n/8), r=8+a, i=-1,k;
+  for(k=0;k<heap.length;k++){if(heap[k].t==="f"&&heap[k].s>=r){i=k;break;}}
+  if(i<0){snap(note);return;}
+  var B=heap[i].s, rem=B-r;
+  if(rem>=16){heap.splice(i,1,{t:"a",s:r,n:name,req:n},{t:"f",s:rem,n:null,req:0});}
+  else{heap[i]={t:"a",s:B,n:name,req:n};}
+  snap(note);
+}
+function free(name,note){
+  var i,k;
+  for(k=0;k<heap.length;k++){if(heap[k].n===name){i=k;break;}}
+  heap[i]={t:"f",s:heap[i].s,n:null,req:0};
+  for(k=heap.length-2;k>=0;k--){
+    if(heap[k].t==="f"&&heap[k+1].t==="f"){heap[k].s+=heap[k+1].s;heap.splice(k+1,1);}
+  }
+  snap(note);
+}
+function buildStates(){
+  STATES=[];
+  heap=[{t:"f",s:96,n:null,req:0}];
+  snap("start: single 96 B free block");
+  alloc("A",17,"alloc A (17 B): a=24, r=32; first fit at 0, splits 96 \u2192 32 + 64");
+  alloc("B",24,"alloc B (24 B): r=32; splits 64 \u2192 32 + 32");
+  alloc("C",24,"alloc C (24 B): r=32; fits 32 B block exactly, no split");
+  free("A","release A");
+  free("C","release C");
+  alloc("D",40,"ask for 40 B: r=48; 64 B free total, yet largest block is 32 \u2192 fails, heap intact");
+  free("B","release B; neighboring free blocks merge \u2192 single 96 B free block");
+  alloc("D",40,"request 40 B again: r=48; split 96 \u2192 48 + 48");
+}
+function readouts(st){
+  var ftot=0,fmax=0,frag=0,i,b;
+  for(i=0;i<st.heap.length;i++){
+    b=st.heap[i];
+    if(b.t==="f"){ftot+=b.s;if(b.s>fmax)fmax=b.s;}
+    else{frag+=b.s-8-b.req;}
+  }
+  return{ftot:ftot,fmax:fmax,frag:frag};
+}
+function render(){
+  var st=STATES[step], svg="",i,b,x,w,r,ro=readouts(st),offAcc=0;
+  var H=44,Y=18;
+  for(i=0;i<st.heap.length;i++){
+    b=st.heap[i];x=X0+offAcc*SCALE;w=b.s*SCALE;offAcc+=b.s;
+    var lbl=null,t;
+    if(b.t==="a"){
+      var pw=b.req*SCALE, hw=8*SCALE, pdw=w-hw-pw, cx;
+      svg+='<rect x="'+x+'" y="'+Y+'" width="'+hw+'" height="'+H+'" fill="#888" stroke="#ccc"/>';
+      svg+='<rect x="'+(x+hw)+'" y="'+Y+'" width="'+pw+'" height="'+H+'" fill="#a86f1a" stroke="#ccc"/>';
+      if(pdw>0)svg+='<rect x="'+(x+hw+pw)+'" y="'+Y+'" width="'+pdw+'" height="'+H+'" fill="#ddd" stroke="#ccc"/>';
+      svg+='<text x="'+(x+hw/2)+'" y="'+(Y+H/2+3)+'" font-size="9" fill="#fff" text-anchor="middle">8</text>';
+      svg+='<text x="'+(x+hw+pw/2)+'" y="'+(Y+H/2+4)+'" font-size="10" fill="#fff" text-anchor="middle">'+b.req+'</text>';
+      if(pdw>=40)svg+='<text x="'+(x+hw+pw+pdw/2)+'" y="'+(Y+H/2+4)+'" font-size="9" fill="#000" text-anchor="middle">pad</text>';
+      lbl='<tspan font-style="italic">'+b.n+'</tspan> '+b.s;
+    }else{
+      svg+='<rect x="'+x+'" y="'+Y+'" width="'+w+'" height="'+H+'" fill="#fff" stroke="#999"/>';
+      if(w>=44)svg+='<text x="'+(x+w/2)+'" y="'+(Y+H/2+4)+'" font-size="11" fill="#000" text-anchor="middle">free '+b.s+'</text>';
+      else lbl='free '+b.s;
+    }
+    if(lbl)svg+='<text x="'+(x+w/2)+'" y="12" font-size="11" fill="#000" text-anchor="middle">'+lbl+'</text>';
+  }
+  var tick;
+  for(tick=0;tick<=96;tick+=16){
+    var tx=X0+tick*SCALE;
+    svg+='<line x1="'+tx+'" y1="'+(Y+H)+'" x2="'+tx+'" y2="'+(Y+H+4)+'" stroke="#999"/>';
+    svg+='<text x="'+tx+'" y="'+(Y+H+15)+'" font-size="10" fill="#555" text-anchor="middle">'+tick+'</text>';
+  }
+  var fo=[],ox=0;
+  for(i=0;i<st.heap.length;i++){if(st.heap[i].t==="f")fo.push(ox);ox+=st.heap[i].s;}
+  svg+='<text x="12" y="105" font-size="11" font-style="italic" fill="#555">free list</text>';
+  var fx=100;
+  for(i=0;i<fo.length;i++){
+    svg+='<rect x="'+fx+'" y="92" width="40" height="18" fill="#fff" stroke="#a86f1a"/>';
+    svg+='<text x="'+(fx+20)+'" y="105" font-size="10" fill="#000" text-anchor="middle" font-family="Consolas,monospace">'+fo[i]+'</text>';
+    if(i<fo.length-1){
+      svg+='<line x1="'+(fx+44)+'" y1="101" x2="'+(fx+62)+'" y2="101" stroke="#a86f1a" marker-end="url(#w5arr)"/>';
+    }
+    fx+=66;
+  }
+  if(!fo.length)svg+='<text x="100" y="105" font-size="10" fill="#555">(empty)</text>';
+  var leg=[[12,"#888","header 8 B"],[120,"#a86f1a","payload n B"],[240,"#ddd","padding"],[340,"#fff","free block"]];
+  for(i=0;i<leg.length;i++){
+    svg+='<rect x="'+leg[i][0]+'" y="124" width="12" height="12" fill="'+leg[i][1]+'" stroke="#999"/>';
+    svg+='<text x="'+(leg[i][0]+18)+'" y="134" font-size="10" fill="#000">'+leg[i][2]+'</text>';
+  }
+  var g=document.getElementById("w5svg");
+  g.innerHTML='<g class="w5-anim">'+svg+'</g>';
+  document.getElementById("w5-read").innerHTML=
+    'total free <span class="w5-code">'+ro.ftot+'</span> B \u00b7 largest free block <span class="w5-code">'+ro.fmax+'</span> B \u00b7 internal fragmentation <span class="w5-code">'+ro.frag+'</span> B';
+  document.getElementById("w5-op").textContent='Step '+step+' \u00b7 '+st.note;
+  document.getElementById("w5-stepn").textContent='step '+step+' / 8';
+  document.getElementById("w5-prev").disabled=(step===0);
+  document.getElementById("w5-next").disabled=(step===STATES.length-1);
+}
+document.getElementById("w5-prev").addEventListener("click",function(){if(step>0){step--;render();}});
+document.getElementById("w5-next").addEventListener("click",function(){if(step<STATES.length-1){step++;render();}});
+buildStates();
+step=0;
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not equate total free memory with the largest possible allocation, confuse internal and external fragmentation, or assume <code>free</code> returns memory directly to the operating system; typically, the allocator keeps freed blocks on its free list for reuse.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q5">A fixed heap has two separated free blocks of 32 bytes each. Can it satisfy an allocation requiring one contiguous 48-byte block?</div>
+<div class="ans" data-q="q5"><p class="in-el">No. It has 64 free bytes in total, but its largest available contiguous block contains only 32 bytes.</p></div>
+</div></section>
+<section class="beat pstart" id="S6"><div class="stage">
+<h2 class="in-el">Generic C: Working with Memory Without Knowing Its Type</h2>
+<p class="in-el">How can a single C function copy, move, sort, or swap objects of different types? Every object in memory is just a sequence of bytes, so generic code drops the type and works with raw addresses and explicit byte counts.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Generic Pointers and Byte Widths</h3>
+<p class="in-el">A <code>void *</code> holds the address of any object without recording its type or allocation size. Because the compiler does not know the pointee's width, dereferencing a <code>void *</code> or doing standard C pointer arithmetic on it is invalid. Instead, generic functions take an explicit element width $w$ in bytes and cast to <code>char *</code> (or <code>unsigned char *</code>) to step byte by byte:</p>
+<div class="dm in-el">$$\operatorname{addr}(i) = \operatorname{base} + i \cdot w$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Raw Memory Operations: <code>memcpy</code> and <code>memmove</code></h3>
+<p class="in-el">Both <code>memcpy(dst, src, n)</code> and <code>memmove(dst, src, n)</code> copy $n$ bytes from <code>src</code> to <code>dst</code>—never element counts—requiring at least $n$ readable bytes at <code>src</code> and $n$ writable bytes at <code>dst</code> (<code>memmove</code> handles overlap, not out-of-bounds access). Let $s$ and $d$ be the starting byte offsets of <code>src</code> and <code>dst</code>, where $[a, b)$ includes $a$ and excludes $b$. For nonempty intervals $[s, s+n)$ and $[d, d+n)$ in the same allocation, the regions overlap when $[s, s+n) \cap [d, d+n) \neq \varnothing$, equivalently $\max(s, d) &lt; \min(s+n, d+n)$. Calling <code>memcpy</code> on overlapping regions is undefined behavior. By contrast, <code>memmove</code> behaves as if it snapshots the source bytes before writing:</p>
+<div class="dm in-el">$$M_{\mathrm{after}}[d+j] = M_{\mathrm{before}}[s+j], \quad 0 \leq j &lt; n$$</div>
+<p class="in-el">Neither function erases its source; any source bytes outside the destination remain intact. A generic <code>swap(void *a, void *b, size_t w)</code> applies the same idea to two non-overlapping writable objects: allocate a $w$-byte temporary buffer (checking for failure and freeing it afterward) and move raw bytes between <code>a</code>, <code>b</code>, and the buffer.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Pointers carry neither allocation size nor element count. Passing an element count instead of <code>k * sizeof(T)</code>, doing pointer arithmetic on <code>void *</code>, assuming <code>memmove</code> clears its source, or using <code>memcpy</code> on overlapping memory all break this model.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Choose an operation, set the source index $s$, destination index $d$, and element count $k$, then click Execute to compare how <code>memcpy</code> and <code>memmove</code> handle overlap.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W6">
+<div id="w6" class="widget">
+<style>
+#w6{max-width:720px;box-sizing:border-box;padding:8px 12px;border:1px solid #ccc;background:#fff;color:#000;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.35}
+#w6 *,#w6 *::before,#w6 *::after{box-sizing:border-box}
+#w6 .w6-note{font-size:13px;font-style:italic;color:#555;margin:0 0 7px}
+#w6 .w6-ctlrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 9px}
+#w6 .w6-ctl{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#w6 .w6-lab{font-style:italic}
+#w6 .w6-op{font-family:Consolas,monospace;font-size:13px;border:1px solid #ccc;background:#fff;color:#000;padding:2px 2px}
+#w6 .w6-ctl input[type=range]{width:96px;margin:0;accent-color:#a86f1a}
+#w6 .w6-val{font-family:Consolas,monospace;font-size:13px;min-width:1.4em}
+#w6 .w6-go{font-family:"Times New Roman",Times,serif;font-size:14px;padding:2px 14px;border:1px solid #999;background:#fff;color:#000;cursor:pointer}
+#w6 .w6-go:hover{background:#eee}
+#w6 .w6-call{font-family:Consolas,monospace;font-size:13px;margin:0 0 4px;overflow-wrap:anywhere}
+#w6 .w6-status{font-size:13px;color:#333;margin:0 0 6px;overflow-wrap:anywhere}
+#w6 svg{display:block;width:100%;height:134px}
+#w6 svg text{font-family:"Times New Roman",Times,serif}
+#w6 svg .w6-addr{font-family:Consolas,monospace}
+</style>
+<div class="w6-note">Execute always starts from the original array.</div>
+<div class="w6-ctlrow">
+  <select class="w6-op" aria-label="copy operation"><option>memcpy</option><option selected>memmove</option></select>
+  <label class="w6-ctl"><span class="w6-lab">src</span><input class="w6-s" type="range" min="0" max="4" step="1" value="0"><span class="w6-val w6-sv">0</span></label>
+  <label class="w6-ctl"><span class="w6-lab">dst</span><input class="w6-d" type="range" min="0" max="4" step="1" value="1"><span class="w6-val w6-dv">1</span></label>
+  <label class="w6-ctl"><span class="w6-lab">count</span><input class="w6-k" type="range" min="0" max="4" step="1" value="4"><span class="w6-val w6-kv">4</span></label>
+  <button type="button" class="w6-go">Execute</button>
+</div>
+<div class="w6-call"></div>
+<svg class="w6-svg" role="img" aria-label="Memory diagram: five integers at 0x4000, source range marked above, destination range below, resulting memory row underneath"></svg>
+<div class="w6-status"></div>
+<script>
+(function(){
+  var root=document.getElementById('w6');
+  function q(c){return root.querySelector(c);}
+  var opEl=q('.w6-op'),sEl=q('.w6-s'),dEl=q('.w6-d'),kEl=q('.w6-k');
+  var sVal=q('.w6-sv'),dVal=q('.w6-dv'),kVal=q('.w6-kv');
+  var callEl=q('.w6-call'),statusEl=q('.w6-status'),btn=q('.w6-go'),svg=q('.w6-svg');
+  var N=5,BASE=16384,ORIG=[1,2,3,4,5],ACCENT='#a86f1a',GREY='#888';
+  var HOLD=340,MOVE=220;
+  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var st={op:'memmove',s:0,d:1,k:4,exec:null,anim:null};
+
+  function kmaxNow(){return Math.min(N-st.s,N-st.d);}
+  function overlapNow(){return Math.max(st.s,st.d)<Math.min(st.s+st.k,st.d+st.k);}
+  function ccall(){
+    var pd=st.d?('a + '+st.d):'a',ps=st.s?('a + '+st.s):'a';
+    return st.op+'('+pd+', '+ps+', '+st.k+' * sizeof(int));';
+  }
+
+  function render(){
+    var km=kmaxNow();
+    if(st.k>km){st.k=km;kEl.value=String(km);}
+    kEl.max=String(km);
+    var s=st.s,d=st.d,k=st.k;
+    sVal.textContent=s;dVal.textContent=d;kVal.textContent=k;
+    callEl.textContent=ccall();
+    var ov=overlapNow();
+    var txt='n = '+(4*k)+' bytes \u00b7 overlap: '+(ov?'yes':'no');
+    if(st.exec&&st.exec.type==='ub'){txt+=' \u00b7 overlapping ranges make memcpy undefined';}
+    statusEl.textContent=txt;
+
+    var W=svg.clientWidth||696,cw=W/N;
+    function X(i){return i*cw;}
+    var cy=22,ay=64,dly=71,dlyLab=83,rly=97,ry=101;
+    var P=[];
+    P.push('<defs><pattern id="w6-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#bbb" stroke-width="1"/></pattern></defs>');
+    var i,x;
+    for(i=0;i<N;i++){
+      x=X(i);
+      P.push('<rect x="'+x+'" y="'+cy+'" width="'+cw+'" height="30" fill="#fff" stroke="#ccc"/>');
+    }
+    if(ov&&k>0){
+      P.push('<rect x="'+X(Math.max(s,d))+'" y="'+cy+'" width="'+((Math.min(s+k,d+k)-Math.max(s,d))*cw)+'" height="30" fill="url(#w6-hatch)"/>');
+    }
+    for(i=0;i<N;i++){
+      x=X(i);
+      P.push('<text class="w6-cv" x="'+(x+cw/2)+'" y="42" text-anchor="middle" font-size="14">'+ORIG[i]+'</text>');
+      P.push('<text class="w6-addr" x="'+(x+cw/2)+'" y="'+ay+'" text-anchor="middle" font-size="11" fill="#555">0x'+(BASE+4*i).toString(16)+'</text>');
+    }
+    if(k>0){
+      P.push('<line x1="'+X(s)+'" y1="17" x2="'+X(s+k)+'" y2="17" stroke="'+ACCENT+'" stroke-width="2"/>');
+      P.push('<line x1="'+X(s)+'" y1="17" x2="'+X(s)+'" y2="'+cy+'" stroke="'+ACCENT+'" stroke-width="1"/>');
+      P.push('<line x1="'+X(s+k)+'" y1="17" x2="'+X(s+k)+'" y2="'+cy+'" stroke="'+ACCENT+'" stroke-width="1"/>');
+      P.push('<text class="w6-mk" x="'+(X(s)+k*cw/2)+'" y="11" text-anchor="middle" font-size="11" font-style="italic" fill="'+ACCENT+'">src</text>');
+      P.push('<line x1="'+X(d)+'" y1="'+dly+'" x2="'+X(d+k)+'" y2="'+dly+'" stroke="'+ACCENT+'" stroke-width="2"/>');
+      P.push('<line x1="'+X(d)+'" y1="'+(dly-4)+'" x2="'+X(d)+'" y2="'+dly+'" stroke="'+ACCENT+'" stroke-width="1"/>');
+      P.push('<line x1="'+X(d+k)+'" y1="'+(dly-4)+'" x2="'+X(d+k)+'" y2="'+dly+'" stroke="'+ACCENT+'" stroke-width="1"/>');
+      P.push('<text class="w6-mk" x="'+(X(d)+k*cw/2)+'" y="'+dlyLab+'" text-anchor="middle" font-size="11" font-style="italic" fill="'+ACCENT+'">dst</text>');
+    }else{
+      P.push('<text class="w6-mk" x="'+(X(s)+cw/2)+'" y="11" text-anchor="middle" font-size="11" font-style="italic" fill="'+ACCENT+'">src</text>');
+      P.push('<text class="w6-mk" x="'+(X(d)+cw/2)+'" y="'+dlyLab+'" text-anchor="middle" font-size="11" font-style="italic" fill="'+ACCENT+'">dst</text>');
+    }
+    var lbl;
+    if(!st.exec){lbl='result \u2014 not executed';}
+    else if(st.exec.type==='ub'){lbl='result \u2014 undefined';}
+    else if(k===0){lbl='result \u2014 no changes';}
+    else{lbl='result';}
+    P.push('<text class="w6-rl" x="0" y="'+rly+'" font-size="11" font-style="italic" fill="#555">'+lbl+'</text>');
+
+    var animing=!!(st.exec&&st.exec.type==='ok'&&st.anim);
+    var dx=0;
+    if(st.anim){
+      var t=st.anim.t||0;
+      var p=t<HOLD?0:Math.min(1,(t-HOLD)/MOVE);
+      dx=(d-s)*cw*p;
+    }
+    for(i=0;i<N;i++){
+      x=X(i);
+      P.push('<rect x="'+x+'" y="'+ry+'" width="'+cw+'" height="30" fill="#fff" stroke="#ccc"/>');
+      var v,f;
+      if(!st.exec||st.exec.type==='ub'){v=ORIG[i];f=GREY;}
+      else if(animing){
+        if(i>=d&&i<d+k){continue;}
+        v=ORIG[i];f=GREY;
+      }else{
+        v=st.exec.arr[i];f=(st.exec.arr[i]!==ORIG[i])?ACCENT:'#000';
+      }
+      P.push('<text class="w6-rv" x="'+(x+cw/2)+'" y="121" text-anchor="middle" font-size="14" fill="'+f+'">'+v+'</text>');
+    }
+    if(animing&&k>0){
+      var g='<g transform="translate('+dx+' 0)">';
+      for(i=0;i<k;i++){
+        g+='<rect x="'+(X(s+i)+2)+'" y="104" width="'+(cw-4)+'" height="24" fill="#fff" stroke="'+ACCENT+'"/>';
+        g+='<text class="w6-gh" x="'+(X(s+i)+cw/2)+'" y="121" text-anchor="middle" font-size="14" fill="'+ACCENT+'">'+ORIG[s+i]+'</text>';
+      }
+      g+='</g>';
+      P.push(g);
+    }
+    svg.innerHTML=P.join('');
+  }
+
+  function sync(){
+    st.op=opEl.value;st.s=+sEl.value;st.d=+dEl.value;
+    var km=kmaxNow();
+    kEl.max=String(km);
+    if(+kEl.value>km){kEl.value=String(km);}
+    st.k=+kEl.value;
+    st.exec=null;st.anim=null;
+    render();
+  }
+  function execute(){
+    if(st.op==='memcpy'&&overlapNow()){
+      st.exec={type:'ub'};st.anim=null;render();return;
+    }
+    var arr=ORIG.slice(),i;
+    for(i=st.d;i<st.d+st.k;i++){arr[i]=ORIG[st.s+i-st.d];}
+    st.exec={type:'ok',arr:arr};
+    if(st.k===0||reduced){st.anim=null;render();return;}
+    st.anim={t0:performance.now(),t:0};
+    requestAnimationFrame(tick);
+  }
+  function tick(now){
+    if(!st.anim){return;}
+    st.anim.t=now-st.anim.t0;
+    if(st.anim.t>=HOLD+MOVE){st.anim=null;render();return;}
+    render();
+    requestAnimationFrame(tick);
+  }
+  [opEl,sEl,dEl,kEl].forEach(function(el){el.addEventListener('input',sync);});
+  btn.addEventListener('click',execute);
+  window.addEventListener('resize',function(){if(st.anim){st.anim=null;}render();});
+  render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Callbacks, Generic Algorithms, and ADTs</h3>
+<p class="in-el">Raw bytes let you move objects, but sorting or searching also requires comparing them. C passes behavior via <strong>function pointers</strong>—for example, <code>int (*cmp)(const void *, const void *)</code> holds the address of a comparator function, not its <code>int</code> return value. Standard <code>qsort</code> combines a <code>void *</code> base, element count, element width, and comparator callback—which receives pointers to two elements, interprets them as the element type, and returns a negative value if the first element belongs before the second, zero if they are equal, or a positive value if the first belongs after the second—to sort any array without knowing its type. Abstract data types (ADTs) extend this separation: callers interact through an opaque pointer (typically a pointer to an incomplete <code>struct</code> type, which callers can pass to interface functions without accessing its fields) while the internal byte layout stays hidden.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q6">Starting from <code>int a[5] = {1, 2, 3, 4, 5};</code>, what are the values after <code>memmove(a + 1, a, 4 * sizeof(int));</code>, and could <code>memcpy</code> replace <code>memmove</code>?</div>
+<div class="ans" data-q="q6"><p class="in-el"><code>1, 1, 2, 3, 4</code>. No—the source and destination regions overlap, so <code>memcpy</code> would invoke undefined behavior.</p></div>
+</div></section>
+<div class="tail"></div>
+</main>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const els = [...document.querySelectorAll(".in-el")], beats = [...document.querySelectorAll(".beat")];
+  const items = [...document.querySelectorAll(".ans")].map(a => ({ a, q: document.getElementById(a.dataset.q), y0: null, done: false }));
+  if (!reduce) document.documentElement.classList.add("m");
+  else { const s = document.createElement("style"); s.textContent = ".ans:not(.shown){visibility:hidden}"; document.head.append(s); }
+  // each block appears when it is reached, one after another in reading order
+  let next = 0;
+  const show = e => { if (e.classList.contains("on") || e.dataset.w) return; e.dataset.w = 1;
+    const now = performance.now(); next = Math.max(now, next + 110); if (next - now > 900) next = now + 900;
+    setTimeout(() => e.classList.add("on"), next - now); };
+  // question first: the answer keeps its place and appears after a further 28vh (24vh on phones) of scrolling
+  const tick = () => {
+    const H = innerHeight, need = H * (innerWidth <= 600 ? .24 : .28);
+    items.forEach(it => { if (it.done) return;
+      const q = it.q.getBoundingClientRect(), a = it.a.getBoundingClientRect();
+      const vis = Math.min(q.bottom, H) - Math.max(q.top, 0);
+      if (it.y0 === null && vis >= Math.min(q.height, H) * .5) it.y0 = scrollY;
+      if ((it.y0 !== null && scrollY - it.y0 >= need && a.top <= H * .62) || a.bottom < 0 ||
+          (it.y0 !== null && scrollY > 0 && scrollY + H >= document.documentElement.scrollHeight - 4)) { it.done = true; it.a.classList.add("shown"); } });
+    els.forEach(e => { if (e.dataset.w) return; const p = e.closest(".ans"); if (p && !p.classList.contains("shown")) return;
+      if (e.getBoundingClientRect().top < H * .88) show(e); });
+    beats.forEach(b => b.classList.toggle("past", b.getBoundingClientRect().bottom < H * .3));
+  };
+  let raf = 0; const ask = () => { raf = raf || requestAnimationFrame(() => { raf = 0; tick(); }); };
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); addEventListener("load", ask); tick();
+  document.addEventListener("focusin", e => { const x = e.target.closest(".in-el"); if (x) x.classList.add("on"); });
+  addEventListener("beforeprint", () => { items.forEach(i => { i.done = true; i.a.classList.add("shown"); }); els.forEach(e => e.classList.add("on")); });
+})();
+</script>
+</body>
+</html>

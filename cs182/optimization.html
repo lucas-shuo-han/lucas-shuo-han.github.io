@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS182 Final Review — Learning & Optimization</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'widget'
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
+<style>
+:root{--ink:#1d1d1b;--muted:#6b6a66;--paper:#faf9f6;--surface:#f1efe9;--accent:#a86f1a;--rule:rgba(0,0,0,.12);--serif:"Times New Roman",Times,serif;--ease:cubic-bezier(.22,1,.36,1)}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 19px/1.6 var(--serif);-webkit-font-smoothing:antialiased}
+main{padding:0 32px}
+a{color:var(--accent);text-underline-offset:3px}
+.beat{min-height:56svh;padding:9svh 0;display:flex;align-items:center;justify-content:center}
+.beat.pstart{padding-top:20svh}
+.beat.intro{min-height:92svh}
+.stage{width:100%;max-width:720px;min-width:0}
+.eyebrow{font-size:13px;line-height:1.2;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font:400 46px/1.12 var(--serif);margin:0 0 14px;letter-spacing:-.005em}
+h2:not(.wbox *){font:400 38px/1.15 var(--serif);margin:0 0 28px;letter-spacing:-.005em}
+h3:not(.wbox *){font:400 28px/1.25 var(--serif);margin:0 0 22px}
+.stage p:not(.wbox *){margin:0 0 22px}
+.stage p.eyebrow:not(.wbox *){margin:0 0 14px}
+.stage p.subtitle:not(.wbox *){color:var(--muted);margin-bottom:26px}
+.stage p.dl:not(.wbox *){font-size:17px;margin-bottom:44px}
+.toc{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+.toc li{margin:0;border-bottom:1px solid var(--rule)}
+.toc a{display:block;padding:11px 0;color:var(--ink);text-decoration:none}
+.toc a:hover{color:var(--accent)}
+.stage ul:not(.toc):not(.wbox *),.stage ol:not(.wbox *){margin:0 0 24px;padding-left:1.25em}
+.stage ul:not(.toc)>li:not(.wbox *),.stage ol>li:not(.wbox *){margin:0 0 14px}
+.stage li::marker{color:var(--accent)}
+.dm{margin:8px 0 26px;font-size:20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.dm mjx-container[display="true"]{margin:0!important}
+mjx-container{scrollbar-width:none}
+mjx-container::-webkit-scrollbar,.dm::-webkit-scrollbar{display:none}
+code,pre{font-family:Consolas,"Courier New",monospace;font-size:.84em}
+code{overflow-wrap:anywhere}
+pre:not(.wbox *){background:var(--surface);border-radius:14px;padding:24px 28px;margin:6px 0 26px;overflow-x:auto;line-height:1.6;font-size:16px}
+pre:not(.wbox *) code{font-size:1em;overflow-wrap:normal}
+.tbl{overflow-x:auto;margin:6px 0 26px}
+.tbl table{border-collapse:collapse;width:100%;font-size:17px}
+.tbl th,.tbl td{border-bottom:1px solid var(--rule);padding:12px 12px 12px 0;text-align:left;vertical-align:top}
+.tbl th{font-weight:400;color:var(--muted);font-size:15px}
+.pitfall{border-left:2px solid var(--accent);padding:2px 0 2px 24px;margin:34px 0 22px}
+.pitfall>:last-child,.pitfall p:last-child{margin-bottom:0!important}
+.pitfall>strong:first-child,.pitfall>p:first-child>strong:first-child{display:block;font-weight:400;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.prompt{background:var(--surface);border-radius:14px;padding:30px 34px;font-size:20px;line-height:1.55}
+.ans{margin-top:34px}
+.stage>:last-child:not(.wbox *),.ans>:last-child:not(.wbox *){margin-bottom:0!important}
+.wbox{margin:30px 0 0}
+.wbox>.widget>[id^="w"]{max-width:none!important;border:1px solid var(--rule)!important;border-radius:14px!important;padding:24px 26px!important;background:#fff!important}
+.wbox input{accent-color:var(--accent)}
+@media(max-width:600px){.wbox{margin-left:-14px;margin-right:-14px}}
+@media(min-width:900px){.wbox{margin-left:-50px;margin-right:-50px}.stage mjx-container[display="true"]>svg{max-width:100%;height:auto}}
+.tail{height:40svh}
+/* scroll reveal */
+.m .in-el{opacity:0;transform:translateY(14px);transition:opacity 520ms var(--ease),transform 520ms var(--ease)}
+.m .in-el.on{opacity:1;transform:none}
+.m .beat{transition:opacity 600ms var(--ease)}
+.m .beat.past{opacity:.72}
+.m .beat.past:hover,.m .beat.past:focus-within{opacity:1}
+@media(max-width:600px){
+ body{font-size:18px}main{padding:0 20px}
+ .beat{min-height:auto;padding:44px 0;align-items:flex-start}.beat.pstart{padding-top:110px}.beat.intro{padding-top:64px}
+ h1{font-size:34px}h2:not(.wbox *){font-size:30px}h3:not(.wbox *){font-size:24px}.dm{font-size:18px}
+ pre:not(.wbox *){padding:18px 16px;font-size:14px}.prompt{padding:22px 18px;font-size:18px}
+ .wbox>.widget>[id^="w"]{padding:14px 12px!important}
+ mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
+}
+@media print{.beat{min-height:0;padding:12px 0}.tail{display:none}}
+#w3svg{max-width:100%;height:auto}
+.stage mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.asm{background:var(--surface);border-radius:14px;padding:8px 28px;margin:6px 0 26px}
+.ar{display:grid;grid-template-columns:118px minmax(0,1fr);padding:18px 0;align-items:baseline}
+.ar+.ar{border-top:1px solid var(--rule)}
+.al{font-style:italic;color:var(--muted);font-size:18px}
+.asm pre:not(.wbox *){background:none;border-radius:0;padding:0;margin:0}
+.stage p.casep:not(.wbox *){margin:0 0 18px}
+.case+.case{margin-top:34px}
+.prompt .ql{display:block}
+.prompt pre:not(.wbox *){background:var(--paper);margin:16px 0;padding:16px 20px}
+.prompt pre:last-child{margin-bottom:0!important}
+@media(max-width:600px){.asm{padding:4px 18px}.ar{grid-template-columns:1fr;gap:8px;padding:14px 0}}
+</style>
+</head>
+<body>
+<main>
+<section class="beat intro"><div class="stage">
+<p class="eyebrow in-el">CS182 Final Review</p>
+<h1 class="in-el">Learning &amp; Optimization</h1>
+<p class="subtitle in-el">How a network turns a loss into better weights</p>
+<p class="dl in-el"><a download="" href="cs182-optimization.pdf">Download PDF</a> · <a href="./">All topics</a></p>
+<ul class="toc in-el"><li><a href="#S1">Loss, ReLU Geometry, and Closed-Form Linear Baselines</a></li><li><a href="#S2">Gradient Descent, Curvature, and Step-Size Stability</a></li><li><a href="#S3">Stochastic Gradient Descent and Mini-Batch Variance</a></li><li><a href="#S4">Adaptive Optimizers, Memory, and Implicit Bias</a></li><li><a href="#S5">Computation Graphs and Matrix Backpropagation</a></li><li><a href="#S6">Deep Signal Propagation and Weight Initialization</a></li></ul>
+</div></section>
+<section class="beat pstart" id="S1"><div class="stage">
+<h2 class="in-el">Loss, ReLU Geometry, and Closed-Form Linear Baselines</h2>
+<p class="in-el">Before taking a single gradient step, how do we formalize "what is wrong," why do we need nonlinearities like ReLU, and when can we solve for the optimal weights in closed form?</p>
+<p class="in-el">Training starts with <strong>empirical risk minimization (ERM)</strong>: choose parameters $\theta$ to minimize the average per-example loss across a dataset $\{(x_i, y_i)\}_{i=1}^n$,</p>
+<div class="dm in-el">$$\min_\theta L(\theta), \qquad L(\theta) = \frac{1}{n}\sum_{i=1}^n \ell\bigl(f_\theta(x_i), y_i\bigr).$$</div>
+<aside class="pitfall in-el"><strong>Pitfall</strong> The training loss $\ell$ is a differentiable surrogate, not the evaluation metric and not the deployment objective. Driving $L(\theta)$ down does not guarantee higher test accuracy or better real-world outcomes.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Why Nonlinearities Matter: ReLU Geometry</h3>
+<p class="in-el">The model class $f_\theta$ determines what functions can be represented. Stacking purely linear layers adds no expressive power: $W_3 W_2 W_1 x = W_{\text{eff}} x$ collapses into a single linear map. A 1-D ReLU unit, $h(x) = \max(0, wx + b)$, breaks this collapse by folding the line at a kink $x_{\text{kink}} = -b/w$ (for $w \neq 0$). When $w \gt 0$, the output is $0$ for $x \lt x_{\text{kink}}$ and rises with slope $w$ for $x \gt x_{\text{kink}}$; flipping the sign of $w$ reflects which side is active.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Drag the <code>w</code> and <code>b</code> sliders to see how bias shifts $x_{\text{kink}}$ horizontally while slope sets the steepness and active side, and toggle <code>showLinearOnly</code> to compare $h(x)$ against the unbent line $wx + b$.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W1">
+<div id="w1" class="widget">
+<style>
+#w1{max-width:720px;width:100%;box-sizing:border-box;border:1px solid #ccc;padding:8px 12px;background:#fff;color:#000;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.35;}
+#w1,#w1 *{box-sizing:border-box;}
+#w1 .w1-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 2px;}
+#w1 .w1-sl{display:flex;align-items:center;gap:7px;flex:1 1 45%;min-width:145px;}
+#w1 .w1-sl input[type=range]{flex:1 1 90px;min-width:70px;accent-color:#a86f1a;}
+#w1 .w1-var{font-style:italic;}
+#w1 .w1-val{font-family:Consolas,monospace;font-size:13px;min-width:36px;color:#a86f1a;}
+#w1 .w1-chk{display:flex;align-items:center;gap:6px;white-space:nowrap;}
+#w1 .w1-chk input{accent-color:#a86f1a;margin:0;}
+#w1 .w1-note{color:#555;margin:0 0 4px;}
+#w1 .w1-svg{display:block;width:100%;height:200px;}
+#w1 .w1-read{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:4px;font-family:Consolas,monospace;font-size:13px;color:#333;}
+#w1 .w1-v{color:#a86f1a;}
+#w1 sub{font-size:10px;}
+</style>
+<div class="w1-ctrl">
+  <label class="w1-sl"><span class="w1-var">w</span><input class="w1-w" type="range" min="-4" max="4" step="0.5" value="2"><span class="w1-val w1-wv">2</span></label>
+  <label class="w1-sl"><span class="w1-var">b</span><input class="w1-b" type="range" min="-8" max="8" step="0.5" value="-6"><span class="w1-val w1-bv">-6</span></label>
+  <label class="w1-chk"><input class="w1-lin" type="checkbox">show <span class="w1-var">wx</span>&nbsp;+&nbsp;<span class="w1-var">b</span> (dashed)</label>
+</div>
+<div class="w1-note"><em>h</em>(<em>x</em>) = max(0, <em>wx</em> + <em>b</em>) &mdash; drag <em>w</em>, <em>b</em> to move the kink.</div>
+<svg class="w1-svg" role="img" aria-label="ReLU piecewise-linear plot"></svg>
+<div class="w1-read"><span>x<sub>kink</sub> = <span class="w1-v w1-xk">3.00</span></span><span>left slope = <span class="w1-v w1-ls">0</span></span><span>right slope = <span class="w1-v w1-rs">2</span></span></div>
+<script>
+(function () {
+  var root = document.getElementById('w1');
+  if (!root) return;
+  var svg = root.querySelector('.w1-svg');
+  var wEl = root.querySelector('.w1-w');
+  var bEl = root.querySelector('.w1-b');
+  var linEl = root.querySelector('.w1-lin');
+  var wvEl = root.querySelector('.w1-wv');
+  var bvEl = root.querySelector('.w1-bv');
+  var xkEl = root.querySelector('.w1-xk');
+  var lsEl = root.querySelector('.w1-ls');
+  var rsEl = root.querySelector('.w1-rs');
+
+  var W = parseFloat(wEl.value);
+  var B = parseFloat(bEl.value);
+  var LIN = linEl.checked;
+
+  function fmt(v) {
+    var r = Math.round(v * 10) / 10;
+    if (r === 0) r = 0;
+    return String(r);
+  }
+  function hfun(x) { return Math.max(0, W * x + B); }
+
+  function readout() {
+    wvEl.textContent = fmt(W);
+    bvEl.textContent = fmt(B);
+    if (W === 0) {
+      xkEl.textContent = 'None';
+      lsEl.textContent = '\u2014';
+      rsEl.textContent = '\u2014';
+    } else {
+      xkEl.textContent = (-B / W).toFixed(2);
+      lsEl.textContent = fmt(W > 0 ? 0 : W);
+      rsEl.textContent = fmt(W > 0 ? W : 0);
+    }
+  }
+
+  function render() {
+    var H = 200;
+    var wpx = Math.round(svg.getBoundingClientRect().width);
+    if (!wpx || wpx < 60) wpx = 696;
+    var mt = 8, mr = 10, mb = 18, ml = 30;
+    var pw = wpx - ml - mr, ph = H - mt - mb;
+    function X(x) { return ml + (x + 6) / 12 * pw; }
+    function Y(y) { return mt + (10 - y) / 12 * ph; }
+    function n(v) { return String(Math.round(v * 100) / 100); }
+
+    var s = '<defs><clipPath id="w1clip"><rect x="' + (ml - 1) + '" y="' + (mt - 1) + '" width="' + (pw + 2) + '" height="' + (ph + 2) + '"/></clipPath></defs>';
+
+    var xt = [-6, -4, -2, 0, 2, 4, 6], i;
+    for (i = 0; i < xt.length; i++) {
+      s += '<line x1="' + n(X(xt[i])) + '" y1="' + mt + '" x2="' + n(X(xt[i])) + '" y2="' + n(mt + ph) + '" stroke="#e8e8e8" stroke-width="1"/>' +
+           '<text x="' + n(X(xt[i])) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="11" fill="#666">' + xt[i] + '</text>';
+    }
+    var yt = [0, 2, 4, 6, 8, 10];
+    for (i = 0; i < yt.length; i++) {
+      s += '<line x1="' + ml + '" y1="' + n(Y(yt[i])) + '" x2="' + n(ml + pw) + '" y2="' + n(Y(yt[i])) + '" stroke="#e8e8e8" stroke-width="1"/>' +
+           '<text x="' + (ml - 6) + '" y="' + n(Y(yt[i]) + 4) + '" text-anchor="end" font-size="11" fill="#666">' + yt[i] + '</text>';
+    }
+    s += '<line x1="' + ml + '" y1="' + n(Y(0)) + '" x2="' + n(ml + pw) + '" y2="' + n(Y(0)) + '" stroke="#999" stroke-width="1"/>' +
+         '<line x1="' + n(X(0)) + '" y1="' + mt + '" x2="' + n(X(0)) + '" y2="' + n(mt + ph) + '" stroke="#999" stroke-width="1"/>';
+
+    var g = '<g clip-path="url(#w1clip)">';
+    var xk = W === 0 ? null : -B / W;
+    if (xk !== null && xk > -6 && xk < 6) {
+      g += '<line x1="' + n(X(xk)) + '" y1="' + mt + '" x2="' + n(X(xk)) + '" y2="' + n(mt + ph) + '" stroke="#a86f1a" stroke-width="1" stroke-dasharray="3 3"/>' +
+           '<circle cx="' + n(X(xk)) + '" cy="' + n(Y(0)) + '" r="3.5" fill="#a86f1a"/>';
+    }
+    if (LIN) {
+      g += '<line x1="' + n(X(-6)) + '" y1="' + n(Y(W * -6 + B)) + '" x2="' + n(X(6)) + '" y2="' + n(Y(W * 6 + B)) + '" stroke="#666" stroke-width="1.2" stroke-dasharray="6 4"/>';
+    }
+    var xs;
+    if (xk === null) xs = [-6, 6];
+    else if (xk > -6 && xk < 6) xs = [-6, xk, 6];
+    else xs = [-6, 6];
+    var pts = [];
+    for (i = 0; i < xs.length; i++) pts.push(n(X(xs[i])) + ',' + n(Y(hfun(xs[i]))));
+    g += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#000" stroke-width="2"/>';
+    g += '</g>';
+    s += g;
+
+    svg.setAttribute('width', wpx);
+    svg.setAttribute('height', H);
+    svg.setAttribute('viewBox', '0 0 ' + wpx + ' ' + H);
+    svg.innerHTML = s;
+  }
+
+  function onW() { W = parseFloat(wEl.value); readout(); render(); }
+  function onB() { B = parseFloat(bEl.value); readout(); render(); }
+  function onL() { LIN = linEl.checked; render(); }
+  wEl.addEventListener('input', onW);
+  bEl.addEventListener('input', onB);
+  linEl.addEventListener('change', onL);
+
+  readout();
+  render();
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(render).observe(svg);
+  } else {
+    window.addEventListener('resize', render);
+  }
+
+  root.__w1 = {
+    h: hfun,
+    state: function () { return { w: W, b: B, lin: LIN, xk: W === 0 ? null : -B / W }; }
+  };
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Closed-Form Linear Baselines: Least Squares and Ridge</h3>
+<p class="in-el">Linear models with squared error provide an exact baseline before we turn to iterative optimizers. For a design matrix $X \in \mathbb{R}^{n \times d}$ and targets $y \in \mathbb{R}^n$, least squares and ridge regression ($\lambda \gt 0$) minimize</p>
+<div class="dm in-el">$$L_{\text{LS}}(w) = \frac{1}{2}\|Xw - y\|_2^2, \qquad L_{\text{ridge}}(w) = \frac{1}{2}\|Xw - y\|_2^2 + \frac{\lambda}{2}\|w\|_2^2.$$</div>
+<p class="in-el">To derive the gradients reliably, expand the squared norm into a quadratic first:</p>
+<div class="dm in-el">$$L_{\text{LS}}(w) = \frac{1}{2}(Xw - y)^\top(Xw - y) = \frac{1}{2}w^\top X^\top X w - y^\top X w + \frac{1}{2}y^\top y.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Using $\nabla_w(\frac{1}{2}w^\top A w) = Aw$ for symmetric $A = X^\top X$ and $\nabla_w(c^\top w) = c$ with $c = X^\top y$, setting the gradient to zero yields</p>
+<div class="dm in-el">$$\nabla_w L_{\text{LS}}(w) = X^\top X w - X^\top y = X^\top(Xw - y) = 0 \implies w^*_{\text{LS}} = (X^\top X)^{-1} X^\top y.$$</div>
+<p class="in-el">For ridge regression, the penalty $\frac{\lambda}{2}w^\top w$ contributes $\lambda w$ to the gradient:</p>
+<div class="dm in-el">$$\nabla_w L_{\text{ridge}}(w) = X^\top(Xw - y) + \lambda w = 0 \implies w^*_{\text{ridge}} = (X^\top X + \lambda I)^{-1} X^\top y.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Differentiating matrix norms by sight often drops a factor of $2$ or a transpose—expand the quadratic first. Also check invertibility: $X^\top X$ requires $X$ to have full column rank, whereas $X^\top X + \lambda I$ is strictly positive definite and always invertible for $\lambda \gt 0$.</aside>
+<p class="in-el"><strong>Worked example.</strong> Take $X = \begin{bmatrix}1 &amp; 0 \\ 0 &amp; 2 \\ 0 &amp; 0\end{bmatrix}$, $y = \begin{bmatrix}2 \\ 4 \\ 1\end{bmatrix}$, and $\lambda = 1$. Computing $X^\top X = \begin{bmatrix}1 &amp; 0 \\ 0 &amp; 4\end{bmatrix}$ and $X^\top y = \begin{bmatrix}2 \\ 8\end{bmatrix}$ gives</p>
+<div class="dm in-el">$$w^*_{\text{LS}} = \begin{bmatrix}1 &amp; 0 \\ 0 &amp; 4\end{bmatrix}^{-1}\begin{bmatrix}2 \\ 8\end{bmatrix} = \begin{bmatrix}2 \\ 2\end{bmatrix}, \qquad w^*_{\text{ridge}} = \begin{bmatrix}2 &amp; 0 \\ 0 &amp; 5\end{bmatrix}^{-1}\begin{bmatrix}2 \\ 8\end{bmatrix} = \begin{bmatrix}1 \\ 8/5\end{bmatrix}.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Underdetermined Least Squares</h3>
+<p class="in-el">When $n \lt d$ and $X$ has full row rank, $X^\top X$ is singular and infinitely many weights satisfy $Xw = y$. The unique minimum-norm interpolator is</p>
+<div class="dm in-el">$$w_{\min} = \arg\min_{Xw = y}\|w\|_2^2 = X^\top(X X^\top)^{-1} y.$$</div>
+<p class="in-el">Because every gradient $\nabla_w L_{\text{LS}}(w) = X^\top(Xw - y)$ is a linear combination of the rows of $X$, gradient descent initialized at $w_0 = 0$ stays inside $\operatorname{row}(X)$ at every step; with a fixed step size satisfying $0 &lt; \eta &lt; 2/\lambda_{\max}(X^\top X)$, it converges directly to $w_{\min}$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q1">For $X = \begin{bmatrix}1 &amp; 1\end{bmatrix}$ and $y = \begin{bmatrix}4\end{bmatrix}$, why does $(X^\top X)^{-1} X^\top y$ fail, and what solution does gradient descent initialized at $w_0 = 0$ converge to?</div>
+<div class="ans" data-q="q1"><p class="in-el">Here $n = 1 \lt d = 2$, so $X^\top X = \begin{bmatrix}1 &amp; 1 \\ 1 &amp; 1\end{bmatrix}$ has rank $1$ and is singular. Gradient descent from $w_0 = 0$ stays in $\operatorname{row}(X)$ and converges to $w_{\min} = X^\top(X X^\top)^{-1} y = \begin{bmatrix}1 \\ 1\end{bmatrix}(2)^{-1}(4) = \begin{bmatrix}2 \\ 2\end{bmatrix}$.</p></div>
+</div></section>
+<section class="beat pstart" id="S2"><div class="stage">
+<h2 class="in-el">Gradient Descent, Curvature, and Step-Size Stability</h2>
+<p class="in-el">When a loss has no closed-form optimum, how far can we step opposite the gradient before the update overshoots and diverges? Whenever we move beyond linear least squares, we minimize $L(\theta)$ iteratively with gradient descent:</p>
+<div class="dm in-el">$$\theta_{t+1} = \theta_t - \eta \nabla L(\theta_t),$$</div>
+<p class="in-el">where $\eta \gt 0$ is the step size (learning rate). Expanding $L$ to first order around $\theta_t$ shows why this direction reduces the loss:</p>
+<div class="dm in-el">$$L(\theta_{t+1}) \approx L(\theta_t) + \nabla L(\theta_t)^\top (-\eta \nabla L(\theta_t)) = L(\theta_t) - \eta \|\nabla L(\theta_t)\|_2^2.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Away from stationary points, $\|\nabla L(\theta_t)\|_2^2 \gt 0$, so a sufficiently small step strictly decreases $L$.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> The first-order Taylor approximation is strictly local. It does not guarantee descent for large $\eta$, where curvature bends the loss upward, nor does it guarantee reaching a global optimum on non-convex losses.</aside>
+<p class="in-el">To find the exact stability ceiling, examine the 1-D quadratic $L(w) = \frac{1}{2} a w^2$ with curvature $a \gt 0$. Its derivative is $L'(w) = a w$, so gradient descent obeys</p>
+<div class="dm in-el">$$w_{t+1} = (1 - \eta a) w_t, \qquad w_t = r^t w_0 \quad \text{with } r = 1 - \eta a.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">The iterates converge to $0$ if and only if $|r| \lt 1$, meaning $-1 \lt 1 - \eta a \lt 1$, or $0 \lt \eta \lt 2/a$. The multiplier $r$ divides step sizes into five regimes:</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Step size $\eta$</th><th>Multiplier $r = 1 - \eta a$</th><th>Behavior</th></tr>
+</thead>
+<tbody>
+<tr><td>$0 \lt \eta \lt 1/a$</td><td>$0 \lt r \lt 1$</td><td>Monotone convergence</td></tr>
+<tr><td>$\eta = 1/a$</td><td>$r = 0$</td><td>One-step optimum</td></tr>
+<tr><td>$1/a \lt \eta \lt 2/a$</td><td>$-1 \lt r \lt 0$</td><td>Oscillating convergence</td></tr>
+<tr><td>$\eta = 2/a$</td><td>$r = -1$</td><td>Perpetual oscillation</td></tr>
+<tr><td>$\eta \gt 2/a$</td><td>$r \lt -1$</td><td>Exponential divergence</td></tr>
+</tbody>
+</table></div>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Writing the stability rule as $1 - \eta \gt 0$ makes two errors: it omits the curvature $a$, and it drops the lower bound $-1 \lt 1 - \eta a$, wrongly excluding oscillating convergence when $r \in (-1, 0)$.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Curvature in multiple dimensions</h3>
+<p class="in-el">In $d$ dimensions, local curvature is given by the Hessian $H = \nabla^2 L(\theta)$. Near a minimum with positive eigenvalues $\lambda_1, \dots, \lambda_d$, under the local quadratic approximation, rotating into the eigenvectors of $H$ decouples gradient descent into $d$ independent 1-D quadratics, each scaling by $1 - \eta \lambda_i$ per step. Because every mode must stay within $(-1, 1)$, the steepest curvature sets one global limit:</p>
+<div class="dm in-el">$$0 \lt \eta \lt \frac{2}{\lambda_{\max}(H)}.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">The <strong>condition number</strong> $\kappa = \lambda_{\max}/\lambda_{\min}$ measures how elongated the loss contours are. When $\kappa$ is large, keeping $\eta &lt; 2/\lambda_{\max}$ prevents blow-up across the steep walls but leaves the flattest mode with a multiplier greater than $1 - 2/\kappa$, causing slow progress along the valley floor—and zig-zagging across it whenever $\eta &gt; 1/\lambda_{\max}$ (such as near the stability ceiling).</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Drag the $\eta$ slider past $0.20$ and adjust the $\lambda_2$ slider (using <strong>Reset</strong> to restore the default canyon) to see the steep mode shift from one-step convergence to oscillation and divergence while the flat mode still shrinks.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W2">
+<div id="w2" class="widget">
+  <style>
+    #w2{max-width:720px;box-sizing:border-box;border:1px solid #ccc;padding:8px 12px;background:#fff;color:#000;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.35}
+    #w2 *{box-sizing:border-box}
+    #w2 .w2-ctl{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-bottom:6px}
+    #w2 .w2-ctl label{white-space:nowrap}
+    #w2 input[type=range]{width:150px;margin:0 4px;vertical-align:middle;accent-color:#a86f1a}
+    #w2 .w2-val{font-family:Consolas,monospace;font-size:13px;display:inline-block;min-width:40px}
+    #w2 .w2-btn{font-family:inherit;font-size:14px;padding:1px 10px;border:1px solid #ccc;background:#fff;color:#000;cursor:pointer}
+    #w2 .w2-btn:hover{border-color:#a86f1a}
+    #w2 .w2-hint{color:#666;font-size:13px}
+    #w2 .w2-row{display:flex;gap:10px;align-items:flex-start}
+    #w2 .w2-plot{flex:1 1 auto;min-width:0;height:auto;display:block}
+    #w2 svg text{font-family:"Times New Roman",Times,serif;font-size:12px;fill:#444}
+    #w2 .w2-side{flex:0 0 224px;width:224px}
+    #w2 .w2-badge{border:1px solid #ccc;padding:3px 6px;text-align:center;font-size:14px;margin-bottom:6px}
+    #w2 .w2-badge.osc{color:#a86f1a;border-color:#a86f1a}
+    #w2 .w2-badge.bad{background:#a86f1a;border-color:#a86f1a;color:#fff}
+    #w2 .w2-reads{display:block}
+    #w2 .w2-read{display:flex;justify-content:space-between;border-top:1px solid #ccc;padding:2px 2px}
+    #w2 .w2-read b{font-family:Consolas,monospace;font-weight:normal;font-size:13px}
+    @media (max-width:520px){
+      #w2 input[type=range]{width:96px}
+      #w2 .w2-hint{display:none}
+      #w2 .w2-row{flex-direction:column}
+      #w2 .w2-side{flex:1 1 auto;width:100%}
+      #w2 .w2-reads{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+    }
+  </style>
+  <div class="w2-ctl">
+    <label for="w2-eta"><i>η</i> <input id="w2-eta" type="range" min="0.02" max="0.34" step="0.01" value="0.18" aria-label="step size eta"> <span class="w2-val" id="w2-etav">0.18</span></label>
+    <label for="w2-lmax"><i>λ</i>₂ <input id="w2-lmax" type="range" min="1" max="20" step="1" value="10" aria-label="lambda max"> <span class="w2-val" id="w2-lmaxv">10</span></label>
+    <button id="w2-reset" class="w2-btn" type="button">Reset</button>
+    <span class="w2-hint">stability needs <i>η</i> &lt; 2/<i>λ</i>₂</span>
+  </div>
+  <div class="w2-row">
+    <svg id="w2-svg" class="w2-plot" viewBox="0 0 460 280" role="img" aria-label="Elliptical contours with gradient descent trajectory"></svg>
+    <div class="w2-side">
+      <div class="w2-badge" id="w2-badge">Oscillating convergence</div>
+      <div class="w2-reads">
+        <div class="w2-read"><span><i>η</i><sub>max</sub></span><b id="w2-v-emax">0.20</b></div>
+        <div class="w2-read"><span><i>κ</i></span><b id="w2-v-kappa">10.0</b></div>
+        <div class="w2-read"><span><i>r</i>₁</span><b id="w2-v-r1">0.82</b></div>
+        <div class="w2-read"><span><i>r</i>₂</span><b id="w2-v-r2">-0.80</b></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    "use strict";
+    function $(id){return document.getElementById(id);}
+    var etaS=$('w2-eta'), lmS=$('w2-lmax'), etaV=$('w2-etav'), lmV=$('w2-lmaxv'),
+        badge=$('w2-badge'), vEmax=$('w2-v-emax'), vKappa=$('w2-v-kappa'),
+        vR1=$('w2-v-r1'), vR2=$('w2-v-r2'), svg=$('w2-svg');
+    var X0=-2.4, X1=2.4, Y0=-2.4, Y1=2.4, PX=30, PY=8, PW=422, PH=244;
+    function sx(w){return PX+(w-X0)/(X1-X0)*PW;}
+    function sy(w){return PY+(Y1-w)/(Y1-Y0)*PH;}
+    function clamp(v){return v>1e4?1e4:(v<-1e4?-1e4:v);}
+    function regime(r2){
+      if(Math.abs(r2)<1e-9)return['One-step (steep mode)',''];
+      if(r2>0)return['Monotone',''];
+      if(Math.abs(r2+1)<1e-9)return['Perpetual','osc'];
+      if(r2>-1)return['Oscillating convergence','osc'];
+      return['Diverging','bad'];
+    }
+    function render(){
+      var eta=parseFloat(etaS.value), l2=parseInt(lmS.value,10), l1=1;
+      var r1=1-eta*l1, r2=1-eta*l2, emax=2/l2, kappa=l2/l1;
+      etaV.textContent=eta.toFixed(2);
+      lmV.textContent=String(l2);
+      vEmax.textContent=emax.toFixed(2);
+      vKappa.textContent=kappa.toFixed(1);
+      vR1.textContent=r1.toFixed(2);
+      vR2.textContent=r2.toFixed(2);
+      var rg=regime(r2);
+      badge.textContent=rg[0];
+      badge.className='w2-badge'+(rg[1]?' '+rg[1]:'');
+      var pts=[[2,1]], i, w1=2, w2=1;
+      for(i=0;i<20;i++){w1*=r1;w2*=r2;pts.push([w1,w2]);}
+      var s=[];
+      s.push('<defs><clipPath id="w2clip"><rect x="'+PX+'" y="'+PY+'" width="'+PW+'" height="'+PH+'"/></clipPath></defs>');
+      var sq=Math.sqrt(kappa), kx=PW/(X1-X0), ky=PH/(Y1-Y0), cx=sx(0), cy=sy(0);
+      [0.4,0.8,1.2,1.6,2.0].forEach(function(el){
+        var a=el*sq;
+        if(a<=2.36&&el<=2.36){
+          s.push('<ellipse cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" rx="'+(a*kx).toFixed(1)+'" ry="'+(el*ky).toFixed(1)+'" fill="none" stroke="#ccc" stroke-width="1"/>');
+        }
+      });
+      s.push('<line x1="'+PX+'" y1="'+cy.toFixed(1)+'" x2="'+(PX+PW)+'" y2="'+cy.toFixed(1)+'" stroke="#999" stroke-width="1"/>');
+      s.push('<line x1="'+cx.toFixed(1)+'" y1="'+PY+'" x2="'+cx.toFixed(1)+'" y2="'+(PY+PH)+'" stroke="#999" stroke-width="1"/>');
+      var pp=pts.map(function(p){return sx(clamp(p[0])).toFixed(1)+','+sy(clamp(p[1])).toFixed(1);}).join(' ');
+      s.push('<g clip-path="url(#w2clip)">');
+      s.push('<polyline points="'+pp+'" fill="none" stroke="#a86f1a" stroke-width="1.5"/>');
+      pts.forEach(function(p,idx){
+        if(idx===0){
+          s.push('<circle cx="'+sx(2).toFixed(1)+'" cy="'+sy(1).toFixed(1)+'" r="3.5" fill="#a86f1a" stroke="#000" stroke-width="1"/>');
+        }else{
+          s.push('<circle cx="'+sx(clamp(p[0])).toFixed(1)+'" cy="'+sy(clamp(p[1])).toFixed(1)+'" r="2" fill="#a86f1a"/>');
+        }
+      });
+      s.push('</g>');
+      s.push('<rect x="'+PX+'" y="'+PY+'" width="'+PW+'" height="'+PH+'" fill="none" stroke="#ccc" stroke-width="1"/>');
+      s.push('<text x="'+(PX+PW-4)+'" y="'+(PY+PH+16)+'" text-anchor="end">w\u2081</text>');
+      s.push('<text x="'+(cx-5).toFixed(1)+'" y="'+(PY+11)+'" text-anchor="end">w\u2082</text>');
+      svg.innerHTML=s.join('');
+    }
+    etaS.addEventListener('input',render);
+    lmS.addEventListener('input',render);
+    $('w2-reset').addEventListener('click',function(){etaS.value='0.18';lmS.value='10';render();});
+    render();
+  })();
+  </script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q2">A 2-D quadratic has Hessian eigenvalues $\lambda_1 = 1$ and $\lambda_2 = 10$. What happens at $\eta = 0.3$, and what is the maximum stable $\eta$?</div>
+<div class="ans" data-q="q2"><p class="in-el">The maximum stable step size is $\eta \lt 2/\lambda_{\max} = 2/10 = 0.2$. At $\eta = 0.3$, the steep mode scales by $1 - 0.3(10) = -2$ every step, so gradient descent diverges exponentially even though the flat mode still shrinks by $1 - 0.3(1) = 0.7$.</p></div>
+</div></section>
+<section class="beat pstart" id="S3"><div class="stage">
+<h2 class="in-el">Stochastic Gradient Descent and Mini-Batch Variance</h2>
+<p class="in-el">Computing an exact full-batch gradient over a dataset of $N$ examples costs $O(N)$ per step, which becomes prohibitive when $N$ reaches millions. If we average only $B$ randomly chosen examples instead, what do we lose—and exactly how fast does the resulting noise shrink as $B$ grows?</p>
+<p class="in-el">Full-batch gradient descent averages the per-example gradients $\nabla L_i(\theta)$ across the entire dataset, whereas mini-batch stochastic gradient descent (SGD) averages over a random mini-batch $\mathcal{B}$ of size $B$:</p>
+<div class="dm in-el">$$g = \frac{1}{N}\sum_{i=1}^N \nabla L_i(\theta), \qquad g_B = \frac{1}{B}\sum_{i \in \mathcal{B}} \nabla L_i(\theta).$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Each update now costs $O(B)$ instead of $O(N)$, and the mini-batch gradient remains unbiased: its expectation equals the full-batch gradient. When examples in $\mathcal{B}$ are sampled uniformly with replacement, a randomly sampled index $I$ satisfies $\mathbb{E}[\nabla L_I(\theta)] = g$. By linearity of expectation, $g_B$ is an <strong>unbiased estimator</strong> of the true gradient:</p>
+<div class="dm in-el">$$\mathbb{E}[g_B] = \frac{1}{B}\sum_{i \in \mathcal{B}} \mathbb{E}[\nabla L_i(\theta)] = \frac{1}{B} \cdot B g = g.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">How Mini-Batch Variance Scales</h3>
+<p class="in-el">What we trade for speed is stochastic noise around $g$. Suppose the sampled per-example gradients are i.i.d. with variance $\operatorname{Var}(\nabla L_i(\theta)) = \sigma^2$ (for vector gradients, the covariance matrix is $\Sigma$, giving $\operatorname{Cov}(g_B) = \Sigma/B$ and $1/\sqrt{B}$ standard-deviation scaling in each coordinate). Two variance rules determine how fast that noise shrinks: scaling a random variable by a constant $c$ squares the constant ($\operatorname{Var}(cX) = c^2 \operatorname{Var}(X)$), and the variance of a sum of independent random variables equals the sum of their variances. Applying both step by step gives:</p>
+<div class="dm in-el">$$\operatorname{Var}(g_B) = \operatorname{Var}\!\left(\frac{1}{B}\sum_{i \in \mathcal{B}} \nabla L_i(\theta)\right) = \frac{1}{B^2}\sum_{i \in \mathcal{B}} \operatorname{Var}(\nabla L_i(\theta)) = \frac{1}{B^2} \cdot B\sigma^2 = \frac{\sigma^2}{B}.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Taking the square root gives the standard deviation—the typical magnitude of the gradient error:</p>
+<div class="dm in-el">$$\operatorname{SD}(g_B) = \frac{\sigma}{\sqrt{B}}.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">That square root creates diminishing returns. Suppose $\sigma = 4$ and you quadruple $B$ from $16$ to $64$. The variance drops to one-fourth of its previous value, from $\frac{4^2}{16} = 1$ to $\frac{4^2}{64} = 0.25$, since $\frac{\sigma^2/64}{\sigma^2/16} = \frac{1}{4}$. The standard deviation, however, scales by $\sqrt{1/4} = \frac{1}{2}$, falling from $\frac{4}{\sqrt{16}} = 1$ to $\frac{4}{\sqrt{64}} = 0.5$. Paying $4\times$ the compute per step only halves the noise radius.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Treating $g_B$ as a <em>sum</em> instead of an <em>average</em> drops the $1/B^2$ factor and wrongly predicts that variance grows as $B\sigma^2$. Averaging divides by $B$, so variance squares that factor to $1/B^2$ and cancels one power of $B$.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Change <code>B</code> from $16$ to $64$, adjust <code>sigma</code>, and click <code>Resample</code> to watch the sampled estimates stay centered on $g$ while the $\pm \sigma/\sqrt{B}$ band narrows by half.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W3">
+<div id="w3" class="widget">
+<style>
+#w3{box-sizing:border-box;max-width:720px;width:100%;background:#fff;border:1px solid #ccc;padding:8px 12px;font-family:"Times New Roman",Times,serif;font-size:15px;color:#111;line-height:1.25}
+#w3,#w3 *{box-sizing:border-box;margin:0;padding:0}
+#w3 .w3-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;margin-bottom:3px}
+#w3 .w3-lab{font-style:italic;font-size:13px;color:#333}
+#w3 .w3-ctrl label{display:inline-flex;align-items:center;gap:2px;font-size:12px;color:#333;cursor:pointer}
+#w3 input[type=radio]{width:13px;height:13px;accent-color:#a86f1a;cursor:pointer;vertical-align:middle}
+#w3 input[type=range]{width:92px;height:16px;accent-color:#a86f1a;cursor:pointer;vertical-align:middle}
+#w3 .w3-val{font-family:Consolas,monospace;font-size:12px;color:#111}
+#w3 .w3-btn{font-family:"Times New Roman",Times,serif;font-size:12px;padding:1px 9px;border:1px solid #999;background:#fff;color:#111;cursor:pointer}
+#w3 .w3-btn:hover{border-color:#a86f1a;color:#a86f1a}
+#w3 svg{display:block;width:100%}
+#w3 text{font-family:"Times New Roman",Times,serif;fill:#111}
+#w3 .w3-it{font-style:italic}
+#w3 .w3-mono{font-family:Consolas,monospace}
+#w3 .w3-tick{font-size:10px;fill:#777}
+#w3 .w3-cap{font-size:12px;fill:#555}
+</style>
+<div class="w3-ctrl">
+<span class="w3-lab">B</span>
+<label><input type="radio" name="w3-b" value="1">1</label>
+<label><input type="radio" name="w3-b" value="4">4</label>
+<label><input type="radio" name="w3-b" value="16" checked>16</label>
+<label><input type="radio" name="w3-b" value="64">64</label>
+<label><input type="radio" name="w3-b" value="256">256</label>
+<span class="w3-lab">σ</span>
+<input id="w3-sigma" type="range" min="1" max="8" step="1" value="4" aria-label="sigma">
+<span class="w3-val" id="w3-sigmaval">4</span>
+<button id="w3-resample" type="button" class="w3-btn">Resample</button>
+</div>
+<svg id="w3-top" width="694" height="150" aria-label="40 sampled mini-batch gradients"></svg>
+<svg id="w3-bot" width="694" height="140" style="margin-top:3px" aria-label="standard deviation versus batch size"></svg>
+<script>
+(function(){
+"use strict";
+var root=document.getElementById("w3");
+var topS=document.getElementById("w3-top");
+var botS=document.getElementById("w3-bot");
+var G=2.0,N=40;
+var st={B:16,sigma:4,z:[],jit:[],draws:0};
+function mulberry32(a){a=a>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function draw(){st.draws++;var r=mulberry32((0x5F3759DF^Math.imul(st.draws,0x9E3779B9))>>>0);var z=[],j=[],k,u1,u2;for(k=0;k<N;k++){u1=r();u2=r();if(u1<1e-12)u1=1e-12;z.push(Math.sqrt(-2*Math.log(u1))*Math.cos(6.2831853071795864*u2));j.push(r());}st.z=z;st.jit=j;}
+function sd(){return st.sigma/Math.sqrt(st.B);}
+function vals(){var s=sd(),v=[],k;for(k=0;k<N;k++)v.push(G+st.z[k]*s);return v;}
+function mean(a){var m=0,i;for(i=0;i<a.length;i++)m+=a[i];return m/a.length;}
+function sdev(a){var m=mean(a),s=0,i;for(i=0;i<a.length;i++)s+=(a[i]-m)*(a[i]-m);return Math.sqrt(s/(a.length-1));}
+function f1(x){return x.toFixed(1);}
+function renderTop(){
+var W=Math.max(220,topS.clientWidth||694);
+var s=sd(),xHalf=Math.max(2.8*s,10),cx=W/2,halfW=W/2-8,pxu=halfW/xHalf;
+function X(v){return cx+(v-G)*pxu;}
+var e=[],bx0=X(G-s),bx1=X(G+s),i,t,n,v=vals(),m=mean(v),sv=sdev(v);
+e.push('<rect x="'+f1(bx0)+'" y="40" width="'+f1(bx1-bx0)+'" height="78" fill="#a86f1a" fill-opacity="0.12"/>');
+e.push('<line x1="'+f1(bx0)+'" y1="40" x2="'+f1(bx0)+'" y2="118" stroke="#a86f1a" stroke-opacity="0.5"/>');
+e.push('<line x1="'+f1(bx1)+'" y1="40" x2="'+f1(bx1)+'" y2="118" stroke="#a86f1a" stroke-opacity="0.5"/>');
+e.push('<line x1="8" y1="118" x2="'+f1(W-8)+'" y2="118" stroke="#999"/>');
+var steps=[0.1,0.2,0.25,0.5,1,2,4,5,10,20],step=20;
+for(i=0;i<steps.length;i++){if(2*xHalf/steps[i]<=7){step=steps[i];break;}}
+var dec=step>=1?0:(step>=0.5?1:2);
+var n0=Math.ceil((G-xHalf)/step-1e-9),n1=Math.floor((G+xHalf)/step+1e-9);
+for(n=n0;n<=n1;n++){t=n*step;var x=X(t);if(x<7.5||x>W-7.5)continue;
+e.push('<line x1="'+f1(x)+'" y1="118" x2="'+f1(x)+'" y2="122" stroke="#999"/>');
+e.push('<text class="w3-tick" x="'+f1(x)+'" y="133" text-anchor="middle">'+(dec?t.toFixed(dec):String(Math.round(t)))+'</text>');}
+e.push('<line x1="'+f1(cx)+'" y1="36" x2="'+f1(cx)+'" y2="118" stroke="#333" stroke-width="1.5"/>');
+e.push('<text x="'+f1(cx+6)+'" y="32" font-size="12"><tspan class="w3-it">g</tspan> = 2.0</text>');
+e.push('<text class="w3-cap w3-it" x="4" y="13">40 samples of <tspan class="w3-it">g</tspan><tspan class="w3-it" dy="2" font-size="9">B</tspan><tspan dy="-2"> &#183; band: &#177;&#963;/&#8730;B</tspan></text>');
+e.push('<text class="w3-cap" x="'+f1(W-4)+'" y="13" text-anchor="end">mean <tspan class="w3-mono" id="w3-mean">'+m.toFixed(2)+'</tspan> &#183; s <tspan class="w3-mono" id="w3-es">'+sv.toFixed(2)+'</tspan></text>');
+for(i=0;i<N;i++){var px=X(v[i]);if(px<9)px=9;if(px>W-9)px=W-9;var py=46+st.jit[i]*66;
+e.push('<circle cx="'+f1(px)+'" cy="'+f1(py)+'" r="2.2" fill="#a86f1a" fill-opacity="0.8"/>');}
+topS.innerHTML=e.join("");
+}
+function renderBot(){
+var W=Math.max(220,botS.clientWidth||694);
+var L=42,R=W-12,T=28,Bt=114;
+var s=sd(),sig=st.sigma;
+function XB(b){return L+Math.log(b)/Math.log(4)/4*(R-L);}
+function YS(v){return Bt-(v/sig)*(Bt-30);}
+var e=[],pts=[],i,b,x;
+for(i=0;i<=90;i++){b=Math.pow(4,i/90*4);pts.push(f1(XB(b))+","+f1(YS(sig/Math.sqrt(b))));}
+e.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="#a86f1a" stroke-width="1.6"/>');
+e.push('<line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+Bt+'" stroke="#999"/>');
+e.push('<line x1="'+L+'" y1="'+Bt+'" x2="'+R+'" y2="'+Bt+'" stroke="#999"/>');
+var Bs=[1,4,16,64,256];
+for(i=0;i<Bs.length;i++){b=Bs[i];x=XB(b);
+e.push('<line x1="'+f1(x)+'" y1="'+Bt+'" x2="'+f1(x)+'" y2="'+(Bt+3)+'" stroke="#999"/>');
+e.push('<text class="w3-tick" x="'+f1(x)+'" y="129" text-anchor="middle">'+b+'</text>');}
+e.push('<text class="w3-tick" x="'+(L-5)+'" y="117" text-anchor="end">0</text>');
+e.push('<text class="w3-tick" x="'+(L-5)+'" y="32" text-anchor="end">'+sig+'</text>');
+var xb=XB(st.B);
+e.push('<line x1="'+f1(xb)+'" y1="'+T+'" x2="'+f1(xb)+'" y2="'+Bt+'" stroke="#bbb" stroke-dasharray="3,3"/>');
+for(i=0;i<Bs.length;i++){b=Bs[i];var cur=(b===st.B);
+e.push('<circle cx="'+f1(XB(b))+'" cy="'+f1(YS(sig/Math.sqrt(b)))+'" r="'+(cur?3.6:2.6)+'" fill="'+(cur?"#a86f1a":"#fff")+'"'+(cur?"":' stroke="#888"')+'"/>');}
+e.push('<text x="2" y="13" font-size="12">Var(<tspan class="w3-it">g</tspan><tspan class="w3-it" dy="2" font-size="9">B</tspan><tspan dy="-2">) = </tspan><tspan class="w3-mono" id="w3-var">'+(sig*sig/st.B).toFixed(3)+'</tspan><tspan>&#160;&#160;&#160;</tspan>SD(<tspan class="w3-it">g</tspan><tspan class="w3-it" dy="2" font-size="9">B</tspan><tspan dy="-2">) = </tspan><tspan class="w3-mono" id="w3-sd">'+s.toFixed(3)+'</tspan></text>');
+e.push('<text class="w3-cap w3-it" x="'+f1(W-8)+'" y="24" text-anchor="end">SD = &#963;/&#8730;B vs B</text>');
+botS.innerHTML=e.join("");
+}
+function render(){renderTop();renderBot();}
+var radios=root.querySelectorAll('input[name="w3-b"]');
+for(var i=0;i<radios.length;i++)(function(r){r.addEventListener("change",function(){st.B=parseInt(r.value,10);render();});})(radios[i]);
+var sg=document.getElementById("w3-sigma");
+sg.addEventListener("input",function(){st.sigma=parseInt(sg.value,10);document.getElementById("w3-sigmaval").textContent=String(st.sigma);render();});
+document.getElementById("w3-resample").addEventListener("click",function(){draw();render();});
+if(typeof ResizeObserver==="function"){new ResizeObserver(function(){render();}).observe(root);}
+else{window.addEventListener("resize",render);}
+draw();
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q3">To cut the standard deviation of the mini-batch gradient noise to one-third of its current value, by what factor must you increase the batch size $B$?</div>
+<div class="ans" data-q="q3"><p class="in-el">By a factor of $9$, since $\operatorname{SD}(g_B) = \sigma/\sqrt{B}$ and $\sqrt{9} = 3$.</p></div>
+</div></section>
+<section class="beat pstart" id="S4"><div class="stage">
+<h2 class="in-el">Adaptive Optimizers, Memory, and Implicit Bias</h2>
+<p class="in-el">Mini-batch SGD struggles in narrow, ill-conditioned valleys where a step size $\eta$ small enough to stay stable along steep directions crawls along shallow ones, and stochastic noise keeps kicking the iterate off course. How do momentum and per-coordinate scaling overcome ill-conditioning and SGD noise, what memory do they cost, and why do SGD and Adam find different solutions on the same loss?</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Momentum, RMSProp, and Adam</h3>
+<p class="in-el"><strong>Momentum</strong> maintains an exponential moving average (EMA) of past gradients so persistent directions reinforce while opposing oscillations cancel:</p>
+<div class="dm in-el">$$m_t = \beta m_{t-1} + (1 - \beta)g_t, \qquad w_{t+1} = w_t - \eta m_t.$$</div>
+<p class="in-el"><strong>RMSProp</strong> instead rescales each parameter by an elementwise EMA of squared gradients, shrinking steps on steep coordinates and enlarging them on flat ones:</p>
+<div class="dm in-el">$$v_t = \beta_2 v_{t-1} + (1 - \beta_2)g_t^2, \qquad w_{t+1} = w_t - \eta \frac{g_t}{\sqrt{v_t} + \epsilon}.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el"><strong>Adam</strong> combines both mechanisms—first-moment smoothing $m_t$ (with decay $\beta_1$) and second-moment scaling $v_t$ (with decay $\beta_2$)—and corrects their zero-initialization bias ($m_0 = 0$, $v_0 = 0$) during early steps:</p>
+<div class="dm in-el">$$\hat{m}_t = \frac{m_t}{1 - \beta_1^t}, \qquad \hat{v}_t = \frac{v_t}{1 - \beta_2^t}, \qquad w_{t+1} = w_t - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}.$$</div>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Watch four common traps: (1) momentum damps oscillation but does not allow arbitrarily large $\eta$; (2) $v_t$ is computed per coordinate, not as a single global norm $\|g_t\|_2^2$; (3) always check whether a problem uses the EMA convention $(1 - \beta)g_t$ or unscaled $+g_t$; and (4) RMSProp (optimizer gradient scaling) $\neq$ RMSNorm (forward-pass activation normalization).</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Optimizer State Memory</h3>
+<p class="in-el">Every moving average vector has the same dimension as the model weights. For $N$ parameters at uniform precision (excluding forward activations), extra optimizer state doubles parameter-related memory from SGD to Adam:</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Optimizer</th><th>Stored Vectors</th><th>Total Scalars</th></tr>
+</thead>
+<tbody>
+<tr><td>SGD</td><td>$w, g$</td><td>$2N$</td></tr>
+<tr><td>Momentum</td><td>$w, g, m$</td><td>$3N$</td></tr>
+<tr><td>RMSProp</td><td>$w, g, v$</td><td>$3N$</td></tr>
+<tr><td>Adam</td><td>$w, g, m, v$</td><td>$4N$</td></tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Toggle the <code>SGD</code>, <code>Momentum</code>, <code>RMSProp</code>, and <code>Adam</code> checkboxes and adjust <code>eta</code>, <code>beta1</code>, and <code>N</code> to compare trajectories on an elongated bowl against state memory.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W4">
+<div id="w4" class="widget">
+<style>
+#w4{width:100%;max-width:720px;box-sizing:border-box;border:1px solid #ccc;padding:8px 12px;background:#fff;color:#000;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.35}
+#w4 .row{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center;margin:0 0 3px}
+#w4 label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#w4 input[type=checkbox]{margin:0}
+#w4 input[type=range]{width:96px;margin:0}
+#w4 .val{font-family:Consolas,monospace;font-size:13px;min-width:38px}
+#w4 sub{font-size:11px;line-height:0}
+#w4 svg{display:block;width:100%;height:auto}
+</style>
+<div class="row">
+<label><input type="checkbox" data-opt="sgd" checked>SGD</label>
+<label><input type="checkbox" data-opt="mom" checked>Momentum</label>
+<label><input type="checkbox" data-opt="rms" checked>RMSProp</label>
+<label><input type="checkbox" data-opt="adam" checked>Adam</label>
+</div>
+<div class="row">
+<label><i>&eta;</i><input id="w4-eta" type="range" min="0.02" max="0.25" step="0.01" value="0.15"><span class="val" id="w4-etav">0.15</span></label>
+<label><i>&beta;</i><sub>1</sub><input id="w4-b1" type="range" min="0" max="0.95" step="0.05" value="0.9"><span class="val" id="w4-b1v">0.90</span></label>
+<label><i>N</i><input id="w4-n" type="range" min="1" max="100" step="1" value="10"><span class="val" id="w4-nv">10M</span></label>
+</div>
+<svg id="w4-svg" viewBox="0 0 694 288" role="img" aria-label="Optimizer trajectories on an ill-conditioned bowl with memory and final-loss bars"></svg>
+<script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg";
+var ACC="#a86f1a";
+var PL=30,PR=440,PT=20,PB=270,BX=500,BMAX=150;
+var SX=(PR-PL)/6,SY=(PB-PT)/4;
+function mx(w){return PL+(w+3)*SX;}
+function my(w){return PB-(w+2)*SY;}
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a){e.setAttribute(k,a[k]);}p.appendChild(e);return e;}
+function tx(s,x,y,fs,fill,p,o){o=o||{};var e=el("text",{x:x,y:y,"font-size":fs,fill:fill,"text-anchor":o.anchor||"start"},p);if(o.ff){e.setAttribute("font-family",o.ff);}if(o.it){e.setAttribute("font-style","italic");}e.textContent=s;return e;}
+var svg=document.getElementById("w4-svg");
+var defs=el("defs",{},svg);
+var clip=el("clipPath",{id:"w4clip"},defs);
+el("rect",{x:PL,y:PT,width:PR-PL,height:PB-PT},clip);
+var st=el("g",{},svg);
+var cs=[0.5,1,2,4,7,11];
+var i,c;
+for(i=0;i<cs.length;i++){c=cs[i];el("ellipse",{cx:mx(0),cy:my(0),rx:(Math.sqrt(2*c)*SX).toFixed(2),ry:(Math.sqrt(c/6)*SY).toFixed(2),fill:"none",stroke:"#ccc","stroke-width":1,"clip-path":"url(#w4clip)"},st);}
+el("line",{x1:PL,y1:my(0),x2:PR,y2:my(0),stroke:"#999","stroke-width":1},st);
+el("line",{x1:mx(0),y1:PT,x2:mx(0),y2:PB,stroke:"#999","stroke-width":1},st);
+el("circle",{cx:mx(2.5),cy:my(1),r:2.2,fill:"#000"},st);
+tx("w1",PR,PB+13,12,"#555",st,{anchor:"end",it:1});
+tx("w2",PL-8,PT+4,12,"#555",st,{anchor:"end",it:1});
+var leg=el("g",{},svg);
+var items=[["SGD","#000",""],["Mom",ACC,""],["RMS","#000","4 3"],["Adam",ACC,"5 3"]];
+var lx=190;
+for(i=0;i<items.length;i++){
+ var a={x1:lx,y1:13,x2:lx+16,y2:13,stroke:items[i][1],"stroke-width":1.6};
+ if(items[i][2]){a["stroke-dasharray"]=items[i][2];}
+ el("line",a,leg);
+ tx(items[i][0],lx+20,17,11,"#000",leg);
+ lx+=62;
+}
+tx("memory (M) & final loss",458,14,11,"#555",svg);
+var trG=el("g",{"clip-path":"url(#w4clip)"},svg);
+var opts=["sgd","mom","rms","adam"];
+var names={sgd:"SGD",mom:"Mom",rms:"RMS",adam:"Adam"};
+var stroke={sgd:"#000",mom:ACC,rms:"#000",adam:ACC};
+var dash={sgd:"",mom:"",rms:"4 3",adam:"5 3"};
+var wid={sgd:1.3,mom:1.6,rms:1.3,adam:1.6};
+var G={},D={},R={},B={},M={},L={},P={};
+for(i=0;i<opts.length;i++){
+ var k=opts[i],ry=30+i*62;
+ var g=el("g",{"id":"w4-g-"+k},trG);
+ var pa={fill:"none",stroke:stroke[k],"stroke-width":wid[k],"stroke-linejoin":"round","stroke-linecap":"round"};
+ if(dash[k]){pa["stroke-dasharray"]=dash[k];}
+ P[k]=el("path",pa,g);
+ D[k]=el("circle",{r:2.2,fill:stroke[k]},g);
+ var row=el("g",{"id":"w4-row-"+k},svg);
+ tx(names[k],458,ry+11,11,"#000",row);
+ B[k]=el("rect",{id:"w4-bar-"+k,x:BX,y:ry,height:13,fill:ACC,width:0},row);
+ M[k]=tx("",BX+4,ry+11,11,"#000",row,{ff:"Consolas,monospace"});
+ L[k]=tx("",BX,ry+27,10,"#555",row,{ff:"Consolas,monospace"});
+ R[k]=row;
+}
+function grad(w){return [w[0],12*w[1]];}
+function traj(opt,eta,b1){
+ var w=[2.5,1.0],m=[0,0],v=[0,0],pts=[[2.5,1.0]],t,g,b2,eps;
+ for(t=1;t<=25;t++){
+  g=grad(w);
+  if(opt==="sgd"){w=[w[0]-eta*g[0],w[1]-eta*g[1]];}
+  else if(opt==="mom"){
+   m=[b1*m[0]+(1-b1)*g[0],b1*m[1]+(1-b1)*g[1]];
+   w=[w[0]-eta*m[0],w[1]-eta*m[1]];
+  }else{
+   b2=0.99;eps=1e-8;
+   v=[b2*v[0]+(1-b2)*g[0]*g[0],b2*v[1]+(1-b2)*g[1]*g[1]];
+   if(opt==="rms"){
+    w=[w[0]-eta*g[0]/(Math.sqrt(v[0])+eps),w[1]-eta*g[1]/(Math.sqrt(v[1])+eps)];
+   }else{
+    m=[b1*m[0]+(1-b1)*g[0],b1*m[1]+(1-b1)*g[1]];
+    var mh=[m[0]/(1-Math.pow(b1,t)),m[1]/(1-Math.pow(b1,t))];
+    var vh=[v[0]/(1-Math.pow(b2,t)),v[1]/(1-Math.pow(b2,t))];
+    w=[w[0]-eta*mh[0]/(Math.sqrt(vh[0])+eps),w[1]-eta*mh[1]/(Math.sqrt(vh[1])+eps)];
+   }
+  }
+  if(!isFinite(w[0])||!isFinite(w[1])){break;}
+  pts.push([w[0],w[1]]);
+ }
+ return pts;
+}
+function lossOf(p){return 0.5*(p[0]*p[0]+12*p[1]*p[1]);}
+function mem(n){return {sgd:2*n,mom:3*n,rms:3*n,adam:4*n};}
+function fmtL(x){
+ if(!isFinite(x)){return "L=?";}
+ if(x>=1000){return "L>1000";}
+ if(x>=1){return "L="+x.toFixed(2);}
+ return "L="+x.toFixed(3);
+}
+var etaI=document.getElementById("w4-eta"),b1I=document.getElementById("w4-b1"),nI=document.getElementById("w4-n");
+var etaV=document.getElementById("w4-etav"),b1V=document.getElementById("w4-b1v"),nV=document.getElementById("w4-nv");
+var root=document.getElementById("w4");
+var boxes={};
+var cbs=root.querySelectorAll("input[data-opt]");
+for(i=0;i<cbs.length;i++){boxes[cbs[i].getAttribute("data-opt")]=cbs[i];}
+function redraw(){
+ var eta=parseFloat(etaI.value),b1=parseFloat(b1I.value),n=parseInt(nI.value,10),maxM=4*n,mm=mem(n);
+ etaV.textContent=eta.toFixed(2);
+ b1V.textContent=b1.toFixed(2);
+ nV.textContent=n+"M";
+ for(var j=0;j<opts.length;j++){
+  var k=opts[j],on=boxes[k].checked;
+  var pts=traj(k,eta,b1),d="",p,q;
+  for(q=0;q<pts.length;q++){p=pts[q];d+=(q?"L":"M")+mx(p[0]).toFixed(2)+" "+my(p[1]).toFixed(2);}
+  P[k].setAttribute("d",d);
+  var last=pts[pts.length-1];
+  D[k].setAttribute("cx",mx(last[0]).toFixed(2));
+  D[k].setAttribute("cy",my(last[1]).toFixed(2));
+  G[k]=pts.length;
+  var op=on?"1":"0.25";
+  R[k].setAttribute("opacity",op);
+  document.getElementById("w4-g-"+k).setAttribute("opacity",op);
+  var bw=mm[k]/maxM*BMAX;
+  B[k].setAttribute("width",bw.toFixed(1));
+  M[k].textContent=mm[k]+"M";
+  M[k].setAttribute("x",(BX+bw+4).toFixed(1));
+  L[k].textContent=fmtL(lossOf(last));
+ }
+}
+etaI.addEventListener("input",redraw);
+b1I.addEventListener("input",redraw);
+nI.addEventListener("input",redraw);
+for(i=0;i<cbs.length;i++){cbs[i].addEventListener("change",redraw);}
+redraw();
+window.__w4={traj:traj,lossOf:lossOf,mem:mem};
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Implicit Bias: $\ell_2$ vs. $\ell_\infty$ Geometry</h3>
+<p class="in-el">Even on the exact same loss with zero training error, optimizers select different solutions. Plain GD and SGD are <strong>rotationally invariant</strong>: rotating the parameter axes rotates the trajectory identically, reflecting $\ell_2$ geometry—for instance, favoring minimum-$\ell_2$-norm interpolators in zero-initialized linear least squares and converging in direction toward the maximum-$\ell_2$-margin classifier in separable linear classification with logistic loss. Adam and SignGD are <strong>coordinate-wise</strong>—for instance, Adam's first bias-corrected step moves each coordinate by roughly $-\eta \operatorname{sign}(g_1)$. Because scaling depends on the chosen axes, adaptive methods are coordinate-dependent and follow different trajectories—SignGD corresponds to $\ell_\infty$-constrained steepest descent, while Adam uses a history-dependent diagonal preconditioner—often converging to a different optimum with different generalization behavior.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q4">A model has $N = 10^8$ parameters. How many total scalars (weights, gradients, and optimizer states) does Adam store compared to SGD, and why does Adam's $v_t$ have $N$ entries rather than $1$?</div>
+<div class="ans" data-q="q4"><p class="in-el">Adam stores $4N = 4 \times 10^8$ scalars versus $2N = 2 \times 10^8$ for SGD. $v_t$ has $N$ entries because it tracks the exponential moving average of $g_t^2$ independently for every coordinate, not a single global norm.</p></div>
+</div></section>
+<section class="beat pstart" id="S5"><div class="stage">
+<h2 class="in-el">Computation Graphs and Matrix Backpropagation</h2>
+<p class="in-el">Every optimizer from SGD to Adam needs the exact gradient of the loss with respect to every weight matrix. How does backpropagation compute $\nabla_W L$ for every weight matrix in one reverse pass without ever forming giant Jacobians?</p>
+<p class="in-el">The answer is reverse-mode differentiation on a computation graph. Rather than multiplying huge intermediate Jacobians, each node receives an <strong>upstream gradient</strong> from the scalar loss $L \in \mathbb{R}$ and multiplies it by a local derivative. Three scalar rules govern every edge:</p>
+<ul>
+<li class="in-el"><strong>Series chain:</strong> if $x \to y \to L$, then $\frac{\partial L}{\partial x} = \frac{\partial L}{\partial y}\frac{\partial y}{\partial x}$.</li>
+<li class="in-el"><strong>Fan-out branch:</strong> if $x$ feeds $K$ downstream nodes $u_1, \dots, u_K$, sum their contributions: $\frac{\partial L}{\partial x} = \sum_{k=1}^K \frac{\partial L}{\partial u_k}\frac{\partial u_k}{\partial x}$.</li>
+<li class="in-el"><strong>Residual shortcut:</strong> for scalar $y = f(x) + x$, fan-out gives $\frac{\partial L}{\partial x} = \frac{\partial L}{\partial y}(f'(x) + 1)$ (in vector form, $\nabla_x L = (J_f(x)^\top + I)\nabla_y L$), so the $+1$ (or $I$) path carries gradient signal even when $f'(x)$ is small.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Matrix Backprop and the Shape Rule</h3>
+<p class="in-el">For any tensor $A$, the gradient $\nabla_A L$ is defined entrywise by $(\nabla_A L)_{ij} = \frac{\partial L}{\partial A_{ij}}$, so <strong>$\nabla_A L$ always has the exact same shape as $A$</strong>. Consider a linear layer $y = Wx$ with $x \in \mathbb{R}^n$, $W \in \mathbb{R}^{m \times n}$, $y \in \mathbb{R}^m$, and upstream gradient $\delta = \nabla_y L \in \mathbb{R}^m$. Writing $y_i = \sum_{j=1}^n W_{ij} x_j$:</p>
+<ul>
+<li class="in-el"><strong>Weight gradient:</strong> $W_{ij}$ enters only $y_i$ with local derivative $\frac{\partial y_i}{\partial W_{ij}} = x_j$, so $(\nabla_W L)_{ij} = \delta_i x_j$. Stacking all entries gives the outer product $$\nabla_W L = \delta x^\top \in \mathbb{R}^{m \times n}.$$</li>
+<li class="in-el"><strong>Input gradient:</strong> $x_j$ fans out to every $y_i$ with $\frac{\partial y_i}{\partial x_j} = W_{ij}$, so summing over $i = 1, \dots, m$ yields $(\nabla_x L)_j = \sum_{i=1}^m W_{ij}\delta_i$. In matrix form, $$\nabla_x L = W^\top \delta \in \mathbb{R}^n.$$</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Shape matching verifies both formulas instantly: $\delta x^\top$ is $(m \times 1)(1 \times n) = m \times n$ (matching $W$), and $W^\top \delta$ is $(n \times m)(m \times 1) = n \times 1$ (matching $x$). For a concrete check, take $W = \begin{bmatrix}1 &amp; 2 \\ 3 &amp; 4\end{bmatrix}$, $x = \begin{bmatrix}2 \\ 1\end{bmatrix}$, and $\delta = \begin{bmatrix}5 \\ 6\end{bmatrix}$. Forward gives $y = Wx = \begin{bmatrix}4 \\ 10\end{bmatrix}$, and backward gives:</p>
+<div class="dm in-el">$$\nabla_x L = W^\top \delta = \begin{bmatrix}1 &amp; 3 \\ 2 &amp; 4\end{bmatrix}\begin{bmatrix}5 \\ 6\end{bmatrix} = \begin{bmatrix}23 \\ 34\end{bmatrix}, \qquad \nabla_W L = \delta x^\top = \begin{bmatrix}5 \\ 6\end{bmatrix}\begin{bmatrix}2 &amp; 1\end{bmatrix} = \begin{bmatrix}10 &amp; 5 \\ 12 &amp; 6\end{bmatrix}.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Edit the numeric inputs for $x_2$ or $\delta_1$ below to watch only one column or row of $\nabla_W L$ change, then click <strong>Worked Example</strong> to restore these values.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W5">
+<div id="w5" class="widget">
+<style>
+#w5{box-sizing:border-box;max-width:720px;margin:0 auto;padding:8px 12px;border:1px solid #ccc;background:#fff;font-family:"Times New Roman",Times,serif;font-size:15px;color:#000}
+#w5 .ctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:6px}
+#w5 .grp{display:flex;align-items:center;gap:4px}
+#w5 .grp .gl{font-style:italic;color:#333}
+#w5 input{box-sizing:border-box;width:36px;height:24px;padding:0 2px;border:1px solid #ccc;border-radius:0;background:#fff;color:#000;font:13px Consolas,monospace;text-align:center}
+#w5 input[type=number]::-webkit-outer-spin-button,#w5 input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#w5 input[type=number]{-moz-appearance:textfield;appearance:textfield}
+#w5 button{box-sizing:border-box;height:26px;padding:0 12px;border:1px solid #bbb;background:#f2f2f2;color:#000;font-family:"Times New Roman",Times,serif;font-size:14px;cursor:pointer}
+#w5 button:hover{background:#e4e4e4}
+#w5 .hint{margin:4px 0 0;font-size:12px;font-style:italic;color:#666}
+#w5 svg{display:block;width:100%;height:auto}
+#w5 svg text{font-family:"Times New Roman",Times,serif;user-select:none}
+#w5 .ttl{font-size:13px;font-style:italic;fill:#444}
+#w5 .lab{font-size:13px;font-style:italic;fill:#333}
+#w5 .lab .b{font-style:normal;font-size:11px;fill:#777}
+#w5 .v{font-size:15px;fill:#000}
+#w5 .cap{font-size:12px;font-style:italic;fill:#a86f1a}
+#w5 rect.c{fill:#fff;stroke:#999;stroke-width:1;shape-rendering:crispEdges}
+#w5 .hl rect.c{fill:#a86f1a;fill-opacity:.09;stroke:#a86f1a;stroke-width:1.5}
+#w5 .hl text.v{fill:#a86f1a}
+#w5 g.gw{cursor:pointer;outline:none}
+#w5 g.gw:focus-visible rect.c{stroke:#a86f1a;stroke-width:1.5}
+#w5 .arrow,#w5 .dash{fill:none;stroke-width:1;shape-rendering:crispEdges}
+#w5 .arrow{stroke:#666}
+#w5 .dash{stroke:#aaa;stroke-dasharray:3 3}
+</style>
+<div class="ctl">
+<span class="grp"><span class="gl">W</span>
+<input id="w5-w11" type="number" value="1" min="-5" max="9" step="1" aria-label="W row 1, column 1">
+<input id="w5-w12" type="number" value="2" min="-5" max="9" step="1" aria-label="W row 1, column 2">
+<input id="w5-w21" type="number" value="3" min="-5" max="9" step="1" aria-label="W row 2, column 1">
+<input id="w5-w22" type="number" value="4" min="-5" max="9" step="1" aria-label="W row 2, column 2"></span>
+<span class="grp"><span class="gl">x</span>
+<input id="w5-x1" type="number" value="2" min="-5" max="9" step="1" aria-label="x entry 1">
+<input id="w5-x2" type="number" value="1" min="-5" max="9" step="1" aria-label="x entry 2"></span>
+<span class="grp"><span class="gl">δ</span>
+<input id="w5-d1" type="number" value="5" min="-5" max="9" step="1" aria-label="delta entry 1">
+<input id="w5-d2" type="number" value="6" min="-5" max="9" step="1" aria-label="delta entry 2"></span>
+<button id="w5-ex" type="button">Worked Example</button>
+</div>
+<svg id="w5-svg" role="group" aria-label="Matrix backpropagation schematic"></svg>
+<p class="hint">Hover or focus a ∇<sub>W</sub>L entry to see the δ<sub>i</sub>·x<sub>j</sub> that made it.</p>
+<script>
+(function(){
+"use strict";
+var root=document.getElementById("w5");
+var svg=document.getElementById("w5-svg");
+var cap=null,lastCW=-1;
+var KEYS=["w11","w12","w21","w22","x1","x2","d1","d2"];
+function raw(k){return root.querySelector("#w5-"+k);}
+function val(k){var n=parseInt(raw(k).value,10);if(isNaN(n))n=0;return n<-5?-5:(n>9?9:n);}
+function num(s){return String(s).replace(/-/g,"\u2212");}
+function b(t){return '<tspan class="b"> ('+t+')</tspan>';}
+var gxLab='∇<tspan dy="3" font-size="10">x</tspan><tspan dy="-3">L = W</tspan><tspan dy="-5" font-size="10">T</tspan><tspan dy="5">δ</tspan>'+b("2×1");
+var gwLab='∇<tspan dy="3" font-size="10">W</tspan><tspan dy="-3">L = δx</tspan><tspan dy="-5" font-size="10">T</tspan><tspan dy="5"></tspan>'+b("2×2");
+function cell(x,y,w,h,t,extra){
+return '<g'+(extra||"")+'><rect class="c" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/><text class="v" data-t="'+t+'" x="'+(x+w/2)+'" y="'+(y+h/2)+'" text-anchor="middle" dominant-baseline="central"></text></g>';
+}
+function vecCol(x,y,ch,t1,t2,kind){
+return cell(x,y,32,ch,t1,' class="vc" data-vec="'+kind+'" data-r="1"')+cell(x,y+ch,32,ch,t2,' class="vc" data-vec="'+kind+'" data-r="2"');
+}
+function lab(cx,y,html){return '<text class="lab" x="'+cx+'" y="'+y+'" text-anchor="middle">'+html+'</text>';}
+function arrow(x1,x2,y){return '<line class="arrow" x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'" marker-end="url(#w5-ar)"/>';}
+function dash(x1,x2,y){return '<line class="dash" x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'" marker-end="url(#w5-ar)"/>';}
+function gwCell(x,y,ch,i,j){return '<g class="gw" data-gw="'+i+','+j+'" tabindex="0">'+cell(x,y,30,ch,"g"+i+j)+'</g>';}
+function refresh(){
+var CW=Math.max(280,(root.clientWidth||694)-24);
+if(CW===lastCW)return;
+lastCW=CW;
+var p=['<defs><marker id="w5-ar" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0L7,3L0,6z" fill="#666"/></marker></defs>'];
+var H;
+if(CW>=590){
+var o=Math.max(0,(CW-565)/2);
+var X=8+o,WX=74+o,YX=168+o,DX=258+o,GX=355+o,GWX=470+o,ty=40,ch=24,mid=ty+ch;
+p.push('<text class="ttl" x="'+X+'" y="16">Forward: y = Wx</text>');
+p.push(lab(X+16,34,'x'+b("2×1")));
+p.push(lab(WX+30,34,'W'+b("2×2")));
+p.push(lab(YX+16,34,'y'+b("2×1")));
+p.push(vecCol(X,ty,ch,"x1","x2","x"));
+p.push(arrow(X+34,WX-4,mid));
+p.push(cell(WX,ty,30,ch,"w11"));p.push(cell(WX+30,ty,30,ch,"w12"));
+p.push(cell(WX,ty+ch,30,ch,"w21"));p.push(cell(WX+30,ty+ch,30,ch,"w22"));
+p.push(arrow(WX+62,YX-4,mid));
+p.push(vecCol(YX,ty,ch,"y1","y2","y"));
+p.push('<text class="ttl" x="'+DX+'" y="16">Upstream δ</text>');
+p.push(lab(DX+16,34,'δ'+b("2×1")));
+p.push(vecCol(DX,ty,ch,"d1","d2","d"));
+p.push(dash(DX+36,GX-6,mid));
+p.push('<text class="ttl" x="'+GX+'" y="16">Gradients</text>');
+p.push(lab(GX+16,34,gxLab));
+p.push(vecCol(GX,ty,ch,"gx1","gx2","gx"));
+p.push(lab(GWX+30,34,gwLab));
+p.push(gwCell(GWX,ty,ch,1,1));p.push(gwCell(GWX+30,ty,ch,1,2));
+p.push(gwCell(GWX,ty+ch,ch,2,1));p.push(gwCell(GWX+30,ty+ch,ch,2,2));
+p.push('<text class="cap" id="w5-cap" x="'+GWX+'" y="106"> </text>');
+H=114;
+}else{
+var r1=Math.max(0,(CW-200)/2),r2=Math.max(0,(CW-176)/2),r3=Math.max(0,(CW-250)/2);
+p.push('<text class="ttl" x="'+(8+r1)+'" y="14">Forward: y = Wx</text>');
+p.push(lab(24+r1,28,'x'+b("2×1")));
+p.push(lab(100+r1,28,'W'+b("2×2")));
+p.push(lab(176+r1,28,'y'+b("2×1")));
+p.push(vecCol(8+r1,34,22,"x1","x2","x"));
+p.push(arrow(42+r1,66+r1,56));
+p.push(cell(70+r1,34,30,22,"w11"));p.push(cell(100+r1,34,30,22,"w12"));
+p.push(cell(70+r1,56,30,22,"w21"));p.push(cell(100+r1,56,30,22,"w22"));
+p.push(arrow(132+r1,156+r1,56));
+p.push(vecCol(160+r1,34,22,"y1","y2","y"));
+p.push('<text class="ttl" x="'+(8+r2)+'" y="96">Computed gradients</text>');
+p.push(lab(24+r2,110,'δ'+b("2×1")));
+p.push(vecCol(8+r2,116,22,"d1","d2","d"));
+p.push(dash(44+r2,98+r2,138));
+p.push(lab(118+r2,110,gxLab));
+p.push(vecCol(102+r2,116,22,"gx1","gx2","gx"));
+p.push(lab(80+r3,178,gwLab));
+p.push(gwCell(50+r3,184,22,1,1));p.push(gwCell(80+r3,184,22,1,2));
+p.push(gwCell(50+r3,206,22,2,1));p.push(gwCell(80+r3,206,22,2,2));
+p.push('<text class="cap" id="w5-cap" x="'+(122+r3)+'" y="201"> </text>');
+H=236;
+}
+svg.setAttribute("viewBox","0 0 "+CW+" "+H);
+svg.innerHTML=p.join("");
+cap=svg.querySelector("#w5-cap");
+update();
+}
+function setT(k,v){var el=svg.querySelector('[data-t="'+k+'"]');if(el)el.textContent=num(v);}
+function update(){
+var w11=val("w11"),w12=val("w12"),w21=val("w21"),w22=val("w22"),x1=val("x1"),x2=val("x2"),d1=val("d1"),d2=val("d2");
+setT("x1",x1);setT("x2",x2);setT("d1",d1);setT("d2",d2);
+setT("w11",w11);setT("w12",w12);setT("w21",w21);setT("w22",w22);
+setT("y1",w11*x1+w12*x2);setT("y2",w21*x1+w22*x2);
+setT("gx1",w11*d1+w21*d2);setT("gx2",w12*d1+w22*d2);
+var g=[[d1*x1,d1*x2],[d2*x1,d2*x2]];
+for(var i=1;i<3;i++)for(var j=1;j<3;j++){
+setT("g"+i+j,g[i-1][j-1]);
+var gg=svg.querySelector('g.gw[data-gw="'+i+','+j+'"]');
+if(gg)gg.setAttribute("aria-label","grad W entry "+i+","+j+" = delta "+i+" times x "+j+" = "+g[i-1][j-1]);
+}
+}
+function clearHl(){
+var hl=svg.querySelectorAll(".hl");
+for(var i=0;i<hl.length;i++)hl[i].classList.remove("hl");
+if(cap)cap.textContent=" ";
+}
+function showHl(g){
+var ij=g.getAttribute("data-gw").split(",");
+var i=+ij[0],j=+ij[1];
+var di=val("d"+i),xj=val("x"+j);
+clearHl();
+g.classList.add("hl");
+var dc=svg.querySelector('g[data-vec="d"][data-r="'+i+'"]');
+var xc=svg.querySelector('g[data-vec="x"][data-r="'+j+'"]');
+if(dc)dc.classList.add("hl");
+if(xc)xc.classList.add("hl");
+if(cap)cap.innerHTML='δ<tspan dy="3" font-size="10">'+i+'</tspan><tspan dy="-3">·x</tspan><tspan dy="3" font-size="10">'+j+'</tspan><tspan dy="-3"> = '+num(di)+'·'+num(xj)+' = '+num(di*xj)+'</tspan>';
+}
+function gwFrom(e){return e&&e.closest?e.closest("g.gw"):null;}
+svg.addEventListener("mouseover",function(e){var g=gwFrom(e.target);if(g)showHl(g);});
+svg.addEventListener("mouseout",function(e){var g=gwFrom(e.target);if(g&&gwFrom(e.relatedTarget)!==g)clearHl();});
+svg.addEventListener("focusin",function(e){var g=gwFrom(e.target);if(g)showHl(g);});
+svg.addEventListener("focusout",function(e){var g=gwFrom(e.target);if(g&&gwFrom(e.relatedTarget)!==g)clearHl();});
+KEYS.forEach(function(k){
+var el=raw(k);
+el.addEventListener("input",update);
+el.addEventListener("change",function(){el.value=val(k);});
+});
+document.getElementById("w5-ex").addEventListener("click",function(){
+var ex={w11:1,w12:2,w21:3,w22:4,x1:2,x2:1,d1:5,d2:6};
+for(var k in ex)raw(k).value=ex[k];
+update();
+});
+if(window.ResizeObserver){try{new ResizeObserver(function(){refresh();}).observe(root);}catch(e){}}
+window.addEventListener("resize",function(){refresh();});
+refresh();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Chaining a Two-Layer MLP</h3>
+<p class="in-el">Apply the same rules backward through $x \xrightarrow{W_1} z_1 \xrightarrow{\sigma} a_1 \xrightarrow{W_2} z_2 \to L$:</p>
+<ul>
+<li class="in-el"><strong>Output layer:</strong> start with $\delta_2 = \nabla_{z_2} L$ and compute $\nabla_{W_2} L = \delta_2 a_1^\top$.</li>
+<li class="in-el"><strong>Hidden activation:</strong> pull through $W_2$ via $\nabla_{a_1} L = W_2^\top \delta_2$, then apply the elementwise nonlinearity $\delta_1 = \nabla_{a_1} L \odot \sigma'(z_1)$.</li>
+<li class="in-el"><strong>First layer:</strong> finish with $\nabla_{W_1} L = \delta_1 x^\top$ and $\nabla_x L = W_1^\top \delta_1$.</li>
+</ul>
+<p class="in-el">Notice that the reverse pass reuses $(x, z_1, a_1)$ directly; that is why frameworks cache forward activations in memory during training.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Three classic errors break backprop derivations: assuming a scalar loss $L \in \mathbb{R}$ makes $\nabla_W L$ scalar, flipping transpose order so shapes violate $(m \times 1)(1 \times n) = m \times n$ or $(n \times m)(m \times 1) = n \times 1$, and forgetting to cache $(x, z_1, a_1)$ during the forward pass.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q5">For $y = Wx$ with $W \in \mathbb{R}^{4 \times 3}$, $x \in \mathbb{R}^3$, and $\delta = \nabla_y L \in \mathbb{R}^4$, what are the shapes of $\delta x^\top$ and $W^\top \delta$, and why is $x \delta^\top$ invalid for $\nabla_W L$?</div>
+<div class="ans" data-q="q5"><p class="in-el">$\delta x^\top$ is $4 \times 3$ (matching $W$) and $W^\top \delta$ is $3 \times 1$ (matching $x$). By contrast, $x \delta^\top$ has shape $3 \times 4$, which is the transpose of $W$'s shape and cannot match $\nabla_W L$.</p></div>
+</div></section>
+<section class="beat pstart" id="S6"><div class="stage">
+<h2 class="in-el">Deep Signal Propagation and Weight Initialization</h2>
+<p class="in-el">Even with exact backprop gradients and a well-tuned optimizer, a deep network can fail at step $t = 0$. Why do zero weights or poorly scaled random weights break training before it starts, and where do the formulas $\frac{2}{n_{\text{in}} + n_{\text{out}}}$ and $\frac{2}{n_{\text{in}}}$ come from?</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Symmetry Breaking and Exponential Depth Scaling</h3>
+<p class="in-el">Initializing every weight matrix to $W = 0$ creates a symmetry trap. Every neuron in a hidden layer computes the same output, receives the same upstream gradient, and applies the same update, so all units stay identical forever. Random weights break this symmetry; once $W$ is random, biases $b$ may safely start at $0$.</p>
+<p class="in-el">Randomness alone is not enough. If each layer multiplies the signal (or gradient) variance by a factor $r$, then $k$ layers scale it by $r^k$. Any $r \lt 1$ causes activations and gradients to vanish exponentially, while any $r \gt 1$ makes them explode. Stable signal propagation across depth requires $r = 1$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Deriving Xavier and He Initialization</h3>
+<p class="in-el">Consider one pre-activation $z = \sum_{i=1}^{n_{\text{in}}} w_i x_i$, where the weights $w_i$ are i.i.d. with $\mathbb{E}[w_i] = 0$, independent of inputs $x_i$ that satisfy $\mathbb{E}[x_i^2] = 1$. Each term has zero mean ($\mathbb{E}[w_i x_i] = \mathbb{E}[w_i]\mathbb{E}[x_i] = 0$), so $\mathbb{E}[z] = 0$. Expanding $\mathbb{E}[z^2]$, all cross-terms with $i \neq j$ vanish because $\mathbb{E}[w_i]\mathbb{E}[w_j] = 0$, leaving</p>
+<div class="dm in-el">$$\operatorname{Var}(z) = \mathbb{E}[z^2] = \sum_{i=1}^{n_{\text{in}}} \mathbb{E}[w_i^2]\mathbb{E}[x_i^2] = n_{\text{in}} \operatorname{Var}(w).$$</div>
+<ul>
+<li class="in-el"><strong>Xavier (Glorot) for linear and $\tanh$:</strong> Near zero, $\tanh(z) \approx z$, so preserving forward variance sets $n_{\text{in}}\operatorname{Var}(w) = 1$, or $\operatorname{Var}(w) = 1/n_{\text{in}}$. Applying the same argument backward to gradients summed over $n_{\text{out}}$ outputs sets $\operatorname{Var}(w) = 1/n_{\text{out}}$. Taking their harmonic mean balances both passes:
+  $$\operatorname{Var}(w) = \frac{2}{n_{\text{in}} + n_{\text{out}}}.$$</li>
+<li class="in-el"><strong>He (Kaiming) for ReLU:</strong> For $a = \max(0, z)$ with symmetric zero-mean $z$, ReLU zeroes half the distribution, so $\mathbb{E}[a^2] = \frac{1}{2}\mathbb{E}[z^2] = \frac{1}{2}\operatorname{Var}(z)$. Keeping $\mathbb{E}[a^2] = 1$ requires $\operatorname{Var}(z) = 2$, which gives
+  $$n_{\text{in}}\operatorname{Var}(w) = 2 \implies \operatorname{Var}(w) = \frac{2}{n_{\text{in}}}.$$</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el"><strong>Worked example.</strong> For a ReLU layer with $n_{\text{in}} = 512$ and $n_{\text{out}} = 256$, He fan-in initialization gives $\operatorname{Var}(w) = 2/512 = 1/256$, so the weight standard deviation is $\sigma = \sqrt{1/256} = 1/16 = 0.0625$.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Weight variance is <em>inversely</em> proportional to $n_{\text{in}}$ ($2/n_{\text{in}}$), never proportional to it: wider layers sum more inputs, so each weight must be smaller. Also, $n_{\text{out}}$ does not appear in He fan-in initialization; the factor of $2$ compensates for ReLU zeroing half the activations.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Switch <code>init</code> between <code>He (2/n_in)</code>, <code>Xavier (1/n_in)</code>, and <code>Fixed (sigma = 0.1)</code> across <code>ReLU</code> and <code>Linear</code> <code>activation</code> modes, then sweep <code>depth</code> and <code>width</code> to see how $r^k$ stays flat only when $r = 1$.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W6">
+<div id="w6" class="widget">
+<style>
+#w6{box-sizing:border-box;width:100%;max-width:720px;background:#fff;border:1px solid #ccc;padding:8px 12px;font-family:"Times New Roman",Times,serif;font-size:15px;color:#111;line-height:1.3}
+#w6,#w6 *{box-sizing:border-box;margin:0;padding:0}
+#w6 .w6-row{display:flex;flex-wrap:wrap;align-items:center;gap:3px 14px;margin-bottom:4px}
+#w6 .w6-cap{font-size:11px;color:#666;letter-spacing:.04em;white-space:nowrap}
+#w6 .w6-lab{font-style:italic;font-size:13px;color:#333;white-space:nowrap}
+#w6 label{display:inline-flex;align-items:center;gap:3px;font-size:13px;color:#333;cursor:pointer;white-space:nowrap}
+#w6 input[type=radio]{width:13px;height:13px;accent-color:#a86f1a;cursor:pointer;flex:none}
+#w6 .w6-slider{display:flex;align-items:center;gap:8px;flex:1 1 220px;min-width:190px}
+#w6 input[type=range]{flex:1 1 100px;min-width:70px;height:16px;accent-color:#a86f1a;cursor:pointer}
+#w6 .w6-val{font-family:Consolas,monospace;font-size:12px;color:#111;min-width:30px}
+#w6 #w6-chart{display:block;width:100%;height:184px;margin:2px 0 4px}
+#w6 text{font-family:"Times New Roman",Times,serif;fill:#111}
+#w6 .w6-tick{font-size:10px;fill:#666}
+#w6 .w6-cap2{font-size:11px;fill:#666;font-style:italic}
+#w6 .w6-readout{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 18px;font-size:15px;color:#111}
+#w6 .w6-readout b{font-family:Consolas,monospace;font-weight:400;font-size:12px;color:#111}
+#w6 .w6-readout b.w6-rk{color:#a86f1a}
+#w6 sub,#w6 sup{font-size:10px;line-height:0}
+</style>
+<div class="w6-row">
+<span class="w6-cap">activation</span>
+<label><input type="radio" name="w6-act" value="linear">Linear</label>
+<label><input type="radio" name="w6-act" value="relu" checked>ReLU</label>
+<span class="w6-cap" style="margin-left:6px">init</span>
+<label><input type="radio" name="w6-init" value="xavier">Xavier&nbsp;(1/<i>n</i><sub>in</sub>)</label>
+<label><input type="radio" name="w6-init" value="he" checked>He&nbsp;(2/<i>n</i><sub>in</sub>)</label>
+<label><input type="radio" name="w6-init" value="fixed">Fixed&nbsp;(<i>&sigma;</i>&nbsp;=&nbsp;0.1)</label>
+</div>
+<div class="w6-row">
+<span class="w6-slider"><span class="w6-lab"><i>k</i></span><input type="range" id="w6-depth" min="1" max="30" step="1" value="20" aria-label="depth k"><b class="w6-val" id="w6-kval">20</b></span>
+<span class="w6-slider"><span class="w6-lab"><i>n</i><sub>in</sub></span><input type="range" id="w6-width" min="0" max="3" step="1" value="3" aria-label="width n-in"><b class="w6-val" id="w6-nval">512</b></span>
+</div>
+<svg id="w6-chart" role="img" aria-label="log10 of signal second moment r^j across layers j = 0..k"></svg>
+<div class="w6-readout">
+<span>Var(<i>w</i>) = <b id="w6-var">0.00391</b></span>
+<span><i>&sigma;</i> = <b id="w6-sigma">0.0625</b></span>
+<span><i>r</i> = <b id="w6-r">1.00</b></span>
+<span><i>r</i><sup id="w6-kexp">20</sup> = <b id="w6-rk" class="w6-rk">1.00</b></span>
+</div>
+<script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg";
+var chart=document.getElementById("w6-chart");
+var widths=[64,128,256,512];
+var YM=10,H=184,T=10,B=164,L=34,RM=8;
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;}
+function fmt(v){return v>=0.01?v.toFixed(4):v.toFixed(5);}
+function fmtPow(v){return (v>=0.01&&v<1e5)?v.toPrecision(3):v.toExponential(2);}
+function checked(name){var e=document.querySelector('input[name="'+name+'"]:checked');return e?e.value:"";}
+function render(){
+  var W=chart.clientWidth;
+  if(!W)return;
+  var R=W-RM;
+  while(chart.firstChild)chart.removeChild(chart.firstChild);
+  function X(j,k){return L+(R-L)*j/k;}
+  function Y(v){return B-(v+YM)/(2*YM)*(B-T);}
+  var g=el("g",{},chart),v,t;
+  for(v=10;v>=-10;v-=5){
+    if(v!==0)el("line",{x1:L,x2:R,y1:Y(v),y2:Y(v),stroke:"#e6e6e6","stroke-width":1},g);
+    t=el("text",{"class":"w6-tick",x:L-5,y:Y(v)+3.5,"text-anchor":"end"},g);
+    t.textContent=String(v);
+  }
+  el("rect",{x:L,y:T,width:R-L,height:B-T,fill:"none",stroke:"#ccc","stroke-width":1},g);
+  el("line",{x1:L,x2:R,y1:Y(0),y2:Y(0),stroke:"#808080","stroke-width":1,"stroke-dasharray":"4 3"},g);
+  var cap=el("text",{"class":"w6-cap2",x:L+8,y:T+10},chart);
+  cap.textContent="log";
+  el("tspan",{dy:3,"font-size":8},cap).textContent="10";
+  el("tspan",{dy:-3,"font-size":11,"font-style":"italic"},cap).textContent=" r";
+  el("tspan",{dy:-4,"font-size":8,"font-style":"italic"},cap).textContent="j";
+  var k=+document.getElementById("w6-depth").value;
+  var n=widths[+document.getElementById("w6-width").value];
+  var act=checked("w6-act"),init=checked("w6-init");
+  var ini=init==="xavier"?1/n:(init==="he"?2/n:0.01);
+  var r=(act==="relu"?0.5:1)*n*ini;
+  var lg=Math.log10(r),pk=Math.pow(r,k),j,y;
+  var step=k<=6?1:(k<=12?2:5);
+  var ax=el("g",{},chart);
+  for(j=0;j<=k;j+=step){
+    el("line",{x1:X(j,k),x2:X(j,k),y1:B,y2:B+4,stroke:"#999","stroke-width":1},ax);
+    t=el("text",{"class":"w6-tick",x:X(j,k),y:B+15,"text-anchor":"middle"},ax);
+    t.textContent=String(j);
+  }
+  var d="";
+  for(j=0;j<=k;j++){
+    y=j*lg;if(y>YM)y=YM;else if(y<-YM)y=-YM;
+    d+=(j?"L":"M")+X(j,k).toFixed(2)+" "+Y(y).toFixed(2);
+  }
+  el("path",{id:"w6-curve",d:d,fill:"none",stroke:"#a86f1a","stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"},chart);
+  y=k*lg;if(y>YM)y=YM;else if(y<-YM)y=-YM;
+  el("circle",{id:"w6-dot",cx:X(k,k).toFixed(2),cy:Y(y).toFixed(2),r:3,fill:"#a86f1a"},chart);
+  document.getElementById("w6-kval").textContent=String(k);
+  document.getElementById("w6-nval").textContent=String(n);
+  document.getElementById("w6-kexp").textContent=String(k);
+  document.getElementById("w6-var").textContent=fmt(ini);
+  document.getElementById("w6-sigma").textContent=fmt(Math.sqrt(ini));
+  document.getElementById("w6-r").textContent=r.toFixed(2);
+  document.getElementById("w6-rk").textContent=fmtPow(pk);
+}
+document.querySelectorAll('#w6 input[type=radio]').forEach(function(e){e.addEventListener("change",render);});
+document.getElementById("w6-depth").addEventListener("input",render);
+document.getElementById("w6-width").addEventListener("input",render);
+window.addEventListener("resize",render);
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q6">A 20-layer ReLU network with width $n_{\text{in}} = n_{\text{out}} = 512$ is mistakenly initialized with $\operatorname{Var}(w) = 1/n_{\text{in}}$ (Xavier) instead of $2/n_{\text{in}}$ (He). By what factor does the activation second moment shrink after 20 layers?</div>
+<div class="ans" data-q="q6"><p class="in-el">Each ReLU layer multiplies the second moment by $r = \frac{1}{2} n_{\text{in}} \operatorname{Var}(w) = \frac{1}{2} n_{\text{in}}(1/n_{\text{in}}) = 1/2$. After 20 layers, it shrinks by $(1/2)^{20} \approx 9.54 \times 10^{-7}$.</p></div>
+</div></section>
+<div class="tail"></div>
+</main>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const els = [...document.querySelectorAll(".in-el")], beats = [...document.querySelectorAll(".beat")];
+  const items = [...document.querySelectorAll(".ans")].map(a => ({ a, q: document.getElementById(a.dataset.q), y0: null, done: false }));
+  if (!reduce) document.documentElement.classList.add("m");
+  else { const s = document.createElement("style"); s.textContent = ".ans:not(.shown){visibility:hidden}"; document.head.append(s); }
+  // each block appears when it is reached, one after another in reading order
+  let next = 0;
+  const show = e => { if (e.classList.contains("on") || e.dataset.w) return; e.dataset.w = 1;
+    const now = performance.now(); next = Math.max(now, next + 110); if (next - now > 900) next = now + 900;
+    setTimeout(() => e.classList.add("on"), next - now); };
+  // question first: the answer keeps its place and appears after a further 28vh (24vh on phones) of scrolling
+  const tick = () => {
+    const H = innerHeight, need = H * (innerWidth <= 600 ? .24 : .28);
+    items.forEach(it => { if (it.done) return;
+      const q = it.q.getBoundingClientRect(), a = it.a.getBoundingClientRect();
+      const vis = Math.min(q.bottom, H) - Math.max(q.top, 0);
+      if (it.y0 === null && vis >= Math.min(q.height, H) * .5) it.y0 = scrollY;
+      if ((it.y0 !== null && scrollY - it.y0 >= need && a.top <= H * .62) || a.bottom < 0 ||
+          (it.y0 !== null && scrollY > 0 && scrollY + H >= document.documentElement.scrollHeight - 4)) { it.done = true; it.a.classList.add("shown"); } });
+    els.forEach(e => { if (e.dataset.w) return; const p = e.closest(".ans"); if (p && !p.classList.contains("shown")) return;
+      if (e.getBoundingClientRect().top < H * .88) show(e); });
+    beats.forEach(b => b.classList.toggle("past", b.getBoundingClientRect().bottom < H * .3));
+  };
+  let raf = 0; const ask = () => { raf = raf || requestAnimationFrame(() => { raf = 0; tick(); }); };
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); addEventListener("load", ask); tick();
+  document.addEventListener("focusin", e => { const x = e.target.closest(".in-el"); if (x) x.classList.add("on"); });
+  addEventListener("beforeprint", () => { items.forEach(i => { i.done = true; i.a.classList.add("shown"); }); els.forEach(e => e.classList.add("on")); });
+})();
+</script>
+</body>
+</html>

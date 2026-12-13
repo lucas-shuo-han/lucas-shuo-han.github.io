@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS61C Final Review — Digital Logic, Datapath & Pipeline</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'widget'
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
+<style>
+:root{--ink:#1d1d1b;--muted:#6b6a66;--paper:#faf9f6;--surface:#f1efe9;--accent:#a86f1a;--rule:rgba(0,0,0,.12);--serif:"Times New Roman",Times,serif;--ease:cubic-bezier(.22,1,.36,1)}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 19px/1.6 var(--serif);-webkit-font-smoothing:antialiased}
+main{padding:0 32px}
+a{color:var(--accent);text-underline-offset:3px}
+.beat{min-height:56svh;padding:9svh 0;display:flex;align-items:center;justify-content:center}
+.beat.pstart{padding-top:20svh}
+.beat.intro{min-height:92svh}
+.stage{width:100%;max-width:720px;min-width:0}
+.eyebrow{font-size:13px;line-height:1.2;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font:400 46px/1.12 var(--serif);margin:0 0 14px;letter-spacing:-.005em}
+h2:not(.wbox *){font:400 38px/1.15 var(--serif);margin:0 0 28px;letter-spacing:-.005em}
+h3:not(.wbox *){font:400 28px/1.25 var(--serif);margin:0 0 22px}
+.stage p:not(.wbox *){margin:0 0 22px}
+.stage p.eyebrow:not(.wbox *){margin:0 0 14px}
+.stage p.subtitle:not(.wbox *){color:var(--muted);margin-bottom:26px}
+.stage p.dl:not(.wbox *){font-size:17px;margin-bottom:44px}
+.toc{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+.toc li{margin:0;border-bottom:1px solid var(--rule)}
+.toc a{display:block;padding:11px 0;color:var(--ink);text-decoration:none}
+.toc a:hover{color:var(--accent)}
+.stage ul:not(.toc):not(.wbox *),.stage ol:not(.wbox *){margin:0 0 24px;padding-left:1.25em}
+.stage ul:not(.toc)>li:not(.wbox *),.stage ol>li:not(.wbox *){margin:0 0 14px}
+.stage li::marker{color:var(--accent)}
+.dm{margin:8px 0 26px;font-size:20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.dm mjx-container[display="true"]{margin:0!important}
+mjx-container{scrollbar-width:none}
+mjx-container::-webkit-scrollbar,.dm::-webkit-scrollbar{display:none}
+code,pre{font-family:Consolas,"Courier New",monospace;font-size:.84em}
+code{overflow-wrap:anywhere}
+pre:not(.wbox *){background:var(--surface);border-radius:14px;padding:24px 28px;margin:6px 0 26px;overflow-x:auto;line-height:1.6;font-size:16px}
+pre:not(.wbox *) code{font-size:1em;overflow-wrap:normal}
+.tbl{overflow-x:auto;margin:6px 0 26px}
+.tbl table{border-collapse:collapse;width:100%;font-size:17px}
+.tbl th,.tbl td{border-bottom:1px solid var(--rule);padding:12px 12px 12px 0;text-align:left;vertical-align:top}
+.tbl th{font-weight:400;color:var(--muted);font-size:15px}
+.pitfall{border-left:2px solid var(--accent);padding:2px 0 2px 24px;margin:34px 0 22px}
+.pitfall>:last-child,.pitfall p:last-child{margin-bottom:0!important}
+.pitfall>strong:first-child,.pitfall>p:first-child>strong:first-child{display:block;font-weight:400;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.prompt{background:var(--surface);border-radius:14px;padding:30px 34px;font-size:20px;line-height:1.55}
+.ans{margin-top:34px}
+.stage>:last-child:not(.wbox *),.ans>:last-child:not(.wbox *){margin-bottom:0!important}
+.wbox{margin:30px 0 0}
+.wbox>.widget>[id^="w"]{max-width:none!important;border:1px solid var(--rule)!important;border-radius:14px!important;padding:24px 26px!important;background:#fff!important}
+.wbox input{accent-color:var(--accent)}
+@media(max-width:600px){.wbox{margin-left:-14px;margin-right:-14px}}
+@media(min-width:900px){.wbox{margin-left:-50px;margin-right:-50px}.stage mjx-container[display="true"]>svg{max-width:100%;height:auto}}
+.tail{height:40svh}
+/* scroll reveal */
+.m .in-el{opacity:0;transform:translateY(14px);transition:opacity 520ms var(--ease),transform 520ms var(--ease)}
+.m .in-el.on{opacity:1;transform:none}
+.m .beat{transition:opacity 600ms var(--ease)}
+.m .beat.past{opacity:.72}
+.m .beat.past:hover,.m .beat.past:focus-within{opacity:1}
+@media(max-width:600px){
+ body{font-size:18px}main{padding:0 20px}
+ .beat{min-height:auto;padding:44px 0;align-items:flex-start}.beat.pstart{padding-top:110px}.beat.intro{padding-top:64px}
+ h1{font-size:34px}h2:not(.wbox *){font-size:30px}h3:not(.wbox *){font-size:24px}.dm{font-size:18px}
+ pre:not(.wbox *){padding:18px 16px;font-size:14px}.prompt{padding:22px 18px;font-size:18px}
+ .wbox>.widget>[id^="w"]{padding:14px 12px!important}
+ mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
+}
+@media print{.beat{min-height:0;padding:12px 0}.tail{display:none}}
+#w3svg{max-width:100%;height:auto}
+.stage mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.asm{background:var(--surface);border-radius:14px;padding:8px 28px;margin:6px 0 26px}
+.ar{display:grid;grid-template-columns:118px minmax(0,1fr);padding:18px 0;align-items:baseline}
+.ar+.ar{border-top:1px solid var(--rule)}
+.al{font-style:italic;color:var(--muted);font-size:18px}
+.asm pre:not(.wbox *){background:none;border-radius:0;padding:0;margin:0}
+.stage p.casep:not(.wbox *){margin:0 0 18px}
+.case+.case{margin-top:34px}
+.prompt .ql{display:block}
+.prompt pre:not(.wbox *){background:var(--paper);margin:16px 0;padding:16px 20px}
+.prompt pre:last-child{margin-bottom:0!important}
+@media(max-width:600px){.asm{padding:4px 18px}.ar{grid-template-columns:1fr;gap:8px;padding:14px 0}}
+</style>
+</head>
+<body>
+<main>
+<section class="beat intro"><div class="stage">
+<p class="eyebrow in-el">CS61C Final Review</p>
+<h1 class="in-el">Digital Logic, Datapath &amp; Pipeline</h1>
+<p class="subtitle in-el">From gates to a CPU that overlaps its work</p>
+<p class="dl in-el"><a download="" href="cs61c-datapath-pipeline.pdf">Download PDF</a> · <a href="./">All topics</a></p>
+<ul class="toc in-el"><li><a href="#S1">From Boolean Algebra to Combinational Logic</a></li><li><a href="#S2">Building Arithmetic Circuits and the ALU</a></li><li><a href="#S3">Registers, FSMs and Clock Timing</a></li><li><a href="#S4">From Components to a Single-Cycle RISC-V Datapath</a></li><li><a href="#S5">Pipelining: Moving Instructions Through the CPU</a></li><li><a href="#S6">Branches, Flushes and Complete Pipeline Execution</a></li><li><a href="#S7">Measuring the Result: CPI and Performance</a></li></ul>
+</div></section>
+<section class="beat pstart" id="S1"><div class="stage">
+<h2 class="in-el">From Boolean Algebra to Combinational Logic</h2>
+<p class="in-el">How can a handful of simple gates transform input bits into useful decisions? In <strong>combinational logic</strong>, outputs depend only on current inputs, never past state. Four operations build every combinational circuit:</p>
+<ul>
+<li class="in-el"><strong>NOT:</strong> $\bar A$ (flips the bit)</li>
+<li class="in-el"><strong>AND:</strong> $AB$ (<code>1</code> only if both inputs are <code>1</code>)</li>
+<li class="in-el"><strong>OR:</strong> $A+B$ (<code>1</code> if at least one input is <code>1</code>)</li>
+<li class="in-el"><strong>XOR:</strong> $A\oplus B$ (<code>1</code> only if inputs differ)</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">A <strong>truth table</strong> defines a function by listing its output for every input combination. To reduce gate count without changing behavior, Boolean algebra provides ten core identities: identity ($A+0=A$, $A\cdot 1=A$), domination ($A+1=1$, $A\cdot 0=0$), idempotence ($A+A=A$, $AA=A$), complement ($A+\bar A=1$, $A\bar A=0$), double negation ($\overline{\bar A}=A$), commutativity, associativity, distributivity ($A+BC=(A+B)(A+C)$), De Morgan's laws ($\overline{A+B}=\bar A\bar B$, $\overline{AB}=\bar A+\bar B$), and absorption ($A+AB=A$).</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not confuse OR with XOR: $A+B$ outputs <code>1</code> when both inputs are <code>1</code>, whereas $A\oplus B$ outputs <code>0</code>.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Applying distributivity over OR simplifies expressions that look stuck:</p>
+<div class="dm in-el">$$A+\bar AC = (A+\bar A)(A+C) = A+C$$</div>
+<p class="in-el">Because a bit is always <code>0</code> or <code>1</code>, either $A$ or $\bar A$ is <code>1</code>, making $A+\bar A=1$. By the identity law, $1\cdot(A+C)$ collapses to $A+C$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">From Truth Table to Minimal Gates</h3>
+<p class="in-el">Consider a three-input function defined by this truth table:</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>$A$</th><th>$B$</th><th>$C$</th><th>$F$</th></tr>
+</thead>
+<tbody>
+<tr><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td></tr>
+<tr><td><code>0</code></td><td><code>0</code></td><td><code>1</code></td><td><code>1</code></td></tr>
+<tr><td><code>0</code></td><td><code>1</code></td><td><code>0</code></td><td><code>0</code></td></tr>
+<tr><td><code>0</code></td><td><code>1</code></td><td><code>1</code></td><td><code>1</code></td></tr>
+<tr><td><code>1</code></td><td><code>0</code></td><td><code>0</code></td><td><code>1</code></td></tr>
+<tr><td><code>1</code></td><td><code>0</code></td><td><code>1</code></td><td><code>1</code></td></tr>
+<tr><td><code>1</code></td><td><code>1</code></td><td><code>0</code></td><td><code>1</code></td></tr>
+<tr><td><code>1</code></td><td><code>1</code></td><td><code>1</code></td><td><code>1</code></td></tr>
+</tbody>
+</table></div>
+<p class="in-el">Each row where $F=1$ yields a <strong>minterm</strong>: complement variables with bit <code>0</code>, and retain variables with bit <code>1</code>. Summing those rows forms the <strong>canonical sum-of-products (SOP)</strong>, indexed by $m=4A+2B+C$:</p>
+<div class="dm in-el">$$F = \sum m(1,3,4,5,6,7)$$</div>
+<div class="dm in-el">$$F = \bar A\bar BC + \bar ABC + A\bar B\bar C + A\bar BC + AB\bar C + ABC$$</div>
+<p class="in-el">On a Karnaugh map (K-map), grouping adjacent minterms drops variables that flip: minterms 1 and 3 form $\bar AC$, while minterms 4 through 7 form $A$. Combining them gives $F=\bar AC+A=A+C$, matching our algebraic reduction.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Minterm indices match unsigned binary input values: minterm 3 is <code>011</code>, not three <code>1</code>s.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Toggle the eight checkboxes for <code>000</code> through <code>111</code>—try checking only <code>000</code> and <code>001</code>, or clearing all eight—to see how the canonical SOP and simplified expression change.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W1">
+<div id="w1" class="widget">
+<meta charset="utf-8">
+<style>
+#w1{max-width:720px;box-sizing:border-box;padding:8px 12px;border:1px solid #ccc;font-family:"Times New Roman",Times,serif;font-size:15px;color:#000;background:#fff;line-height:1.3}
+#w1,#w1 *{box-sizing:border-box}
+#w1 .w1-hd{font-weight:bold;margin:0 0 4px}
+#w1 .w1-note{font-size:12px;color:#555;margin:0 0 3px}
+#w1 .w1-cbs{display:flex;flex-wrap:wrap;gap:2px 10px;margin:0 0 7px}
+#w1 .w1-cb{display:inline-flex;align-items:center;gap:3px;font-size:12.5px;cursor:pointer;user-select:none}
+#w1 .w1-cb input{margin:0;width:13px;height:13px;accent-color:#a86f1a}
+#w1 .w1-main{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:flex-start;margin:0 0 7px}
+#w1 table{border-collapse:collapse;font-size:13px;line-height:1.15}
+#w1 th,#w1 td{padding:1px 6px;text-align:center;border-bottom:1px solid #ddd;font-weight:normal}
+#w1 thead th{border-bottom:1px solid #999;font-style:italic;font-size:12.5px}
+#w1 td.m{color:#666;font-size:12px}
+#w1 tr.on{background:#f1f1f1}
+#w1 td.f1{color:#a86f1a;font-weight:bold}
+#w1 td.f0{color:#999}
+#w1 svg{display:block}
+#w1 .ov{display:inline-block;border-top:1px solid currentColor;line-height:1;margin:0 1.5px}
+#w1 .w1-can{font-size:14px;margin:0 0 3px}
+#w1 .w1-der{font-size:12.5px;color:#444;margin:0 0 3px}
+#w1 .w1-fin{font-weight:bold;margin:0}
+</style>
+<div class="w1-hd">Boolean Function Explorer</div>
+<div class="w1-note">Check minterms where F = 1:</div>
+<div class="w1-cbs"></div>
+<div class="w1-main">
+<table><thead></thead><tbody></tbody></table>
+<svg class="w1-kmap" width="112" height="120" role="img" aria-label="Three-variable K-map"></svg>
+</div>
+<div class="w1-can"></div>
+<div class="w1-der"></div>
+<div class="w1-fin" data-expr=""></div>
+<script>
+(function(){
+"use strict";
+var root=document.getElementById('w1');
+var ACCENT='#a86f1a';
+var NS='http://www.w3.org/2000/svg';
+var ROWAB=[0,1,3,2]; /* row value 2A+B in Gray order; minterm m = 2*(2A+B)+C */
+var X0=26,Y0=22,CW=40,RH=23;
+var sel=[false,true,false,true,true,true,true,true]; /* m0..m7, initial {1,3,4,5,6,7} */
+
+/* controls */
+var cbsWrap=root.querySelector('.w1-cbs');
+var boxes=[];
+for(let m=0;m<8;m++){
+  const lab=document.createElement('label');
+  lab.className='w1-cb';
+  lab.title='ABC = '+('000'+m.toString(2)).slice(-3);
+  const cb=document.createElement('input');
+  cb.type='checkbox';
+  cb.checked=sel[m];
+  cb.addEventListener('change',function(){sel[m]=cb.checked;update();});
+  const sp=document.createElement('span');
+  sp.textContent=m;
+  lab.appendChild(cb);lab.appendChild(sp);
+  cbsWrap.appendChild(lab);
+  boxes.push(cb);
+}
+
+/* truth table */
+var thead=root.querySelector('thead'),tbody=root.querySelector('tbody');
+var hr=document.createElement('tr');
+['m','A','B','C','F'].forEach(function(t){const th=document.createElement('th');th.textContent=t;hr.appendChild(th);});
+thead.appendChild(hr);
+var fCells=[],rowEls=[];
+for(let m=0;m<8;m++){
+  const tr=document.createElement('tr');
+  const bits=[(m>>2)&1,(m>>1)&1,m&1];
+  const mtd=document.createElement('td');mtd.className='m';mtd.textContent=m;tr.appendChild(mtd);
+  bits.forEach(function(b){const td=document.createElement('td');td.textContent=b;tr.appendChild(td);});
+  const ftd=document.createElement('td');
+  tr.appendChild(ftd);
+  tbody.appendChild(tr);
+  fCells.push(ftd);rowEls.push(tr);
+}
+
+/* K-map svg */
+const svg=root.querySelector('svg');
+function el(n,at,parent){const e=document.createElementNS(NS,n);for(const k in at)e.setAttribute(k,at[k]);(parent||svg).appendChild(e);return e;}
+function txt(x,y,s,size,at,parent){const t=el('text',Object.assign({x:x,y:y,'font-size':size},at||{}),parent);t.textContent=s;return t;}
+txt(2,17,'AB\\C',10,{'font-style':'italic',fill:'#444'});
+txt(X0+CW/2,17,'C=0',11,{'text-anchor':'middle','font-style':'italic',fill:'#444'});
+txt(X0+CW*1.5,17,'C=1',11,{'text-anchor':'middle','font-style':'italic',fill:'#444'});
+for(let r=1;r<4;r++)el('line',{x1:X0,y1:Y0+r*RH,x2:X0+2*CW,y2:Y0+r*RH,stroke:'#ccc','stroke-width':1});
+el('line',{x1:X0+CW,y1:Y0,x2:X0+CW,y2:Y0+4*RH,stroke:'#ccc','stroke-width':1});
+el('rect',{x:X0,y:Y0,width:2*CW,height:4*RH,fill:'none',stroke:'#999','stroke-width':1});
+for(let r=0;r<4;r++)txt(X0-4,Y0+r*RH+15.5,('00'+ROWAB[r].toString(2)).slice(-2),11,{'text-anchor':'end',fill:'#444'});
+const valEls={};
+for(let r=0;r<4;r++)for(let c=0;c<2;c++){
+  const mm=2*ROWAB[r]+c;
+  txt(X0+c*CW+3,Y0+r*RH+10,String(mm),9,{fill:'#aaa'});
+  valEls[mm]=txt(X0+c*CW+CW/2,Y0+r*RH+15.5,'',12.5,{'text-anchor':'middle','data-m':mm,'class':'val'});
+}
+const glayer=el('g',{});
+
+/* all 27 three-variable implicants */
+const ALL=[];
+for(const a of[-1,0,1])for(const b of[-1,0,1])for(const c of[-1,0,1]){
+  const covers=[];let mask=0;
+  for(let m=0;m<8;m++){
+    const A=(m>>2)&1,B=(m>>1)&1,C=m&1;
+    if(a!==-1&&A!==a)continue;
+    if(b!==-1&&B!==b)continue;
+    if(c!==-1&&C!==c)continue;
+    covers.push(m);mask|=(1<<m);
+  }
+  ALL.push({a:a,b:b,c:c,covers:covers,mask:mask});
+}
+function rk(v){return v===-1?0:v+1;}
+function litCount(im){return (im.a!==-1?1:0)+(im.b!==-1?1:0)+(im.c!==-1?1:0);}
+function termHTML(im){
+  let s='';
+  if(im.a===0)s+='<span class="ov"><i>A</i></span>';else if(im.a===1)s+='<i>A</i>';
+  if(im.b===0)s+='<span class="ov"><i>B</i></span>';else if(im.b===1)s+='<i>B</i>';
+  if(im.c===0)s+='<span class="ov"><i>C</i></span>';else if(im.c===1)s+='<i>C</i>';
+  return s||'1';
+}
+function plain(im){
+  let s='';
+  s+=im.a===-1?'':(im.a===0?"A'":'A');
+  s+=im.b===-1?'':(im.b===0?"B'":'B');
+  s+=im.c===-1?'':(im.c===0?"C'":'C');
+  return s||'1';
+}
+
+const canEl=root.querySelector('.w1-can'),derEl=root.querySelector('.w1-der'),finEl=root.querySelector('.w1-fin');
+
+function update(){
+  for(let m=0;m<8;m++){
+    fCells[m].textContent=sel[m]?'1':'0';
+    fCells[m].className=sel[m]?'f1':'f0';
+    rowEls[m].className=sel[m]?'on':'';
+  }
+  const Sm=[];for(let m=0;m<8;m++)if(sel[m])Sm.push(m);
+  if(Sm.length===0){canEl.innerHTML='F = <i>0</i>';}
+  else{
+    const terms=Sm.map(function(m){return termHTML({a:(m>>2)&1,b:(m>>1)&1,c:m&1});});
+    canEl.innerHTML='F = &Sigma;<i>m</i>('+Sm.join(',')+') = '+terms.map(function(t){return '<span class="tm">'+t+'</span>';}).join(' + ');
+  }
+  const valid=ALL.filter(function(im){return im.covers.every(function(m){return sel[m];});});
+  valid.sort(function(x,y){return (y.covers.length-x.covers.length)||rk(x.a)-rk(y.a)||rk(x.b)-rk(y.b)||rk(x.c)-rk(y.c);});
+  let cover=null;
+  if(Sm.length===0){cover={imps:[]};}
+  else{
+    const Smask=Sm.reduce(function(s,m){return s|(1<<m);},0);
+    for(let k=1;k<=Math.min(Sm.length,6);k++){
+      let best=null;
+      (function rec(start,chosen,mask){
+        if(chosen.length===k){
+          if((mask&Smask)===Smask){
+            let lit=0;for(const im of chosen)lit+=litCount(im);
+            if(best===null||lit<best.lit)best={imps:chosen.slice(),lit:lit};
+          }
+          return;
+        }
+        if(valid.length-start<k-chosen.length)return;
+        for(let j=start;j<valid.length;j++){
+          chosen.push(valid[j]);
+          rec(j+1,chosen,mask|valid[j].mask);
+          chosen.pop();
+        }
+      })(0,[],0);
+      if(best){cover=best;break;}
+    }
+    if(!cover){
+      cover={imps:Sm.map(function(m){return {a:(m>>2)&1,b:(m>>1)&1,c:m&1,covers:[m],mask:1<<m};})};
+    }
+  }
+  if(Sm.length===0){
+    finEl.textContent='F = 0';
+    finEl.setAttribute('data-expr','0');
+    derEl.textContent='No minterms are selected, so F = 0 for every input combination.';
+  }else if(cover.imps.length===1&&cover.imps[0].a===-1&&cover.imps[0].b===-1&&cover.imps[0].c===-1){
+    finEl.textContent='F = 1';
+    finEl.setAttribute('data-expr','1');
+    derEl.textContent='Every minterm is selected, so F = 1 for every input combination.';
+  }else{
+    const terms=cover.imps.slice().sort(function(x,y){return plain(x)<plain(y)?-1:plain(x)>plain(y)?1:0;});
+    finEl.innerHTML='F = '+terms.map(termHTML).join(' + ');
+    finEl.setAttribute('data-expr',terms.map(plain).join('+'));
+    derEl.innerHTML='Each group keeps its constant literals: '+terms.map(function(im){return 'm('+im.covers.join(',')+') &rarr; '+termHTML(im);}).join(', ')+'.';
+  }
+  for(let m=0;m<8;m++){
+    const t=valEls[m];
+    t.textContent=sel[m]?'1':'0';
+    t.setAttribute('fill',sel[m]?ACCENT:'#999');
+    t.setAttribute('font-weight',sel[m]?'bold':'normal');
+  }
+  while(glayer.firstChild)glayer.removeChild(glayer.firstChild);
+  for(const im of cover.imps){
+    const rows=[];
+    for(let r=0;r<4;r++){
+      const A=(ROWAB[r]>>1)&1,B=ROWAB[r]&1;
+      if((im.a===-1||im.a===A)&&(im.b===-1||im.b===B))rows.push(r);
+    }
+    const cols=im.c===-1?[0,1]:[im.c];
+    function rect(r0,r1,c0,c1){
+      el('rect',{x:X0+c0*CW+2.5,y:Y0+r0*RH+2.5,width:(c1-c0+1)*CW-5,height:(r1-r0+1)*RH-5,fill:'none',stroke:ACCENT,'stroke-width':1.5,rx:3,'class':'grp'},glayer);
+    }
+    if(rows.length===4)rect(0,3,cols[0],cols[cols.length-1]);
+    else if(rows.length===2&&rows[0]===0&&rows[1]===3){rect(0,0,cols[0],cols[cols.length-1]);rect(3,3,cols[0],cols[cols.length-1]);}
+    else rect(rows[0],rows[rows.length-1],cols[0],cols[cols.length-1]);
+  }
+}
+update();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Selecting Results with Multiplexers</h3>
+<p class="in-el">A <strong>multiplexer (MUX)</strong> chooses one existing input rather than computing a new value. A 2-to-1 MUX obeys:</p>
+<div class="dm in-el">$$Y = (\bar S \land A) \lor (S \land B)$$</div>
+<p class="in-el">When $S=0$, $Y=A$; when $S=1$, $Y=B$. Generally, a $2^n$-input MUX needs $n$ select bits. For 4-bit inputs $A=$<code>1010</code> and $B=$<code>0110</code>, setting $S=0$ outputs <code>1010</code>, and setting $S=1$ outputs <code>0110</code>. With gates to compute functions and MUXes to select results, we can now assemble adders, subtractors, and an ALU.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not reverse the selector ($S=0$ chooses $A$, $S=1$ chooses $B$), and never assume a MUX performs arithmetic—it only routes an existing input.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q1">Given $F = A + \bar AC$, simplify it.</div>
+<div class="ans" data-q="q1"><p class="in-el">$F = A + C$. Distributivity gives $(A+\bar A)(A+C)$, complement simplifies $A+\bar A$ to $1$, and identity leaves $A+C$.</p></div>
+</div></section>
+<section class="beat pstart" id="S2"><div class="stage">
+<h2 class="in-el">Building Arithmetic Circuits and the ALU</h2>
+<p class="in-el">How do we turn gates and multiplexers into a circuit that can perform different arithmetic and logical operations?</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Adders, Subtraction, and Overflow</h3>
+<p class="in-el">Addition starts with one bit. A <strong>half adder</strong> adds two bits $A$ and $B$: the sum bit captures parity while carry-out flags when both inputs are <code>1</code>:</p>
+<div class="dm in-el">$$Sum = A \oplus B, \qquad C_{out} = AB$$</div>
+<p class="in-el">Multi-bit addition also requires an incoming carry $C_{in}$. A <strong>full adder</strong> combines $A$, $B$, and $C_{in}$ into a sum bit and a carry-out that is <code>1</code> when at least two inputs are <code>1</code>:</p>
+<div class="dm in-el">$$Sum = A \oplus B \oplus C_{in}, \qquad C_{out} = AB + C_{in}(A \oplus B)$$</div>
+<p class="in-el">Chaining 32 full adders with each $C_{out}$ wired to the next $C_{in}$ builds a 32-bit <strong>ripple-carry adder</strong>.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Two's-complement arithmetic lets the same adder subtract via $A - B = A + \bar{B} + 1$. Feeding each bit of $B$ through an XOR gate controlled by $SUB$ and wiring $SUB$ into the initial carry creates a unified add/subtract unit:</p>
+<div class="dm in-el">$$B'_i = B_i \oplus SUB, \qquad C_0 = SUB$$</div>
+<ul>
+<li class="in-el">When $SUB = 0$, $B'_i = B_i$ and $C_0 = 0$, computing $A + B$.</li>
+<li class="in-el">When $SUB = 1$, $B'_i = \bar{B}_i$ and $C_0 = 1$, computing $A + \bar{B} + 1$.</li>
+</ul>
+<p class="in-el">For example, <code>0101</code> minus <code>0011</code> becomes <code>0101</code> + <code>1100</code> + <code>1</code> = <code>1 0010</code>; discarding the carry-out leaves <code>0010</code>.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">For two's-complement values, <strong>signed overflow</strong> occurs in addition when two operands of the same sign produce a result of the opposite sign, and in subtraction when two operands of opposite signs produce a result whose sign differs from $A$:</p>
+<div class="dm in-el">$$V_{\text{add}} = \neg(A_s \oplus B_s) \land (A_s \oplus R_s), \quad V_{\text{sub}} = (A_s \oplus B_s) \land (A_s \oplus R_s)$$</div>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Carry-out is not signed overflow. Carry-out flags unsigned overflow in addition; in subtraction ($A + \bar{B} + 1$), $C_{\text{out}} = 1$ means no borrow ($C_{\text{out}} = 0$ flags borrow), whereas signed overflow depends on the sign bits $A_s$, $B_s$, and $R_s$—our subtraction example has carry-out <code>1</code> yet no signed overflow.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">From Functional Units to the ALU</h3>
+<p class="in-el">An <strong>ALU</strong> fans out both operands in parallel to dedicated functional units—add/subtract, bitwise AND/OR/XOR, logical and arithmetic shifts, signed SLT, and BSEL (which passes $B$ unchanged)—then selects one output with a final multiplexer:</p>
+<div class="dm in-el">$$Result = MUX_{\text{ALUSel}}(R_{\text{add}}, R_{\text{logic}}, R_{\text{shift}}, \ldots)$$</div>
+<p class="in-el">With $A =$ <code>1010</code> and $B =$ <code>1100</code>, every unit computes simultaneously, and selecting AND routes <code>1000</code> to the output:</p>
+<div class="tbl in-el"><table>
+<thead><tr><th>Operation</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>AND</td><td><code>1000</code></td></tr>
+<tr><td>OR</td><td><code>1110</code></td></tr>
+<tr><td>XOR</td><td><code>0110</code></td></tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Try editing the four-bit A and B inputs, switching the operation selector (ADD, SUB, AND, OR, XOR, BSEL), and toggling the internal carry chain display.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W2">
+<div id="w2" class="widget">
+<style>
+#w2{max-width:720px;box-sizing:border-box;border:1px solid #ccc;padding:8px 12px;font-family:"Times New Roman",Times,serif;font-size:15px;color:#000;background:#fff;line-height:1.4}
+#w2 *{box-sizing:border-box}
+#w2 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-bottom:5px}
+#w2 .ctl span{white-space:nowrap}
+#w2 input[type=text]{width:56px;font-family:Consolas,monospace;font-size:15px;text-align:center;border:1px solid #ccc;padding:1px 2px;background:#fff;color:#000}
+#w2 select{font-family:inherit;font-size:15px;border:1px solid #ccc;padding:1px 2px;background:#fff;color:#000}
+#w2 label.ck{display:flex;align-items:center;gap:4px;white-space:nowrap}
+#w2 .hint{font-style:italic;font-size:13px;color:#555;margin-bottom:3px}
+#w2 svg{display:block;width:100%;height:auto}
+#w2 svg text{font-family:"Times New Roman",Times,serif;fill:#000}
+#w2 .mono{font-family:Consolas,monospace}
+#w2 .lbl{font-style:italic}
+#w2 .wire{stroke:#888;stroke-width:1.5;fill:none}
+#w2 .box{fill:#fff;stroke:#999}
+#w2 .gate{fill:#fff;stroke:#888;stroke-width:1.5}
+#w2 .mux{fill:#fff;stroke:#888;stroke-width:1.5}
+#w2 .arr{fill:#888;stroke:none}
+#w2 .cv{fill:#777}
+#w2 .accT{fill:#a86f1a;font-weight:bold}
+#w2 svg[data-op="ADD"] .sa,#w2 svg[data-op="SUB"] .sa{stroke:#a86f1a;stroke-width:2}
+#w2 svg[data-op="ADD"] .saT,#w2 svg[data-op="SUB"] .saT{fill:#a86f1a;font-weight:bold}
+#w2 svg[data-op="ADD"] .saF,#w2 svg[data-op="SUB"] .saF{fill:#a86f1a}
+#w2 svg[data-op="SUB"] .ss{stroke:#a86f1a;stroke-width:2}
+#w2 svg[data-op="SUB"] .ssT{fill:#a86f1a;font-weight:bold}
+#w2 svg[data-op="AND"] .sn1,#w2 svg[data-op="OR"] .sn2,#w2 svg[data-op="XOR"] .sn3,#w2 svg[data-op="BSEL"] .sn4{stroke:#a86f1a;stroke-width:2}
+</style>
+<div class="ctl">
+  <span>A</span><input type="text" id="w2a" value="0101" maxlength="4" spellcheck="false" autocomplete="off" aria-label="A bits">
+  <span>B</span><input type="text" id="w2b" value="0011" maxlength="4" spellcheck="false" autocomplete="off" aria-label="B bits">
+  <span>op</span><select id="w2op" aria-label="ALUSel">
+    <option>ADD</option><option selected>SUB</option><option>AND</option><option>OR</option><option>XOR</option><option>BSEL</option>
+  </select>
+  <label class="ck"><input type="checkbox" id="w2cc" checked>carry chain</label>
+</div>
+<div class="hint">B&prime; = B &oplus; SUB, C&#8320; = SUB &mdash; ALUSel picks the result.</div>
+<svg id="w2svg" viewBox="0 0 694 250" data-op="SUB" aria-label="ALU internals diagram"></svg>
+<script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg";
+var svg=document.getElementById("w2svg");
+function E(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;}
+function T(x,y,s,cls,fs,anch,p){var t=E("text",{x:x,y:y,"class":cls||"","font-size":fs||15,"text-anchor":anch||"middle","dominant-baseline":"central"},p||svg);t.textContent=s;return t;}
+var cols=[110,230,350,470];
+
+T(46,29,"A","lbl"); T(46,69,"B","lbl"); T(46,129,"B\u2032","lbl");
+T(84,112,"SUB","lbl",12,"end");
+
+/* SUB control line into the four XOR gates */
+[[88,96],[126,214],[246,334],[366,454]].forEach(function(s){
+  E("line",{x1:s[0],y1:102,x2:s[1],y2:102,"class":"wire ss"});
+});
+
+/* A and B bit rows */
+var aT=[],bT=[];
+cols.forEach(function(x){
+  E("rect",{x:x-11,y:18,width:22,height:22,"class":"box"});
+  aT.push(T(x,29,"0","mono",14));
+});
+cols.forEach(function(x){
+  E("rect",{x:x-11,y:58,width:22,height:22,"class":"box"});
+  bT.push(T(x,69,"0","mono",14));
+});
+
+/* XOR gates, wire to B' row */
+var pT=[];
+cols.forEach(function(x){
+  E("path",{d:"M"+(x-10)+" 93 Q"+(x-4)+" 102 "+(x-10)+" 111 Q"+(x+2)+" 113 "+(x+12)+" 102 Q"+(x+2)+" 91 "+(x-10)+" 93 Z","class":"gate ss"});
+  E("path",{d:"M"+(x-14)+" 93 Q"+(x-8)+" 102 "+(x-14)+" 111",fill:"none",stroke:"#888","stroke-width":1.5,"class":"ss"});
+  E("line",{x1:x,y1:80,x2:x,y2:94,"class":"wire"});
+  E("path",{d:"M"+(x+12)+" 102 V111 H"+x+" V120","class":"wire ss"});
+  E("rect",{x:x-9,y:120,width:18,height:18,"class":"box ss"});
+  pT.push(T(x,129,"0","mono ssT",13));
+});
+
+/* carry chain (toggleable) */
+var cg=E("g",{id:"carryG"});
+var segs=[[130,210],[250,330],[370,450]],cvT=[];
+segs.forEach(function(s){
+  E("line",{x1:s[0],y1:174,x2:s[1],y2:174,"class":"wire sa"},cg);
+  E("polygon",{points:s[0]+",174 "+(s[0]+7)+",170 "+(s[0]+7)+",178","class":"arr saF"},cg);
+  cvT.push(T((s[0]+s[1])/2,166,"0","cv saT",10,"middle",cg));
+});
+E("line",{x1:490,y1:174,x2:504,y2:174,"class":"wire sa"},cg);
+E("polygon",{points:"490,174 497,170 497,178","class":"arr saF"},cg);
+T(507,178,"C\u2080","lbl",11,"start",cg);
+
+/* full adders */
+cols.forEach(function(x){
+  E("rect",{x:x-20,y:156,width:40,height:36,"class":"box sa"});
+  T(x,177,"FA","mono",12);
+  E("line",{x1:x,y1:192,x2:x,y2:200,"class":"wire sa"});
+});
+
+/* sum row */
+var sT=[];
+cols.forEach(function(x){
+  E("rect",{x:x-9,y:200,width:18,height:18,"class":"box sa"});
+  sT.push(T(x,209,"0","mono",13));
+});
+
+/* sum bus to MUX */
+E("path",{d:"M110 218 V222 H596 M230 218 V222 M350 218 V222 M470 218 V222 M596 222 V152 H606","class":"wire sa"});
+T(591,148,"S","lbl",11,"end");
+
+/* parallel logical units */
+var names=["AND","OR","XOR","B"],uy=[36,62,88,114];
+uy.forEach(function(y,i){
+  E("rect",{x:520,y:y,width:68,height:24,"class":"box sn"+(i+1)});
+  T(554,y+12,names[i],"mono",13);
+  E("line",{x1:588,y1:y+12,x2:606,y2:y+12,"class":"wire sn"+(i+1)});
+});
+T(518,95,"A,B","lbl",13,"end");
+E("line",{x1:500,y1:103,x2:520,y2:103,"class":"wire"});
+
+/* final MUX */
+E("polygon",{points:"606,36 656,52 656,148 606,164","class":"mux"});
+T(631,22,"ALUSel","lbl",13);
+E("line",{x1:631,y1:31,x2:631,y2:44,"class":"wire"});
+
+/* output */
+E("path",{d:"M656 100 H668 V208","class":"wire"});
+var ot=E("text",{x:690,y:228,"text-anchor":"end","font-size":15});
+var t1=E("tspan",{"class":"lbl"},ot); t1.textContent="R = ";
+var out=E("tspan",{id:"w2out","class":"mono accT"},ot); out.textContent="0000";
+
+/* logic */
+var aEl=document.getElementById("w2a"),bEl=document.getElementById("w2b"),
+    opEl=document.getElementById("w2op"),ccEl=document.getElementById("w2cc");
+function clean(v){v=(v||"").replace(/[^01]/g,"").slice(0,4);if(!v)v="0";return v.padStart(4,"0");}
+function bin(v){var s="";for(var i=3;i>=0;i--)s+=((v>>i)&1);return s;}
+function update(){
+  var as=clean(aEl.value),bs=clean(bEl.value);
+  aEl.value=as; bEl.value=bs;
+  var A=parseInt(as,2),B=parseInt(bs,2),op=opEl.value;
+  var sub=op==="SUB"?1:0;
+  var Bp=sub?(B^15):B;
+  var sum=(A+Bp+sub)&15;
+  var res={ADD:sum,SUB:sum,AND:A&B,OR:A|B,XOR:A^B,BSEL:B}[op];
+  for(var j=0;j<4;j++){
+    var p=3-j;
+    aT[j].textContent=String((A>>p)&1);
+    bT[j].textContent=String((B>>p)&1);
+    pT[j].textContent=String((Bp>>p)&1);
+    sT[j].textContent=String((sum>>p)&1);
+  }
+  var c=sub,cin=[];
+  for(var i=0;i<4;i++){
+    cin.push(c);
+    var a=(A>>i)&1,b=(Bp>>i)&1;
+    c=(a&b)|(a&c)|(b&c);
+  }
+  for(var k=0;k<3;k++)cvT[k].textContent=String(cin[3-k]);
+  out.textContent=bin(res);
+  svg.setAttribute("data-op",op);
+  cg.style.display=ccEl.checked?"":"none";
+}
+aEl.addEventListener("input",update);
+bEl.addEventListener("input",update);
+opEl.addEventListener("change",update);
+ccEl.addEventListener("change",update);
+update();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">In the datapath, <code>ASel</code> and <code>BSel</code> choose which operands enter the ALU, while <code>ALUSel</code> chooses the operation—for instance, selecting BSEL lets <code>LUI</code> pass its shifted immediate through unchanged.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not confuse <code>ALUSel</code> with <code>ASel</code>/<code>BSel</code>, or branch decisions with SLT: conditional branches use a separate Branch Comparator rather than the ALU's SLT output.</aside>
+<p class="in-el">Because an ALU is purely combinational, a CPU next needs registers and clocks to retain state.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q2">What are $B'$ and $C_0$ when subtracting?</div>
+<div class="ans" data-q="q2"><p class="in-el">$B' = \bar{B}$ and $C_0 = 1$, which implements two's-complement subtraction $A + \bar{B} + 1$.</p></div>
+</div></section>
+<section class="beat pstart" id="S3"><div class="stage">
+<h2 class="in-el">Registers, FSMs and Clock Timing</h2>
+<p class="in-el">Combinational logic can calculate an output, but how does a computer remember what happened previously, and how fast can it safely change state? Combinational outputs depend only on current inputs. To remember past events, <strong>sequential logic</strong> stores state in rising-edge-triggered <strong>registers</strong>, which sample $D$ at each rising clock edge and hold $Q$ steady until the next edge. Synchronous circuits therefore repeat one core path: register to combinational logic to register.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Finite State Machines</h3>
+<p class="in-el">A <strong>finite state machine (FSM)</strong> combines a state register, next-state combinational logic, and output logic. Encoding $N$ states requires</p>
+<div class="dm in-el">$$n = \lceil \log_2 N \rceil$$</div>
+<p class="in-el">state bits: two states need one bit, and five states need three.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not confuse the number of states $N$ with the number of state bits $n$; state bits grow logarithmically with $N$.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Consider detecting consecutive <code>11</code> bits. Because only the previous bit matters, a <strong>Mealy</strong> machine—whose output depends on current state and current input—needs two states (one bit). On input <code>111</code>, it outputs <code>011</code>, catching overlapping occurrences rather than resetting after the first match.</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>State</th><th>Input <code>0</code> (next/out)</th><th>Input <code>1</code> (next/out)</th></tr>
+</thead>
+<tbody>
+<tr><td><code>S0</code> (no trailing <code>1</code>)</td><td><code>S0</code> / <code>0</code></td><td><code>S1</code> / <code>0</code></td></tr>
+<tr><td><code>S1</code> (last bit <code>1</code>)</td><td><code>S0</code> / <code>0</code></td><td><code>S1</code> / <code>1</code></td></tr>
+</tbody>
+</table></div>
+<p class="in-el">A <strong>Moore</strong> machine bases its output solely on current state. Detecting <code>11</code> then requires a third state, <code>S2</code>, dedicated to outputting <code>1</code>—requiring two state bits and aligning output changes strictly with clock edges.</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>State</th><th>Output</th><th>Input <code>0</code></th><th>Input <code>1</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>S0</code></td><td><code>0</code></td><td><code>S0</code></td><td><code>S1</code></td></tr>
+<tr><td><code>S1</code></td><td><code>0</code></td><td><code>S0</code></td><td><code>S2</code></td></tr>
+<tr><td><code>S2</code></td><td><code>1</code></td><td><code>S0</code></td><td><code>S2</code></td></tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Type <code>111</code> or <code>101</code> into the input sequence field, toggle the Mealy/Moore selector, and click Reset to compare their state bits and outputs.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W3">
+<div id="w3" class="widget">
+<style>
+#w3{max-width:720px;box-sizing:border-box;border:1px solid #ccc;padding:8px 12px;background:#fff;color:#000;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.35}
+#w3 *{box-sizing:border-box}
+#w3 .w3-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#w3 .w3-controls label{white-space:nowrap}
+#w3 input#w3-seq{width:82px;font-family:Consolas,monospace;font-size:12px;padding:2px 4px;border:1px solid #ccc;color:#000;background:#fff}
+#w3 select#w3-mach{font-family:"Times New Roman",Times,serif;font-size:13px;padding:1px 2px;border:1px solid #ccc;background:#fff;color:#000}
+#w3 button#w3-reset{font-family:"Times New Roman",Times,serif;font-size:14px;padding:1px 8px;border:1px solid #ccc;background:#fff;color:#000;cursor:pointer}
+#w3 .w3-hint{margin-top:4px;font-size:12px;color:#666}
+#w3 .w3-panels{display:flex;gap:8px;margin-top:6px;align-items:flex-start}
+#w3 .w3-panel{flex:1 1 0;min-width:0;text-align:center}
+#w3 .w3-panel svg{width:100%;height:auto;display:block}
+#w3 .w3-panel.dim{opacity:.42}
+#w3 .w3-cap{font-size:12px;color:#888;margin-top:2px}
+#w3 .w3-cap.on{color:#000}
+#w3 svg text{font-family:"Times New Roman",Times,serif}
+#w3 svg .lb{font-size:13px;fill:#000}
+#w3 svg .st{font-size:15px;fill:#000}
+#w3 svg .mo{font-size:12px;fill:#555}
+#w3 .state circle{fill:#fff;stroke:#000;stroke-width:1.2}
+#w3 .state.cur circle{fill:#a86f1a;stroke:#a86f1a}
+#w3 .state.cur text{fill:#fff}
+#w3 .w3-trace{margin-top:6px}
+#w3 .w3-row{display:flex;align-items:center;gap:6px;margin-top:2px}
+#w3 .w3-lab{width:32px;font-family:Consolas,monospace;font-size:12px;color:#555;text-align:right}
+#w3 .w3-cells{display:flex}
+#w3 .w3-cell{width:17px;text-align:center;font-family:Consolas,monospace;font-size:14px;color:#bbb}
+#w3 .w3-cell.done{color:#000}
+#w3 .w3-cell.cur{color:#a86f1a;font-weight:bold}
+#w3 .w3-status{margin-top:3px;font-size:14px}
+</style>
+<div class="w3-controls">
+  <label for="w3-seq">Input</label>
+  <input id="w3-seq" value="111" maxlength="10" autocomplete="off" spellcheck="false">
+  <label for="w3-mach">Machine</label>
+  <select id="w3-mach"><option>Mealy</option><option>Moore</option></select>
+  <button id="w3-reset" type="button">Reset</button>
+</div>
+<div class="w3-hint">Binary digits only; the sequence is processed one bit at a time.</div>
+<div class="w3-panels">
+  <div class="w3-panel" id="w3-panel-mealy">
+    <svg viewBox="0 0 340 162" role="img" aria-label="Mealy state-transition diagram">
+      <defs>
+        <marker id="w3-arr-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0 0 L10 5 L0 10 Z" fill="#333" stroke="none"/>
+        </marker>
+      </defs>
+      <g fill="none" stroke="#333" stroke-width="1.2">
+        <path d="M86 80 C64 40 136 40 114 80" marker-end="url(#w3-arr-m)"/>
+        <path d="M226 80 C204 40 276 40 254 80" marker-end="url(#w3-arr-m)"/>
+        <path d="M119 86 C150 62 190 62 221 86" marker-end="url(#w3-arr-m)"/>
+        <path d="M221 124 C190 146 150 146 119 124" marker-end="url(#w3-arr-m)"/>
+      </g>
+      <text class="lb" x="100" y="44" text-anchor="middle">0/0</text>
+      <text class="lb" x="240" y="44" text-anchor="middle">1/1</text>
+      <text class="lb" x="170" y="60" text-anchor="middle">1/0</text>
+      <text class="lb" x="170" y="156" text-anchor="middle">0/0</text>
+      <g class="state" id="w3-m-S0"><circle cx="100" cy="105" r="27"/><text class="st" x="100" y="110" text-anchor="middle">S0</text></g>
+      <g class="state" id="w3-m-S1"><circle cx="240" cy="105" r="27"/><text class="st" x="240" y="110" text-anchor="middle">S1</text></g>
+    </svg>
+    <div class="w3-cap on" id="w3-cap-mealy">Mealy &middot; 2 states &rarr; 1 bit</div>
+  </div>
+  <div class="w3-panel dim" id="w3-panel-moore">
+    <svg viewBox="0 0 340 162" role="img" aria-label="Moore state-transition diagram">
+      <defs>
+        <marker id="w3-arr-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0 0 L10 5 L0 10 Z" fill="#333" stroke="none"/>
+        </marker>
+      </defs>
+      <g fill="none" stroke="#333" stroke-width="1.2">
+        <path d="M63 78 C45 40 105 40 87 78" marker-end="url(#w3-arr-o)"/>
+        <path d="M253 78 C235 40 295 40 277 78" marker-end="url(#w3-arr-o)"/>
+        <path d="M93 82 C112 60 133 60 152 82" marker-end="url(#w3-arr-o)"/>
+        <path d="M188 82 C207 60 228 60 247 82" marker-end="url(#w3-arr-o)"/>
+        <path d="M152 118 C133 138 112 138 93 118" marker-end="url(#w3-arr-o)"/>
+        <path d="M253 122 C230 148 108 148 88 122" marker-end="url(#w3-arr-o)"/>
+      </g>
+      <text class="lb" x="75" y="42" text-anchor="middle">0</text>
+      <text class="lb" x="265" y="42" text-anchor="middle">1</text>
+      <text class="lb" x="122" y="58" text-anchor="middle">1</text>
+      <text class="lb" x="217" y="58" text-anchor="middle">1</text>
+      <text class="lb" x="122" y="110" text-anchor="middle">0</text>
+      <text class="lb" x="170" y="158" text-anchor="middle">0</text>
+      <g class="state" id="w3-o-S0"><circle cx="75" cy="100" r="25"/><text class="st" x="75" y="96" text-anchor="middle">S0</text><text class="mo" x="75" y="112" text-anchor="middle">0</text></g>
+      <g class="state" id="w3-o-S1"><circle cx="170" cy="100" r="25"/><text class="st" x="170" y="96" text-anchor="middle">S1</text><text class="mo" x="170" y="112" text-anchor="middle">0</text></g>
+      <g class="state" id="w3-o-S2"><circle cx="265" cy="100" r="25"/><text class="st" x="265" y="96" text-anchor="middle">S2</text><text class="mo" x="265" y="112" text-anchor="middle">1</text></g>
+    </svg>
+    <div class="w3-cap" id="w3-cap-moore">Moore &middot; 3 states &rarr; 2 bits</div>
+  </div>
+</div>
+<div class="w3-trace">
+  <div class="w3-row"><span class="w3-lab">in</span><div class="w3-cells" id="w3-in"></div></div>
+  <div class="w3-row"><span class="w3-lab">out</span><div class="w3-cells" id="w3-out"></div></div>
+  <div class="w3-status"><span id="w3-state">state = S0</span></div>
+</div>
+<script>
+(function(){
+"use strict";
+var MEALY={S0:{"0":["S0","0"],"1":["S1","0"]},S1:{"0":["S0","0"],"1":["S1","1"]}};
+var MOORE_T={S0:{"0":"S0","1":"S1"},S1:{"0":"S0","1":"S2"},S2:{"0":"S0","1":"S2"}};
+var MOORE_O={S0:"0",S1:"0",S2:"1"};
+var MAXLEN=10,TICK=450;
+var seqEl=document.getElementById("w3-seq"),
+    machEl=document.getElementById("w3-mach"),
+    resetEl=document.getElementById("w3-reset"),
+    inEl=document.getElementById("w3-in"),
+    outEl=document.getElementById("w3-out"),
+    stEl=document.getElementById("w3-state"),
+    pM=document.getElementById("w3-panel-mealy"),
+    pO=document.getElementById("w3-panel-moore"),
+    cM=document.getElementById("w3-cap-mealy"),
+    cO=document.getElementById("w3-cap-moore");
+var NAMES={m:["S0","S1"],o:["S0","S1","S2"]};
+var st="S0",idx=0,outs=[],timer=null;
+function running(){return timer!==null;}
+function setCur(pfx,cur){
+  var names=NAMES[pfx];
+  for(var i=0;i<names.length;i++){
+    var g=document.getElementById("w3-"+pfx+"-"+names[i]);
+    if(g)g.setAttribute("class","state"+(cur===names[i]?" cur":""));
+  }
+}
+function render(){
+  var s=seqEl.value,m=machEl.value,html="",i;
+  for(i=0;i<s.length;i++){
+    var cls=i<idx?"w3-cell done":(i===idx&&running())?"w3-cell cur":"w3-cell";
+    html+='<span class="'+cls+'">'+s.charAt(i)+"</span>";
+  }
+  inEl.innerHTML=html;
+  html="";
+  for(i=0;i<s.length;i++){
+    var c,t;
+    if(i<outs.length){c="w3-cell done";t=outs[i];}
+    else if(i===idx&&running()){c="w3-cell cur";t="·";}
+    else{c="w3-cell";t="·";}
+    html+='<span class="'+c+'">'+t+"</span>";
+  }
+  outEl.innerHTML=html;
+  stEl.textContent="state = "+st;
+  var selM=(m==="Mealy");
+  pM.setAttribute("class","w3-panel"+(selM?"":" dim"));
+  pO.setAttribute("class","w3-panel"+(selM?" dim":""));
+  cM.setAttribute("class","w3-cap"+(selM?" on":""));
+  cO.setAttribute("class","w3-cap"+(selM?"":" on"));
+  setCur("m",selM?st:null);
+  setCur("o",selM?null:st);
+}
+function stop(){if(timer){clearInterval(timer);timer=null;}}
+function step(){
+  var s=seqEl.value,m=machEl.value;
+  if(idx>=s.length){stop();render();return;}
+  var b=s.charAt(idx);
+  if(m==="Mealy"){var t=MEALY[st][b];st=t[0];outs.push(t[1]);}
+  else{st=MOORE_T[st][b];outs.push(MOORE_O[st]);}
+  idx++;render();
+  if(idx>=s.length)stop();
+}
+function restart(){
+  stop();st="S0";idx=0;outs=[];
+  if(seqEl.value.length>0){render();timer=setInterval(step,TICK);}
+  else render();
+}
+seqEl.addEventListener("input",function(){
+  var v=seqEl.value.replace(/[^01]/g,"").slice(0,MAXLEN);
+  if(v!==seqEl.value)seqEl.value=v;
+  restart();
+});
+machEl.addEventListener("change",restart);
+resetEl.addEventListener("click",function(){
+  seqEl.value="111";machEl.value="Mealy";restart();
+});
+restart();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Clock Timing</h3>
+<p class="in-el">After a clock edge, data leaves a register after clock-to-Q delay ($t_{CQ}$), crosses combinational logic ($t_{\text{logic}}$), and must arrive $t_{\text{setup}}$ before the next edge while staying stable $t_{\text{hold}}$ after the current edge. With zero clock skew:</p>
+<div class="dm in-el">$$T_{\min} = t_{CQ,\max} + t_{\text{logic},\max} + t_{\text{setup}}, \qquad t_{CQ,\min} + t_{\text{logic},\min} \ge t_{\text{hold}}$$</div>
+<p class="in-el">The longest path sets $T_{\min}$ (and $f_{\max} = 1 / T_{\min}$); the shortest path governs hold. Suppose $t_{CQ,\max} = 20\text{ ps}$, $t_{\text{logic},\max} = 120 + 20\text{ ps}$, $t_{\text{setup}} = 15\text{ ps}$, and on the shortest path $t_{CQ,\min} = 10\text{ ps}$, $t_{\text{logic},\min} = 5 + 10\text{ ps}$, $t_{\text{hold}} = 30\text{ ps}$:</p>
+<div class="dm in-el">$$T_{\min} = 20 + (120 + 20) + 15 = 175\text{ ps}, \qquad 10 + (5 + 10) = 25\text{ ps} \lt 30\text{ ps}$$</div>
+<p class="in-el">The setup path allows up to $5.714\text{ GHz}$, yet the circuit fails with a $5\text{ ps}$ hold violation.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Increasing the clock period never fixes a hold violation, because $T$ does not enter the hold check. Setup constrains the longest path; hold constrains the shortest path and requires adding delay to that short path.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Vary $t_{CQ,\max}$, $t_{\text{logic},\max}$, $t_{\text{setup}}$, $t_{CQ,\min}$, $t_{\text{logic},\min}$, and $t_{\text{hold}}$ below to see how adding short-path delay resolves the hold violation independently of $T_{\min}$.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W4">
+<div id="w4" class="widget">
+<style>
+#w4{max-width:720px;box-sizing:border-box;padding:8px 12px;border:1px solid #ccc;background:#fff;color:#000;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.35;overflow:hidden}
+#w4,#w4 *{box-sizing:border-box}
+#w4 .w4-note{margin:0 0 6px;font-size:12.5px;font-style:italic;color:#444}
+#w4 .w4-io{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 8px}
+#w4 .w4-grp{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+#w4 .w4-grp+.w4-grp{border-left:1px solid #ccc;padding-left:14px}
+#w4 .w4-fld{display:flex;align-items:baseline;gap:4px;white-space:nowrap}
+#w4 .w4-fld label{font-size:12.5px}
+#w4 .w4-fld sub{font-size:9px;line-height:0}
+#w4 .w4-fld input{width:56px;padding:1px 3px;border:1px solid #ccc;background:#fff;color:#000;font-family:Consolas,monospace;font-size:12px;text-align:right}
+#w4 .w4-panels{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin:0 0 6px}
+#w4 .w4-panel{flex:1 1 300px;min-width:0}
+#w4 svg{display:block;width:100%;height:auto;aspect-ratio:340/121;font-family:"Times New Roman",Times,serif}
+#w4 .w4-res{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;font-size:13px}
+#w4 .w4-res .k{font-style:italic}
+#w4 .w4-res sub{font-size:9px;line-height:0}
+#w4 .w4-res .v{font-family:Consolas,monospace;font-size:12.5px}
+#w4 .w4-res .st{font-weight:bold;color:#a86f1a}
+#w4 .w4-res .st.w4-pass{color:#000}
+@media (max-width:460px){
+#w4 .w4-note{font-size:11.5px;margin-bottom:4px}
+#w4 .w4-io{gap:3px 10px;margin-bottom:6px}
+#w4 .w4-grp+.w4-grp{padding-left:10px}
+#w4 .w4-fld label{font-size:11px}
+#w4 .w4-fld input{width:46px;font-size:11px}
+#w4 .w4-panels{gap:6px;margin-bottom:4px}
+#w4 .w4-res{font-size:12px;gap:1px 12px}
+#w4 .w4-res .v{font-size:11.5px}
+}
+</style>
+<div class="w4-note">Delays in ps &#8212; a longer clock period cannot fix a hold violation.</div>
+<div class="w4-io">
+ <div class="w4-grp">
+  <span class="w4-fld"><label for="w4-in-cqmax"><i>t</i><sub>CQ,max</sub></label><input id="w4-in-cqmax" type="number" min="0" max="9999" value="20"></span>
+  <span class="w4-fld"><label for="w4-in-lmax"><i>t</i><sub>logic,max</sub></label><input id="w4-in-lmax" type="number" min="0" max="9999" value="140"></span>
+  <span class="w4-fld"><label for="w4-in-su"><i>t</i><sub>setup</sub></label><input id="w4-in-su" type="number" min="0" max="9999" value="15"></span>
+ </div>
+ <div class="w4-grp">
+  <span class="w4-fld"><label for="w4-in-cqmin"><i>t</i><sub>CQ,min</sub></label><input id="w4-in-cqmin" type="number" min="0" max="9999" value="10"></span>
+  <span class="w4-fld"><label for="w4-in-lmin"><i>t</i><sub>logic,min</sub></label><input id="w4-in-lmin" type="number" min="0" max="9999" value="15"></span>
+  <span class="w4-fld"><label for="w4-in-ho"><i>t</i><sub>hold</sub></label><input id="w4-in-ho" type="number" min="0" max="9999" value="30"></span>
+ </div>
+</div>
+<div class="w4-panels">
+ <div class="w4-panel">
+  <svg id="w4-svgA" viewBox="0 0 340 121" role="img" aria-label="Longest path: setup constraint">
+   <defs><pattern id="w4-hA" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f3f3f3"/><line x1="0" y1="0" x2="0" y2="6" stroke="#bfbfbf" stroke-width="1.2"/></pattern></defs>
+   <text x="4" y="11" font-size="11" font-weight="bold">Longest path (setup)</text>
+   <path d="M26 40H40V26H185V40H330V26H336" fill="none" stroke="#000" stroke-width="1.2"/>
+   <text x="4" y="37" font-size="9" fill="#666">CLK</text>
+   <line x1="40" y1="22" x2="40" y2="76" stroke="#999" stroke-dasharray="3 3"/>
+   <line x1="330" y1="22" x2="330" y2="76" stroke="#999" stroke-dasharray="3 3"/>
+   <text x="4" y="65" font-size="9" fill="#666">DATA</text>
+   <g id="w4-dynA"></g>
+  </svg>
+ </div>
+ <div class="w4-panel">
+  <svg id="w4-svgB" viewBox="0 0 340 121" role="img" aria-label="Shortest path: hold constraint">
+   <defs><pattern id="w4-hB" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f3f3f3"/><line x1="0" y1="0" x2="0" y2="6" stroke="#bfbfbf" stroke-width="1.2"/></pattern></defs>
+   <text x="4" y="11" font-size="11" font-weight="bold">Shortest path (hold)</text>
+   <g id="w4-dynTopB"></g>
+   <path d="M26 40H40V26H185V40H330V26H336" fill="none" stroke="#000" stroke-width="1.2"/>
+   <text x="4" y="37" font-size="9" fill="#666">CLK</text>
+   <line x1="40" y1="23" x2="40" y2="76" stroke="#999" stroke-dasharray="3 3"/>
+   <line x1="330" y1="23" x2="330" y2="76" stroke="#999" stroke-dasharray="3 3"/>
+   <text x="4" y="65" font-size="9" fill="#666">DATA</text>
+   <g id="w4-dynB"></g>
+  </svg>
+ </div>
+</div>
+<div class="w4-res">
+ <span><span class="k">T<sub>min</sub></span> = <span class="v" id="w4-v-tmin"></span></span>
+ <span><span class="k">f<sub>max</sub></span> &#8776; <span class="v" id="w4-v-fmax"></span></span>
+ <span><span class="k">t<sub>avail,hold</sub></span> = <span class="v" id="w4-v-tav"></span></span>
+ <span><span class="k">hold margin</span> = <span class="v" id="w4-v-hm"></span></span>
+ <span class="st" id="w4-v-st"></span>
+</div>
+<script>
+(function(){
+var root=document.getElementById('w4');
+if(!root)return;
+function g(id){return document.getElementById(id);}
+var dynA=g('w4-dynA'),dynB=g('w4-dynB'),topB=g('w4-dynTopB');
+var ins={cqmax:g('w4-in-cqmax'),lmax:g('w4-in-lmax'),su:g('w4-in-su'),cqmin:g('w4-in-cqmin'),lmin:g('w4-in-lmin'),ho:g('w4-in-ho')};
+var X0=40,X1=330,SPAN=X1-X0;
+function num(el){var v=parseFloat(el.value);return(isFinite(v)&&v>0)?v:0;}
+function trim(n){return String(Math.round(n*100)/100);}
+function nameSpan(pre,sup){return '<tspan font-style="italic">'+pre+'</tspan><tspan dy="2" font-size="6.5">'+sup+'</tspan>';}
+function periodLabel(T,grey,size){
+ return '<text x="185" y="'+(grey?16:116)+'" font-size="'+size+'" text-anchor="middle" fill="'+(grey?'#666':'#000')+'">'
+ +'<tspan font-style="italic">T</tspan><tspan dy="'+(size*0.18)+'" font-size="'+(size*0.72)+'">min</tspan>'
+ +'<tspan dy="-'+(size*0.18)+'"> = </tspan><tspan font-family="Consolas,monospace">'+trim(T)+' ps</tspan></text>';
+}
+function bracket(x0,x1,y,col){
+ return '<path d="M'+x0+' '+(y-4)+'L'+x0+' '+y+'L'+x1+' '+y+'L'+x1+' '+(y-4)+'" fill="none" stroke="'+(col||'#000')+'" stroke-width="1"/>';
+}
+function nameW(pre,sup){return 4+sup.length*3.8+3;}
+function valW(v){return v.length*6.1+2;}
+function placeRow(items,maxX){
+ items.sort(function(a,b){return a.c-b.c;});
+ var out=[],lastR=-1e9;
+ for(var i=0;i<items.length;i++){
+  var it=items[i],L=it.c-it.w/2,R=L+it.w;
+  if(L<lastR+1){L=lastR+1;R=L+it.w;}
+  if(R>maxX){R=maxX;L=R-it.w;if(L<lastR+1)continue;}
+  lastR=R;out.push({x:L+it.w/2,it:it});
+ }
+ return out;
+}
+function segLabelRows(segs){
+ var s='';
+ segs.forEach(function(sg){s+=bracket(sg.x0,sg.x1,80);});
+ var names=segs.map(function(sg){
+  return {c:(sg.x0+sg.x1)/2,w:nameW(sg.pre,sg.sup),mk:function(x){
+   return '<text x="'+x+'" y="88" font-size="8" fill="#444" text-anchor="middle">'+nameSpan(sg.pre,sg.sup)+'</text>';
+  }};
+ });
+ placeRow(names,338).forEach(function(p){s+=p.it.mk(p.x);});
+ var vals=segs.map(function(sg){
+  return {c:(sg.x0+sg.x1)/2,w:valW(sg.v),mk:function(x){
+   return '<text x="'+x+'" y="102" font-size="10" font-family="Consolas,monospace" text-anchor="middle">'+sg.v+'</text>';
+  }};
+ });
+ placeRow(vals,338).forEach(function(p){s+=p.it.mk(p.x);});
+ return s;
+}
+function render(){
+ var cqMax=num(ins.cqmax),lMax=num(ins.lmax),su=num(ins.su),cqMin=num(ins.cqmin),lMin=num(ins.lmin),ho=num(ins.ho);
+ var Tmin=cqMax+lMax+su,tav=cqMin+lMin,margin=tav-ho;
+ var s=Tmin>0?SPAN/Tmin:0;
+ g('w4-v-tmin').textContent=trim(Tmin)+' ps';
+ g('w4-v-fmax').textContent=Tmin>0?(1000/Tmin).toFixed(3)+' GHz':'\u221e';
+ g('w4-v-tav').textContent=trim(tav)+' ps';
+ g('w4-v-hm').textContent=(margin<0?'\u2212':'')+trim(Math.abs(margin))+' ps';
+ var st=g('w4-v-st');
+ if(margin<0){st.textContent='HOLD FAIL \u2014 violation '+trim(ho-tav)+' ps';st.classList.remove('w4-pass');}
+ else{st.textContent='HOLD PASS';st.classList.add('w4-pass');}
+ if(s<=0){dynA.innerHTML='';dynB.innerHTML='';topB.innerHTML='';return;}
+ var xa=X0+cqMax*s,xb=X1-su*s;
+ var a='';
+ a+='<rect x="'+xb+'" y="54" width="'+(X1-xb)+'" height="18" fill="#e9e9e9"/>';
+ a+='<line x1="26" y1="68" x2="'+xa+'" y2="68" stroke="#000" stroke-width="1.2"/>';
+ a+='<rect x="'+xa+'" y="56" width="'+(xb-xa)+'" height="12" fill="url(#w4-hA)"/>';
+ a+='<line x1="'+xa+'" y1="56" x2="'+xb+'" y2="56" stroke="#888" stroke-dasharray="2 2"/>';
+ a+='<line x1="'+xa+'" y1="68" x2="'+xb+'" y2="68" stroke="#888" stroke-dasharray="2 2"/>';
+ a+='<line x1="'+xb+'" y1="56" x2="336" y2="56" stroke="#000" stroke-width="1.2"/>';
+ a+=segLabelRows([
+  {x0:X0,x1:xa,pre:'t',sup:'CQ,max',v:trim(cqMax)},
+  {x0:xa,x1:xb,pre:'t',sup:'logic,max',v:trim(lMax)},
+  {x0:xb,x1:X1,pre:'t',sup:'setup',v:trim(su)}
+ ]);
+ a+=bracket(X0,X1,107);
+ a+=periodLabel(Tmin,false,10);
+ dynA.innerHTML=a;
+ var xc=X0+cqMin*s,xd=xc+lMin*s,xw2=X0+ho*s;
+ var xdC=Math.min(xd,X1),xw2C=Math.min(xw2,X1);
+ topB.innerHTML=bracket(X0,X1,20,'#b0b0b0')+periodLabel(Tmin,true,9);
+ var b='';
+ b+='<rect x="'+X0+'" y="54" width="'+(xw2C-X0)+'" height="18" fill="#e9e9e9"/>';
+ if(margin<0&&xw2C>xd){
+  b+='<rect class="w4-viol" x="'+xd+'" y="54" width="'+(xw2C-xd)+'" height="18" fill="#a86f1a" fill-opacity="0.16" stroke="#a86f1a" stroke-width="1" stroke-dasharray="2 2"/>';
+ }
+ b+='<line x1="26" y1="56" x2="'+Math.min(xc,X1)+'" y2="56" stroke="#000" stroke-width="1.2"/>';
+ if(xdC>xc){
+  b+='<rect x="'+xc+'" y="56" width="'+(xdC-xc)+'" height="12" fill="url(#w4-hB)"/>';
+  b+='<line x1="'+xc+'" y1="56" x2="'+xdC+'" y2="56" stroke="#888" stroke-dasharray="2 2"/>';
+  b+='<line x1="'+xc+'" y1="68" x2="'+xdC+'" y2="68" stroke="#888" stroke-dasharray="2 2"/>';
+ }
+ if(xd<X1){b+='<line x1="'+xdC+'" y1="68" x2="336" y2="68" stroke="#000" stroke-width="1.2"/>';}
+ b+=segLabelRows([
+  {x0:X0,x1:Math.min(xc,X1),pre:'t',sup:'CQ,min',v:trim(cqMin)},
+  {x0:Math.min(xc,X1),x1:xdC,pre:'t',sup:'logic,min',v:trim(lMin)}
+ ]);
+ b+=bracket(X0,xw2C,107);
+ var items=[{c:Math.min((X0+xw2C)/2,200),w:nameW('t','hold')+3+valW(trim(ho)),mk:function(x){
+  return '<text x="'+x+'" y="116" font-size="10" text-anchor="middle">'+nameSpan('t','hold')+'<tspan dy="-2">&#160;</tspan><tspan font-family="Consolas,monospace">'+trim(ho)+'</tspan></text>';
+ }}];
+ if(margin<0){
+  var vTxt='violation '+trim(ho-tav)+' ps',vW=vTxt.length*5.6+2;
+  items.push({c:336-vW/2,w:vW,mk:function(x){
+   return '<text x="'+x+'" y="116" font-size="10" font-style="italic" fill="#a86f1a" text-anchor="middle">'+vTxt+'</text>';
+  }});
+ }
+ placeRow(items,338).forEach(function(p){b+=p.it.mk(p.x);});
+ dynB.innerHTML=b;
+}
+['input','change'].forEach(function(ev){
+ Object.keys(ins).forEach(function(k){
+  ins[k].addEventListener(ev,function(){
+   if(ev==='change'){
+    var v=parseFloat(ins[k].value);
+    if(!isFinite(v)||v<0){ins[k].value='0';}
+    else if(v>9999){ins[k].value='9999';}
+   }
+   render();
+  });
+ });
+});
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">With clocked registers and timing bounds in hand, we can assemble a complete single-cycle RISC-V datapath.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q3">A machine has five states. How many state bits are required?</div>
+<div class="ans" data-q="q3"><p class="in-el">It requires $\lceil \log_2 5 \rceil = 3$ state bits.</p></div>
+</div></section>
+<section class="beat pstart" id="S4"><div class="stage">
+<h2 class="in-el">From Components to a Single-Cycle RISC-V Datapath</h2>
+<p class="in-el">We now have arithmetic, selection, and storage. How do these components cooperate to execute an actual instruction? A single-cycle RISC-V CPU connects them along one combinational path bounded by a single clock edge.</p>
+<p class="in-el">Every instruction flows through five functional phases: <strong>IF</strong> fetches the instruction from <code>IMEM</code> at <code>PC</code> and computes $PC + 4$; <strong>ID</strong> decodes fields, reads <code>RegFile</code>, and builds the immediate in <code>ImmGen</code>; <strong>EX</strong> runs the <code>ALU</code> and <code>Branch Comparator</code>; <strong>MEM</strong> reads or writes <code>DMEM</code>; and <strong>WB</strong> routes the result through the <code>writeback MUX</code> into <code>RegFile</code> while the <code>PC MUX</code> chooses the next <code>PC</code>.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> In a single-cycle processor, IF through WB are five functional phases inside <em>one</em> long clock cycle, not five separate clock cycles.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Trace <code>lw x7, 8(x6)</code> through these blocks:</p>
+<ul>
+<li class="in-el"><strong>IF:</strong> Fetch the instruction from <code>IMEM[PC]</code> and compute $PC + 4$.</li>
+<li class="in-el"><strong>ID:</strong> Read <code>R[x6]</code> from <code>RegFile</code>; <code>ImmGen</code> sign-extends $8$.</li>
+<li class="in-el"><strong>EX:</strong> The <code>ALU</code> computes the memory address <code>R[x6]</code> $+ 8$.</li>
+<li class="in-el"><strong>MEM:</strong> <code>DMEM</code> reads the 32-bit word at that address.</li>
+<li class="in-el"><strong>WB:</strong> The <code>writeback MUX</code> selects <code>DMEM</code> data and writes <code>x7</code>.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Control Signals</h3>
+<p class="in-el">Control logic coordinates every MUX and write enable: <code>PCSel</code> picks $PC + 4$ or the <code>ALU</code> target; <code>ImmSel</code> selects the immediate format; <code>BrUn</code> chooses signed ($0$) or unsigned ($1$) comparison; <code>ASel</code> and <code>BSel</code> select the two <code>ALU</code> operands; <code>ALUSel</code> chooses the <code>ALU</code> operation; <code>MemRW</code> selects read ($0$) or write ($1$); <code>RegWEn</code> enables register writes; and <code>WBSel</code> picks the writeback source. Below, <code>*</code> means don't-care and — means not applicable.</p>
+<div class="tbl in-el"><table>
+<thead><tr><th>Instruction</th><th>PCSel</th><th>ImmSel</th><th>BrUn</th></tr></thead>
+<tbody>
+<tr><td>R-type</td><td>PC+4</td><td>*</td><td>*</td></tr>
+<tr><td>I-type ALU</td><td>PC+4</td><td>I</td><td>*</td></tr>
+<tr><td>Load</td><td>PC+4</td><td>I</td><td>*</td></tr>
+<tr><td>Store</td><td>PC+4</td><td>S</td><td>*</td></tr>
+<tr><td>Branch</td><td>Cond.</td><td>B</td><td>Per op</td></tr>
+<tr><td>JAL</td><td>ALU</td><td>J</td><td>*</td></tr>
+<tr><td>JALR</td><td>ALU</td><td>I</td><td>*</td></tr>
+<tr><td>LUI</td><td>PC+4</td><td>U</td><td>*</td></tr>
+<tr><td>AUIPC</td><td>PC+4</td><td>U</td><td>*</td></tr>
+</tbody>
+</table></div>
+<div class="tbl in-el"><table>
+<thead><tr><th>Instruction</th><th>ASel</th><th>BSel</th><th>ALUSel</th></tr></thead>
+<tbody>
+<tr><td>R-type</td><td>Reg</td><td>Reg</td><td>funct</td></tr>
+<tr><td>I-type ALU</td><td>Reg</td><td>Imm</td><td>funct</td></tr>
+<tr><td>Load</td><td>Reg</td><td>Imm</td><td>Add</td></tr>
+<tr><td>Store</td><td>Reg</td><td>Imm</td><td>Add</td></tr>
+<tr><td>Branch</td><td>PC</td><td>Imm</td><td>Add</td></tr>
+<tr><td>JAL</td><td>PC</td><td>Imm</td><td>Add</td></tr>
+<tr><td>JALR</td><td>Reg</td><td>Imm</td><td>Add</td></tr>
+<tr><td>LUI</td><td>*</td><td>Imm</td><td>BSEL</td></tr>
+<tr><td>AUIPC</td><td>PC</td><td>Imm</td><td>Add</td></tr>
+</tbody>
+</table></div>
+<div class="tbl in-el"><table>
+<thead><tr><th>Instruction</th><th>MemRW</th><th>RegWEn</th><th>WBSel</th></tr></thead>
+<tbody>
+<tr><td>R-type</td><td>0</td><td>1</td><td>ALU</td></tr>
+<tr><td>I-type ALU</td><td>0</td><td>1</td><td>ALU</td></tr>
+<tr><td>Load</td><td>0</td><td>1</td><td>Mem</td></tr>
+<tr><td>Store</td><td>1</td><td>0</td><td>—</td></tr>
+<tr><td>Branch</td><td>0</td><td>0</td><td>—</td></tr>
+<tr><td>JAL</td><td>0</td><td>1</td><td>PC+4</td></tr>
+<tr><td>JALR</td><td>0</td><td>1</td><td>PC+4</td></tr>
+<tr><td>LUI</td><td>0</td><td>1</td><td>ALU</td></tr>
+<tr><td>AUIPC</td><td>0</td><td>1</td><td>ALU</td></tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">For branches, <code>blt</code> and <code>bge</code> set <code>BrUn</code> $= 0$, <code>bltu</code> and <code>bgeu</code> set $1$, and <code>beq</code>/<code>bne</code> use <code>*</code>. The <code>Branch Comparator</code> tests the registers so <code>PCSel</code> chooses the <code>ALU</code> target if taken or $PC + 4$ otherwise. For <code>JAL</code> and <code>JALR</code>, the <code>ALU</code> supplies the jump target to <code>PC</code> while <code>WBSel</code> saves the return address $PC + 4$ into <code>rd</code>. <code>LUI</code> sets <code>ALUSel</code> to <code>BSEL</code>, passing its immediate straight through so <code>ASel</code> is unused.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not confuse the <code>Branch Comparator</code> with the <code>ALU</code> (the <code>ALU</code> computes the branch target while the comparator checks the condition), or confuse a jump's target address (new <code>PC</code>) with its return address ($PC + 4$ in <code>rd</code>).</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Immediates and Memory Semantics</h3>
+<p class="in-el"><code>ImmGen</code> sign-extends all five formats (<code>I</code>, <code>S</code>, <code>B</code>, <code>U</code>, <code>J</code>) to 32 bits. <code>U</code>-type places its 20 bits in bits 31 to 12 with 12 low zeros. <code>B</code>-type includes an implicit low $0$ bit, giving range $[-4096, +4094]$ in steps of $2$. <code>JAL</code> jumps to $PC + \text{imm}_J$; <code>JALR</code> computes <code>R[rs1]</code> $+ \text{imm}_I$ and clears bit $0$.</p>
+<p class="in-el"><code>DMEM</code> supports byte, halfword, and word transfers. <code>lb</code> and <code>lh</code> sign-extend loaded values, whereas <code>lbu</code> and <code>lhu</code> zero-extend them. Stores use the <code>ALU</code> output as the store address, <code>R[rs2]</code> as store data, and byte-enable write masks so only the targeted bytes update.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Remember three common traps: <code>JALR</code> clears bit $0$ of its target, not all loads are signed (<code>lbu</code> and <code>lhu</code> zero-extend), and stores use byte-enable masks rather than overwriting a full word.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q4">For <code>jal x5, 100</code> at $PC = 2000$, what are the new <code>PC</code> and <code>x5</code>?</div>
+<div class="ans" data-q="q4"><p class="in-el">New $PC = 2000 + 100 = 2100$; <code>x5</code> receives the return address $PC + 4 = 2004$.</p></div>
+</div></section>
+<section class="beat pstart" id="S5"><div class="stage">
+<h2 class="in-el">Pipelining: Moving Instructions Through the CPU</h2>
+<p class="in-el">If one instruction occupies the whole CPU for five functional phases, can we make better use of the hardware by allowing several instructions to progress simultaneously? Yes. A five-stage pipeline divides execution into <code>IF</code>, <code>ID</code>, <code>EX</code>, <code>MEM</code>, and <code>WB</code>, separated by four pipeline registers so up to five instructions overlap in flight.</p>
+<p class="in-el">Control bits must travel alongside their instruction so each signal activates hardware only when its own instruction reaches that stage. The immediate is unneeded after <code>EX</code>, store data must survive to <code>MEM</code>, and <code>rd</code> must survive to <code>WB</code>.</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Pipeline register</th><th>Required payload</th></tr>
+</thead>
+<tbody>
+<tr><td><code>IF/ID</code></td><td>PC, instruction</td></tr>
+<tr><td><code>ID/EX</code></td><td>PC, RegReadData1, RegReadData2, immediate, instruction/controls</td></tr>
+<tr><td><code>EX/MEM</code></td><td>PC (if needed), ALU result, store data, <code>rd</code>, instruction/controls, branch results</td></tr>
+<tr><td><code>MEM/WB</code></td><td>ALU result, DMEM read data, <code>PC+4</code>, <code>rd</code>, writeback controls</td></tr>
+</tbody>
+</table></div>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Stage</th><th>Important controls</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ID</code></td><td><code>ImmSel</code></td></tr>
+<tr><td><code>EX</code></td><td><code>BrUn</code>, <code>ASel</code>, <code>BSel</code>, <code>ALUSel</code></td></tr>
+<tr><td><code>MEM</code></td><td><code>MemRW</code>, <code>PCSel</code></td></tr>
+<tr><td><code>WB</code></td><td><code>WBSel</code>, <code>RegWEn</code></td></tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Read-After-Write Hazards, Forwarding, and Stalls</h3>
+<p class="in-el">Overlapping instructions creates read-after-write (RAW) hazards when a consumer reads a register before an older producer writes it back. Forwarding adds two ALU bypass paths: <code>EX/MEM</code> to <code>EX</code> and <code>MEM/WB</code> to <code>EX</code>. The forwarding unit checks whether the source is needed, whether the producer is valid and ready (<code>RegWEn=1</code>, <code>rd</code> is not <code>x0</code>, and data is available—loads in <code>EX/MEM</code> are not ready yet), and prioritizes the newest result (<code>EX/MEM</code> over <code>MEM/WB</code>).</p>
+<p class="in-el"><strong>ALU-to-ALU (0 stalls):</strong> Assuming <code>EX/MEM</code>-to-<code>EX</code> and <code>MEM/WB</code>-to-<code>EX</code> forwarding (same-cycle register-file write-then-read is unnecessary), <code>sub</code> receives <code>x5</code> directly from <code>EX/MEM</code>.</p>
+<pre class="in-el"><code>add x5, x1, x2
+sub x6, x5, x3</code></pre>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el"><strong>Load-use (1 stall):</strong> Assuming a five-stage pipeline, <code>EX/MEM</code>-to-<code>EX</code> and <code>MEM/WB</code>-to-<code>EX</code> forwarding, load data available only at the end of <code>MEM</code>, no early load-data bypass, and no same-cycle register-file write-then-read, <code>lw</code> produces <code>x6</code> too late for the next cycle's <code>EX</code> stage.</p>
+<pre class="in-el"><code>lw x6, 0(x5)
+add x7, x6, x3</code></pre>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el"><strong>Store-data vs. store-address:</strong> A store consumes its base address in <code>EX</code> but its store data in <code>MEM</code>. With <code>MEM/WB</code>-to-<code>DMem</code> store-data forwarding and no same-cycle write-then-read requirement, the first pair needs 0 stalls:</p>
+<pre class="in-el"><code>lw x5, 0(x1)
+sw x5, 0(x2)</code></pre>
+<p class="in-el">In contrast, using <code>x5</code> as the base register needs 1 stall under the standard <code>EX</code> forwarding and load-availability assumptions above, because <code>x5</code> is required in <code>EX</code>:</p>
+<pre class="in-el"><code>lw x5, 0(x1)
+sw x2, 0(x5)</code></pre>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">To execute a stall, the hazard unit freezes <code>PC</code> and <code>IF/ID</code>, injects a no-side-effect bubble into <code>ID/EX</code>, and lets older instructions advance.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Always state your forwarding, data-availability, and register-file timing assumptions when reporting stall counts. Never forward unavailable load data from <code>EX/MEM</code>, confuse store-address with store-data dependencies, or treat a bubble as a normal instruction writing <code>x0</code>—a bubble disables side-effect controls.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q5">Why can <code>lw x5, 0(x1)</code> followed by <code>sw x5, 0(x2)</code> avoid a stall, while <code>lw x5, 0(x1)</code> followed by <code>sw x2, 0(x5)</code> cannot?</div>
+<div class="ans" data-q="q5"><p class="in-el">The first needs <code>x5</code> in <code>MEM</code> and can use store-data forwarding; the second needs <code>x5</code> in <code>EX</code> as the base address, before load data is available.</p></div>
+</div></section>
+<section class="beat pstart" id="S6"><div class="stage">
+<h2 class="in-el">Branches, Flushes and Complete Pipeline Execution</h2>
+<p class="in-el">Forwarding solves many data hazards, but what happens when the CPU has already fetched instructions that should never execute?</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">MEM-Stage Branch Resolution</h3>
+<p class="in-el">In the CS61C five-stage pipeline, the Branch Comparator computes its result in EX, but <code>PCSel</code> is not decided until MEM. Rather than waiting on every branch, the CPU predicts <strong>not taken</strong> and keeps fetching sequential instructions. A not-taken branch incurs $0$ flush cycles. A taken branch, however, discovers the redirect in MEM when three younger wrong-path instructions already occupy IF, ID, and EX. Cancelling all three produces a $3$-cycle taken-branch redirect penalty. Keep the two pipeline responses distinct: a <strong>stall</strong> waits by holding the front end and inserting a bubble, whereas a <strong>flush</strong> cancels wrong-path instructions so they never modify registers or memory.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Resolving Branches Earlier in ID</h3>
+<p class="in-el">If hardware resolves the branch outcome and target by the end of ID, the taken-branch flush penalty drops from $3$ cycles to $1$, because only the single instruction in IF is flushed. The trade-off is that branch operands are needed one stage earlier. Under ID-stage comparison, EX/MEM-to-ID and MEM/WB-to-ID forwarding, no EX-to-ID or MEM-to-ID bypass, and no same-cycle register-file write-then-read, an immediately preceding producer introduces <em>data stalls</em>, which are separate from the control-hazard flush penalty:</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr>
+<th>Immediately preceding producer</th>
+<th>Data stalls before ID-stage branch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ALU instruction</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Load instruction</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Complete Integrated Pipeline Example</h3>
+<p class="in-el">Consider how data hazards and control hazards combine in one execution trace:</p>
+<pre class="in-el"><code>add  x5, x1, x2
+lw   x6, 0(x5)
+add  x7, x6, x3
+beq  x8, x9, target
+addi x10, x0, 1
+and  x11, x12, x13
+or   x14, x15, x16
+target:
+addi x17, x0, 7</code></pre>
+<p class="in-el">Assume a five-stage pipeline with EX/MEM-to-EX and MEM/WB-to-EX forwarding, no same-cycle register-file write-then-read, MEM-stage branch resolution, predict-not-taken, no branch-operand dependency, and a taken branch. In the timing diagram below, <code>ID*</code> and <code>IF*</code> mark a held front end, and <code>FL</code> marks a flushed instruction.</p>
+<pre class="in-el"><code>Instruction      C1  C2  C3  C4  C5  C6  C7  C8  C9  C10 C11 C12 C13
+add x5           IF  ID  EX  MEM WB
+lw x6                IF  ID  EX  MEM WB
+add x7                   IF  ID  ID* EX  MEM WB
+bubble                           EX  MEM WB
+beq                          IF  IF* ID  EX  MEM WB
+addi x10                             IF  ID  FL
+and x11                                  IF  FL
+or x14                                       FL
+target: addi x17                                 IF  ID  EX  MEM WB</code></pre>
+<ul>
+<li class="in-el"><code>add x5</code> to <code>lw x6</code> uses EX/MEM-to-EX forwarding, so no stall occurs.</li>
+<li class="in-el"><code>lw x6</code> to <code>add x7</code> causes one load-use stall; the bubble enters EX in C5 while the front end holds.</li>
+<li class="in-el"><code>beq</code> reaches MEM in C8, flushing the wrong-path <code>addi</code>, <code>and</code>, and <code>or</code> at the end of C8.</li>
+<li class="in-el">The branch target <code>addi x17</code> is not flushed; it begins IF in C9 and completes WB in C13.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Five instructions retire (<code>add x5</code>, <code>lw x6</code>, <code>add x7</code>, <code>beq</code>, and <code>addi x17</code>):</p>
+<div class="dm in-el">$$\text{Cycles} = 5 + 4 + 1 + 3 = \boxed{13}$$</div>
+<p class="in-el">The four terms account for retired instructions ($5$), pipeline fill and drain ($K - 1 = 4$), the load-use data stall ($1$), and the branch flush penalty ($3$). Because stalls and flushes consume extra cycles, we next need CPI and the CPU performance equation to measure whether pipelining still wins overall.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not confuse EX-stage branch comparison with MEM-stage PC redirection, count flushed instructions as retired, treat a data stall as a branch flush, or mistake the branch target for a flushed sequential instruction. Always verify the forwarding assumptions before counting ID-stage branch stalls.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Switch branch resolution between MEM and ID, set the branch outcome to taken or not taken, vary the branch operand dependency, and toggle show forwarding paths to see how data stalls and flush penalties trade off.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W5">
+<div id="w5" class="widget">
+<style>
+#w5{max-width:720px;box-sizing:border-box;border:1px solid #ccc;padding:8px 12px;background:#fff;font-family:"Times New Roman",Times,serif;font-size:15px;color:#000;}
+#w5 .w5-controls{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin:0 0 6px;}
+#w5 .w5-controls select{font-family:inherit;font-size:14px;color:#000;background:#fff;border:1px solid #ccc;padding:0 2px;}
+#w5 .w5-controls input{vertical-align:middle;margin:0 3px 0 0;}
+#w5 svg{display:block;width:100%;min-width:560px;height:auto;}
+#w5 svg text{font-family:"Times New Roman",Times,serif;}
+#w5 svg .w5-cy{font-size:11px;fill:#666;}
+#w5 svg .w5-mono{font-family:Consolas,monospace;font-size:12px;fill:#000;}
+#w5 svg .w5-flt{fill:#888;}
+#w5 svg .w5-fel{fill:#666;}
+#w5 svg .w5-cell{font-size:12px;fill:#000;}
+#w5 svg .w5-cellf{fill:#888;}
+#w5 svg .w5-arrow{stroke:#a86f1a;stroke-width:1.2;fill:none;}
+#w5 .w5-ledger{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:6px;font-size:14px;}
+#w5 .w5-total{color:#a86f1a;}
+#w5 .w5-note{margin-top:4px;font-size:13px;color:#666;}
+</style>
+<div class="w5-controls">
+<span>Branch resolution <select id="w5-res"><option value="MEM" selected>MEM</option><option value="ID">ID</option></select></span>
+<span>Outcome <select id="w5-out"><option value="taken" selected>taken</option><option value="nottaken">not taken</option></select></span>
+<span>Branch depends on <select id="w5-dep"><option value="none" selected>none</option><option value="alu">previous ALU result</option><option value="load">previous load result</option></select></span>
+<span><label><input type="checkbox" id="w5-fwd" checked>forwarding paths</label></span>
+</div>
+<div style="overflow-x:auto"><svg id="w5-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pipeline timing diagram"></svg></div>
+<div class="w5-ledger"><span>5 instructions, 5 stages: 9</span><span>load-use stall +1</span><span>branch stalls +<span id="w5-s">0</span></span><span>flush +<span id="w5-f">3</span></span><span class="w5-total">total <span id="w5-total">13</span> cycles</span></div>
+<div class="w5-note">Gray: held by a stall. Dashed: wrong path, cancelled. Thick box: where the branch is decided.</div>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id);};
+var svg=$('w5-svg'),elRes=$('w5-res'),elOut=$('w5-out'),elDep=$('w5-dep'),elFwd=$('w5-fwd');
+var LAB=142,CW=41,RH=24,HH=18;
+function rng(a,b){var r=[];for(var c=a;c<=b;c++)r.push(c);return r;}
+/* every instruction: first cycle of IF, ID, EX; a stage is held until the next one starts */
+function schedule(res,taken,dep){
+  var I=[{t:'add x5,x1,x2',f:1,d:2,e:3},{t:'lw x6,0(x5)',f:2,d:3,e:4},
+         {t:dep==='load'?'lw x7,0(x6)':'add x7,x6,x3',f:3,d:4,e:6}];
+  var b={t:dep==='none'?'beq x8,x9,target':'beq x7,x9,target',f:4,d:6,br:1},p=I[2];
+  var r;
+  if(res==='ID'){r=dep==='none'?6:dep==='alu'?p.e+1:p.e+2;b.e=r+1;}
+  else{b.e=dep==='load'?p.e+2:7;r=b.e+1;}
+  b.r=r;I.push(b);
+  I.forEach(function(x){x.s=[['IF',rng(x.f,x.d-1)],['ID',rng(x.d,x.e-1)],['EX',[x.e]],['MEM',[x.e+1]],['WB',[x.e+2]]];});
+  if(taken){
+    if(res==='ID')I.push({t:'addi x10,x0,1',x:1,s:[['IF',rng(b.d,r)]]});
+    else{
+      I.push({t:'addi x10,x0,1',x:1,s:[['IF',rng(b.d,b.e-1)],['ID',[b.e]],['EX',[r]]]});
+      I.push({t:'and x11,x12,x13',x:1,s:[['IF',[b.e]],['ID',[r]]]});
+      I.push({t:'or x14,x15,x16',x:1,s:[['IF',[r]]]});
+    }
+    I.push({t:'target: addi',s:['IF','ID','EX','MEM','WB'].map(function(g,k){return[g,[r+1+k]];})});
+  }else I.push({t:'addi x10,x0,1',s:[['IF',rng(b.d,b.e-1)],['ID',[b.e]],['EX',[b.e+1]],['MEM',[b.e+2]],['WB',[b.e+3]]]});
+  return I;
+}
+function render(){
+  var res=elRes.value,taken=elOut.value==='taken',dep=elDep.value,I=schedule(res,taken,dep),b=I[3];
+  var L=I[I.length-1],N=L.s[4][1][0],COL=14,W=LAB+COL*CW+2,H=HH+8*RH+2,p=[],c;
+  p.push('<defs><marker id="w5-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L8,4L0,8z" fill="#a86f1a"/></marker></defs>');
+  for(c=1;c<=N;c++)p.push('<text class="w5-cy" x="'+(LAB+(c-.5)*CW)+'" y="12" text-anchor="middle">'+c+'</text>');
+  I.forEach(function(x,i){
+    var y=HH+i*RH;
+    p.push('<text class="w5-mono'+(x.x?' w5-flt':'')+'" x="'+(LAB-8)+'" y="'+(y+16)+'" text-anchor="end">'+x.t+'</text>');
+    x.s.forEach(function(g){g[1].forEach(function(cy,k){
+      var X=LAB+(cy-1)*CW,own=x.br&&cy===x.r&&g[0]===res;
+      p.push('<rect x="'+(X+1)+'" y="'+(y+2)+'" width="'+(CW-2)+'" height="'+(RH-4)+'" fill="'+(k?'#d9d9d9':'#fff')+'" stroke="'+(own?'#a86f1a':x.x?'#999':'#555')+'" stroke-width="'+(own?2.2:1)+'"'+(x.x?' stroke-dasharray="3 2"':'')+'/>');
+      p.push('<text class="w5-cell'+(x.x?' w5-cellf':'')+'" x="'+(X+CW/2)+'" y="'+(y+16)+'" text-anchor="middle">'+g[0]+'</text>');
+    });});
+  });
+  if(elFwd.checked){
+    var arr=function(i,c1,j,c2){p.push('<line class="w5-arrow" x1="'+(LAB+c1*CW-3)+'" y1="'+(HH+i*RH+RH-5)+'" x2="'+(LAB+(c2-1)*CW+5)+'" y2="'+(HH+j*RH+6)+'" marker-end="url(#w5-ah)"/>');};
+    arr(0,I[0].e,1,I[1].e);arr(1,I[1].e+1,2,I[2].e);
+    if(dep!=='none')arr(2,I[2].e+(dep==='load'?1:0),3,res==='ID'?b.r:b.e);
+  }
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=p.join('');
+  var F=I.filter(function(x){return x.x;}).length,S=N-10-F;
+  $('w5-s').textContent=S;$('w5-f').textContent=F;$('w5-total').textContent=N;
+}
+[elRes,elOut,elDep,elFwd].forEach(function(e){e.addEventListener('change',render);});
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q6">Under the stated assumptions, why does a taken MEM-resolved branch flush three instructions?</div>
+<div class="ans" data-q="q6"><p class="in-el">When the branch reaches MEM, three younger instructions occupy IF, ID, and EX. They were fetched along the predicted-not-taken path and must be cancelled.</p></div>
+</div></section>
+<section class="beat pstart" id="S7"><div class="stage">
+<h2 class="in-el">Measuring the Result: CPI and Performance</h2>
+<p class="in-el">We have built a CPU that overlaps instructions, but how do we determine whether the pipeline actually improves performance?</p>
+<p class="in-el">In an ideal $K$-stage pipeline, the first instruction finishes after $K$ cycles and each remaining instruction retires one cycle later, so $N$ retired instructions take</p>
+<div class="dm in-el">$$\text{Cycles}_{\text{ideal}} = N + K - 1.$$</div>
+<p class="in-el">Real programs hit hazards. Stalls and flushes add cycles without increasing the retired-instruction count:</p>
+<div class="dm in-el">$$\text{Cycles}_{\text{actual}} = N + K - 1 + \text{StallCycles} + \text{FlushPenaltyCycles}.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Dividing total cycles by retired instructions gives <strong>cycles per instruction</strong>:</p>
+<div class="dm in-el">$$\text{CPI} = \frac{\text{Total Cycles}}{\text{Retired Instructions}}.$$</div>
+<p class="in-el">In steady state, an ideal pipeline reaches a <strong>throughput</strong> of one instruction per cycle, even though a single instruction's <strong>latency</strong> is $KT$ for clock period $T$. Execution time combines three independent factors—program instruction count, average cycles per instruction, and clock cycle duration—in the <strong>CPU performance iron law</strong>:</p>
+<div class="dm in-el">$$\boxed{\text{CPU Time} = \text{Instruction Count} \times \text{CPI} \times \text{Clock Cycle Time}}$$</div>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not confuse latency ($KT$) with throughput (instructions per cycle), assume a pipeline always achieves $\text{CPI} = 1$, or count flushed wrong-path instructions in the CPI denominator. Always include clock cycle time when comparing architectures.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Worked Example</h3>
+<p class="in-el">A 5-stage pipeline ($K = 5$) executes $N = 100$ retired instructions with $20$ data-stall cycles, $0$ flush cycles, and clock period $T = 250\text{ ps}$:</p>
+<div class="dm in-el">$$\text{Cycles} = 100 + 5 - 1 + 20 = 124, \quad \text{CPI} = \frac{124}{100} = 1.24, \quad \text{CPU Time} = 124 \times 250\text{ ps} = 31{,}000\text{ ps}.$$</div>
+<p class="in-el">A single-cycle CPU ($\text{CPI} = 1$, $T = 800\text{ ps}$) takes $100 \times 800\text{ ps} = 80{,}000\text{ ps}$, giving a speedup of $\frac{80{,}000}{31{,}000} \approx 2.58$.</p>
+<p class="in-el">The entire datapath story converges in the iron law: gates and register timing set the critical path and clock period $T$, pipelining boosts throughput by shrinking $T$, and hazards determine $\text{CPI}$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q7">A CPU executes 200 retired instructions in 260 cycles. What is its CPI?</div>
+<div class="ans" data-q="q7"><p class="in-el">$\text{CPI} = \frac{260}{200} = 1.3$.</p></div>
+</div></section>
+<div class="tail"></div>
+</main>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const els = [...document.querySelectorAll(".in-el")], beats = [...document.querySelectorAll(".beat")];
+  const items = [...document.querySelectorAll(".ans")].map(a => ({ a, q: document.getElementById(a.dataset.q), y0: null, done: false }));
+  if (!reduce) document.documentElement.classList.add("m");
+  else { const s = document.createElement("style"); s.textContent = ".ans:not(.shown){visibility:hidden}"; document.head.append(s); }
+  // each block appears when it is reached, one after another in reading order
+  let next = 0;
+  const show = e => { if (e.classList.contains("on") || e.dataset.w) return; e.dataset.w = 1;
+    const now = performance.now(); next = Math.max(now, next + 110); if (next - now > 900) next = now + 900;
+    setTimeout(() => e.classList.add("on"), next - now); };
+  // question first: the answer keeps its place and appears after a further 28vh (24vh on phones) of scrolling
+  const tick = () => {
+    const H = innerHeight, need = H * (innerWidth <= 600 ? .24 : .28);
+    items.forEach(it => { if (it.done) return;
+      const q = it.q.getBoundingClientRect(), a = it.a.getBoundingClientRect();
+      const vis = Math.min(q.bottom, H) - Math.max(q.top, 0);
+      if (it.y0 === null && vis >= Math.min(q.height, H) * .5) it.y0 = scrollY;
+      if ((it.y0 !== null && scrollY - it.y0 >= need && a.top <= H * .62) || a.bottom < 0 ||
+          (it.y0 !== null && scrollY > 0 && scrollY + H >= document.documentElement.scrollHeight - 4)) { it.done = true; it.a.classList.add("shown"); } });
+    els.forEach(e => { if (e.dataset.w) return; const p = e.closest(".ans"); if (p && !p.classList.contains("shown")) return;
+      if (e.getBoundingClientRect().top < H * .88) show(e); });
+    beats.forEach(b => b.classList.toggle("past", b.getBoundingClientRect().bottom < H * .3));
+  };
+  let raf = 0; const ask = () => { raf = raf || requestAnimationFrame(() => { raf = 0; tick(); }); };
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); addEventListener("load", ask); tick();
+  document.addEventListener("focusin", e => { const x = e.target.closest(".in-el"); if (x) x.classList.add("on"); });
+  addEventListener("beforeprint", () => { items.forEach(i => { i.done = true; i.a.classList.add("shown"); }); els.forEach(e => e.classList.add("on")); });
+})();
+</script>
+</body>
+</html>

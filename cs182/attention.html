@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS182 Final Review — Attention</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'widget'
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
+<style>
+:root{--ink:#1d1d1b;--muted:#6b6a66;--paper:#faf9f6;--surface:#f1efe9;--accent:#a86f1a;--rule:rgba(0,0,0,.12);--serif:"Times New Roman",Times,serif;--ease:cubic-bezier(.22,1,.36,1)}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 19px/1.6 var(--serif);-webkit-font-smoothing:antialiased}
+main{padding:0 32px}
+a{color:var(--accent);text-underline-offset:3px}
+.beat{min-height:56svh;padding:9svh 0;display:flex;align-items:center;justify-content:center}
+.beat.pstart{padding-top:20svh}
+.beat.intro{min-height:92svh}
+.stage{width:100%;max-width:720px;min-width:0}
+.eyebrow{font-size:13px;line-height:1.2;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font:400 46px/1.12 var(--serif);margin:0 0 14px;letter-spacing:-.005em}
+h2:not(.wbox *){font:400 38px/1.15 var(--serif);margin:0 0 28px;letter-spacing:-.005em}
+h3:not(.wbox *){font:400 28px/1.25 var(--serif);margin:0 0 22px}
+.stage p:not(.wbox *){margin:0 0 22px}
+.stage p.eyebrow:not(.wbox *){margin:0 0 14px}
+.stage p.subtitle:not(.wbox *){color:var(--muted);margin-bottom:26px}
+.stage p.dl:not(.wbox *){font-size:17px;margin-bottom:44px}
+.toc{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+.toc li{margin:0;border-bottom:1px solid var(--rule)}
+.toc a{display:block;padding:11px 0;color:var(--ink);text-decoration:none}
+.toc a:hover{color:var(--accent)}
+.stage ul:not(.toc):not(.wbox *),.stage ol:not(.wbox *){margin:0 0 24px;padding-left:1.25em}
+.stage ul:not(.toc)>li:not(.wbox *),.stage ol>li:not(.wbox *){margin:0 0 14px}
+.stage li::marker{color:var(--accent)}
+.dm{margin:8px 0 26px;font-size:20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.dm mjx-container[display="true"]{margin:0!important}
+mjx-container{scrollbar-width:none}
+mjx-container::-webkit-scrollbar,.dm::-webkit-scrollbar{display:none}
+code,pre{font-family:Consolas,"Courier New",monospace;font-size:.84em}
+code{overflow-wrap:anywhere}
+pre:not(.wbox *){background:var(--surface);border-radius:14px;padding:24px 28px;margin:6px 0 26px;overflow-x:auto;line-height:1.6;font-size:16px}
+pre:not(.wbox *) code{font-size:1em;overflow-wrap:normal}
+.tbl{overflow-x:auto;margin:6px 0 26px}
+.tbl table{border-collapse:collapse;width:100%;font-size:17px}
+.tbl th,.tbl td{border-bottom:1px solid var(--rule);padding:12px 12px 12px 0;text-align:left;vertical-align:top}
+.tbl th{font-weight:400;color:var(--muted);font-size:15px}
+.pitfall{border-left:2px solid var(--accent);padding:2px 0 2px 24px;margin:34px 0 22px}
+.pitfall>:last-child,.pitfall p:last-child{margin-bottom:0!important}
+.pitfall>strong:first-child,.pitfall>p:first-child>strong:first-child{display:block;font-weight:400;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.prompt{background:var(--surface);border-radius:14px;padding:30px 34px;font-size:20px;line-height:1.55}
+.ans{margin-top:34px}
+.stage>:last-child:not(.wbox *),.ans>:last-child:not(.wbox *){margin-bottom:0!important}
+.wbox{margin:30px 0 0}
+.wbox>.widget>[id^="w"]{max-width:none!important;border:1px solid var(--rule)!important;border-radius:14px!important;padding:24px 26px!important;background:#fff!important}
+.wbox input{accent-color:var(--accent)}
+@media(max-width:600px){.wbox{margin-left:-14px;margin-right:-14px}}
+@media(min-width:900px){.wbox{margin-left:-50px;margin-right:-50px}.stage mjx-container[display="true"]>svg{max-width:100%;height:auto}}
+.tail{height:40svh}
+/* scroll reveal */
+.m .in-el{opacity:0;transform:translateY(14px);transition:opacity 520ms var(--ease),transform 520ms var(--ease)}
+.m .in-el.on{opacity:1;transform:none}
+.m .beat{transition:opacity 600ms var(--ease)}
+.m .beat.past{opacity:.72}
+.m .beat.past:hover,.m .beat.past:focus-within{opacity:1}
+@media(max-width:600px){
+ body{font-size:18px}main{padding:0 20px}
+ .beat{min-height:auto;padding:44px 0;align-items:flex-start}.beat.pstart{padding-top:110px}.beat.intro{padding-top:64px}
+ h1{font-size:34px}h2:not(.wbox *){font-size:30px}h3:not(.wbox *){font-size:24px}.dm{font-size:18px}
+ pre:not(.wbox *){padding:18px 16px;font-size:14px}.prompt{padding:22px 18px;font-size:18px}
+ .wbox>.widget>[id^="w"]{padding:14px 12px!important}
+ mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
+}
+@media print{.beat{min-height:0;padding:12px 0}.tail{display:none}}
+#w3svg{max-width:100%;height:auto}
+.stage mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.asm{background:var(--surface);border-radius:14px;padding:8px 28px;margin:6px 0 26px}
+.ar{display:grid;grid-template-columns:118px minmax(0,1fr);padding:18px 0;align-items:baseline}
+.ar+.ar{border-top:1px solid var(--rule)}
+.al{font-style:italic;color:var(--muted);font-size:18px}
+.asm pre:not(.wbox *){background:none;border-radius:0;padding:0;margin:0}
+.stage p.casep:not(.wbox *){margin:0 0 18px}
+.case+.case{margin-top:34px}
+.prompt .ql{display:block}
+.prompt pre:not(.wbox *){background:var(--paper);margin:16px 0;padding:16px 20px}
+.prompt pre:last-child{margin-bottom:0!important}
+@media(max-width:600px){.asm{padding:4px 18px}.ar{grid-template-columns:1fr;gap:8px;padding:14px 0}}
+</style>
+</head>
+<body>
+<main>
+<section class="beat intro"><div class="stage">
+<p class="eyebrow in-el">CS182 Final Review</p>
+<h1 class="in-el">Attention</h1>
+<p class="subtitle in-el">From recurrent memory to attention and back</p>
+<p class="dl in-el"><a download="" href="cs182-attention.pdf">Download PDF</a> · <a href="./">All topics</a></p>
+<ul class="toc in-el"><li><a href="#S1">What Can a Recurrent Model Remember?</a></li><li><a href="#S2">From Compression to Differentiable Retrieval</a></li><li><a href="#S3">Attention Is a Matrix Operation</a></li><li><a href="#S4">Visibility Is Not Position</a></li><li><a href="#S5">From Attention to the Transformer Block</a></li><li><a href="#S6">Where Does the Computational Cost Come From?</a></li><li><a href="#S7">Generation and the Price of Remembering</a></li><li><a href="#S8">Can Attention Become Recurrent Again?</a></li></ul>
+</div></section>
+<section class="beat pstart" id="S1"><div class="stage">
+<h2 class="in-el">What Can a Recurrent Model Remember?</h2>
+<p class="in-el">If a model has processed 1,000 tokens but retains only one fixed-size hidden state, what determines whether information from the first token survives? A recurrent model compresses its entire history into a single state vector $h_t$, updated at every step. Unrolling a scalar recurrence $h_t = a h_{t-1} + x_t$ across three steps reveals the mechanism directly:</p>
+<div class="dm in-el">$$h_3 = a^3 h_0 + a^2 x_1 + a x_2 + x_3$$</div>
+<p class="in-el">Powers of $a$ govern memory: $|a| &lt; 1$ decays past inputs exponentially, $|a| &gt; 1$ explodes them, and only $|a| = 1$ preserves scale. In vector form, a linear time-invariant (LTI) recurrence</p>
+<div class="dm in-el">$$h_t = A h_{t-1} + B x_t, \qquad y_t = C h_t$$</div>
+<p class="in-el">with zero initial state $h_0 = 0$ unrolls into a discrete convolution with kernel $K_k = C A^k B$:</p>
+<div class="dm in-el">$$y_t = \sum_{s=1}^{t} C A^{t-s} B x_s$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Adjust the transition weight $a$ and sequence length below to see how an early token fades, persists, or explodes.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W1">
+<div id="w1" class="widget">
+<style>
+#w1{font-family:"Times New Roman",Times,serif;font-size:15px;color:#000;max-width:720px;box-sizing:border-box;padding:8px 12px;border:1px solid #ccc;}
+#w1 .w1ctl{display:flex;flex-wrap:wrap;align-items:center;gap:5px 16px;margin:0 0 6px;}
+#w1 .w1grp{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;flex:1 1 150px;min-width:0;}
+#w1 .w1grp input[type=range]{flex:1 1 120px;min-width:60px;max-width:300px;accent-color:#a86f1a;}
+#w1 .w1hint{font-style:italic;color:#666;white-space:nowrap;}
+#w1 svg{display:block;}
+#w1 svg text{font-family:"Times New Roman",Times,serif;}
+#w1 .w1bar{transition:y 120ms linear,height 120ms linear;}
+@media (prefers-reduced-motion:reduce){#w1 .w1bar{transition:none;}}
+</style>
+<div class="w1ctl">
+<label class="w1grp"><span><i>a</i> = <b id="w1av">0.80</b></span><input id="w1as" type="range" min="0" max="1.2" step="0.01" value="0.8" aria-label="transition coefficient a"></label>
+<label class="w1grp"><span><i>t</i> = <b id="w1tv">8</b></span><input id="w1ts" type="range" min="1" max="12" step="1" value="8" aria-label="current time step t"></label>
+<span class="w1hint">compare <i>a</i> = 0.5, 1, 1.2</span>
+</div>
+<svg id="w1svg" role="img" aria-label="Contribution coefficient of each input token to the recurrence state"></svg>
+<div id="w1line"></div>
+<script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg",MINUS="\u2212",ELL="\u2026";
+var root=document.getElementById("w1"),svg=document.getElementById("w1svg");
+var as=document.getElementById("w1as"),ts=document.getElementById("w1ts");
+var av=document.getElementById("w1av"),tv=document.getElementById("w1tv");
+var line=document.getElementById("w1line");
+var X0=44,YB=200,TOP=20,PH=180,DM=8,N=12,SC=PH/DM,TH=226;
+var PL=44,PR=714,SLOT=0,BW=0;
+var bars=[],ne=null,nv=null;
+function el(n,at,parent){var e=document.createElementNS(NS,n),k;for(k in at)e.setAttribute(k,at[k]);if(parent)parent.appendChild(e);return e;}
+function render(){
+ var W=Math.max(320,Math.min(720,(root.clientWidth||744)-24)); // clientWidth includes the 12px side paddings; svg fills the content box only
+ PL=X0;PR=W-6;SLOT=(PR-PL)/N;BW=Math.min(SLOT-9,46);
+ svg.setAttribute("viewBox","0 0 "+W+" "+TH);
+ svg.setAttribute("width",W);svg.setAttribute("height",TH);
+ while(svg.firstChild)svg.removeChild(svg.firstChild);
+ var i,s;
+ var grid=el("g",{stroke:"#e0e0e0","stroke-width":"1","shape-rendering":"crispEdges"},svg);
+ for(i=1;i<=4;i++)el("line",{x1:PL,x2:PR,y1:YB-SC*2*i,y2:YB-SC*2*i},grid);
+ var yl=el("g",{fill:"#333","font-size":15,"text-anchor":"end"},svg);
+ for(i=0;i<=4;i++)el("text",{x:PL-8,y:YB-SC*2*i+5},yl).textContent=String(2*i);
+ var ax=el("g",{stroke:"#444","stroke-width":"1","shape-rendering":"crispEdges"},svg);
+ el("line",{x1:PL,x2:PL,y1:TOP,y2:YB},ax);
+ el("line",{x1:PL,x2:PR,y1:YB,y2:YB},ax);
+ el("text",{x:PL,y:13,fill:"#666"},svg).innerHTML='<tspan font-style="italic">a</tspan><tspan dy="-4" font-size="11">t'+MINUS+'s</tspan>';
+ var note=el("text",{x:PR,y:13,fill:"#a86f1a","text-anchor":"end"},svg);
+ note.innerHTML='<tspan font-style="italic">x</tspan><tspan dy="3" font-size="11">1</tspan><tspan dy="-3">:&#160;</tspan><tspan font-style="italic">a</tspan><tspan dy="-4" font-size="11"></tspan><tspan dy="4">&#160;=&#160;</tspan><tspan></tspan>';
+ var q=note.querySelectorAll("tspan");ne=q[4];nv=q[6];
+ ne.setAttribute("id","w1ne");nv.setAttribute("id","w1nv");
+ var slots=el("g",{fill:"none",stroke:"#ccc","stroke-width":"1"},svg);
+ var barsg=el("g",{},svg);
+ var xt=el("g",{fill:"#333","font-size":15,"text-anchor":"middle"},svg);
+ bars=[];
+ for(s=1;s<=N;s++){
+  var cx=PL+SLOT*(s-0.5),bx=cx-BW/2;
+  el("rect",{x:bx,y:TOP,width:BW,height:PH},slots);
+  var b=el("rect",{x:bx,width:BW,fill:s===1?"#a86f1a":"#999","class":"w1bar"},barsg);
+  b.setAttribute("data-s",s);bars.push(b);
+  var t=el("text",{x:cx,y:220,fill:s===1?"#a86f1a":"#333"},xt);
+  t.innerHTML='<tspan font-style="italic">x</tspan><tspan dy="3" font-size="11">'+s+'</tspan>';
+ }
+ update();
+}
+function update(){
+ var a=parseFloat(as.value),t=parseInt(ts.value,10),h=0,i,c,b;
+ av.textContent=a.toFixed(2);tv.textContent=t;
+ for(i=1;i<=N;i++){
+  b=bars[i-1];
+  if(i<=t){c=Math.pow(a,t-i);h+=c;
+   b.style.y=(YB-c*SC)+"px";b.style.height=(c*SC)+"px";b.setAttribute("data-c",c);
+  }else{b.style.y=YB+"px";b.style.height="0px";b.setAttribute("data-c","");}
+ }
+ if(ne)ne.textContent=t-1;
+ if(nv)nv.textContent=Math.pow(a,t-1).toFixed(3).replace("-",MINUS);
+ var v=h.toFixed(3).replace("-",MINUS);
+ line.innerHTML=t===1
+  ?"<i>h</i><sub>1</sub> = <i>x</i><sub>1</sub> = <b id=\"w1val\">"+v+"</b>"
+  :t===2?"<i>h</i><sub>2</sub> = <i>a</i><i>x</i><sub>1</sub> + <i>x</i><sub>2</sub> = <b id=\"w1val\">"+v+"</b>"
+  :t===3?"<i>h</i><sub>3</sub> = <i>a</i><sup>2</sup><i>x</i><sub>1</sub> + <i>a</i><i>x</i><sub>2</sub> + <i>x</i><sub>3</sub> = <b id=\"w1val\">"+v+"</b>"
+  :"<i>h</i><sub>"+t+"</sub> = <i>a</i><sup>"+(t-1)+"</sup><i>x</i><sub>1</sub> + <i>a</i><sup>"+(t-2)+"</sup><i>x</i><sub>2</sub> + "+ELL+" + <i>x</i><sub>"+t+"</sub> = <b id=\"w1val\">"+v+"</b>";
+}
+as.addEventListener("input",update);
+ts.addEventListener("input",update);
+var raf=0;
+window.addEventListener("resize",function(){if(!raf)raf=window.requestAnimationFrame(function(){raf=0;render();});});
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Three traps appear here. First, the kernel $K$ is recomputed whenever $A, B, C$ update during training; it is not a persistent cache. Second, a fixed LTI matrix $A$ cannot selectively forget based on the current input. Third, forcing $A$ to preserve norms avoids decay and explosion, but restricts its representational capacity.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Forward Memory Mirrors Backward Gradients</h3>
+<p class="in-el">The same transition governs learning. For $h_t = w h_{t-1} + x_t$ with loss $L(h_T)$, backpropagation through time sends the adjoint $\bar{h}_t = \frac{\partial L}{\partial h_t}$ backward via $\bar{h}_{t-1} = w \bar{h}_t$. Because $w$ is shared across steps, gradients from all time steps sum:</p>
+<div class="dm in-el">$$\frac{dL}{dw} = \sum_t \bar{h}_t h_{t-1}$$</div>
+<p class="in-el">Along a path of length $t - s$, both forward input sensitivity and backward gradient propagation pick up a factor $w^{t-s}$, which shrinks exponentially when $|w| &lt; 1$ and explodes when $|w| &gt; 1$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Shared parameters accumulate gradients from every computational path they enter; omitting any time step gives the wrong derivative.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Parallel Scans and Selective States</h3>
+<p class="in-el">Linear recurrences need not execute sequentially. Writing each step $h_t = a_t h_{t-1} + b_t$ as an affine map $(a_t, b_t)$, consecutive steps compose as:</p>
+<div class="dm in-el">$$(a_2, b_2) \circ (a_1, b_1) = (a_2 a_1, a_2 b_1 + b_2)$$</div>
+<p class="in-el">Associativity lets a parallel prefix scan compute all $T$ states with</p>
+<div class="dm in-el">$$\text{Work} = O(T), \qquad \text{Parallel depth} = O(\log T)$$</div>
+<p class="in-el">Notice the distinction: $O(\log T)$ parallel depth speeds up wall-clock time on parallel hardware, but total computational work remains $O(T)$. This separates three model families:</p>
+<ul>
+<li class="in-el"><strong>Ordinary RNNs:</strong> nonlinear updates add expressiveness, but prevent compact parallel scans.</li>
+<li class="in-el"><strong>LTI SSMs:</strong> fixed $A$ enables convolution and parallel scans, but bars input-dependent forgetting.</li>
+<li class="in-el"><strong>Selective SSMs:</strong> input-dependent $(A_t, B_t)$ allows content-based forgetting while preserving the affine scan.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Nonlinear function composition is still associative; what blocks the affine scan for standard RNNs is not associativity, but the lack of closure under a compact parameterization.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q1">For $h_t = a h_{t-1} + x_t$, how much does $x_1$ contribute to $h_{10}$ when $a = 0.5$?</div>
+<div class="ans" data-q="q1"><p class="in-el">Its coefficient is $0.5^9 = 1/512$. Increasing sequence length can suppress earlier information exponentially.</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q2">In the three-step recurrence $h_t = w h_{t-1} + x_t$ ($t = 1, 2, 3$) with loss $L(h_3)$, trace the computation graph and write $\frac{dL}{dw}$ from its three gradient paths.</div>
+<div class="ans" data-q="q2"><p class="in-el">Because $w$ feeds into $h_1$, $h_2$, and $h_3$, three paths reach $L$: $w \to h_1 \to h_2 \to h_3 \to L$, $w \to h_2 \to h_3 \to L$, and $w \to h_3 \to L$. With $\bar{h}_2 = w \bar{h}_3$ and $\bar{h}_1 = w^2 \bar{h}_3$, summing the three paths yields $\frac{dL}{dw} = \bar{h}_1 h_0 + \bar{h}_2 h_1 + \bar{h}_3 h_2 = \bar{h}_3(w^2 h_0 + w h_1 + h_2)$.</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Faster processing does not remove the fixed-state bottleneck. What happens when the model needs to retrieve a particular piece of its input?</p>
+</div></section>
+<section class="beat pstart" id="S2"><div class="stage">
+<h2 class="in-el">From Compression to Differentiable Retrieval</h2>
+<p class="in-el">Why should a translation decoder compress an entire source sentence into one vector when it may need only a single source word at the current step? An autoregressive decoder factorizes the target sequence as $$p(y_{1:T'} \mid x) = \prod_{t=1}^{T'} p(y_t \mid y_{&lt; t}, x),$$ predicting each token via $p_t = \operatorname{softmax}(\operatorname{MLP}(s_t))$. In a U-Net, skip connections bypass bottlenecks at predetermined spatial coordinates. Language has no fixed alignment between source and target positions, so a sequence model needs <em>content-dependent</em> shortcuts directly to the encoder states.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> During training, <em>teacher forcing</em> supplies ground-truth previous tokens $y_{&lt; t}$; during autoregressive inference, the decoder feeds its own predictions, creating <em>exposure bias</em> (a train-test mismatch distinct from the sequential dependency of generation), whether you use greedy decoding or sampling. Likewise, the vocabulary softmax in $p_t$ is separate from the attention softmax below.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Four Attempts at Content-Addressed Lookup</h3>
+<p class="in-el">Suppose a decoder query $q$ wants to retrieve information from stored key-value pairs $(k_i, v_i)$. Four attempts trace the path from brittle lookup to attention:</p>
+<ul>
+<li class="in-el"><strong>Exact key matching:</strong> returns nothing unless a key matches $q$ identically, giving discontinuous retrieval.</li>
+<li class="in-el"><strong>Maximum-similarity key (hard attention):</strong> $y = v_{\arg\max_i q^\top k_i}$ yields a piecewise-constant output (matching the Euclidean nearest key when all keys have equal norm).</li>
+<li class="in-el"><strong>Hard top-$l$ averaging:</strong> averages the $l$ highest-scoring values to reduce reliance on any single key, but remains piecewise-constant with discontinuous selection boundaries.</li>
+<li class="in-el"><strong>Soft weighted retrieval:</strong> replaces hard selection with smooth weights, enabling differentiable matching and retrieval.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Why can't ordinary backpropagation train the retrieval choice in the first three? Because their discrete selection rules stay locally constant away from selection boundaries, supplying zero gradients to $q$ and $k_i$ almost everywhere (even though selected values still receive gradients).</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Move the query across the decision boundary below to watch hard lookup jump abruptly while soft attention shifts smoothly.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W2">
+<div id="w2" class="widget">
+<style>
+#w2 { max-width:720px; margin:0 auto; box-sizing:border-box; padding:8px 12px; border:1px solid #ccc; font-family:"Times New Roman",Times,serif; font-size:15px; color:#000; line-height:1.4; }
+#w2 svg { display:block; width:100%; max-width:720px; height:auto; }
+#w2 .w2-note { margin:0 0 4px 0; color:#555; font-size:15px; }
+#w2 .w2-controls { margin:2px 0 4px 0; display:flex; flex-wrap:wrap; gap:6px 18px; align-items:baseline; }
+#w2 .w2-controls label { white-space:nowrap; }
+#w2 .w2-controls input[type=range] { vertical-align:middle; width:150px; accent-color:#a86f1a; margin:0 4px; }
+#w2 .w2-controls input[type=radio] { vertical-align:middle; accent-color:#a86f1a; margin:0 3px 0 0; }
+#w2 .w2-modes { white-space:nowrap; }
+#w2 .w2-modes label { margin-right:10px; }
+#w2 .w2-val { display:inline-block; min-width:38px; }
+#w2 .w2-weights { margin:0; padding:4px 0 0 0; border-top:1px solid #ccc; display:flex; flex-wrap:wrap; gap:4px 20px; }
+#w2 .w2-weights .w2-m1 { color:#a86f1a; }
+#w2 .w2-weights .w2-m2 { color:#000; }
+#w2 .w2-weights .w2-m3 { color:#555; }
+#w2 .w2-weights b { font-weight:normal; }
+</style>
+<p class="w2-note">Move &#952; and c: hard lookup chooses one value; soft attention mixes all three.</p>
+<svg viewBox="0 0 720 236" role="img" aria-label="Left: unit circle with keys and rotating query. Right: value points with output y.">
+  <defs>
+    <marker id="w2-arrK" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"></path>
+    </marker>
+    <marker id="w2-arrQ" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#a86f1a"></path>
+    </marker>
+  </defs>
+
+  <!-- left: key / query space -->
+  <line x1="45" y1="114" x2="235" y2="114" stroke="#ddd" stroke-width="1"></line>
+  <line x1="135" y1="24" x2="135" y2="204" stroke="#ddd" stroke-width="1"></line>
+  <circle cx="135" cy="114" r="80" fill="none" stroke="#ccc" stroke-width="1"></circle>
+  <line id="w2-k1" x1="135" y1="114" x2="215" y2="114" stroke="#555" stroke-width="1.5" marker-end="url(#w2-arrK)"></line>
+  <line id="w2-k2" x1="135" y1="114" x2="95" y2="44.7" stroke="#555" stroke-width="1.5" marker-end="url(#w2-arrK)"></line>
+  <line id="w2-k3" x1="135" y1="114" x2="95" y2="183.3" stroke="#555" stroke-width="1.5" marker-end="url(#w2-arrK)"></line>
+  <circle cx="215" cy="114" r="4" fill="#a86f1a"></circle>
+  <circle cx="95" cy="44.7" r="4" fill="#fff" stroke="#000" stroke-width="1.2"></circle>
+  <rect x="91.5" y="179.8" width="7" height="7" fill="#555"></rect>
+  <line id="w2-q" x1="135" y1="114" x2="181" y2="48.5" stroke="#a86f1a" stroke-width="2.5" marker-end="url(#w2-arrQ)"></line>
+  <circle cx="135" cy="114" r="2" fill="#000"></circle>
+  <text x="201" y="131" font-size="13" text-anchor="end">k<tspan dy="3" font-size="9">1</tspan></text>
+  <text x="76" y="50" font-size="13" text-anchor="end">k<tspan dy="3" font-size="9">2</tspan></text>
+  <text x="76" y="178" font-size="13" text-anchor="end">k<tspan dy="3" font-size="9">3</tspan></text>
+  <text x="245" y="118" font-size="13" text-anchor="start" fill="#333">s<tspan dy="3" font-size="9">1</tspan><tspan dy="-3"> </tspan><tspan id="w2-sv0">0.57</tspan></text>
+  <text x="83" y="27" font-size="13" text-anchor="middle" fill="#333">s<tspan dy="3" font-size="9">2</tspan><tspan dy="-3"> </tspan><tspan id="w2-sv1">0.42</tspan></text>
+  <text x="83" y="207" font-size="13" text-anchor="middle" fill="#333">s<tspan dy="3" font-size="9">3</tspan><tspan dy="-3"> </tspan><tspan id="w2-sv2">-1.00</tspan></text>
+  <text x="135" y="228" font-size="12" text-anchor="middle" fill="#666">key / query space</text>
+
+  <!-- right: value / output space -->
+  <line x1="448" y1="128" x2="668" y2="128" stroke="#ddd" stroke-width="1"></line>
+  <line x1="520" y1="30" x2="520" y2="212" stroke="#ddd" stroke-width="1"></line>
+  <polygon points="566,128 520,82 612,36" fill="#f2f2f2" stroke="#ccc" stroke-width="1"></polygon>
+  <circle cx="566" cy="128" r="4" fill="#a86f1a"></circle>
+  <circle cx="520" cy="82" r="4" fill="#fff" stroke="#000" stroke-width="1.2"></circle>
+  <rect x="608.5" y="32.5" width="7" height="7" fill="#555"></rect>
+  <text x="578" y="132" font-size="13" text-anchor="start">v<tspan dy="3" font-size="9">1</tspan></text>
+  <text x="508" y="78" font-size="13" text-anchor="end">v<tspan dy="3" font-size="9">2</tspan></text>
+  <text x="624" y="32" font-size="13" text-anchor="start">v<tspan dy="3" font-size="9">3</tspan></text>
+  <circle id="w2-ypt" cx="541" cy="106" r="5" fill="#a86f1a" stroke="#000" stroke-width="1"></circle>
+  <text id="w2-ylab" x="541" y="94" font-size="13" font-style="italic" text-anchor="middle" fill="#a86f1a">y</text>
+  <text x="545" y="228" font-size="12" text-anchor="middle" fill="#666">value / output space</text>
+</svg>
+<div class="w2-controls">
+  <label>&#952; <input id="w2-theta" type="range" min="0" max="360" step="1" value="55" aria-label="query angle theta, degrees"><span class="w2-val" id="w2-theta-val">55&deg;</span></label>
+  <label>c <input id="w2-c" type="range" min="1" max="100" step="1" value="2" aria-label="logit multiplier c"><span class="w2-val" id="w2-c-val">2</span></label>
+  <span class="w2-modes"><label><input type="radio" name="w2-mode" value="hard">Hard lookup</label><label><input type="radio" name="w2-mode" value="soft" checked>Soft attention</label></span>
+</div>
+<p class="w2-weights">
+  <span><span class="w2-m1">&#9679;</span> &#945;<sub>1</sub> <b id="w2-a0">0.561</b></span>
+  <span><span class="w2-m2">&#9675;</span> &#945;<sub>2</sub> <b id="w2-a1">0.415</b></span>
+  <span><span class="w2-m3">&#9632;</span> &#945;<sub>3</sub> <b id="w2-a2">0.024</b></span>
+  <span>y = <b id="w2-yv">(0.61, 0.46)</b></span>
+</p>
+<script>
+(function () {
+  "use strict";
+  var SQ3 = Math.sqrt(3) / 2;
+  var KEYS = [[1, 0], [-0.5, SQ3], [-0.5, -SQ3]];
+  var VALS = [[1, 0], [0, 1], [2, 2]];
+  var LC = { x: 135, y: 114, r: 80 };
+  var RC = { x: 520, y: 128, s: 46 };
+  function el(id) { return document.getElementById(id); }
+  var qLine = el("w2-q");
+  var sv = [el("w2-sv0"), el("w2-sv1"), el("w2-sv2")];
+  var yPt = el("w2-ypt");
+  var yLab = el("w2-ylab");
+  var thetaIn = el("w2-theta");
+  var cIn = el("w2-c");
+  var thetaVal = el("w2-theta-val");
+  var cVal = el("w2-c-val");
+  var aOut = [el("w2-a0"), el("w2-a1"), el("w2-a2")];
+  var yOut = el("w2-yv");
+  var modeRadios = document.querySelectorAll('input[name="w2-mode"]');
+
+  function compute(thetaDeg, c, mode) {
+    var t = thetaDeg * Math.PI / 180;
+    var qx = Math.cos(t), qy = Math.sin(t);
+    var s = [qx * KEYS[0][0] + qy * KEYS[0][1],
+             qx * KEYS[1][0] + qy * KEYS[1][1],
+             qx * KEYS[2][0] + qy * KEYS[2][1]];
+    var a;
+    if (mode === "hard") {
+      var bi = 0;
+      for (var i = 1; i < 3; i++) { if (s[i] > s[bi]) { bi = i; } }
+      a = [0, 0, 0];
+      a[bi] = 1;
+    } else {
+      var cs0 = c * s[0], cs1 = c * s[1], cs2 = c * s[2];
+      var m = Math.max(cs0, cs1, cs2);
+      var e0 = Math.exp(cs0 - m), e1 = Math.exp(cs1 - m), e2 = Math.exp(cs2 - m);
+      var sum = e0 + e1 + e2;
+      a = [e0 / sum, e1 / sum, e2 / sum];
+    }
+    var yx = a[0] * VALS[0][0] + a[1] * VALS[1][0] + a[2] * VALS[2][0];
+    var yy = a[0] * VALS[0][1] + a[1] * VALS[1][1] + a[2] * VALS[2][1];
+    return { qx: qx, qy: qy, s: s, a: a, y: [yx, yy] };
+  }
+
+  function update() {
+    var mode = "soft";
+    for (var i = 0; i < modeRadios.length; i++) {
+      if (modeRadios[i].checked) { mode = modeRadios[i].value; }
+    }
+    var theta = Number(thetaIn.value);
+    var c = Number(cIn.value);
+    var r = compute(theta, c, mode);
+    qLine.setAttribute("x2", (LC.x + LC.r * r.qx).toFixed(2));
+    qLine.setAttribute("y2", (LC.y - LC.r * r.qy).toFixed(2));
+    for (var j = 0; j < 3; j++) {
+      sv[j].textContent = r.s[j].toFixed(2);
+      aOut[j].textContent = r.a[j].toFixed(3);
+    }
+    var px = RC.x + RC.s * r.y[0];
+    var py = RC.y - RC.s * r.y[1];
+    yPt.setAttribute("cx", px.toFixed(2));
+    yPt.setAttribute("cy", py.toFixed(2));
+    yLab.setAttribute("x", px.toFixed(2));
+    yLab.setAttribute("y", (py - 12).toFixed(2));
+    thetaVal.textContent = theta + "\u00B0";
+    cVal.textContent = c;
+    yOut.textContent = "(" + r.y[0].toFixed(2) + ", " + r.y[1].toFixed(2) + ")";
+  }
+
+  thetaIn.addEventListener("input", update);
+  cIn.addEventListener("input", update);
+  for (var k = 0; k < modeRadios.length; k++) {
+    modeRadios[k].addEventListener("change", update);
+  }
+  update();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Softmax Retrieval and Learned Projections</h3>
+<p class="in-el">Soft retrieval scores each key, normalizes with softmax, and averages the values:</p>
+<div class="dm in-el">$$s_i = q^\top k_i, \qquad \alpha_i = \frac{e^{s_i}}{\sum_j e^{s_j}}, \qquad y = \sum_i \alpha_i v_i.$$</div>
+<p class="in-el">Because $\alpha_i \ge 0$ and $\sum_i \alpha_i = 1$, $y$ is a <strong>convex combination</strong> of the values, which bounds its magnitude by $\|y\| \le \max_i \|v_i\|$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Rather than comparing raw hidden states, we learn separate linear projections: $$q = W_Q x_{\mathrm{dec}}, \qquad k_i = W_K x_i, \qquad v_i = W_V x_i.$$ Separate projections let $q$ and $k_i$ decide <em>where</em> information comes from while $v_i$ determines <em>what</em> information is retrieved. When queries come from a decoder and keys and values from an encoder, this is <strong>cross-attention</strong>; when all three come from the same sequence, it is <strong>self-attention</strong>.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Queries and keys govern routing, whereas values govern retrieved content. Tying $W_Q = W_K$ forces symmetric unmasked similarity scores ($q_i^\top k_j = q_j^\top k_i$), restricting asymmetric token interactions.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q3">Suppose the attention weights are $(0.1, 0.2, 0.7)$ and the values are $(1, 0)$, $(0, 1)$, and $(2, 2)$. What is retrieved? Could the output lie outside their convex hull?</div>
+<div class="ans" data-q="q3"><p class="in-el">The retrieved vector is $y = 0.1(1, 0) + 0.2(0, 1) + 0.7(2, 2) = (1.5, 1.6)$. No, the output cannot lie outside their convex hull because softmax attention always produces a convex combination of the values.</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">A single query retrieves information from a collection of keys. How can every token perform this operation simultaneously?</p>
+</div></section>
+<section class="beat pstart" id="S3"><div class="stage">
+<h2 class="in-el">Attention Is a Matrix Operation</h2>
+<p class="in-el">If every token has its own question to ask about the sequence, how do we compute all the answers in parallel?</p>
+<p class="in-el">Instead of looping over queries one by one, stack $n_q$ query vectors as the rows of $Q$, $n_k$ key vectors as the rows of $K$, and $n_k$ value vectors as the rows of $V$:</p>
+<div class="dm in-el">$$Q \in \mathbb{R}^{n_q \times d_k}, \quad K \in \mathbb{R}^{n_k \times d_k}, \quad V \in \mathbb{R}^{n_k \times d_v}$$</div>
+<p class="in-el">Tracking shapes reveals the entire computation before we write a single formula. Every query row must take a dot product with every key row, which is a single matrix product producing a rectangular $n_q \times n_k$ score matrix:</p>
+<div class="dm in-el">$$S = \frac{QK^\top}{\sqrt{d_k}} \in \mathbb{R}^{n_q \times n_k}$$</div>
+<p class="in-el">Each fixed query $i$ lives on row $i$ of $S$ and must distribute a probability budget of $1$ across all $n_k$ keys:</p>
+<div class="dm in-el">$$P_{ij} = \frac{e^{S_{ij}}}{\sum_\ell e^{S_{i\ell}}}, \qquad Y = PV \in \mathbb{R}^{n_q \times d_v}$$</div>
+<p class="in-el">Row $i$ of $Y$ is therefore the attention-weighted combination of value rows for query $i$. Adding an optional mask $M$ (which we introduce next) gives the complete attention operator:</p>
+<div class="dm in-el">$$\boxed{Y = \operatorname{softmax}_{\mathrm{row}}\left(\frac{QK^\top}{\sqrt{d_k}} + M\right)V}$$</div>
+<p class="in-el">In code, normalizing each row over its keys means taking softmax along the last axis: <code>softmax(Q @ K.transpose(-2,-1) / sqrt(d_k), dim=-1) @ V</code>.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not confuse $QK^\top$ with $Q^\top K$: the first compares $n_q$ queries against $n_k$ keys in an $n_q \times n_k$ matrix, while the second is defined only when $n_q = n_k$, contracting across tokens into a $d_k \times d_k$ matrix. Likewise, square self-attention ($n_q = n_k$) can conceal a wrong softmax axis; always picture a rectangular $n_q \neq n_k$ score matrix and normalize over keys for each fixed query.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Try switching attention modes, varying $d_k$, toggling $\sqrt{d_k}$ scaling, and selecting a row below to see how the score matrix, softmax matrix, and row probabilities change.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W3">
+<div id="w3" class="widget">
+<style>
+#w3{font-family:"Times New Roman",Times,serif;font-size:15px;color:#000;max-width:720px;}
+#w3 .w3ctl{display:flex;flex-wrap:wrap;align-items:center;gap:5px 16px;border:1px solid #ccc;padding:5px 8px;}
+#w3 .w3grp{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
+#w3 .w3grp .glbl{font-style:italic;color:#555;font-size:13px;}
+#w3 .w3ctl button{font-family:inherit;font-size:13px;color:#000;background:#fff;border:1px solid #ccc;padding:1px 7px;cursor:pointer;}
+#w3 .w3ctl button[aria-pressed="true"]{background:#a86f1a;border-color:#a86f1a;color:#fff;}
+#w3 .w3hint{font-style:italic;color:#666;font-size:12px;margin:3px 1px 1px;}
+#w3 svg{display:block;}
+#w3 svg text{font-family:"Times New Roman",Times,serif;}
+#w3 .w3rl{cursor:pointer;}
+#w3 .w3rl:focus{outline:none;}
+#w3 .w3rl:focus rect{stroke:#a86f1a;stroke-width:1;stroke-dasharray:2 2;}
+#w3 .w3rl:hover rect{fill:#f2f2f2;}
+</style>
+<div class="w3ctl">
+<span class="w3grp"><span class="glbl">mode</span><button type="button" data-mode="cross">Cross</button><button type="button" data-mode="bidir">Bidirectional</button><button type="button" data-mode="causal">Causal</button></span>
+<span class="w3grp"><span class="glbl">d<sub>k</sub></span><button type="button" data-dk="4">4</button><button type="button" data-dk="64">64</button><button type="button" data-dk="256">256</button></span>
+<span class="w3grp"><span class="glbl">&divide;&radic;d<sub>k</sub></span><button type="button" id="w3scale">on</button></span>
+</div>
+<div class="w3hint">select a row label to view its distribution</div>
+<svg id="w3svg" role="img" aria-label="Effective logits and normalized attention probabilities for the selected query row"></svg>
+<script>
+(function(){
+"use strict";
+var U=[[1.2,0.4,-0.8,0.1],[0.2,0.8,1.1,-0.5],[-0.6,0.3,1.0,0.7],[0.5,-0.4,0.2,1.3]];
+var ACC="#a86f1a", MINUS="\u2212", INF=MINUS+"\u221E";
+var st={mode:"bidir",dk:64,scaling:true,row:1};
+var root=document.getElementById("w3");
+var svg=document.getElementById("w3svg");
+var lastW=-1;
+
+function nrows(){return st.mode==="cross"?3:4;}
+function softmax(v){var i,m=-Infinity,e=[],s=0;
+ for(i=0;i<v.length;i++)if(v[i]>m)m=v[i];
+ for(i=0;i<v.length;i++){var t=(v[i]===-Infinity)?0:Math.exp(v[i]-m);e.push(t);s+=t;}
+ for(i=0;i<e.length;i++)e[i]/=s;
+ return e;}
+function compute(){var n=nrows(),q=Math.sqrt(st.dk),S=[],P=[],D=[],i,j;
+ for(i=0;i<n;i++){var row=[],vv=[];
+  for(j=0;j<4;j++){
+   if(st.mode==="causal"&&j>i){row.push(null);vv.push(-Infinity);}
+   else{var s=q*U[i][j];if(st.scaling)s=s/q;row.push(s);vv.push(s);}}
+  S.push(row);
+  var p=softmax(vv);P.push(p);
+  D.push(p.map(function(x){return x*(1-x);}));}
+ return {S:S,P:P,D:D};}
+function mix(p){function c(a){return Math.round(255+(a-255)*p);}return "rgb("+c(168)+","+c(111)+","+c(26)+")";}
+function fmt(v,d){return v.toFixed(d).replace("-",MINUS);}
+
+function render(){
+ var W=Math.max(340,Math.min(720,root.clientWidth||720));
+ var padL=2,labW=24,gap=26;
+ var cw=Math.floor((W-padL-labW-gap)/8); if(cw>56)cw=56; if(cw<28)cw=28;
+ var ch=cw>=44?26:22;
+ var cellF=cw>=44?14:11, labF=cw>=44?13:10, capF=cw>=44?13:10, valF=cw>=44?12:10;
+ var subF=Math.max(8,Math.round(labF*0.72)), subD=labF>=13?3:2;
+ var x1=padL+labW, x2=x1+4*cw+gap;
+ var capY=12, colY=28, mT=36;
+ var n=nrows(), C=compute(), S=C.S, P=C.P, D=C.D;
+ if(st.row>n-1)st.row=n-1;
+ var r=st.row;
+ var mB=mT+n*ch, barMax=44, base=mB+18+barMax, H=base+10;
+ var contW=padL+labW+4*cw+gap+4*cw;
+ var off=Math.max(0,Math.round((W-contW)/2));
+ var dec=cw>=44?2:1;
+ var parts=[];
+ parts.push('<defs><pattern id="w3h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="5" stroke="#aaaaaa" stroke-width="1.3"/></pattern></defs>');
+ parts.push('<g transform="translate('+off+',0)">');
+ parts.push('<text x="'+x1+'" y="'+capY+'" font-size="'+capF+'" font-style="italic" fill="#555555">logits S+M</text>');
+ parts.push('<text x="'+x2+'" y="'+capY+'" font-size="'+capF+'" font-style="italic" fill="#555555">P = softmax(S+M)</text>');
+ var mats=[{x:x1,kind:"S"},{x:x2,kind:"P"}];
+ var m,i,j,mx;
+ for(m=0;m<2;m++){mx=mats[m].x;
+  for(j=0;j<4;j++){
+   parts.push('<text x="'+(mx+j*cw+cw/2)+'" y="'+colY+'" text-anchor="middle" font-size="'+labF+'">k<tspan font-size="'+subF+'" dy="'+subD+'">'+(j+1)+'</tspan></text>');}
+  for(i=0;i<n;i++){
+   var y=mT+i*ch, sel=(i===r);
+   parts.push('<g class="w3rl" data-row="'+i+'" tabindex="0" role="button" aria-label="select query '+(i+1)+'"><rect x="'+(mx-labW-2)+'" y="'+y+'" width="'+(labW+2)+'" height="'+ch+'" fill="transparent"/><text x="'+(mx-6)+'" y="'+(y+ch/2)+'" text-anchor="end" dominant-baseline="central" font-size="'+labF+'"'+(sel?' fill="'+ACC+'" font-weight="bold"':'')+'>q<tspan font-size="'+subF+'" dy="'+subD+'">'+(i+1)+'</tspan></text></g>');
+   for(j=0;j<4;j++){
+    var cx=mx+j*cw, masked=(S[i][j]===null);
+    var fill=masked?'url(#w3h)':(mats[m].kind==="P"?mix(P[i][j]):"#ffffff");
+    parts.push('<rect x="'+cx+'" y="'+y+'" width="'+cw+'" height="'+ch+'" fill="'+fill+'" stroke="#cccccc" stroke-width="1" shape-rendering="crispEdges"/>');
+    var txt=mats[m].kind==="P"?fmt(P[i][j],2):(masked?INF:fmt(S[i][j],dec));
+    var tc=masked?"#777777":(mats[m].kind==="P"&&P[i][j]>0.6?"#ffffff":"#000000");
+    parts.push('<text data-cell="'+m+','+i+','+j+'" x="'+(cx+cw/2)+'" y="'+(y+ch/2)+'" text-anchor="middle" dominant-baseline="central" font-size="'+cellF+'" fill="'+tc+'">'+txt+'</text>');
+   }}}
+ parts.push('<rect data-sel="S" x="'+(x1-1)+'" y="'+(mT+r*ch-1)+'" width="'+(4*cw+2)+'" height="'+(ch+2)+'" fill="none" stroke="'+ACC+'" stroke-width="2"/>');
+ parts.push('<rect data-sel="P" x="'+(x2-1)+'" y="'+(mT+r*ch-1)+'" width="'+(4*cw+2)+'" height="'+(ch+2)+'" fill="none" stroke="'+ACC+'" stroke-width="2"/>');
+ parts.push('<line x1="'+x2+'" y1="'+(base+0.5)+'" x2="'+(x2+4*cw)+'" y2="'+(base+0.5)+'" stroke="#999999" stroke-width="1"/>');
+ var sum=0;for(j=0;j<4;j++)sum+=P[r][j];
+ for(j=0;j<4;j++){
+  var bx=x2+j*cw+4, bw=cw-8, mrow=(S[r][j]===null), bcx=bx+bw/2;
+  if(mrow){
+   parts.push('<rect x="'+bx+'" y="'+(base-5)+'" width="'+bw+'" height="5" fill="url(#w3h)" stroke="#cccccc" stroke-width="1" shape-rendering="crispEdges"/>');
+   parts.push('<text x="'+bcx+'" y="'+(base-9)+'" text-anchor="middle" font-size="'+valF+'" fill="#777777">0</text>');
+  }else{
+   var h=Math.max(1,Math.round(P[r][j]*barMax));
+   parts.push('<rect x="'+bx+'" y="'+(base-h)+'" width="'+bw+'" height="'+h+'" fill="'+ACC+'"/>');
+   parts.push('<text x="'+bcx+'" y="'+(base-h-3)+'" text-anchor="middle" font-size="'+valF+'">'+fmt(P[r][j],2)+'</text>');
+  }}
+ parts.push('<text x="'+x1+'" y="'+(base-30)+'" font-size="'+labF+'">Σ P = '+sum.toFixed(4)+'</text>');
+ parts.push('<text x="'+x1+'" y="'+(base-14)+'" font-size="'+labF+'">P(1'+MINUS+'P) = '+D[r].map(function(v){return v.toFixed(3);}).join(' ')+'</text>');
+ parts.push('</g>');
+ svg.setAttribute('width',W);svg.setAttribute('height',H);
+ svg.setAttribute('viewBox','0 0 '+W+' '+H);
+ svg.innerHTML=parts.join('');
+}
+
+function sel(i){st.row=i;render();}
+svg.addEventListener('click',function(e){var g=e.target.closest('[data-row]');if(g)sel(+g.getAttribute('data-row'));});
+svg.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;var g=e.target.closest?e.target.closest('[data-row]'):null;if(g){e.preventDefault();sel(+g.getAttribute('data-row'));}});
+function syncBtns(){
+ root.querySelectorAll('[data-mode]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-mode')===st.mode);});
+ root.querySelectorAll('[data-dk]').forEach(function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-dk')===st.dk);});
+ var sb=root.querySelector('#w3scale');sb.setAttribute('aria-pressed',st.scaling);sb.textContent=st.scaling?'on':'off';}
+root.querySelectorAll('[data-mode]').forEach(function(b){b.addEventListener('click',function(){st.mode=b.getAttribute('data-mode');render();syncBtns();});});
+root.querySelectorAll('[data-dk]').forEach(function(b){b.addEventListener('click',function(){st.dk=+b.getAttribute('data-dk');render();syncBtns();});});
+root.querySelector('#w3scale').addEventListener('click',function(){st.scaling=!st.scaling;render();syncBtns();});
+window.__w3inspect=function(){var C=compute();var sum=0;C.P[st.row].forEach(function(v){sum+=v;});
+ return {mode:st.mode,dk:st.dk,scaling:st.scaling,row:st.row,n:nrows(),S:C.S,P:C.P,D:C.D,sum:sum};};
+function curW(){return Math.max(340,Math.min(720,root.clientWidth||720));}
+if(window.ResizeObserver){new ResizeObserver(function(){var w=curW();if(w!==lastW){lastW=w;render();}}).observe(root);}
+else{window.addEventListener('resize',function(){var w=curW();if(w!==lastW){lastW=w;render();}});}
+lastW=curW();
+render();syncBtns();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Why Divide by $\sqrt{d_k}$?</h3>
+<p class="in-el">For independent Gaussian queries and keys $q, k \sim \mathcal{N}(\mu, \sigma^2 I)$, the expected dot product is $\mathbb{E}[q^\top k] = \|\mu\|^2$. When the vectors are zero-mean and isotropic ($\mu = 0$), summing $d_k$ independent coordinate products yields</p>
+<div class="dm in-el">$$\operatorname{Var}(q^\top k) = d_k \sigma^4, \qquad \operatorname{Var}\left(\frac{q^\top k}{\sqrt{d_k}}\right) = 1 \quad (\sigma^2 = 1).$$</div>
+<p class="in-el">Without the $1/\sqrt{d_k}$ factor, larger head dimensions $d_k$ push dot products to large magnitudes. Because the softmax derivative is</p>
+<div class="dm in-el">$$\frac{\partial p_i}{\partial s_j} = p_i(\delta_{ij} - p_j),$$</div>
+<p class="in-el">large gaps between the top logit and competing logits force one weight $p_m \to 1$ and the rest to $0$, saturating softmax and making gradients vanish.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Scaling by $\sqrt{d_k}$ controls typical initialization-scale variance, not all future logits during training. A $100$-fold increase in both queries and keys produces a $10{,}000$-fold increase in logits, and nonzero Gaussian means $\mu \neq 0$ shift $\mathbb{E}[q^\top k]$ away from zero.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q4">Given $Q: 4 \times 32$, $K: 7 \times 32$, and $V: 7 \times 16$, what are the score and output shapes? Along which dimension must softmax operate?</div>
+<div class="ans" data-q="q4"><p class="in-el">Scores are $4 \times 7$; outputs are $4 \times 16$. Normalize each row over its seven keys (<code>dim=-1</code>).</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">The matrix allows every query to access every key. But which tokens should actually be visible, and how does the model know their order?</p>
+</div></section>
+<section class="beat pstart" id="S4"><div class="stage">
+<h2 class="in-el">Visibility Is Not Position</h2>
+<p class="in-el">If attention can access all tokens simultaneously, what prevents a language model from reading the answer in advance—and what tells it which token came first? Retrieving the past cleanly requires separating <em>visibility</em> from <em>position</em>.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Causal Masking and Parallel Training</h3>
+<p class="in-el">To stop token $i$ from reading future tokens $j &gt; i$, causal attention adds a mask $M$ before softmax:</p>
+<div class="dm in-el">$$M_{ij} = \begin{cases} 0, &amp; j \le i \\ -\infty, &amp; j &gt; i \end{cases}, \qquad P = \operatorname{softmax}_{\mathrm{row}}(S + M).$$</div>
+<p class="in-el">Since $e^{-\infty} = 0$, future tokens receive zero weight. During teacher-forced training, all ground-truth input tokens exist upfront, so a causal mask paired with shifted next-token targets (position $i$ predicting token $i+1$) computes every prediction in parallel; at generation time, missing future inputs force sequential decoding. Bidirectional encoders omit $M$ to read the whole sequence, whereas causal decoders keep it.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Setting a masked logit to $0$ leaves $e^0 = 1$, leaking future weight. A causal mask is also not an explicit positional encoding—it imposes an order-dependent visibility constraint, breaking unrestricted permutation equivariance, without explicitly encoding positions or relative distances.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Permutation Equivariance and RoPE</h3>
+<p class="in-el">Without position information or a mask, permuting inputs via $X' = \Pi X$ transforms attention as</p>
+<div class="dm in-el">$$P' = \Pi P \Pi^\top, \qquad Y' = \Pi Y.$$</div>
+<p class="in-el">This is <em>permutation equivariance</em>, not invariance: outputs reorder with the inputs rather than staying fixed. Likewise, uniform attention over identical value vectors cannot distinguish their multiplicity from the weighted average alone.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Position embeddings break this symmetry. Rotary Position Embedding (RoPE) rotates each $(2j, 2j+1)$ coordinate pair of queries and keys—never values—by angle $m\omega_j$, where $\omega_j = b^{-2j/d_h}$ spans fast local and slow long-range frequencies. Writing $q_m' = R_m q$ and $k_n' = R_n k$, orthogonality ($R_m^\top = R_{-m}$) yields</p>
+<div class="dm in-el">$$\boxed{(R_m q)^\top (R_n k) = q^\top R_{n-m} k.}$$</div>
+<p class="in-el">In complex form, multiplying $q$ by $e^{im\omega_j}$ and $k$ by $e^{in\omega_j}$ leaves only the relative phase $e^{i(n-m)\omega_j}$, so shifting both positions together preserves their dot product.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Shift both token positions together and vary the frequency pair to see why the rotated dot product depends only on $n - m$.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W4">
+<div id="w4" class="widget">
+  <style>
+    #w4{max-width:720px;width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid #ccc;font-family:"Times New Roman",Times,serif;font-size:15px;color:#111;line-height:1.35;}
+    #w4 .w4-controls{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;}
+    #w4 .w4-controls label{display:inline-flex;align-items:center;gap:7px;}
+    #w4 .w4-i{font-style:italic;}
+    #w4 input[type=range]{width:140px;accent-color:#a86f1a;margin:0;}
+    #w4 .w4-val{display:inline-block;min-width:22px;}
+    #w4 .w4-freq{display:inline-flex;}
+    #w4 .w4-freq button{font-family:inherit;font-size:15px;padding:1px 12px;border:1px solid #ccc;background:#fff;color:#111;cursor:pointer;}
+    #w4 .w4-freq button+button{margin-left:-1px;}
+    #w4 .w4-freq button[aria-pressed=true]{border-color:#a86f1a;color:#a86f1a;}
+    #w4 .w4-note{margin:3px 0 5px;color:#666;}
+    #w4 svg{display:block;width:100%;height:auto;}
+    #w4 text{font-family:"Times New Roman",Times,serif;font-size:15px;fill:#111;}
+    #w4 .w4-grey{fill:#666;}
+  </style>
+  <div class="w4-controls">
+    <label><span class="w4-i">s</span><input id="w4-s" type="range" min="0" max="20" step="1" value="0"><span class="w4-val" id="w4-sVal">0</span></label>
+    <label><span class="w4-i">Δ</span><input id="w4-d" type="range" min="-5" max="10" step="1" value="4"><span class="w4-val" id="w4-dVal">4</span></label>
+    <span class="w4-freq" role="group" aria-label="frequency pair">
+      <button type="button" id="w4-fast" aria-pressed="true">Fast pair</button><button type="button" id="w4-slow" aria-pressed="false">Slow pair</button>
+    </span>
+  </div>
+  <p class="w4-note">Slide <span class="w4-i">s</span>: both tokens shift together; watch the two dot products.</p>
+  <svg id="w4-svg" viewBox="0 0 720 246" role="img" aria-label="Token positions on a number line above rotated query and key vectors with their relative angle">
+    <line x1="40" y1="34" x2="706" y2="34" stroke="#999" stroke-width="1"/>
+    <g id="w4-ticks"></g>
+    <circle id="w4-mMark" cy="34" r="4" fill="#a86f1a"/>
+    <circle id="w4-nMark" cy="34" r="4" fill="#fff" stroke="#111" stroke-width="1.5"/>
+    <text id="w4-mLbl" y="20" text-anchor="middle" font-style="italic" fill="#a86f1a">m</text>
+    <text id="w4-nLbl" y="20" text-anchor="middle" font-style="italic" fill="#111">n</text>
+
+    <line x1="91" y1="152" x2="275" y2="152" stroke="#ccc" stroke-width="1"/>
+    <line x1="183" y1="60" x2="183" y2="244" stroke="#ccc" stroke-width="1"/>
+    <line x1="183" y1="152" x2="255" y2="152" stroke="#bbb" stroke-width="1" stroke-dasharray="3 3"/>
+    <line x1="183" y1="152" x2="219" y2="89.6" stroke="#bbb" stroke-width="1" stroke-dasharray="3 3"/>
+    <path id="w4-arc" fill="none" stroke="#a86f1a" stroke-width="1.5"/>
+    <line id="w4-qLine" x1="183" y1="152" stroke="#a86f1a" stroke-width="2"/>
+    <polygon id="w4-qHead" fill="#a86f1a"/>
+    <line id="w4-kLine" x1="183" y1="152" stroke="#111" stroke-width="2"/>
+    <polygon id="w4-kHead" fill="#111"/>
+    <text id="w4-qLbl" font-style="italic" fill="#a86f1a">q&#8242;</text>
+    <text id="w4-kLbl" font-style="italic" fill="#111">k&#8242;</text>
+
+    <text x="358" y="80"><tspan class="w4-i">m</tspan><tspan class="w4-grey"> = </tspan><tspan id="w4-mVal">5</tspan></text>
+    <text x="470" y="80"><tspan class="w4-i">n</tspan><tspan class="w4-grey"> = </tspan><tspan id="w4-nVal">9</tspan></text>
+    <text x="582" y="80"><tspan class="w4-i">n</tspan><tspan class="w4-grey"> &#8722; </tspan><tspan class="w4-i">m</tspan><tspan class="w4-grey"> = </tspan><tspan id="w4-dmVal">4</tspan></text>
+
+    <text x="358" y="122"><tspan class="w4-i">(q&#8242;)</tspan><tspan dy="-5" font-size="10">T</tspan><tspan dy="5" class="w4-i">k&#8242;</tspan></text>
+    <text id="w4-sdVal" x="690" y="122" text-anchor="end" fill="#a86f1a">0.3271</text>
+    <text x="358" y="154"><tspan class="w4-i">q</tspan><tspan dy="-5" font-size="10">T</tspan><tspan dy="5" class="w4-i">R(&#916;&#969;)k</tspan></text>
+    <text id="w4-srVal" x="690" y="154" text-anchor="end" fill="#a86f1a">0.3271</text>
+    <path id="w4-eq" d="M695 112 h6 V160 h-6" fill="none" stroke="#a86f1a" stroke-width="1.5"/>
+
+    <text x="358" y="192"><tspan class="w4-i">&#969;</tspan><tspan class="w4-grey"> = </tspan><tspan id="w4-wVal">1</tspan></text>
+  </svg>
+  <script>
+  (function(){
+    "use strict";
+    var BH=10000, DH=8, CX=183, CY=152, L=72, AR=26, PI=Math.PI;
+    function omega(j){ return Math.pow(BH, -2*j/DH); }
+    var q=[1,0], k=[0.5, Math.sqrt(3)/2];
+    function rot(a,v){ var c=Math.cos(a), s=Math.sin(a); return [c*v[0]-s*v[1], s*v[0]+c*v[1]]; }
+    function dot(u,v){ return u[0]*v[0]+u[1]*v[1]; }
+    function $(id){ return document.getElementById(id); }
+    var sEl=$('w4-s'), dEl=$('w4-d'), sVal=$('w4-sVal'), dVal=$('w4-dVal'),
+        bFast=$('w4-fast'), bSlow=$('w4-slow'), ticks=$('w4-ticks'),
+        mMark=$('w4-mMark'), nMark=$('w4-nMark'), mLbl=$('w4-mLbl'), nLbl=$('w4-nLbl'),
+        qLine=$('w4-qLine'), qHead=$('w4-qHead'), kLine=$('w4-kLine'), kHead=$('w4-kHead'),
+        qLbl=$('w4-qLbl'), kLbl=$('w4-kLbl'), arc=$('w4-arc'),
+        mVal=$('w4-mVal'), nVal=$('w4-nVal'), dmVal=$('w4-dmVal'),
+        sdVal=$('w4-sdVal'), srVal=$('w4-srVal'), wVal=$('w4-wVal'), eq=$('w4-eq');
+
+    var NS='http://www.w3.org/2000/svg';
+    for(var p=0; p<=35; p++){
+      var x=50+p*18.5;
+      var t=document.createElementNS(NS,'line');
+      t.setAttribute('x1',x); t.setAttribute('x2',x);
+      t.setAttribute('y1',34); t.setAttribute('y2',39);
+      t.setAttribute('stroke','#ccc'); t.setAttribute('stroke-width','1');
+      ticks.appendChild(t);
+      if(p%5===0){
+        var lb=document.createElementNS(NS,'text');
+        lb.setAttribute('x',x); lb.setAttribute('y',55);
+        lb.setAttribute('text-anchor','middle'); lb.setAttribute('fill','#666');
+        lb.textContent=p;
+        ticks.appendChild(lb);
+      }
+    }
+
+    var st={s:0, d:4, fast:true};
+
+    function setVec(line, head, theta){
+      var ux=Math.cos(theta), uy=-Math.sin(theta);
+      var tx=CX+L*ux, ty=CY+L*uy;
+      var bx=tx-9*ux, by=ty-9*uy;
+      line.setAttribute('x2',bx.toFixed(2)); line.setAttribute('y2',by.toFixed(2));
+      head.setAttribute('points',
+        tx.toFixed(2)+','+ty.toFixed(2)+' '+(bx+4*(-uy)).toFixed(2)+','+(by+4*ux).toFixed(2)+' '+(bx-4*(-uy)).toFixed(2)+','+(by-4*ux).toFixed(2));
+    }
+    function setLbl(el, theta){
+      var ux=Math.cos(theta), uy=-Math.sin(theta);
+      el.setAttribute('x',(CX+88*ux).toFixed(1));
+      el.setAttribute('y',(CY+88*uy).toFixed(1));
+      el.setAttribute('text-anchor', ux>0.3?'start':(ux<-0.3?'end':'middle'));
+      el.setAttribute('dominant-baseline','middle');
+    }
+
+    function update(){
+      var w = st.fast ? omega(0) : omega(2);
+      var m = 5+st.s, n = m+st.d;
+      var thq = m*w, thk = n*w;
+      var sDir = dot(rot(thq,q), rot(thk,k));
+      var rk = rot(st.d*w, k);
+      var sRel = q[0]*rk[0] + q[1]*rk[1];
+      var dirK = thk + PI/3;
+
+      var xm=50+m*18.5, xn=50+n*18.5;
+      mMark.setAttribute('cx',xm); nMark.setAttribute('cx',xn);
+      if(Math.abs(xm-xn)<20){ var sg=(xn>=xm)?12:-12; mLbl.setAttribute('x',xm-sg); nLbl.setAttribute('x',xn+sg); }
+      else { mLbl.setAttribute('x',xm); nLbl.setAttribute('x',xn); }
+      mVal.textContent=m; nVal.textContent=n; dmVal.textContent=st.d;
+
+      setVec(qLine,qHead,thq); setVec(kLine,kHead,dirK);
+      setLbl(qLbl,thq); setLbl(kLbl,dirK);
+
+      var diff=dirK-thq, dd=diff-2*PI*Math.round(diff/(2*PI));
+      if(Math.abs(dd)<0.02){ arc.setAttribute('d',''); }
+      else{
+        var x0=(CX+AR*Math.cos(thq)).toFixed(2), y0=(CY-AR*Math.sin(thq)).toFixed(2);
+        var x1=(CX+AR*Math.cos(dirK)).toFixed(2), y1=(CY-AR*Math.sin(dirK)).toFixed(2);
+        arc.setAttribute('d','M'+x0+' '+y0+' A'+AR+' '+AR+' 0 0 '+(dd>0?0:1)+' '+x1+' '+y1);
+      }
+
+      sdVal.textContent=sDir.toFixed(4);
+      srVal.textContent=sRel.toFixed(4);
+      wVal.textContent = (w===1) ? '1' : w.toFixed(2);
+      var eqFlag = Math.abs(sDir-sRel) < 1e-9;
+      var col = eqFlag ? '#a86f1a' : '#666';
+      sdVal.setAttribute('fill',col); srVal.setAttribute('fill',col);
+      eq.style.display = eqFlag ? '' : 'none';
+
+      sVal.textContent=st.s; dVal.textContent=st.d;
+    }
+
+    sEl.addEventListener('input', function(){ st.s=+sEl.value; update(); });
+    dEl.addEventListener('input', function(){ st.d=+dEl.value; update(); });
+    bFast.addEventListener('click', function(){
+      st.fast=true; bFast.setAttribute('aria-pressed','true'); bSlow.setAttribute('aria-pressed','false'); update();
+    });
+    bSlow.addEventListener('click', function(){
+      st.fast=false; bSlow.setAttribute('aria-pressed','true'); bFast.setAttribute('aria-pressed','false'); update();
+    });
+
+    update();
+  })();
+  </script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q5">Check yourself: Two tokens have positions $m=3$ and $n=7$, and both shift forward by ten positions. Does their RoPE dot product change, and why is replacing a future-token logit with $0$ incorrect?</div>
+<div class="ans" data-q="q5"><p class="in-el">No—the relative offset remains $n - m = 4$. Replacing a future-token logit with $0$ is incorrect because $e^0 = 1 &gt; 0$ leaves positive weight in softmax instead of zeroing it via $e^{-\infty} = 0$.</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Attention now knows what it can retrieve and how position affects retrieval. How is this operator organized into an entire trainable network?</p>
+</div></section>
+<section class="beat pstart" id="S5"><div class="stage">
+<h2 class="in-el">From Attention to the Transformer Block</h2>
+<p class="in-el">If one attention operation already moves information between tokens, why does a Transformer need multiple heads, residual connections, normalization, and feed-forward networks? Returning to how a sequence model represents, retains, and retrieves its past, a Transformer block separates two complementary jobs: attention retrieves and mixes information across tokens, while a feed-forward network transforms each token's representation independently. Residual connections and normalization keep that alternating stack trainable.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Multi-Head Attention and Circuit Views</h3>
+<p class="in-el">A single attention head averages values with one set of weights. To retrieve several relationships simultaneously, multi-head attention splits model width $d$ across $H$ parallel heads of width $d_h = \frac{d}{H}$:</p>
+<div class="dm in-el">$$Y_h = \operatorname{Attn}(X W_Q^h, X W_K^h, X W_V^h), \qquad Y = [Y_1 \mid \cdots \mid Y_H] W_O = \sum_{h=1}^{H} Y_h W_O^h.$$</div>
+<p class="in-el">Concatenating head outputs along the feature dimension and projecting by $W_O$ is algebraically identical to summing each head's projected output $Y_h W_O^h$. Excluding biases, the four projections hold $N_{\mathrm{params}} = 4d^2$ parameters, regardless of $H$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Switching to the column-vector convention ($x_i \in \mathbb{R}^d$, with per-head projections $W_Q, W_K, W_V \in \mathbb{R}^{d_h \times d}$ and $W_O \in \mathbb{R}^{d \times d_h}$), and ignoring RoPE for the moment, each head factors into two linear circuits: a query-key circuit $W_{QK} = W_Q^\top W_K$ that computes scaled scores via $S_{ij} = x_i^\top W_{QK} x_j / \sqrt{d_h}$ (with RoPE, $S_{ij} = x_i^\top W_Q^\top R_{j-i} W_K x_j / \sqrt{d_h}$, so the rotation cannot be absorbed into one position-independent $W_{QK}$), and an output-value circuit $W_{OV} = W_O W_V$ that determines what token $j$ writes when attended to. Conceptually, setting $W_{QK}$ to $I$, $-I$, $\operatorname{diag}(w)$, or rank-one $u v^\top$ yields similarity, dissimilarity, feature-weighted, or cross-feature matching—though a single head has $\operatorname{rank}(W_{QK}) \le d_h$, so it can only realize low-rank versions (such as $U^\top U$ in a $d_h$-dimensional subspace). Without intervening positional rotations, individual projection matrices are non-identifiable: replacing $(W_Q, W_K)$ with $(M^{-\top} W_Q, M W_K)$ for any invertible $M \in \mathbb{R}^{d_h \times d_h}$ leaves $W_{QK}$ unchanged (with RoPE, scores are preserved only when $M$ commutes with the rotation matrices).</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Increasing $H$ at fixed $d$ does not increase projection parameters. Heads concatenate along the feature dimension and exchange information only through $W_O$, not inside their separate attention maps. Changing the value dimension requires resizing $W_O$ accordingly.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Residual Stream, Normalization, and FFN</h3>
+<p class="in-el">Stacking blocks builds a shared residual stream, $X_{\mathrm{final}} = X_0 + \sum_\ell f^{(\ell)}(X_\ell)$, whose Jacobian $J_{x + F(x)} = I + J_F$ provides an identity path for gradients across depth. LayerNorm stabilizes activations by normalizing features within each token:</p>
+<div class="dm in-el">$$\operatorname{LN}(x) = \gamma \odot \frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}} + \beta.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Pre-norm, $y_{\mathrm{pre}} = x + F(\operatorname{LN}(x))$, keeps the identity path unobstructed, whereas post-norm, $y_{\mathrm{post}} = \operatorname{LN}(x + F(x))$, normalizes the sum itself. Under idealized LayerNorm ($\operatorname{LN}(c x^{(0)}) = x^{(0)}$ for $c &gt; 0$) and identity sublayers, each pre-norm block adds $2x^{(0)}$ (one $x^{(0)}$ from the attention residual and one from the FFN residual), giving $x^{(\ell)} = (2\ell + 1)x^{(0)}$ after $\ell$ blocks. Following attention, an FFN processes each token independently ($d \to 4d \to d$):</p>
+<div class="dm in-el">$$\operatorname{FFN}(X) = \sigma(X W_1) W_2.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Attention mixes tokens; the FFN operates independently on each token, and LayerNorm normalizes within a token rather than across the batch. Residual connections supply an identity path without constraining $F(x)$ to stay small, and a zero residual output does not imply zero parameter gradients.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Beyond Text: Patchification and Tied Embeddings</h3>
+<p class="in-el">Nothing in this block is specific to text. A Vision Transformer slices an $H_i \times W_i \times C$ image into $p \times p$ patches,</p>
+<div class="dm in-el">$$n = \frac{H_i W_i}{p^2}, \qquad d_{\mathrm{patch}} = p^2 C,$$</div>
+<p class="in-el">and linearly projects each patch to model width $d$; smaller patches increase token count $n$ rather than shrinking $d$. Finally, when input and output embeddings are tied, under an initialization approximation where $w$ has independent, zero-mean, unit-variance coordinates and $\|h\|^2 \approx d$, dotting $h$ with $w$ gives $\operatorname{Std}(h^\top w \mid h) \approx \sqrt{d}$. Just like unscaled dot-product attention in S3, those oversized logits saturate softmax; initializing at $\sigma_w = d^{-1/2}$ restores unit-scale logits.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q6">A Transformer changes from eight heads of width 64 to sixteen heads of width 32, keeping sequence length and model width fixed. What happens to projection parameters, attention score computation and score-matrix memory?</div>
+<div class="ans" data-q="q6"><p class="in-el">Projection parameters remain unchanged ($4d^2$ with $d = 512$) and query-key dot-product MACs remain unchanged, though softmax work doubles with the $2\times$ more scalar scores; if materialized, score-matrix memory doubles from $8$ to $16$ matrices of size $n \times n$.</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">The block is now mathematically complete. Which of its operations actually makes long sequences expensive?</p>
+</div></section>
+<section class="beat pstart" id="S6"><div class="stage">
+<h2 class="in-el">Where Does the Computational Cost Come From?</h2>
+<p class="in-el">Is the attention matrix always the most expensive part of a Transformer? Keeping every past token individually addressable has a real price, yet matrix dimensions tell a subtler story than "attention is quadratic."</p>
+<p class="in-el">For sequence length $n$, model width $d$, and $H$ heads of size $d_k = d_h = d/H$ (we use $d_k$ and $d_h$ interchangeably for per-head query/key width), multiplying an $a \times b$ matrix by a $b \times c$ matrix takes $abc$ multiply-accumulate operations (MACs). Counting across one standard block separates channel work from token-to-token work:</p>
+<ul>
+<li class="in-el"><strong>$Q, K, V$ and output projections:</strong> $4nd^2$ MACs (four $n \times d$ by $d \times d$ products).</li>
+<li class="in-el"><strong>Query-key scores ($QK^\top$):</strong> $n^2d$ MACs ($H$ heads of $n^2 d_k$).</li>
+<li class="in-el"><strong>Weighted value aggregation ($AV$):</strong> $n^2d$ MACs ($H$ heads of $n^2 d_k$).</li>
+<li class="in-el"><strong>FFN (expansion factor $4$):</strong> $8nd^2$ MACs ($4nd^2$ up, $4nd^2$ down).</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Summing gives total block arithmetic:</p>
+<div class="dm in-el">$$\boxed{12nd^2 + 2n^2d} \quad \text{or} \quad O(nd^2 + n^2d).$$</div>
+<p class="in-el">Comparing token-to-token attention against projections plus the FFN yields</p>
+<div class="dm in-el">$$\frac{2n^2d}{12nd^2} = \frac{n}{6d}.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Asymptotically, both terms balance at $n = \Theta(d)$; under this dense matmul MAC accounting (excluding softmax, norms, and triangular causal savings), the exact crossover is $n = 6d$. Below $n = 6d$, projections and the FFN dominate. At fixed $d$, doubling $n$ sends $nd^2 \longrightarrow 2nd^2$ but $n^2d \longrightarrow 4n^2d$, so long contexts eventually make attention the arithmetic bottleneck.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Arithmetic Is Not Memory</h3>
+<p class="in-el">Storing all $H$ score matrices takes $O(Hn^2)$ intermediate memory. At fixed $d$, increasing $H$ leaves score MACs ($n^2d$) unchanged while growing score memory linearly in $H$. Computation, memory capacity, and memory traffic are distinct resources—which is why long-context models require efficient attention implementations.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Quadratic scaling does not mean attention dominates arithmetic at every length, and causal masking only trims a constant factor without removing $O(n^2d)$ complexity. Likewise, FlashAttention avoids materializing the $O(Hn^2)$ score matrix—cutting memory capacity and traffic—while retaining $O(n^2d)$ attention arithmetic.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q7">For $n = 20$ and $d = 4096$, which contribution is larger: attention's token-to-token arithmetic or the combined projection and FFN arithmetic?</div>
+<div class="ans" data-q="q7"><p class="in-el">Projection and FFN arithmetic dominates: $$\frac{12nd^2}{2n^2d} = \frac{6d}{n} = \frac{6 \cdot 4096}{20} = 1228.8.$$</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Full-sequence computation is only half the story. Autoregressive generation must process one new token at a time.</p>
+</div></section>
+<section class="beat pstart" id="S7"><div class="stage">
+<h2 class="in-el">Generation and the Price of Remembering</h2>
+<p class="in-el">When generating the next token, why should a Transformer compute representations for tokens it has already processed? Because causal masking forbids earlier tokens from attending to future ones, every past token's key and value vectors remain invariant as generation proceeds. Instead of recomputing them from scratch, we retain $K_{1:t}$ and $V_{1:t}$ in a <strong>KV cache</strong> and compute only the new token's query $q_t$, key $k_t$, and value $v_t$:</p>
+<div class="dm in-el">$$y_t = \operatorname{softmax}\!\left(\frac{q_t K_{1:t}^\top}{\sqrt{d_h}}\right) V_{1:t}$$</div>
+<p class="in-el">Old queries have already served their purpose and need not be stored; likewise, decoding never requires a persistent $n \times n$ score matrix, only the current $1 \times t$ score vector per head. Still, <strong>prefill</strong> (processing the prompt in parallel with matrix–matrix multiplies) and <strong>decoding</strong> (generating one token at a time with matrix–vector operations) have different computational structures. In standard multi-head attention (MHA), with a prompt of length $p$, each layer holds $O((p+t)d)$ KV state and does $O((p+t)d)$ attention-interaction work at decoding step $t$, totaling $\sum_{t=1}^{n} O((p+t)d) = O(npd + n^2 d)$ across $n$ generated tokens (excluding prefill, projections, and FFNs).</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> KV caching eliminates redundant recomputation, not the linear growth of attention per token: step $t$ still costs $O(td)$, not $O(1)$.</aside>
+<p class="in-el">Across $L$ layers, $n$ cached tokens, $H_{kv}$ KV heads of dimension $d_h$, and $b$ bytes per scalar, the cache requires:</p>
+<div class="dm in-el">$$\boxed{\text{KV bytes} = 2 L n H_{kv} d_h b}$$</div>
+<p class="in-el">To shrink this explicit memory, models share KV heads across the $H$ query heads:</p>
+<div class="dm in-el">$$H_{kv} = \begin{cases} H, &amp; \text{MHA} \\ 1 \lt H_{kv} \lt H \text{ with } H_{kv} \mid H, &amp; \text{GQA} \\ 1, &amp; \text{MQA} \end{cases}$$</div>
+<p class="in-el">Sharing reduces cache size by $H / H_{kv}$. In multi-query attention (MQA), $q$ has shape $(B, H, d_h)$ while shared $K, V$ have shape $(B, n, d_h)$, giving <code>einsum('bhd,bnd-&gt;bhn', q, K)</code> and <code>einsum('bhn,bnd-&gt;bhd', A, V)</code>. All $H$ query heads still compute $B H n$ query-key dot products of dimension $d_h$ ($B H n d_h = B n d$ MACs), so MQA and GQA preserve leading-order attention arithmetic while cutting K/V projection costs. With batch size $B$, leading-order compute stays $O(Bd^2 + Bnd)$ for both (though MQA reduces K/V projection MACs), whereas under efficient shared-KV reuse, memory traffic falls from $M_{\mathrm{MHA}} = O(d^2 + Bd + Bnd)$ to $M_{\mathrm{MQA}} = O(d^2 + Bd + Bnd/H)$, raising arithmetic intensity.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Sharing KV heads does not reduce the number of query heads or query–key dot products; it reduces cache size, cache bandwidth, and K/V projection cost.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Try adjusting sequence length $n$ and KV heads $H_{kv}$ below to see how cache bytes compare to the MHA reference alongside query-key dot products per token.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W5">
+<div id="w5" class="widget">
+<style>
+#w5{max-width:720px;margin:0 auto;box-sizing:border-box;padding:8px 12px;border:1px solid #ccc;font-family:"Times New Roman",Times,serif;font-size:15px;color:#111;}
+#w5 .w5-ctls{display:flex;flex-wrap:wrap;gap:4px 24px;margin:0 0 4px;}
+#w5 .w5-ctl{display:flex;align-items:center;gap:8px;flex:1 1 300px;}
+#w5 .w5-ctlname{white-space:nowrap;color:#333;}
+#w5 .w5-ctlname sub{font-size:10px;}
+#w5 .w5-val{font-weight:bold;color:#a86f1a;min-width:52px;text-align:right;white-space:nowrap;}
+#w5 .w5-ctl input[type=range]{flex:1 1 90px;min-width:90px;accent-color:#a86f1a;margin:0;}
+#w5 svg{display:block;width:100%;height:auto;}
+#w5 text{font-family:"Times New Roman",Times,serif;}
+#w5 .w5-anim{animation:w5fade .28s ease-out;}
+@keyframes w5fade{from{opacity:.1}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#w5 .w5-anim{animation:none}}
+</style>
+<div class="w5-ctls">
+  <label class="w5-ctl"><span class="w5-ctlname">sequence length <i>n</i></span><input id="w5-n" type="range" min="0" max="8" step="1" value="4" aria-label="sequence length n"><span class="w5-val" id="w5-nv">2,048</span></label>
+  <label class="w5-ctl"><span class="w5-ctlname">KV heads <i>H<sub>KV</sub></i></span><input id="w5-hkv" type="range" min="0" max="5" step="1" value="5" aria-label="number of shared KV heads"><span class="w5-val" id="w5-kvv">32</span></label>
+</div>
+<svg id="w5-svg" role="img" aria-label="Head-sharing diagram with total KV cache size, cache size relative to MHA, and per-layer query-key dot products"></svg>
+<script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg",ACC="#a86f1a";
+var L=32,H=32,DH=128,B=2;
+var NVALS=[128,256,512,1024,2048,4096,8192,16384,32768];
+var HKV=[1,2,4,8,16,32];
+var root=document.getElementById("w5"),svg=document.getElementById("w5-svg");
+var nSl=document.getElementById("w5-n"),kvSl=document.getElementById("w5-hkv");
+var nVd=document.getElementById("w5-nv"),kvVd=document.getElementById("w5-kvv");
+var st={ni:4,ki:5},lastKi=5;
+
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;}
+function txt(x,y,s,o){
+  o=o||{};
+  var e=el("text",{x:x,y:y,"font-size":o.fs||11,fill:o.fill||"#333","text-anchor":o.an||"start","font-weight":o.fw||"normal","font-style":o.fi||"normal"},o.p);
+  e.textContent=s;
+  return e;
+}
+function rich(x,y,parts,o){
+  o=o||{};
+  var e=el("text",{x:x,y:y,"font-size":o.fs||11,fill:o.fill||"#333","text-anchor":o.an||"start","font-weight":o.fw||"normal"},o.p);
+  parts.forEach(function(pt){
+    var ts=document.createElementNS(NS,"tspan");
+    if(pt.sub){ts.setAttribute("dy","3");ts.setAttribute("font-size",(o.fs||11)-3);}
+    else if(pt.up){ts.setAttribute("dy","-3");ts.setAttribute("font-size",o.fs||11);}
+    if(pt.fs)ts.setAttribute("font-size",pt.fs);
+    if(pt.fill)ts.setAttribute("fill",pt.fill);
+    if(pt.fw)ts.setAttribute("font-weight",pt.fw);
+    ts.textContent=pt.t;
+    e.appendChild(ts);
+  });
+  return e;
+}
+function fmtInt(v){return v.toLocaleString("en-US");}
+function fmtBytes(b){
+  if(b>=1073741824)return (b/1073741824)+" GiB";
+  if(b>=1048576)return (b/1048576)+" MiB";
+  return (b/1024)+" KiB";
+}
+function fmtRatio(hv){return hv===32?"1 \u00d7 MHA":"1/"+(32/hv)+" \u00d7 MHA";}
+function calc(){
+  var n=NVALS[st.ni],hv=HKV[st.ki];
+  return {n:n,hv:hv,g:H/hv,cTok:2*L*hv*DH*B,cTot:n*2*L*hv*DH*B,ndot:H*n,r:hv/H};
+}
+function qRange(x0,span,i){return x0+span*i/(H-1);}
+
+function drawHead(c,x0,span,qy,gy,r,gs){
+  var i,j,g0,lg,qxs=[],gxs=[];
+  for(i=0;i<H;i++)qxs[i]=qRange(x0,span,i);
+  for(j=0;j<c.hv;j++)gxs[j]=c.hv>1?qRange(x0,span,j*(H-1)/(c.hv-1)):x0+span/2;
+  lg=el("g",{class:"w5-lines"+(st.ki!==lastKi?" w5-anim":"")});
+  for(i=0;i<H;i++){
+    g0=Math.floor(i/c.g);
+    el("line",{x1:qxs[i],y1:qy+r,x2:gxs[g0],y2:gy-gs/2,stroke:i<c.g?ACC:"#ccc","stroke-width":i<c.g?1.5:1},lg);
+  }
+  for(i=0;i<H;i++)el("circle",{cx:qxs[i],cy:qy,r:r,fill:"#fff",stroke:i<c.g?ACC:"#999","stroke-width":i<c.g?1.6:1});
+  for(j=0;j<c.hv;j++)el("rect",{x:gxs[j]-gs/2,y:gy-gs/2,width:gs,height:gs,rx:2.5,fill:j===0?ACC:"#fff",stroke:j===0?ACC:"#999"});
+  return gxs;
+}
+
+function drawWide(c){
+  var X0=20,SPAN=680,QY=48,GY=124,R=8,GS=13;
+  txt(20,13,"Shared KV heads cut cache size; each query head still computes its own dot products.",{fs:11,fill:"#555",fi:"italic"});
+  txt(20,27,"Query heads (H = 32)",{fs:11});
+  var gxs=drawHead(c,X0,SPAN,QY,GY,R,GS);
+  txt(Math.max(gxs[0]-6,6),150,"Q0"+(c.g>1?"\u2013"+(c.g-1):"")+" \u2192 G0",{fs:11,fill:ACC,fw:"bold"});
+  rich(110,150,[{t:"KV groups ("},{t:"H"},{t:"KV",sub:1},{t:" = "+c.hv+") \u00b7 g = "+c.g,up:1}],{fs:11});
+  txt(20,178,"Total KV cache",{fs:11,fill:"#555"});
+  txt(20,197,fmtBytes(c.cTot),{fs:15,fw:"bold",fill:ACC});
+  rich(260,178,[{t:"Cache vs MHA ("},{t:"H"},{t:"KV",sub:1},{t:"/H)",up:1}],{fs:11,fill:"#555"});
+  txt(260,197,fmtRatio(c.hv),{fs:15,fw:"bold",fill:ACC});
+  txt(500,178,"Query\u2013key dot products / layer / token",{fs:11,fill:"#555"});
+  rich(500,197,[{t:fmtInt(c.ndot),fs:15,fw:"bold",fill:"#111"},{t:" (= H\u00b7n)",fs:11,fill:"#777"}],{fs:15});
+  txt(20,220,"selected cache",{fs:11,fill:"#555"});
+  txt(700,220,"MHA reference (same n)",{fs:11,fill:"#555",an:"end"});
+  el("rect",{x:X0,y:224,width:SPAN,height:16,fill:"#f2f2f2",stroke:"#999"});
+  el("rect",{x:X0,y:224,width:Math.max(SPAN*c.r,3),height:16,fill:ACC});
+  txt(20,254,"bar size \u221d cache bytes (MHA = full span)",{fs:10,fill:"#777"});
+  svg.setAttribute("viewBox","0 0 720 262");
+}
+
+function drawNarrow(c){
+  var X0=10,SPAN=340,QY=38,GY=94,R=4.5,GS=9;
+  txt(10,10,"Sharing cuts cache size; attention compute stays unchanged.",{fs:10,fill:"#555",fi:"italic"});
+  txt(10,24,"Query heads (H = 32)",{fs:10});
+  var gxs=drawHead(c,X0,SPAN,QY,GY,R,GS);
+  rich(10,114,[{t:"Q0"+(c.g>1?"\u2013"+(c.g-1):"")+" \u2192 G0",fill:ACC,fw:"bold"},{t:" \u00b7 "},{t:"H"},{t:"KV",sub:1},{t:" = "+c.hv+" \u00b7 g = "+c.g+(c.g>1?" heads":" head")+"/group",up:1}],{fs:10});
+  txt(10,134,"Total KV cache",{fs:10,fill:"#555"});
+  txt(350,134,fmtBytes(c.cTot),{fs:11,fw:"bold",fill:ACC,an:"end"});
+  rich(10,150,[{t:"Cache vs MHA ("},{t:"H"},{t:"KV",sub:1},{t:"/H)",up:1}],{fs:10,fill:"#555"});
+  txt(350,150,fmtRatio(c.hv),{fs:11,fw:"bold",fill:ACC,an:"end"});
+  txt(10,166,"Query\u2013key dot products / layer / token",{fs:10,fill:"#555"});
+  rich(350,166,[{t:fmtInt(c.ndot),fs:11,fw:"bold",fill:"#111"},{t:" (= H\u00b7n)",fs:10,fill:"#777"}],{fs:11,an:"end"});
+  txt(10,186,"selected",{fs:10,fill:"#555"});
+  txt(350,186,"MHA (same n)",{fs:10,fill:"#555",an:"end"});
+  el("rect",{x:X0,y:190,width:SPAN,height:12,fill:"#f2f2f2",stroke:"#999"});
+  el("rect",{x:X0,y:190,width:Math.max(SPAN*c.r,3),height:12,fill:ACC});
+  txt(10,214,"bar size \u221d cache bytes (MHA = full)",{fs:10,fill:"#777"});
+  svg.setAttribute("viewBox","0 0 360 220");
+}
+
+function render(){
+  var wide=root.clientWidth>=560;
+  var c=calc();
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  if(wide)drawWide(c);else drawNarrow(c);
+}
+function sync(){
+  nVd.textContent=fmtInt(NVALS[st.ni]);
+  kvVd.textContent=String(HKV[st.ki]);
+  render();
+}
+nSl.addEventListener("input",function(){st.ni=+nSl.value;sync();});
+kvSl.addEventListener("input",function(){st.ki=+kvSl.value;sync();lastKi=st.ki;});
+window.addEventListener("resize",render);
+sync();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q8">A model has 32 layers, 32 query heads, head dimension 128, and fp16 KV storage. What happens to cache size per token when it changes from 32 to eight KV heads?</div>
+<div class="ans" data-q="q8"><p class="in-el">Per token ($n=1$, $b=2$), the cache drops from $2 \cdot 32 \cdot 1 \cdot 32 \cdot 128 \cdot 2 = 512\ \mathrm{KiB}$ to $128\ \mathrm{KiB}$ ($512\ \mathrm{KiB} \to 128\ \mathrm{KiB}$): four times smaller, while the query–key interaction count remains unchanged.</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Sharing keys and values reduces the size of explicit memory, yet the cache still grows with every token. Can we eliminate the growing token cache altogether?</p>
+</div></section>
+<section class="beat pstart" id="S8"><div class="stage">
+<h2 class="in-el">Can Attention Become Recurrent Again?</h2>
+<p class="in-el">Can we keep attention's content-dependent retrieval while storing a fixed-size mathematical summary instead of every previous token? Returning to our central question, write softmax attention as normalized similarity-weighted retrieval:</p>
+<div class="dm in-el">$$y_i = \frac{\sum_j \operatorname{sim}(q_i, k_j) v_j}{\sum_j \operatorname{sim}(q_i, k_j)}$$</div>
+<p class="in-el">where $\operatorname{sim}(q,k) \ge 0$ and the denominator is strictly positive. Softmax sets $\operatorname{sim}(q,k) = e^{q^\top k / \sqrt{D}}$, requiring $N^2$ pairwise query-key interactions (which tiled algorithms like FlashAttention compute without materializing the full $N \times N$ score matrix). If instead $\operatorname{sim}(q,k) = \phi(q)^\top \phi(k)$ factorizes through a $D'$-dimensional feature map—such as the nonnegative polynomial kernel $(q^\top k + 1)^2 = \phi(q)^\top \phi(k)$ (which requires a nonzero denominator or safeguard during normalization) with</p>
+<div class="dm in-el">$$\phi(x) = \left(1, \sqrt{2}\,x_i, x_i^2, \sqrt{2}\,x_i x_j\ (i \lt j)\right), \qquad D' = 1 + 2D + \frac{D(D-1)}{2}$$</div>
+<p class="in-el">we can reassociate the matrix product:</p>
+<div class="dm in-el">$$\boxed{(\Phi_Q \Phi_K^\top) V = \Phi_Q (\Phi_K^\top V)}$$</div>
+<p class="in-el">With $\Phi_Q, \Phi_K \in \mathbb{R}^{N \times D'}$ and $V \in \mathbb{R}^{N \times M}$ (where $M$ is the value dimension), the intermediate shrinks from $N \times N$ to $D' \times M$, cutting total cost to $O(N D' M)$. For causal decoding with column feature vectors $\phi(k_i)$, this becomes a recurrent state update of size $O(D'M + D')$:</p>
+<div class="dm in-el">$$S_i = S_{i-1} + \phi(k_i) v_i^\top, \qquad Z_i = Z_{i-1} + \phi(k_i), \qquad y_i^\top = \frac{\phi(q_i)^\top S_i}{\phi(q_i)^\top Z_i}$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Step through the sequence below to compare growing an explicit attention matrix against accumulating the fixed-size recurrent statistics $S_i$ and $Z_i$.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W6">
+<div id="w6" class="widget">
+<style>
+#w6{max-width:720px;margin:0 auto;box-sizing:border-box;padding:8px 12px;border:1px solid #ccc;font-family:"Times New Roman",Times,serif;font-size:15px;color:#000;}
+#w6 .w6-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:2px 0 10px;}
+#w6 .w6-ctl{display:inline-flex;align-items:center;gap:8px;}
+#w6 .w6-lab{white-space:nowrap;}
+#w6 input[type=range]{width:150px;accent-color:#a86f1a;}
+#w6 .w6-btn{font-family:inherit;font-size:14px;padding:2px 10px;border:1px solid #ccc;background:#fff;color:#000;cursor:pointer;}
+#w6 .w6-btn.w6-on{background:#a86f1a;border-color:#a86f1a;color:#fff;}
+#w6 svg{display:block;width:100%;height:auto;}
+#w6 text{font-family:"Times New Roman",Times,serif;}
+</style>
+<div class="w6-controls">
+  <span class="w6-ctl"><span class="w6-lab"><i>q</i> = <span id="w6-qv">0.5</span></span><input id="w6-q" type="range" min="-1" max="2" step="0.1" value="0.5" aria-label="query q"></span>
+  <span class="w6-ctl"><span class="w6-lab"><i>t</i> = <span id="w6-tv">3</span></span><input id="w6-t" type="range" min="1" max="6" step="1" value="3" aria-label="number of observed key-value pairs t"></span>
+  <span class="w6-modes" role="group" aria-label="view">
+    <button id="w6-mex" type="button" class="w6-btn w6-on">Explicit similarities</button>
+    <button id="w6-mst" type="button" class="w6-btn">Running statistics</button>
+  </span>
+</div>
+<svg id="w6-svg" viewBox="0 0 720 268" role="img" aria-label="Explicit similarity sum versus recurrent feature statistics for a quadratic kernel"></svg>
+<script>
+(function(){
+'use strict';
+var NS='http://www.w3.org/2000/svg';
+var K=[-1,0,1,2,-2,0.5], V=[2,1,4,3,0,5];
+var SQRT2=Math.SQRT2, TOL=1e-12, ACC='#a86f1a';
+var svg=document.getElementById('w6-svg');
+var qIn=document.getElementById('w6-q'), tIn=document.getElementById('w6-t');
+var qv=document.getElementById('w6-qv'), tv=document.getElementById('w6-tv');
+var mex=document.getElementById('w6-mex'), mst=document.getElementById('w6-mst');
+var mode='explicit';
+
+function E(name,attrs,parent){var n=document.createElementNS(NS,name);for(var k in attrs){n.setAttribute(k,attrs[k]);}if(parent){parent.appendChild(n);}return n;}
+function T(parent,x,y,size,o){o=o||{};var t=E('text',{x:x,y:y,'font-size':size,fill:o.fill||'#000','text-anchor':o.anchor||'start','font-style':o.i?'italic':'normal'},parent);return t;}
+function span(t,str,o){o=o||{};var s=E('tspan',{},t);if(o.dy!=null){s.setAttribute('dy',o.dy);}if(o.size){s.setAttribute('font-size',o.size);}if(o.i){s.setAttribute('font-style','italic');}if(o.fill){s.setAttribute('fill',o.fill);}s.textContent=str;return s;}
+function clr(g){while(g.firstChild){g.removeChild(g.firstChild);}}
+function fmt(x,d){if(d===undefined){d=4;}if(!isFinite(x)){return '—';}if(Math.abs(x)<1e-12){x=0;}var s=x.toFixed(d);if(s.indexOf('.')>=0){s=s.replace(/0+$/,'').replace(/\.$/,'');}if(s==='-0'){s='0';}return s.replace(/-/g,'−');}
+function sqrtFmt(b){b=Math.round(b*1e6)/1e6;if(Math.abs(b)<1e-12){return '0';}var m=Math.abs(b);var core=(m===1?'':fmt(m,2))+'√2';return b<0?'−'+core:core;}
+
+function compute(q,t){
+  var a=[],Ne=0,De=0,i,ai;
+  for(i=0;i<t;i++){ai=1+q*K[i];ai*=ai;a.push(ai);Ne+=ai*V[i];De+=ai;}
+  var S=[0,0,0],Z=[0,0,0],Sp=[0,0,0],Zp=[0,0,0],k,v,p;
+  for(i=0;i<t;i++){k=K[i];v=V[i];p=[1,SQRT2*k,k*k];
+    Sp=S.slice();Zp=Z.slice();
+    S=[S[0]+p[0]*v,S[1]+p[1]*v,S[2]+p[2]*v];
+    Z=[Z[0]+p[0],Z[1]+p[1],Z[2]+p[2]];
+  }
+  var Sq=SQRT2*q,q2=q*q;
+  var Ns=S[0]+Sq*S[1]+q2*S[2],Ds=Z[0]+Sq*Z[1]+q2*Z[2];
+  var Sc=S.map(function(x,j){return Math.abs(x-Sp[j])>TOL;});
+  var Zc=Z.map(function(x,j){return Math.abs(x-Zp[j])>TOL;});
+  var kt=K[t-1],vt=V[t-1];
+  return {
+    a:a,Ne:Ne,De:De,Ns:Ns,Ds:Ds,
+    yE:Math.abs(De)<=TOL?null:Ne/De,
+    yS:Math.abs(Ds)<=TOL?null:Ns/Ds,
+    S:S,Z:Z,Sc:Sc,Zc:Zc,
+    phi:[fmt(1,3),fmt(Sq,3),fmt(q2,3)],
+    cSd:[fmt(vt),sqrtFmt(kt*vt),fmt(kt*kt*vt)],
+    cZd:['1',sqrtFmt(kt),fmt(kt*kt)]
+  };
+}
+
+var gSlots=E('g',{},svg), gExpl=E('g',{},svg), gRun=E('g',{},svg);
+E('line',{x1:16,y1:184,x2:704,y2:184,stroke:'#ccc','stroke-width':1},svg);
+
+var tYe=T(svg,24,216,16);
+span(tYe,'y',{i:1,size:17});
+span(tYe,'explicit',{dy:4,size:11,fill:'#333'});
+span(tYe,' = ',{dy:-4,size:16});
+var yeV=span(tYe,'',{size:16}); yeV.setAttribute('id','w6-yE');
+
+var tYs=T(svg,252,216,16);
+span(tYs,'y',{i:1,size:17});
+span(tYs,'state',{dy:4,size:11,fill:'#333'});
+span(tYs,' = ',{dy:-4,size:16});
+var ysV=span(tYs,'',{size:16}); ysV.setAttribute('id','w6-yS');
+
+var tDf=T(svg,468,216,16);
+span(tDf,'difference',{size:16});
+span(tDf,' = ',{size:16});
+var dfV=span(tDf,'',{size:16}); dfV.setAttribute('id','w6-diff');
+
+var tSt=T(svg,24,252,15);
+span(tSt,'storage:  ',{fill:'#666'});
+span(tSt,'raw pairs 2t = ');
+var storeV=span(tSt,'6'); storeV.setAttribute('id','w6-store2t'); storeV.setAttribute('fill',ACC);
+span(tSt,' scalars (scales with t)  ·  stats: 6 scalars (constant)');
+
+function sEntry(vec,j){return j===1?sqrtFmt(vec[1]/SQRT2):fmt(vec[j]);}
+
+function render(){
+  var q=parseFloat(qIn.value), t=parseInt(tIn.value,10);
+  qv.textContent=fmt(q); tv.textContent=String(t);
+  var c=compute(q,t), i, j, sx;
+
+  clr(gSlots);
+  T(gSlots,10,27,13,{i:1,anchor:'middle',fill:'#666'}).textContent='k';
+  T(gSlots,10,47,13,{i:1,anchor:'middle',fill:'#666'}).textContent='v';
+  for(i=0;i<6;i++){
+    sx=26+88*i;
+    var act=i<t;
+    var r=E('rect',{x:sx,y:12,width:80,height:48,fill:'none',stroke:'#ccc'},gSlots);
+    if(!act){r.setAttribute('stroke-dasharray','3,3');}
+    var col=act?(i===t-1?ACC:'#000'):'#aaa';
+    T(gSlots,sx+40,27,14,{anchor:'middle',fill:col}).textContent=fmt(K[i]);
+    T(gSlots,sx+40,47,14,{anchor:'middle',fill:col}).textContent=fmt(V[i]);
+  }
+
+  clr(gExpl);
+  E('line',{x1:26,y1:156,x2:546,y2:156,stroke:'#ccc','stroke-width':1},gExpl);
+  for(i=0;i<t;i++){
+    sx=26+88*i;
+    var ai=c.a[i], h=ai*3.36;
+    E('rect',{x:sx+16,y:156-h,width:48,height:h,fill:i===t-1?ACC:'#9a9a9a'},gExpl);
+    T(gExpl,sx+40,(h>0?156-h-5:151),13,{anchor:'middle',fill:i===t-1?ACC:'#333'}).textContent=fmt(ai);
+  }
+  var tn=T(gExpl,560,64,16);
+  span(tn,'N',{i:1,size:17}); span(tn,' = '); span(tn,fmt(c.Ne));
+  var td=T(gExpl,560,94,16);
+  span(td,'D',{i:1,size:17}); span(td,' = '); span(td,fmt(c.De));
+
+  clr(gRun);
+  T(gRun,26,87,16,{i:1}).textContent='S';
+  for(j=0;j<3;j++){
+    var bx=52+90*j, ch=c.Sc[j];
+    E('rect',{x:bx,y:69,width:84,height:26,fill:'none',stroke:ch?ACC:'#ccc'},gRun);
+    T(gRun,bx+42,87,14,{anchor:'middle',fill:ch?ACC:'#000'}).textContent=sEntry(c.S,j);
+  }
+  T(gRun,52,116,13,{fill:ACC}).textContent='+ φ(k)·v = [ '+c.cSd.join(', ')+' ]';
+  T(gRun,26,141,16,{i:1}).textContent='Z';
+  for(j=0;j<3;j++){
+    var bz=52+90*j, cz=c.Zc[j];
+    E('rect',{x:bz,y:123,width:84,height:26,fill:'none',stroke:cz?ACC:'#ccc'},gRun);
+    T(gRun,bz+42,141,14,{anchor:'middle',fill:cz?ACC:'#000'}).textContent=sEntry(c.Z,j);
+  }
+  T(gRun,52,170,13,{fill:ACC}).textContent='+ φ(k) = [ '+c.cZd.join(', ')+' ]';
+  var tphi=T(gRun,470,84,15,{fill:ACC});
+  span(tphi,'φ(q)',{i:1,size:16}); span(tphi,' = [ '+c.phi.join(', ')+' ]');
+  var tnr=T(gRun,470,114,15);
+  span(tnr,'N',{i:1,size:16}); span(tnr,' = φ(q)·S = '); span(tnr,fmt(c.Ns));
+  var tdr=T(gRun,470,142,15);
+  span(tdr,'D',{i:1,size:16}); span(tdr,' = φ(q)·Z = '); span(tdr,fmt(c.Ds));
+
+  yeV.textContent=c.yE===null?'undefined':fmt(c.yE);
+  ysV.textContent=c.yS===null?'undefined':fmt(c.yS);
+  dfV.textContent=(c.yE===null||c.yS===null)?'—':(Math.abs(c.yE-c.yS)<1e-9?'0':fmt(c.yE-c.yS,6));
+  storeV.textContent=String(2*t);
+
+  gExpl.setAttribute('display',mode==='explicit'?'inline':'none');
+  gRun.setAttribute('display',mode==='statistics'?'inline':'none');
+}
+
+qIn.addEventListener('input',render);
+tIn.addEventListener('input',render);
+mex.addEventListener('click',function(){mode='explicit';mex.classList.add('w6-on');mst.classList.remove('w6-on');render();});
+mst.addEventListener('click',function(){mode='statistics';mst.classList.add('w6-on');mex.classList.remove('w6-on');render();});
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">To approximate the softmax kernel itself, factor out the norms with $\sigma^2 = \sqrt{D}$:</p>
+<div class="dm in-el">$$e^{q^\top k / \sqrt{D}} = e^{\|q\|^2 / (2\sigma^2)} K_{\mathrm{Gauss}}(q,k) e^{\|k\|^2 / (2\sigma^2)}, \qquad K_{\mathrm{Gauss}}(q,k) \approx \phi_{\mathrm{rand}}(q)^\top \phi_{\mathrm{rand}}(k)$$</div>
+<p class="in-el">Sampling $R$ frequencies $\omega_r \sim \mathcal{N}(0, \sigma^{-2} I)$ yields random Fourier features $\phi_{\mathrm{rand}}(x) = \frac{1}{\sqrt{R}}[\cos(\Omega x), \sin(\Omega x)]^\top$ of dimension $D' = 2R$—defining $\tilde{\phi}(x) = e^{\|x\|^2/(2\sigma^2)} \phi_{\mathrm{rand}}(x)$ gives $e^{q^\top k / \sqrt{D}} \approx \tilde{\phi}(q)^\top \tilde{\phi}(k)$—running in $O(NR(D + M))$ time, though finite trigonometric features can yield negative similarities and do not guarantee nonnegative weights.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Matrix reassociation does not commute with row-wise softmax, so exact softmax cannot be reassociated. Kernel attention is linear in sequence length $N$, not necessarily in key/query dimension $D$: polynomial maps grow as $D' = O(D^2)$, and finite random Fourier features approximate softmax without recovering it exactly.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Ridge Attention as In-Context Regression</h3>
+<p class="in-el">Another recurrent summary fits a linear retrieval map $W^*$ directly from context—neither updating model weights by gradient descent nor using a fake query:</p>
+<div class="dm in-el">$$A = K^\top K + \lambda I, \qquad B = K^\top V, \qquad W^* = A^{-1} B, \qquad y^\top = q^\top W^*$$</div>
+<p class="in-el">Initialized with $A_0 = \lambda I$ ($\lambda \gt 0$, ensuring invertibility), $A_0^{-1} = \lambda^{-1} I$, and $B_0 = 0$, the state $(A, B)$ has size $O(D^2 + DM)$—$O(d^2)$ when key and value dimensions are comparable—and updates via $A_t = A_{t-1} + k_t k_t^\top$ and $B_t = B_{t-1} + k_t v_t^\top$. The Sherman-Morrison formula updates $A^{-1}$ directly in $O(D^2)$ time:</p>
+<div class="dm in-el">$$(A + k k^\top)^{-1} = A^{-1} - \frac{A^{-1} k k^\top A^{-1}}{1 + k^\top A^{-1} k}$$</div>
+<p class="in-el">Expanding $y^\top = \sum_i w_i v_i^\top$ gives implied retrieval weights $w_i = k_i^\top A^{-1} q$. Unlike softmax, these weights can be negative and need not sum to one.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Fixed-size summaries can discard distinctions between histories. For $D = M = 1$, histories $\{(1,1), (-1,-1)\}$ and $\{(1,1), (1,1)\}$ share the same ridge state $A = 2 + \lambda$, $B = 2$, yet for $q = 1$, softmax attention returns $\tanh(1) \approx 0.76$ on the first and $1$ on the second.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q9">For scalar ridge attention with keys $(1,2,3)$, values $(2,4,6)$, query $q=4$, and $\lambda \to 0^+$, what is the output? Could softmax attention return the same result?</div>
+<div class="ans" data-q="q9"><p class="in-el">Here $A = 1^2 + 2^2 + 3^2 + \lambda = 14 + \lambda$ and $B = 1(2) + 2(4) + 3(6) = 28$, so $$y = \frac{112}{14+\lambda} \longrightarrow 8.$$ Softmax attention cannot produce $8$ because its output is a convex combination of $(2,4,6)$, bounded above by $6$.</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">We have come full circle: every sequence model trades memory capacity against selectivity and step cost. In the table below, sequence-length complexities hold with feature and model dimensions fixed.</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Architecture</th><th>Memory representation</th><th>Selectivity</th><th>Sequence-length dependence per inference step</th></tr>
+</thead>
+<tbody>
+<tr><td>RNN</td><td>Fixed hidden state</td><td>State transition</td><td>$O(1)$</td></tr>
+<tr><td>LTI SSM</td><td>Fixed linear state</td><td>Fixed transition</td><td>$O(1)$</td></tr>
+<tr><td>Mamba</td><td>Fixed selective state</td><td>Input-dependent transition</td><td>$O(1)$</td></tr>
+<tr><td>Softmax attention</td><td>Explicit KV cache</td><td>Query-dependent retrieval</td><td>$O(n)$</td></tr>
+<tr><td>Kernel attention</td><td>Feature statistics</td><td>Kernel-dependent retrieval</td><td>$O(1)$</td></tr>
+<tr><td>Ridge attention</td><td>Regression statistics</td><td>Fitted linear retrieval</td><td>$O(1)$</td></tr>
+</tbody>
+</table></div>
+</div></section>
+<div class="tail"></div>
+</main>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const els = [...document.querySelectorAll(".in-el")], beats = [...document.querySelectorAll(".beat")];
+  const items = [...document.querySelectorAll(".ans")].map(a => ({ a, q: document.getElementById(a.dataset.q), y0: null, done: false }));
+  if (!reduce) document.documentElement.classList.add("m");
+  else { const s = document.createElement("style"); s.textContent = ".ans:not(.shown){visibility:hidden}"; document.head.append(s); }
+  // each block appears when it is reached, one after another in reading order
+  let next = 0;
+  const show = e => { if (e.classList.contains("on") || e.dataset.w) return; e.dataset.w = 1;
+    const now = performance.now(); next = Math.max(now, next + 110); if (next - now > 900) next = now + 900;
+    setTimeout(() => e.classList.add("on"), next - now); };
+  // question first: the answer keeps its place and appears after a further 28vh (24vh on phones) of scrolling
+  const tick = () => {
+    const H = innerHeight, need = H * (innerWidth <= 600 ? .24 : .28);
+    items.forEach(it => { if (it.done) return;
+      const q = it.q.getBoundingClientRect(), a = it.a.getBoundingClientRect();
+      const vis = Math.min(q.bottom, H) - Math.max(q.top, 0);
+      if (it.y0 === null && vis >= Math.min(q.height, H) * .5) it.y0 = scrollY;
+      if ((it.y0 !== null && scrollY - it.y0 >= need && a.top <= H * .62) || a.bottom < 0 ||
+          (it.y0 !== null && scrollY > 0 && scrollY + H >= document.documentElement.scrollHeight - 4)) { it.done = true; it.a.classList.add("shown"); } });
+    els.forEach(e => { if (e.dataset.w) return; const p = e.closest(".ans"); if (p && !p.classList.contains("shown")) return;
+      if (e.getBoundingClientRect().top < H * .88) show(e); });
+    beats.forEach(b => b.classList.toggle("past", b.getBoundingClientRect().bottom < H * .3));
+  };
+  let raf = 0; const ask = () => { raf = raf || requestAnimationFrame(() => { raf = 0; tick(); }); };
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); addEventListener("load", ask); tick();
+  document.addEventListener("focusin", e => { const x = e.target.closest(".in-el"); if (x) x.classList.add("on"); });
+  addEventListener("beforeprint", () => { items.forEach(i => { i.done = true; i.a.classList.add("shown"); }); els.forEach(e => e.classList.add("on")); });
+})();
+</script>
+</body>
+</html>

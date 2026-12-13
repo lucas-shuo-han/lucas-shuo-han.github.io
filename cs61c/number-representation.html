@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS61C Final Review — Number Representation & Floating Point</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'widget'
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
+<style>
+:root{--ink:#1d1d1b;--muted:#6b6a66;--paper:#faf9f6;--surface:#f1efe9;--accent:#a86f1a;--rule:rgba(0,0,0,.12);--serif:"Times New Roman",Times,serif;--ease:cubic-bezier(.22,1,.36,1)}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 19px/1.6 var(--serif);-webkit-font-smoothing:antialiased}
+main{padding:0 32px}
+a{color:var(--accent);text-underline-offset:3px}
+.beat{min-height:56svh;padding:9svh 0;display:flex;align-items:center;justify-content:center}
+.beat.pstart{padding-top:20svh}
+.beat.intro{min-height:92svh}
+.stage{width:100%;max-width:720px;min-width:0}
+.eyebrow{font-size:13px;line-height:1.2;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font:400 46px/1.12 var(--serif);margin:0 0 14px;letter-spacing:-.005em}
+h2:not(.wbox *){font:400 38px/1.15 var(--serif);margin:0 0 28px;letter-spacing:-.005em}
+h3:not(.wbox *){font:400 28px/1.25 var(--serif);margin:0 0 22px}
+.stage p:not(.wbox *){margin:0 0 22px}
+.stage p.eyebrow:not(.wbox *){margin:0 0 14px}
+.stage p.subtitle:not(.wbox *){color:var(--muted);margin-bottom:26px}
+.stage p.dl:not(.wbox *){font-size:17px;margin-bottom:44px}
+.toc{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+.toc li{margin:0;border-bottom:1px solid var(--rule)}
+.toc a{display:block;padding:11px 0;color:var(--ink);text-decoration:none}
+.toc a:hover{color:var(--accent)}
+.stage ul:not(.toc):not(.wbox *),.stage ol:not(.wbox *){margin:0 0 24px;padding-left:1.25em}
+.stage ul:not(.toc)>li:not(.wbox *),.stage ol>li:not(.wbox *){margin:0 0 14px}
+.stage li::marker{color:var(--accent)}
+.dm{margin:8px 0 26px;font-size:20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.dm mjx-container[display="true"]{margin:0!important}
+mjx-container{scrollbar-width:none}
+mjx-container::-webkit-scrollbar,.dm::-webkit-scrollbar{display:none}
+code,pre{font-family:Consolas,"Courier New",monospace;font-size:.84em}
+code{overflow-wrap:anywhere}
+pre:not(.wbox *){background:var(--surface);border-radius:14px;padding:24px 28px;margin:6px 0 26px;overflow-x:auto;line-height:1.6;font-size:16px}
+pre:not(.wbox *) code{font-size:1em;overflow-wrap:normal}
+.tbl{overflow-x:auto;margin:6px 0 26px}
+.tbl table{border-collapse:collapse;width:100%;font-size:17px}
+.tbl th,.tbl td{border-bottom:1px solid var(--rule);padding:12px 12px 12px 0;text-align:left;vertical-align:top}
+.tbl th{font-weight:400;color:var(--muted);font-size:15px}
+.pitfall{border-left:2px solid var(--accent);padding:2px 0 2px 24px;margin:34px 0 22px}
+.pitfall>:last-child,.pitfall p:last-child{margin-bottom:0!important}
+.pitfall>strong:first-child,.pitfall>p:first-child>strong:first-child{display:block;font-weight:400;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.prompt{background:var(--surface);border-radius:14px;padding:30px 34px;font-size:20px;line-height:1.55}
+.ans{margin-top:34px}
+.stage>:last-child:not(.wbox *),.ans>:last-child:not(.wbox *){margin-bottom:0!important}
+.wbox{margin:30px 0 0}
+.wbox>.widget>[id^="w"]{max-width:none!important;border:1px solid var(--rule)!important;border-radius:14px!important;padding:24px 26px!important;background:#fff!important}
+.wbox input{accent-color:var(--accent)}
+@media(max-width:600px){.wbox{margin-left:-14px;margin-right:-14px}}
+@media(min-width:900px){.wbox{margin-left:-50px;margin-right:-50px}.stage mjx-container[display="true"]>svg{max-width:100%;height:auto}}
+.tail{height:40svh}
+/* scroll reveal */
+.m .in-el{opacity:0;transform:translateY(14px);transition:opacity 520ms var(--ease),transform 520ms var(--ease)}
+.m .in-el.on{opacity:1;transform:none}
+.m .beat{transition:opacity 600ms var(--ease)}
+.m .beat.past{opacity:.72}
+.m .beat.past:hover,.m .beat.past:focus-within{opacity:1}
+@media(max-width:600px){
+ body{font-size:18px}main{padding:0 20px}
+ .beat{min-height:auto;padding:44px 0;align-items:flex-start}.beat.pstart{padding-top:110px}.beat.intro{padding-top:64px}
+ h1{font-size:34px}h2:not(.wbox *){font-size:30px}h3:not(.wbox *){font-size:24px}.dm{font-size:18px}
+ pre:not(.wbox *){padding:18px 16px;font-size:14px}.prompt{padding:22px 18px;font-size:18px}
+ .wbox>.widget>[id^="w"]{padding:14px 12px!important}
+ mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
+}
+@media print{.beat{min-height:0;padding:12px 0}.tail{display:none}}
+#w3svg{max-width:100%;height:auto}
+.stage mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.asm{background:var(--surface);border-radius:14px;padding:8px 28px;margin:6px 0 26px}
+.ar{display:grid;grid-template-columns:118px minmax(0,1fr);padding:18px 0;align-items:baseline}
+.ar+.ar{border-top:1px solid var(--rule)}
+.al{font-style:italic;color:var(--muted);font-size:18px}
+.asm pre:not(.wbox *){background:none;border-radius:0;padding:0;margin:0}
+.stage p.casep:not(.wbox *){margin:0 0 18px}
+.case+.case{margin-top:34px}
+.prompt .ql{display:block}
+.prompt pre:not(.wbox *){background:var(--paper);margin:16px 0;padding:16px 20px}
+.prompt pre:last-child{margin-bottom:0!important}
+@media(max-width:600px){.asm{padding:4px 18px}.ar{grid-template-columns:1fr;gap:8px;padding:14px 0}}
+</style>
+</head>
+<body>
+<main>
+<section class="beat intro"><div class="stage">
+<p class="eyebrow in-el">CS61C Final Review</p>
+<h1 class="in-el">Number Representation &amp; Floating Point</h1>
+<p class="subtitle in-el">The same bits, read by different rules</p>
+<p class="dl in-el"><a download="" href="cs61c-number-representation.pdf">Download PDF</a> · <a href="./">All topics</a></p>
+<ul class="toc in-el"><li><a href="#S1">Bits, Bytes, and the Meaning of a Bit Pattern</a></li><li><a href="#S2">Integer Interpretation and Changing Width</a></li><li><a href="#S3">Bitwise Operations, Masks, and Shifts</a></li><li><a href="#S4">Integer Arithmetic and Overflow</a></li><li><a href="#S5">IEEE 754: Representing Real Numbers</a></li><li><a href="#S6">Precision, Rounding, and the Limits of Floating Point</a></li></ul>
+</div></section>
+<section class="beat pstart" id="S1"><div class="stage">
+<h2 class="in-el">Bits, Bytes, and the Meaning of a Bit Pattern</h2>
+<p class="in-el">What does <code>10110010</code> actually mean? It is tempting to read it as a number right away, yet hardware stores only raw bits. Before assigning a value, we need to pin down how those bits sit in memory and how we write fixed-width patterns without losing information.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Storage Units and Byte-Addressable Memory</h3>
+<p class="in-el">A <strong>bit</strong> is one binary digit, and $1\text{ byte} = 8\text{ bits}$. In RV32, two larger units organize memory: a <strong>halfword</strong> holds $2$ bytes ($16$ bits), and a <strong>word</strong> holds $4$ bytes ($32$ bits). Memory is <strong>byte-addressable</strong>, meaning consecutive byte addresses differ by $1$. Naturally aligned halfwords begin at multiples of $2$, and naturally aligned words begin at multiples of $4$.</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Address</th><th>Byte in Word</th><th>Natural Alignment</th></tr>
+</thead>
+<tbody>
+<tr><td><code>0x2000</code></td><td>Byte 0</td><td>Word and halfword</td></tr>
+<tr><td><code>0x2001</code></td><td>Byte 1</td><td>Byte only</td></tr>
+<tr><td><code>0x2002</code></td><td>Byte 2</td><td>Halfword</td></tr>
+<tr><td><code>0x2003</code></td><td>Byte 3</td><td>Byte only</td></tr>
+</tbody>
+</table></div>
+<p class="in-el">When sizing memory, binary and decimal prefixes differ:</p>
+<div class="dm in-el">$$1\text{ KiB} = 2^{10}\text{ B} = 1024\text{ B}, \qquad 1\text{ KB} = 10^3\text{ B} = 1000\text{ B}$$</div>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Advancing to the next 32-bit word adds $4$ to the byte address, not $1$. Also check prefixes carefully: $1\text{ KiB}$ is $1024\text{ B}$, whereas $1\text{ KB}$ is $1000\text{ B}$.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Binary and Hexadecimal</h3>
+<p class="in-el">An $n$-bit pattern follows binary positional notation:</p>
+<div class="dm in-el">$$(b_{n-1}\cdots b_0)_2 = \sum_{i=0}^{n-1} b_i 2^i$$</div>
+<p class="in-el"><strong>Hexadecimal</strong> is compact shorthand for the exact same bits: each hex digit represents $4$ bits (one nibble). To convert <code>10110010</code>, split it into $4$-bit groups starting from the right, giving <code>1011 0010</code>, and translate each nibble to get <code>0xB2</code>.</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Nibble</th><th>4-Bit Value</th><th>Hex Digit</th></tr>
+</thead>
+<tbody>
+<tr><td><code>1011</code></td><td>$8 + 2 + 1 = 11$</td><td><code>B</code></td></tr>
+<tr><td><code>0010</code></td><td>$2$</td><td><code>2</code></td></tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Always group nibbles from the right (least-significant bit), padding on the left if needed. Never drop leading zeros when bit width matters: <code>0x0B</code> is an 8-bit pattern (<code>00001011</code>), not $4$ bits.</aside>
+<p class="in-el">Notice we still have not assigned a decimal value to <code>10110010</code>—the bits alone do not decide. That depends on the interpretation we choose next.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q1">Check yourself: A 32-bit word starts at address <code>0x1000</code>. Which four byte addresses does it occupy, and where does the next aligned word begin?</div>
+<div class="ans" data-q="q1"><p class="in-el">It occupies <code>0x1000</code>, <code>0x1001</code>, <code>0x1002</code>, and <code>0x1003</code>; the next aligned word begins at <code>0x1004</code>.</p></div>
+</div></section>
+<section class="beat pstart" id="S2"><div class="stage">
+<h2 class="in-el">Integer Interpretation and Changing Width</h2>
+<p class="in-el">We now know that <code>10110010</code> is <code>0xB2</code>. But is it $178$ or $-78$? Both answers are right—the bits do not change, only the interpretation we assign to them.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Unsigned vs. Two's-Complement Interpretation</h3>
+<p class="in-el">Under an <strong>unsigned</strong> interpretation, every bit carries a positive positional weight:</p>
+<div class="dm in-el">$$x = \sum_{i=0}^{n-1} b_i 2^i, \qquad 0 \le x \le 2^n - 1$$</div>
+<p class="in-el">For <code>10110010</code>, that gives $128 + 32 + 16 + 2 = 178$.</p>
+<p class="in-el">Under a <strong>two's-complement</strong> interpretation, the most significant bit (MSB) carries a negative weight while the remaining bits stay positive:</p>
+<div class="dm in-el">$$x = -b_{n-1}2^{n-1} + \sum_{i=0}^{n-2} b_i 2^i, \qquad -2^{n-1} \le x \le 2^{n-1} - 1$$</div>
+<p class="in-el">For the same eight bits, <code>10110010</code> now evaluates to $-128 + 32 + 16 + 2 = -78$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">To negate a fixed-width two's-complement integer, invert every bit and add $1$, discarding any carry-out beyond the $n$-bit width. Mathematically, $-x \equiv (\sim x + 1) \pmod{2^n}$ (in C, narrow types promote to <code>int</code> before arithmetic, unsigned wraps at its type's width, and signed overflow such as <code>-INT_MIN</code> is UB, so mask explicitly when modeling a narrower width). Starting from $78$ (<code>01001110</code>), inverting gives <code>10110001</code>, and adding $1$ yields <code>10110010</code> ($-78$). Applying the same rule in reverse—inverting <code>10110010</code> to <code>01001101</code> and adding $1$—recovers <code>01001110</code> ($78$). Negating $0$ (<code>00000000</code>) produces <code>11111111</code> plus $1$, which wraps to <code>00000000</code> once the carry-out is dropped. Notice the asymmetric range: in eight bits, <code>10000000</code> is $-128$, but the largest positive value is <code>01111111</code> ($127$), so $+128$ does not exist.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Enter a binary string in the bit-pattern input or switch the width selector between 8, 16, and 32 bits to compare unsigned and two's-complement values side by side.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W1">
+<div id="w1" class="widget">
+<style>
+#w1{font-family:"Times New Roman",Times,serif;font-size:15px;color:#000;background:#fff;max-width:720px;box-sizing:border-box;border:1px solid #ccc;padding:8px 12px}
+#w1 *,#w1 *::before,#w1 *::after{box-sizing:border-box}
+#w1 .w1-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#w1 .w1-input{flex:1 1 130px;min-width:110px;font-family:Consolas,monospace;font-size:14px;letter-spacing:1px;padding:4px 7px;border:1px solid #ccc;background:#fff;color:#000}
+#w1 .w1-input:focus{outline:none;border-color:#a86f1a}
+#w1 .w1-wlabel{color:#555}
+#w1 .w1-wbtn{font-family:"Times New Roman",Times,serif;font-size:15px;padding:2px 10px;border:1px solid #ccc;background:#fff;color:#000;cursor:pointer}
+#w1 .w1-wbtn:focus-visible{outline:1px solid #a86f1a;outline-offset:1px}
+#w1 .w1-wbtn.on{border-color:#a86f1a;color:#a86f1a;background:#f2f2f2}
+#w1 .w1-note{color:#555;font-style:italic;margin:7px 0 2px}
+#w1 svg{display:block;width:100%;overflow:visible;user-select:none;-webkit-user-select:none}
+#w1 svg .w1-cell{fill:#f7f7f7;stroke:#ccc;cursor:pointer}
+#w1 svg .w1-msb{fill:#fff;stroke:#a86f1a}
+#w1 svg .w1-bit{font-family:Consolas,monospace;fill:#000;cursor:pointer}
+#w1 svg .w1-msbtext{fill:#a86f1a}
+#w1 svg .w1-weight{font-style:italic;fill:#555}
+#w1 svg .w1-row0{font-size:11px}
+#w1 svg .w1-row1{font-size:9px}
+#w1 svg .w1-hexd{font-family:Consolas,monospace;font-size:13px;fill:#000}
+#w1 svg .w1-cap{font-size:9px;font-style:italic;fill:#a86f1a}
+#w1 .w1-stats{display:flex;gap:22px;flex-wrap:wrap;margin-top:7px}
+#w1 .w1-stat{display:inline-flex;align-items:baseline;gap:7px}
+#w1 .w1-lab{color:#555}
+#w1 .w1-val{font-family:Consolas,monospace;color:#a86f1a}
+</style>
+<div class="w1-controls">
+  <input class="w1-input" type="text" value="10110010" spellcheck="false" autocomplete="off" aria-label="Binary pattern">
+  <span class="w1-wlabel">Width</span>
+  <button type="button" class="w1-wbtn on" data-w="8" aria-pressed="true" aria-label="Set width to 8 bits">8</button>
+  <button type="button" class="w1-wbtn" data-w="16" aria-pressed="false" aria-label="Set width to 16 bits">16</button>
+  <button type="button" class="w1-wbtn" data-w="32" aria-pressed="false" aria-label="Set width to 32 bits">32</button>
+</div>
+<div class="w1-note">Change the pattern.</div>
+<svg aria-hidden="true" focusable="false" width="100%" height="90"></svg>
+<div class="w1-stats">
+  <span class="w1-stat"><span class="w1-lab">Unsigned</span><span class="w1-val" id="w1-u">178</span></span>
+  <span class="w1-stat"><span class="w1-lab">Signed</span><span class="w1-val" id="w1-t">&#8722;78</span></span>
+  <span class="w1-stat"><span class="w1-lab">Hex</span><span class="w1-val" id="w1-h">0xB2</span></span>
+</div>
+<script>
+(function(){
+"use strict";
+var root=document.getElementById("w1");
+if(!root)return;
+var input=root.querySelector(".w1-input");
+var btns=Array.prototype.slice.call(root.querySelectorAll(".w1-wbtn"));
+var uEl=root.querySelector("#w1-u");
+var tEl=root.querySelector("#w1-t");
+var hEl=root.querySelector("#w1-h");
+var svgNS="http://www.w3.org/2000/svg";
+var svg=root.querySelector("svg");
+var SUP={"0":"\u2070","1":"\u00B9","2":"\u00B2","3":"\u00B3","4":"\u2074","5":"\u2075","6":"\u2076","7":"\u2077","8":"\u2078","9":"\u2079"};
+var n=8;
+
+function rawBits(){return input.value.replace(/[^01]/g,"");}
+function pattern(){
+  var s=rawBits();
+  if(s.length>n)s=s.slice(s.length-n);
+  while(s.length<n)s="0"+s;
+  return s;
+}
+function supStr(k){return String(k).split("").map(function(c){return SUP[c]||c;}).join("");}
+function el(name,attrs,text){
+  var e=document.createElementNS(svgNS,name);
+  for(var k in attrs)e.setAttribute(k,attrs[k]);
+  if(text!=null)e.textContent=text;
+  return e;
+}
+
+function render(){
+  var p=pattern();
+  var avail=svg.clientWidth||(root.clientWidth-24);
+  if(avail<80)avail=80;
+  var cellW=Math.floor(avail/n);
+  cellW=Math.max(7,Math.min(26,cellW));
+  var total=cellW*n;
+  var ox=Math.floor((avail-total)/2);
+  var stagger=cellW<18;
+  var bitFont=Math.min(14,Math.max(9,cellW+2));
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  var g,i;
+  for(g=0;g<n/4;g++){
+    svg.appendChild(el("rect",{x:ox+g*4*cellW,y:12,width:4*cellW,height:34,fill:"none",stroke:"#ccc"}));
+  }
+  for(i=0;i<n;i++){
+    var x=ox+i*cellW;
+    var msb=(i===0);
+    svg.appendChild(el("rect",{x:x,y:16,width:cellW,height:30,"data-i":i,"class":"w1-cell"+(msb?" w1-msb":"")}));
+    svg.appendChild(el("text",{x:x+cellW/2,y:31,"text-anchor":"middle","dominant-baseline":"central","font-size":bitFont,"data-i":i,"class":"w1-bit"+(msb?" w1-msbtext":"")},p.charAt(i)));
+    var wy=!stagger?60:(i%2===0?57:69);
+    svg.appendChild(el("text",{x:x+cellW/2,y:wy,"text-anchor":"middle","class":stagger?"w1-weight w1-row1":"w1-weight w1-row0"},"2"+supStr(n-1-i)));
+  }
+  var hex="";
+  var hexY=stagger?89:80;
+  for(g=0;g<n/4;g++){
+    var d=parseInt(p.substr(g*4,4),2).toString(16).toUpperCase();
+    hex+=d;
+    svg.appendChild(el("text",{x:ox+g*4*cellW+2*cellW,y:hexY,"text-anchor":"middle","class":"w1-hexd"},d));
+  }
+  svg.appendChild(el("text",{x:Math.max(10,ox+cellW/2),y:8,"text-anchor":"middle","class":"w1-cap"},"MSB"));
+  svg.setAttribute("height",hexY+8);
+  update(p,hex);
+}
+
+function update(p,hex){
+  var u=0,i;
+  for(i=0;i<n;i++){if(p.charCodeAt(n-1-i)===49)u+=Math.pow(2,i);}
+  var t=u>=Math.pow(2,n-1)?u-Math.pow(2,n):u;
+  uEl.textContent=String(u);
+  tEl.textContent=t<0?"\u2212"+String(-t):String(t);
+  hEl.textContent="0x"+hex;
+}
+
+input.addEventListener("input",function(){
+  var s=input.value.replace(/[^01]/g,"");
+  if(s.length>n)s=s.slice(s.length-n);
+  if(s!==input.value)input.value=s;
+  render();
+});
+
+btns.forEach(function(b){
+  b.addEventListener("click",function(){
+    n=parseInt(b.getAttribute("data-w"),10);
+    btns.forEach(function(x){
+      var on=(x===b);
+      x.classList.toggle("on",on);
+      x.setAttribute("aria-pressed",on?"true":"false");
+    });
+    var s=input.value.replace(/[^01]/g,"");
+    if(s.length>n)s=s.slice(s.length-n);
+    if(s!==input.value)input.value=s;
+    render();
+  });
+});
+
+svg.addEventListener("click",function(ev){
+  var t=ev.target&&ev.target.closest?ev.target.closest("[data-i]"):null;
+  if(!t)return;
+  var i=parseInt(t.getAttribute("data-i"),10);
+  var p=pattern();
+  input.value=p.substring(0,i)+(p.charAt(i)==="1"?"0":"1")+p.substring(i+1);
+  render();
+});
+
+var lastW=0;
+function onResize(){
+  var w=root.clientWidth;
+  if(w!==lastW){lastW=w;render();}
+}
+lastW=root.clientWidth;
+if(window.ResizeObserver){new ResizeObserver(onResize).observe(root);}
+else{window.addEventListener("resize",onResize);}
+
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Two's complement is not sign-magnitude: the MSB has weight $-2^{n-1}$, not a bare minus sign (in sign-magnitude, <code>10110010</code> would be $-50$, not $-78$). Also, never assume every negative integer has a positive counterpart—negating $-128$ (<code>10000000</code>) in eight bits yields <code>10000000</code> again.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Changing Width</h3>
+<p class="in-el">When a value moves into a wider register or a narrower type, its bit width must change:</p>
+<ul>
+<li class="in-el"><strong>Sign extension</strong> replicates the original MSB into every new high-order bit, preserving a signed value.</li>
+<li class="in-el"><strong>Zero extension</strong> prepends zeros, preserving an unsigned value.</li>
+<li class="in-el"><strong>Truncation</strong> discards high-order bits, which can change the numerical value.</li>
+</ul>
+<div class="tbl in-el"><table>
+<thead>
+<tr>
+<th>Operation (8 to 16 bits)</th>
+<th>Result (binary)</th>
+<th>Hex</th>
+<th>Preserved value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sign extension of <code>10110010</code></td>
+<td><code>1111111110110010</code></td>
+<td><code>0xFFB2</code></td>
+<td>$-78$ (signed)</td>
+</tr>
+<tr>
+<td>Zero extension of <code>10110010</code></td>
+<td><code>0000000010110010</code></td>
+<td><code>0x00B2</code></td>
+<td>$178$ (unsigned)</td>
+</tr>
+</tbody>
+</table></div>
+<p class="in-el">RISC-V makes this choice explicit in its load instructions: <code>lb</code> and <code>lh</code> sign-extend bytes and halfwords into a 32-bit register, whereas <code>lbu</code> and <code>lhu</code> zero-extend them.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Edit the eight-bit binary input, choose 16 or 32 bits in the target width selector, and toggle the extension mode between sign extension and zero extension to see which value stays unchanged.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W2">
+<div id="w2" class="widget">
+<style>
+#w2 { box-sizing: border-box; max-width: 720px; padding: 8px 12px; border: 1px solid #ccc; background: #fff; font-family: "Times New Roman", Times, serif; font-size: 15px; color: #000; }
+#w2 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-bottom: 6px; }
+#w2 .controls label { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: #555; white-space: nowrap; }
+#w2 .w2-bits { font-family: Consolas, monospace; font-size: 13px; width: 96px; padding: 2px 5px; border: 1px solid #ccc; color: #000; background: #fff; }
+#w2 .w2-sel { font-family: "Times New Roman", Times, serif; font-size: 13px; padding: 1px 3px; border: 1px solid #ccc; color: #000; background: #fff; }
+#w2 svg { display: block; width: 100%; height: 132px; }
+</style>
+<div class="controls">
+  <label>input <input id="w2-bits" class="w2-bits" type="text" value="10110010" maxlength="8" spellcheck="false" autocomplete="off" aria-label="8-bit binary pattern"></label>
+  <label>target <select id="w2-width" class="w2-sel" aria-label="Target width"><option value="16" selected>16 bits</option><option value="32">32 bits</option></select></label>
+  <label>mode <select id="w2-mode" class="w2-sel" aria-label="Extension mode"><option value="sign" selected>Sign extension</option><option value="zero">Zero extension</option></select></label>
+</div>
+<svg id="w2-svg" width="100%" height="132" role="img" aria-label="Width conversion diagram"></svg>
+<script>
+(function () {
+  var root = document.getElementById('w2');
+  var svg = document.getElementById('w2-svg');
+  var inBits = document.getElementById('w2-bits');
+  var selWidth = document.getElementById('w2-width');
+  var selMode = document.getElementById('w2-mode');
+  var NS = 'http://www.w3.org/2000/svg';
+  var ACCENT = '#a86f1a';
+  var GREY = '#555555';
+  var BORDER = '#cccccc';
+  var MINUS = '\u2212';
+  var ARROW = ' \u2192 ';
+
+  function el(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function fmt(v) { return v < 0 ? MINUS + (-v) : String(v); }
+
+  function compute(bits, targetW, mode) {
+    var u8 = parseInt(bits, 2);
+    var s8 = u8 >= 128 ? u8 - 256 : u8;
+    var b7 = bits.charAt(0) === '1';
+    var uOut, sOut;
+    if (mode === 'sign') {
+      var hi = b7 ? (targetW === 16 ? 0xFF00 : 0xFFFFFF00) : 0;
+      uOut = (hi | u8) >>> 0;
+      sOut = targetW === 16 ? (uOut >= 0x8000 ? uOut - 65536 : uOut) : (uOut | 0);
+    } else {
+      uOut = u8;
+      sOut = u8;
+    }
+    var h = uOut.toString(16).toUpperCase();
+    while (h.length < targetW / 4) h = '0' + h;
+    var hIn = u8.toString(16).toUpperCase();
+    if (hIn.length < 2) hIn = '0' + hIn;
+    return { u8: u8, s8: s8, uOut: uOut, sOut: sOut, hex: '0x' + h, inHex: '0x' + hIn };
+  }
+
+  function render() {
+    var bits = inBits.value;
+    if (!/^[01]{8}$/.test(bits)) return;
+    var targetW = parseInt(selWidth.value, 10);
+    var mode = selMode.value;
+    var r = compute(bits, targetW, mode);
+
+    var svgW = svg.clientWidth || 694;
+    var n = targetW, ins = n - 8;
+    var gap = 2, bGap = 8, ch = 18;
+    var cw = Math.floor((svgW - bGap - (n - 1) * gap) / n);
+    cw = Math.max(6, Math.min(30, cw));
+    var insW = ins * cw + (ins - 1) * gap;
+    var xOrig = insW + bGap;
+    var digitFont = Math.max(9, Math.min(13, cw - 4));
+    var y1 = 12, yLbl = 46, y2 = 52;
+    var base = function (y0, f) { return y0 + ch / 2 + f * 0.35; };
+
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    function drawCells(x0, y0, str, isIns) {
+      var x = x0;
+      for (var i = 0; i < str.length; i++) {
+        svg.appendChild(el('rect', {
+          x: x, y: y0, width: cw, height: ch,
+          fill: isIns ? ACCENT : '#ffffff',
+          'fill-opacity': isIns ? '0.12' : '1',
+          stroke: isIns ? ACCENT : BORDER,
+          'stroke-width': '1',
+          'shape-rendering': 'crispEdges'
+        }));
+        svg.appendChild(el('text', {
+          x: x + cw / 2, y: base(y0, digitFont), 'text-anchor': 'middle',
+          'font-family': 'Consolas, monospace',
+          'font-size': digitFont,
+          fill: isIns ? ACCENT : '#000000'
+        }, str.charAt(i)));
+        x += cw + gap;
+      }
+    }
+
+    svg.appendChild(el('text', { x: 0, y: base(y1, 12), 'font-size': 12, 'font-style': 'italic', fill: GREY }, '8-bit input'));
+    drawCells(xOrig, y1, bits, false);
+
+    var insBits = '';
+    for (var i = 0; i < ins; i++) insBits += (mode === 'sign' ? bits.charAt(0) : '0');
+    svg.appendChild(el('text', { x: insW / 2, y: yLbl, 'text-anchor': 'middle', 'font-size': 12, 'font-style': 'italic', fill: ACCENT }, (mode === 'sign' ? 'b7' : '0') + ' \u00D7 ' + ins));
+    svg.appendChild(el('text', { x: xOrig + (8 * cw + 7 * gap) / 2, y: yLbl, 'text-anchor': 'middle', 'font-size': 12, 'font-style': 'italic', fill: GREY }, 'unchanged'));
+
+    drawCells(0, y2, insBits, true);
+    drawCells(xOrig, y2, bits, false);
+
+    var rows = [
+      { lbl: 'signed', val: fmt(r.s8) + ARROW + fmt(r.sOut), accent: mode === 'sign' },
+      { lbl: 'unsigned', val: r.u8 + ARROW + r.uOut, accent: mode === 'zero' },
+      { lbl: 'hex', val: r.inHex + ARROW + r.hex, accent: false }
+    ];
+    var yv = 88;
+    for (var j = 0; j < rows.length; j++) {
+      svg.appendChild(el('text', { x: 0, y: yv, 'font-size': 13, 'font-style': 'italic', fill: GREY }, rows[j].lbl));
+      svg.appendChild(el('text', { x: 100, y: yv, 'font-family': 'Consolas, monospace', 'font-size': 14, fill: rows[j].accent ? ACCENT : '#000000', 'class': 'w2-val' }, rows[j].val));
+      yv += 18;
+    }
+  }
+
+  inBits.addEventListener('input', function () {
+    var v = inBits.value.replace(/[^01]/g, '').slice(0, 8);
+    if (v !== inBits.value) inBits.value = v;
+    render();
+  });
+  selWidth.addEventListener('change', render);
+  selMode.addEventListener('change', render);
+  window.addEventListener('resize', render);
+  window.addEventListener('load', render);
+  render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Extending with the wrong rule changes the number: zero-extending signed <code>10110010</code> turns $-78$ into $178$, and sign-extending unsigned <code>10110010</code> turns $178$ into $65458$. Truncation is equally hazardous—dropping high-order bits from <code>0x01B2</code> ($434$) leaves <code>0xB2</code> ($178$ unsigned or $-78$ signed).</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q2">Check yourself: Interpret <code>10110010</code> as both an unsigned and a signed eight-bit integer, then sign-extend it to 16 bits.</div>
+<div class="ans" data-q="q2"><p class="in-el">Unsigned $= 178$; signed $= -78$; sign-extended to 16 bits, it becomes <code>1111111110110010</code> (<code>0xFFB2</code>), which still represents $-78$.</p></div>
+</div></section>
+<section class="beat pstart" id="S3"><div class="stage">
+<h2 class="in-el">Bitwise Operations, Masks, and Shifts</h2>
+<p class="in-el">Now that we understand what a bit pattern means, how can we modify selected bits without disturbing the others? The answer is a <strong>mask</strong>: a second bit pattern whose <code>1</code> bits mark the exact positions we want to target. To isolate a single position $i$ ($0 \le i &lt; 32$), shift an unsigned one into place with <code>M = 1u &lt;&lt; i</code> (shifting by $\ge 32$ is UB in RV32 C).</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Operation</th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td><code>x &amp; M</code></td><td>Select or test bits</td></tr>
+<tr><td><code>x | M</code></td><td>Set bits to <code>1</code></td></tr>
+<tr><td><code>x ^ M</code></td><td>Toggle bits</td></tr>
+<tr><td><code>x &amp; ~M</code></td><td>Clear bits to <code>0</code></td></tr>
+<tr><td><code>~x</code></td><td>Flip all bits</td></tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Trace these operations on the eight-bit pattern <code>x = 10100101</code> (<code>0xA5</code>). Using the bit-3 mask <code>00001000</code> (<code>0x08</code>), setting bit 3 gives <code>0xA5 | 0x08</code>, or <code>0xAD</code> (<code>10101101</code>). Clearing bit 3 restores the original value: <code>0xAD &amp; ~0x08</code> yields <code>0xA5</code>.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Bitwise complements depend on the operation width, not on how many digits you wrote. In 32-bit C, <code>~0x0Fu</code> evaluates to <code>0xFFFFFFF0</code>, not an eight-bit <code>0xF0</code>.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Fixed-Width Shifts</h3>
+<p class="in-el">A mask targets bits in place; a <strong>shift</strong> moves the bits themselves across the register:</p>
+<ul>
+<li class="in-el"><code>srli</code>: logical right shift; fills vacated high bits with <code>0</code>.</li>
+<li class="in-el"><code>srai</code>: arithmetic right shift; replicates the original sign bit into vacated high bits.</li>
+<li class="in-el"><code>slli</code>: logical left shift; fills low bits with <code>0</code> and discards high bits that fall off the register.</li>
+</ul>
+<p class="in-el">Applying each shift by $k = 2$ to an eight-bit toy register holding <code>10110010</code> (signed $-78$) shows the difference. The table below shows 8-bit toy results; actual RV32 shifts operate on 32-bit registers, where sign-extending $-78$ to <code>0xFFFFFFB2</code> and running <code>srai 2</code> yields <code>0xFFFFFFEC</code>:</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Operation</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td><code>srli 2</code></td><td><code>00101100</code></td></tr>
+<tr><td><code>srai 2</code></td><td><code>11101100</code></td></tr>
+<tr><td><code>slli 2</code></td><td><code>11001000</code></td></tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Set the input pattern <code>x</code> to <code>10110010</code>, switch the operation selector between <code>SRLI</code>, <code>SRAI</code>, and <code>SLLI</code> with shift amount $k = 2$, and then test <code>OR</code> and <code>AND-NOT</code> on <code>10100101</code> with mask <code>00001000</code>.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W3">
+<div id="w3" class="widget">
+<style>
+#w3{max-width:720px;width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid #ccc;background:#fff;color:#000;font-family:"Times New Roman",Times,serif;font-size:15px;overflow:hidden}
+#w3 .ops{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px 0}
+#w3 .ops button{font-family:"Times New Roman",Times,serif;font-size:13px;padding:3px 8px;border:1px solid #ccc;background:#fff;color:#000;cursor:pointer}
+#w3 .ops button.on{border-color:#a86f1a;color:#a86f1a;font-weight:bold}
+#w3 .note{font-size:13px;color:#555;margin-top:5px}
+#w3 svg{display:block}
+#w3 .c0{fill:#fff;stroke:#ccc}
+#w3 .cr{fill:#f2f2f2;stroke:#ccc}
+#w3 .ci{fill:#e8e8e8;stroke:#ccc}
+#w3 .bt{font-family:Consolas,"Courier New",monospace;text-anchor:middle;dominant-baseline:central;fill:#000}
+#w3 .btg{fill:#777}
+#w3 .lab{font-family:"Times New Roman",Times,serif;font-style:italic;font-size:13px;text-anchor:end;dominant-baseline:central;fill:#000}
+#w3 .kl{font-family:Consolas,"Courier New",monospace;font-size:14px;text-anchor:middle;dominant-baseline:central;fill:#000}
+#w3 .mut{font-family:"Times New Roman",Times,serif;font-style:italic;font-size:13px;fill:#777;text-anchor:middle;dominant-baseline:central}
+#w3 .fr{fill:none;stroke:#ccc}
+#w3 .ca{stroke:#a86f1a;stroke-width:1.5}
+#w3 .cn{stroke:#ccc;stroke-dasharray:3 3}
+#w3 .ar{stroke:#a86f1a;stroke-width:1.5;fill:none}
+#w3 .hx{font-family:Consolas,"Courier New",monospace;font-size:14px;fill:#000}
+#w3 .opl{font-family:"Times New Roman",Times,serif;font-size:12px;fill:#555}
+#w3 .st{fill:#fff;stroke:#ccc}
+#w3 .stm{font-family:Consolas,"Courier New",monospace;font-size:14px;text-anchor:middle;dominant-baseline:central;fill:#000}
+#w3 .clk{cursor:pointer}
+#w3 .dis{opacity:.35}
+#w3 .shiftg{transition:transform .45s ease}
+@media (prefers-reduced-motion: reduce){#w3 .shiftg{transition:none}}
+</style>
+<div class="ops">
+<button data-op="AND">AND</button><button data-op="OR">OR</button><button data-op="XOR">XOR</button><button data-op="AND-NOT">AND-NOT</button><button data-op="NOT">NOT</button><button data-op="SRLI">SRLI</button><button data-op="SRAI">SRAI</button><button data-op="SLLI">SLLI</button>
+</div>
+<svg id="w3svg" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="note">Click x or m cells to flip a bit; use - / + to set k in shift mode.</div>
+<script>
+(function(){
+  var root=document.getElementById('w3');
+  var svg=document.getElementById('w3svg');
+  var state={x:0b10100101,m:0b00001000,op:'OR',k:2};
+  function bits(v){var s='';for(var i=7;i>=0;i--)s+=String((v>>i)&1);return s;}
+  function hex(v){return '0x'+v.toString(16).toUpperCase().padStart(2,'0');}
+  function isShift(op){return op==='SRLI'||op==='SRAI'||op==='SLLI';}
+  function compute(){
+    var x=state.x,m=state.m,k=state.k,op=state.op,r;
+    if(op==='AND')r=x&m;
+    else if(op==='OR')r=x|m;
+    else if(op==='XOR')r=x^m;
+    else if(op==='AND-NOT')r=x&((~m)>>>0&255);
+    else if(op==='NOT')r=(~x)>>>0&255;
+    else if(op==='SRLI')r=(x>>>k)&255;
+    else if(op==='SRAI'){r=(x>>k);if(((x>>7)&1)===1&&k>0)r|=((0xFF<<(8-k))&0xFF);r&=255;}
+    else r=(x<<k)&255;
+    return r&255;
+  }
+  var G={contentW:0,labW:46,step:0,cw:0,x0:0,h:30,r1y:30,r2y:88,r3y:146,bitF:15};
+  function cell(cx,cy,v,cls,act,i){
+    var g=G;
+    var s='<g'+(act?' class="clk" data-act="'+act+'" data-i="'+i+'"':'')+'>';
+    s+='<rect class="'+cls+'" x="'+cx+'" y="'+cy+'" width="'+g.cw+'" height="'+g.h+'" rx="3"/>';
+    s+='<text class="bt'+(cls==='ci'?' btg':'')+'" x="'+(cx+g.cw/2)+'" y="'+(cy+g.h/2)+'" style="font-size:'+g.bitF+'px">'+v+'</text>';
+    return s+'</g>';
+  }
+  function lab(t,y){return '<text class="lab" x="'+(G.labW-6)+'" y="'+y+'">'+t+'</text>';}
+  function render(animate){
+    var g=G;
+    g.contentW=Math.max(300,root.clientWidth-24);
+    var w=g.contentW;
+    var wide=w>=580;
+    var rightW=wide?80:0;
+    g.step=Math.max(24,Math.min(60,Math.floor((w-g.labW-rightW-4)/8)));
+    g.cw=g.step-(g.step>=40?5:3);
+    g.bitF=g.cw>=38?15:12;
+    g.x0=g.labW;
+    var fx=g.x0-4,fw=7*g.step+g.cw+8;
+    var h=g.h,r1y=g.r1y,r2y=g.r2y,r3y=g.r3y;
+    var op=state.op,sh=isShift(op);
+    var r=compute();
+    var s='<defs><clipPath id="w3clip"><rect x="'+fx+'" y="'+(r1y-4)+'" width="'+fw+'" height="'+(h+8)+'"/></clipPath>';
+    s+='<marker id="w3ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0L6,3L0,6Z" fill="#a86f1a"/></marker></defs>';
+    if(sh&&state.k>0){
+      var c=fx+fw/2,dir=op==='SLLI'?-1:1;
+      var len=Math.min(state.k*g.step,dir===1?(w-c-8):(c-8));
+      s+='<line class="ar" x1="'+c+'" y1="14" x2="'+(c+dir*Math.max(len,12))+'" y2="14" marker-end="url(#w3ah)"/>';
+    }
+    var conns='';
+    if(!sh&&op!=='NOT'){
+      for(var i=0;i<8;i++){
+        var cxx=g.x0+i*g.step+g.cw/2;
+        var mb=(state.m>>(7-i))&1;
+        var inter=op==='AND'?mb===1:(op==='AND-NOT'?mb===0:true);
+        conns+='<line class="'+(inter?'ca':'cn')+'" x1="'+cxx+'" y1="'+(r1y+h)+'" x2="'+cxx+'" y2="'+r2y+'"/>';
+      }
+    }
+    s+=conns;
+    var row1='';
+    for(i=0;i<8;i++)row1+=cell(g.x0+i*g.step,r1y,(state.x>>(7-i))&1,'c0','xt',i);
+    if(sh){
+      var dir2=op==='SLLI'?-1:1;
+      var tx=dir2*state.k*g.step;
+      s+='<g clip-path="url(#w3clip)"><g class="shiftg" style="transform:translateX('+(animate?'0px':tx+'px')+')" data-tx="'+tx+'">'+row1+'</g></g>';
+      if(state.k>0){
+        var msb=(state.x>>7)&1,ent='';
+        if(op==='SLLI'){for(i=8-state.k;i<8;i++)ent+=cell(g.x0+i*g.step,r1y,0,'ci',null,i);}
+        else{for(i=0;i<state.k;i++)ent+=cell(g.x0+i*g.step,r1y,op==='SRAI'?msb:0,'ci',null,i);}
+        s+=ent;
+      }
+    }else{
+      s+=row1;
+    }
+    s+='<rect class="fr" x="'+fx+'" y="'+(r1y-4)+'" width="'+fw+'" height="'+(h+8)+'"/>';
+    if(sh){
+      s+='<g class="clk'+(state.k===0?' dis':'')+'" data-act="kdec"><rect class="st" x="'+g.x0+'" y="'+(r2y+4)+'" width="22" height="22" rx="3"/><text class="stm" x="'+(g.x0+11)+'" y="'+(r2y+15)+'">-</text></g>';
+      s+='<text class="kl" x="'+(fx+fw/2)+'" y="'+(r2y+h/2)+'">k = '+state.k+'</text>';
+      s+='<g class="clk'+(state.k===7?' dis':'')+'" data-act="kinc"><rect class="st" x="'+(g.x0+7*g.step+g.cw-22)+'" y="'+(r2y+4)+'" width="22" height="22" rx="3"/><text class="stm" x="'+(g.x0+7*g.step+g.cw-11)+'" y="'+(r2y+15)+'">+</text></g>';
+    }else if(op==='NOT'){
+      s+='<text class="mut" x="'+(fx+fw/2)+'" y="'+(r2y+h/2)+'">no second operand</text>';
+    }else{
+      for(i=0;i<8;i++)s+=cell(g.x0+i*g.step,r2y,(state.m>>(7-i))&1,'c0','mt',i);
+    }
+    s+='<g data-res="'+bits(r)+'" data-hex="'+hex(r)+'">';
+    for(i=0;i<8;i++)s+=cell(g.x0+i*g.step,r3y,(r>>(7-i))&1,'cr',null,i);
+    s+='</g>';
+    s+=lab('x',r1y+h/2);
+    s+=lab(sh?'k':(op==='NOT'?'':'m'),r2y+h/2);
+    s+=lab('result',r3y+h/2);
+    if(wide){
+      var rx=fx+fw+12;
+      if(!sh)s+='<text class="opl" x="'+rx+'" y="'+((r1y+h+r2y)/2)+'">'+op+'</text>';
+      s+='<text class="hx" x="'+rx+'" y="'+(r3y+h/2)+'">'+hex(r)+'</text>';
+    }else{
+      s+='<text class="hx" style="text-anchor:middle" x="'+(w/2)+'" y="'+(r3y+h+20)+'">'+hex(r)+'</text>';
+    }
+    svg.setAttribute('width',w);
+    svg.setAttribute('height',sh?(r3y+h+12):(wide?(r3y+h+12):(r3y+h+28)));
+    svg.innerHTML=s;
+    if(animate&&sh){
+      var gr=svg.querySelector('.shiftg');
+      var t=+gr.getAttribute('data-tx');
+      requestAnimationFrame(function(){requestAnimationFrame(function(){gr.style.transform='translateX('+t+'px)';});});
+    }
+  }
+  svg.addEventListener('click',function(e){
+    var el=e.target.closest('[data-act]');
+    if(!el)return;
+    var act=el.getAttribute('data-act');
+    if(act==='xt'){state.x^=1<<(7-(+el.getAttribute('data-i')));render(false);}
+    else if(act==='mt'){state.m^=1<<(7-(+el.getAttribute('data-i')));render(false);}
+    else if(act==='kinc'){state.k=Math.min(7,state.k+1);render(true);}
+    else if(act==='kdec'){state.k=Math.max(0,state.k-1);render(true);}
+  });
+  var ops=root.querySelector('.ops');
+  ops.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-op]');
+    if(!b)return;
+    state.op=b.getAttribute('data-op');
+    render(true);sync();
+  });
+  function sync(){
+    ops.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-op')===state.op);});
+  }
+  window.addEventListener('resize',function(){render(false);});
+  sync();
+  render(false);
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Arithmetic Shifts vs. Integer Division</h3>
+<p class="in-el">In two's complement, an arithmetic right shift divides by $2^k$ and rounds down toward $-\infty$:</p>
+<div class="dm in-el">$$\operatorname{srai}(x, k) = \left\lfloor \frac{x}{2^k} \right\rfloor$$</div>
+<p class="in-el">C integer division instead truncates toward zero. For positive numbers the two agree, but for negative values they diverge: in C, $-7 / 4 = -1$, whereas $\operatorname{srai}(-7, 2) = -2$.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not confuse logical and arithmetic right shifts, forget that left shifts drop high bits, or assume C's <code>&gt;&gt;</code> on negative signed integers is universally defined—the C standard leaves that behavior implementation-defined, unlike RISC-V's explicit <code>srli</code> and <code>srai</code>.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q3">What does <code>10110010</code> become after an arithmetic right shift by two? Why is this different from C's <code>-7 / 4</code>?</div>
+<div class="ans" data-q="q3"><p class="in-el">It becomes <code>11101100</code>, which represents $-20$ (matching $\lfloor -78 / 4 \rfloor$). Arithmetic right shift rounds toward $-\infty$, giving $-2$ for $\operatorname{srai}(-7, 2)$, whereas C integer division truncates toward zero, giving $-1$.</p></div>
+</div></section>
+<section class="beat pstart" id="S4"><div class="stage">
+<h2 class="in-el">Integer Arithmetic and Overflow</h2>
+<p class="in-el">A register holds a fixed number of bits. What happens when the mathematically correct result needs more bits than the register can hold? The hardware does not widen the register or pause to warn you; it simply discards any bits beyond the register width, and <strong>overflow</strong> occurs whenever the true result falls outside the representable range.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Unsigned Overflow</h3>
+<p class="in-el">An $n$-bit adder stores only the low $n$ bits of the sum:</p>
+<div class="dm in-el">$$R = (A + B) \bmod 2^n$$</div>
+<p class="in-el">Because unsigned integers span $0$ through $2^n - 1$, unsigned overflow happens precisely when there is a carry-out of the most significant bit (MSB). Adding $250 + 10 = 260$ in eight bits gives $260 \bmod 256 = 4$: the register stores <code>00000100</code> with a carry-out of $1$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Signed Overflow</h3>
+<p class="in-el">For two's-complement integers, carry-out alone does not signal overflow. Adding opposite-sign numbers can never overflow because their sum stays between them. Signed addition overflows only when both operands share a sign and the result flips to the opposite sign. With sign bits $A_s$, $B_s$, and $R_s$:</p>
+<div class="dm in-el">$$V = \neg(A_s \oplus B_s) \land (A_s \oplus R_s) = A_s B_s \overline{R_s} + \overline{A_s}\,\overline{B_s} R_s$$</div>
+<p class="in-el">For example, $100 + 50 = 150$ in eight bits computes <code>01100100</code> $+$ <code>00110010</code> $=$ <code>10010110</code>. Two positives yielded a negative pattern representing $-106$, so signed overflow occurred even though carry-out is $0$. In hardware this equals $V = C_{\text{in,MSB}} \oplus C_{\text{out,MSB}}$ (the XOR of the carries into and out of the MSB), but inspecting the three sign bits is sufficient on an exam.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Subtraction requires its own test: $A - B$ overflows when the operands have opposite signs and the result flips away from $A$'s sign:</p>
+<div class="dm in-el">$$V = (A_s \neq B_s) \land (R_s \neq A_s)$$</div>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not use carry-out to detect signed overflow, do not assume opposite-sign addition can overflow, and do not apply the addition rule unchanged to subtraction. Adding $-6 + 10$ produces <code>00000100</code> with carry-out $1$ and no signed overflow.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Enter <code>11111010</code> for Operand A and <code>00001010</code> for Operand B with the Operation selector on Addition, then switch the Operation selector to Subtraction to see how carry-out and signed overflow separate.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W4">
+<div id="w4" class="widget">
+<style>
+#w4{box-sizing:border-box;width:100%;max-width:720px;padding:8px 12px;border:1px solid #ccc;background:#fff;color:#000;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.4}
+#w4,#w4 *{box-sizing:border-box}
+#w4-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 6px}
+#w4-ctl label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#w4-ctl input{width:92px;font-family:Consolas,monospace;font-size:13px;letter-spacing:1px;padding:2px 5px;border:1px solid #ccc;border-radius:0;background:#fff;color:#000}
+#w4-ctl input:focus{outline:1px solid #a86f1a;outline-offset:-1px}
+#w4-op{display:inline-flex}
+#w4-op button{font-family:"Times New Roman",Times,serif;font-size:14px;padding:3px 10px;border:1px solid #ccc;background:#fff;color:#000;cursor:pointer}
+#w4-op button+button{border-left:0}
+#w4-op button[aria-pressed="true"]{background:#a86f1a;border-color:#a86f1a;color:#fff}
+#w4-note{margin:0 0 6px;color:#555}
+#w4 svg{display:block}
+#w4 svg text{font-family:"Times New Roman",Times,serif;font-size:15px;fill:#000}
+#w4 svg text.bit{font-family:Consolas,monospace;font-size:14px;font-weight:bold}
+#w4 svg text.muted,#w4 svg tspan.muted{fill:#555}
+#w4 svg text.dim{fill:#999}
+#w4 svg text.rowlbl{font-style:italic}
+#w4 svg text.signlbl{font-style:italic;fill:#a86f1a}
+#w4 svg text.ovfl{fill:#a86f1a;font-weight:bold}
+#w4 svg .cellA{cursor:pointer}
+</style>
+<div id="w4-ctl">
+  <label>A <input id="w4-ain" type="text" value="01100100" maxlength="8" spellcheck="false" autocomplete="off" aria-label="Operand A, eight-bit binary"></label>
+  <label>B <input id="w4-bin" type="text" value="00110010" maxlength="8" spellcheck="false" autocomplete="off" aria-label="Operand B, eight-bit binary"></label>
+  <span id="w4-op" role="group" aria-label="Operation">
+    <button type="button" id="w4-add" aria-pressed="true">Addition</button><button type="button" id="w4-sub" aria-pressed="false">Subtraction</button>
+  </span>
+</div>
+<p id="w4-note">Click a bit to flip it.</p>
+<svg id="w4-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Eight-bit result with carry bit, signed and unsigned interpretations, and signed-overflow indicator"></svg>
+<script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg";
+var root=document.getElementById("w4");
+var svg=document.getElementById("w4-svg");
+var ain=document.getElementById("w4-ain");
+var bin=document.getElementById("w4-bin");
+var bAdd=document.getElementById("w4-add");
+var bSub=document.getElementById("w4-sub");
+var state={a:"01100100",b:"00110010",op:"add"};
+
+function clean(s){return (s||"").replace(/[^01]/g,"").slice(0,8);}
+function pad8(s){s=clean(s);while(s.length<8){s="0"+s;}return s;}
+function to8(v){var s=(v&255).toString(2);while(s.length<8){s="0"+s;}return s;}
+
+function compute(){
+  var A=parseInt(pad8(state.a),2),B=parseInt(pad8(state.b),2);
+  var As=(A>>7)&1,Bs=(B>>7)&1,R,C=null,V,Rs;
+  if(state.op==="add"){
+    var sum=A+B;
+    C=(sum>255)?1:0;
+    R=sum%256;
+    Rs=(R>>7)&1;
+    V=((!(As^Bs))&&!!(As^Rs))?1:0;
+  }else{
+    R=((A-B)%256+256)%256;
+    Rs=(R>>7)&1;
+    V=((As!==Bs)&&(As!==Rs))?1:0;
+  }
+  function sgn(v,msb){return msb?("\u2212"+(256-v)):("+"+v);}
+  return {A:A,B:B,R:R,C:C,V:V,
+    uA:String(A),sA:sgn(A,As),
+    uB:String(B),sB:sgn(B,Bs),
+    uR:String(R),sR:sgn(R,Rs)};
+}
+
+function el(n,at,p){var e=document.createElementNS(NS,n);for(var k in at){e.setAttribute(k,at[k]);}if(p){p.appendChild(e);}return e;}
+function tx(p,x,y,s,cls,anchor){var t=el("text",{x:x,y:y},p);if(cls){t.setAttribute("class",cls);}if(anchor){t.setAttribute("text-anchor",anchor);}t.textContent=s;return t;}
+
+function render(){
+  var W=(root.clientWidth||694)-24;
+  if(!(W>0)){W=694;}
+  svg.setAttribute("width",W);
+  while(svg.firstChild){svg.removeChild(svg.firstChild);}
+  var compact=W<560;
+  var cw,ch,x0,nibg,capY,yA,yB,yC,yR,chipY,H,ix;
+  if(!compact){
+    cw=34;ch=22;x0=26;nibg=4;
+    capY=18;yA=30;yB=66;yC=102;yR=138;
+    ix=x0+8*cw+nibg+16;
+    chipY=yR+ch+12;H=chipY+24+6;
+  }else{
+    ch=20;x0=18;nibg=3;
+    cw=Math.max(18,Math.min(30,Math.floor((W-x0-nibg)/8)));
+    capY=16;yA=30;yB=84;yC=138;yR=170;
+    ix=0;
+    chipY=yR+ch+28;H=chipY+24+4;
+  }
+  svg.setAttribute("height",H);
+  var g=el("g",{},svg);
+  function xat(i){return x0+i*cw+(i>3?nibg:0);}
+
+  var res=compute();
+  var aBits=pad8(state.a).split(""),bBits=pad8(state.b).split(""),rBits=to8(res.R).split("");
+
+  tx(g,xat(0)+cw/2,capY,"sign","signlbl","middle");
+
+  function makeToggle(label,i){
+    return function(){
+      var cur=pad8(label==="A"?state.a:state.b).split("");
+      cur[i]=(cur[i]==="1")?"0":"1";
+      var v=cur.join("");
+      if(label==="A"){state.a=v;ain.value=v;}else{state.b=v;bin.value=v;}
+      render();
+    };
+  }
+  function drawRow(label,bits,y,clickable){
+    for(var i=0;i<8;i++){
+      var x=xat(i),msb=(i===0);
+      var r=el("rect",{x:x,y:y,width:cw,height:ch,fill:msb?"#ececec":"#fff",stroke:msb?"#a86f1a":"#ccc","shape-rendering":"crispEdges"},g);
+      var t=tx(g,x+cw/2,y+ch/2+5,bits[i],"bit","middle");
+      if(msb){t.setAttribute("fill","#a86f1a");}
+      t.setAttribute("data-row",label);
+      t.setAttribute("data-i",String(i));
+      if(clickable){
+        r.setAttribute("class","cellA");
+        t.setAttribute("class","bit cellA");
+        r.addEventListener("click",makeToggle(label,i));
+        t.addEventListener("click",makeToggle(label,i));
+      }
+    }
+    tx(g,compact?2:x0-8,y+ch/2+5,label,"rowlbl",compact?"start":"end");
+  }
+
+  drawRow("A",aBits,yA,true);
+  drawRow("B",bBits,yB,true);
+
+  var cx=xat(0);
+  el("rect",{x:cx,y:yC,width:cw,height:ch,fill:res.C===1?"#ececec":"#fff",stroke:"#ccc","shape-rendering":"crispEdges"},g);
+  var ct=tx(g,cx+cw/2,yC+ch/2+5,res.C===null?"\u2014":String(res.C),"bit"+(res.C===null?" dim":""),"middle");
+  ct.setAttribute("data-carry",res.C===null?"\u2014":String(res.C));
+  tx(g,cx+cw+8,yC+ch/2+5,"carry-out","muted","start");
+
+  drawRow("R",rBits,yR,false);
+
+  function annot(label,y,u,s){
+    if(!compact){
+      tx(g,ix,y+10,"unsigned","muted");
+      var u1=tx(g,ix+62,y+10,u);u1.setAttribute("data-u",label);
+      tx(g,ix,y+27,"signed","muted");
+      var s1=tx(g,ix+62,y+27,s);s1.setAttribute("data-s",label);
+    }else{
+      var t=el("text",{x:x0,y:y+ch+16},g);
+      var m1=el("tspan",{"class":"muted"},t);m1.textContent="unsigned ";
+      var v1=el("tspan",{},t);v1.textContent=u;v1.setAttribute("data-u",label);
+      var m2=el("tspan",{"class":"muted"},t);m2.textContent=" \u00b7 signed ";
+      var v2=el("tspan",{},t);v2.textContent=s;v2.setAttribute("data-s",label);
+    }
+  }
+  annot("A",yA,res.uA,res.sA);
+  annot("B",yB,res.uB,res.sB);
+  annot("R",yR,res.uR,res.sR);
+
+  function chip(x,label,val,active,accent){
+    var cg=el("g",{},g);
+    var t=tx(cg,x+22,chipY+16,label+" = "+val,accent?(active?"ovfl":"muted"):"muted");
+    var bb=t.getBBox();
+    var w=Math.ceil(bb.width)+30;
+    var r=el("rect",{x:x,y:chipY,width:w,height:24,fill:"#fff",stroke:"#ccc"},cg);
+    cg.insertBefore(r,t);
+    var dot=el("circle",{cx:x+12,cy:chipY+12,r:4.5},cg);
+    if(active){dot.setAttribute("fill",accent?"#a86f1a":"#444");dot.setAttribute("stroke","#444");}
+    else{dot.setAttribute("fill","#fff");dot.setAttribute("stroke","#999");}
+    cg.setAttribute(accent?"data-v":"data-c",active?"1":"0");
+    return w;
+  }
+  var w1=chip(x0,"carry-out",res.C===null?"\u2014":String(res.C),res.C===1,false);
+  chip(x0+w1+10,"signed overflow",String(res.V),res.V===1,true);
+}
+
+ain.addEventListener("input",function(){var v=clean(ain.value);if(v!==ain.value){ain.value=v;}state.a=v;render();});
+bin.addEventListener("input",function(){var v=clean(bin.value);if(v!==bin.value){bin.value=v;}state.b=v;render();});
+function setOp(op){
+  if(state.op===op){return;}
+  state.op=op;
+  bAdd.setAttribute("aria-pressed",op==="add"?"true":"false");
+  bSub.setAttribute("aria-pressed",op==="sub"?"true":"false");
+  render();
+}
+bAdd.addEventListener("click",function(){setOp("add");});
+bSub.addEventListener("click",function(){setOp("sub");});
+
+var pending=false;
+function schedule(){
+  if(pending){return;}
+  pending=true;
+  (window.requestAnimationFrame||function(f){setTimeout(f,16);})(function(){pending=false;render();});
+}
+if(window.ResizeObserver){new ResizeObserver(schedule).observe(root);}
+else{window.addEventListener("resize",schedule);}
+
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Hardware Wrapping vs. C Semantics</h3>
+<ul>
+<li class="in-el"><strong>RISC-V hardware:</strong> Instructions such as <code>add</code> and <code>sub</code> store the low-width bits silently without raising an overflow exception.</li>
+<li class="in-el"><strong>Unsigned wrapping:</strong> Modular wrap-around is well-defined in C.</li>
+<li class="in-el"><strong>C signed overflow:</strong> Overflowing a signed integer is <em>undefined behavior</em>—never assume C signed math wraps like hardware registers.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q4">An eight-bit signed addition produces <code>01100100</code> $+$ <code>00110010</code> $=$ <code>10010110</code>. Did signed overflow occur? What is the stored signed result?</div>
+<div class="ans" data-q="q4"><p class="in-el">Yes. The stored pattern represents $-106$, even though the mathematical result is $150$.</p></div>
+</div></section>
+<section class="beat pstart" id="S5"><div class="stage">
+<h2 class="in-el">IEEE 754: Representing Real Numbers</h2>
+<p class="in-el">Integers are straightforward: each bit contributes a fixed positional weight. Once arithmetic overflows a fixed width, we hit a harder question—how can a fixed-width bit pattern represent both tiny fractions and enormous real numbers? IEEE 754 solves this by abandoning uniform positional weights and dividing the bits into three specialized fields.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Three Fields and the FP32 Layout</h3>
+<p class="in-el">Every IEEE 754 floating-point pattern partitions its bits into a sign bit $S$, a $k$-bit unsigned exponent field $E$, and an $f$-bit fraction field $F$. Rather than storing the exponent in two's complement, IEEE 754 adds a constant bias, $\text{Bias} = 2^{k-1} - 1$, so that all stored exponents are unsigned. For a normalized number, the value is:</p>
+<div class="dm in-el">$$x = (-1)^S (1.F)_2 \times 2^{E - \text{Bias}}$$</div>
+<p class="in-el">For normalized numbers, the significand has an implicit leading $1$ that is not stored (subnormal numbers instead use an implicit leading $0$). Single-precision floating point (FP32) uses 32 bits with $\text{Bias} = 127$ and an effective significand precision of 24 bits:</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Bit Positions</th>
+<th>Width</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sign ($S$)</td>
+<td>31</td>
+<td>1 bit</td>
+<td>0 for positive, 1 for negative</td>
+</tr>
+<tr>
+<td>Exponent ($E$)</td>
+<td>30 to 23</td>
+<td>8 bits</td>
+<td>Stored unsigned exponent ($\text{Bias} = 127$)</td>
+</tr>
+<tr>
+<td>Fraction ($F$)</td>
+<td>22 to 0</td>
+<td>23 bits</td>
+<td>Fractional bits after implicit leading 1</td>
+</tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Decoding and Encoding</h3>
+<p class="in-el">To decode an FP32 pattern, compute the magnitude first and apply the sign bit last. Consider <code>1 10000010 10100000000000000000000</code>, where $S = 1$, $E = 130$, and $F$ begins with <code>101</code> followed by zeros:</p>
+<div class="dm in-el">$$x = (-1)^1 (1.101)_2 \times 2^{130 - 127} = -1.625 \times 2^3 = -13$$</div>
+<p class="in-el">To encode a decimal value into FP32, follow a fixed seven-step procedure:</p>
+<ul>
+<li class="in-el"><strong>1. Sign:</strong> Record $S =$ <code>0</code> for non-negative or <code>1</code> for negative.</li>
+<li class="in-el"><strong>2. Binary magnitude:</strong> Convert the integer and fractional parts to binary separately.</li>
+<li class="in-el"><strong>3. Normalize:</strong> Shift the binary point to obtain $1.F \times 2^e$.</li>
+<li class="in-el"><strong>4. Bias the exponent:</strong> Compute the stored unsigned exponent $E = e + \text{Bias}$.</li>
+<li class="in-el"><strong>5. Drop the leading 1:</strong> Discard the implicit leading <code>1</code>.</li>
+<li class="in-el"><strong>6. Truncate and round:</strong> Keep $f$ fraction bits, rounding any remaining bits.</li>
+<li class="in-el"><strong>7. Check bounds:</strong> Verify exponent overflow, underflow, and special-value rules.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">For $-13.25$, the sign is $S =$ <code>1</code>. Converting the magnitude gives $13.25 = 1101.01_2$, which normalizes to $1.10101_2 \times 2^3$. Adding the bias gives $E = 3 + 127 = 130$ (<code>10000010</code>), and dropping the leading <code>1</code> leaves $F =$ <code>10101000000000000000000</code>. Not every clean decimal terminates in binary: $0.1 = 0.0\overline{0011}_2$ repeats forever and must be rounded.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Special Values and Subnormals</h3>
+<p class="in-el">IEEE 754 reserves the all-zeros and all-ones exponent patterns for special cases:</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr>
+<th>Exponent ($E$)</th>
+<th>Fraction ($F$)</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All <code>0</code></td>
+<td>All <code>0</code></td>
+<td>Signed zero ($\pm 0$)</td>
+</tr>
+<tr>
+<td>All <code>0</code></td>
+<td>Nonzero</td>
+<td>Subnormal (denormalized)</td>
+</tr>
+<tr>
+<td>All <code>1</code></td>
+<td>All <code>0</code></td>
+<td>Signed infinity ($\pm \infty$)</td>
+</tr>
+<tr>
+<td>All <code>1</code></td>
+<td>Nonzero</td>
+<td><code>NaN</code> (Not a Number)</td>
+</tr>
+<tr>
+<td>Otherwise</td>
+<td>Any</td>
+<td>Normalized number</td>
+</tr>
+</tbody>
+</table></div>
+<p class="in-el">Subnormal numbers fill the gap near zero using two simultaneous rule changes: the implicit leading bit becomes $0$, and the true exponent becomes $1 - \text{Bias}$ (not $0 - \text{Bias}$):</p>
+<div class="dm in-el">$$x = (-1)^S (0.F)_2 \times 2^{1 - \text{Bias}}$$</div>
+<p class="in-el">In a mini-float with $k = 4$ and $f = 3$ ($\text{Bias} = 7$), the subnormal pattern <code>1 0000 101</code> decodes to $-0.101_2 \times 2^{1 - 7} = -0.625 \times 2^{-6} = -0.009765625$. Finally, <code>NaN</code> is unordered: even <code>NaN == NaN</code> evaluates to false.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Five mistakes dominate exams: reading $E$ as two's complement instead of biased unsigned, forgetting the implicit leading <code>1</code> on normalized numbers, dropping the sign bit, using $0 - \text{Bias}$ instead of $1 - \text{Bias}$ for subnormals, and assuming decimal fractions like $0.1$ are exact in binary.</aside>
+<p class="in-el">The same three-field architecture scales down to formats like FP16, BF16, and FP8, where shrinking $k$ or $f$ directly trades numerical range against precision—and exposes the rounding limits we examine next.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q5">For a mini-float with $k = 4$ and $f = 3$, decode <code>1 0110 101</code>.</div>
+<div class="ans" data-q="q5"><p class="in-el">Here $\text{Bias} = 2^{4-1} - 1 = 7$, $S = 1$, $E = 6$ (<code>0110</code>), and $F =$ <code>101</code>. Because $E$ is neither all zeros nor all ones, the value is normalized with an implicit leading 1: $x = (-1)^1 (1.101)_2 \times 2^{6 - 7} = -1.625 \times 0.5 = -0.8125$.</p></div>
+</div></section>
+<section class="beat pstart" id="S6"><div class="stage">
+<h2 class="in-el">Precision, Rounding, and the Limits of Floating Point</h2>
+<p class="in-el">If floating-point numbers span such a vast range of magnitudes, why can they not represent every real number—and why can repeatedly adding a small value change nothing?</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Representable Spacing and Rounding</h3>
+<p class="in-el">With $f$ fraction bits and true exponent $e = E - \text{Bias}$, adjacent normalized numbers are separated by one unit in the last place:</p>
+<div class="dm in-el">$$\operatorname{ULP} = 2^{e-f}$$</div>
+<p class="in-el">For $f=3$, $\operatorname{ULP} = 2^{-3} = 0.125$ at $e=0$, but $\operatorname{ULP} = 2^{0} = 1$ at $e=3$. Absolute spacing grows with magnitude, while relative precision stays roughly constant.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">When an exact result falls between representable values, IEEE 754 uses <strong>round to nearest, ties to even</strong>: below half an ULP rounds down, above rounds up, and an exact midpoint picks the neighbor whose retained binary significand has an even least significant bit (<code>0</code>). At $f=3$ and $e=3$, $8.5 \to 8$ and $9.5 \to 10$.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Spacing is never uniform across magnitudes, and binary ties follow the retained binary significand's least significant bit, not decimal parity.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Adjust the fraction-bit selector, true exponent selector, and positive numerical input to compare ULP spacing and watch how $8.5$, $9.5$, and $8.25$ round.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W5">
+<div id="w5" class="widget">
+<style>
+#w5{max-width:720px;margin:0 auto;box-sizing:border-box;border:1px solid #ccc;padding:8px 12px;background:#fff;font-family:"Times New Roman",Times,serif;font-size:15px;color:#000;}
+#w5 .w5-controls{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;}
+#w5 .w5-controls label{display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap;}
+#w5 select,#w5 input[type=number]{font-family:Consolas,monospace;font-size:14px;color:#000;background:#fff;border:1px solid #ccc;border-radius:0;padding:2px 4px;}
+#w5 #w5-f,#w5 #w5-e{width:54px;}
+#w5 #w5-x{width:92px;}
+#w5 .w5-note{margin:6px 0 2px;font-style:italic;color:#444;}
+#w5 .w5-stage{width:100%;}
+#w5 svg{display:block;}
+#w5 svg text{font-family:"Times New Roman",Times,serif;font-size:15px;}
+</style>
+<div class="w5-controls">
+  <label>fraction bits
+    <select id="w5-f">
+      <option value="3" selected>3</option>
+      <option value="7">7</option>
+      <option value="10">10</option>
+      <option value="23">23</option>
+    </select>
+  </label>
+  <label>true exponent
+    <select id="w5-e">
+      <option value="-2">&minus;2</option>
+      <option value="0">0</option>
+      <option value="3" selected>3</option>
+      <option value="6">6</option>
+    </select>
+  </label>
+  <label>value
+    <input id="w5-x" type="number" step="any" min="0" value="8.5">
+  </label>
+</div>
+<p class="w5-note" id="w5-note"></p>
+<div class="w5-stage" id="w5-stage"></div>
+<script>
+(function(){
+"use strict";
+var fSel=document.getElementById("w5-f"),
+    eSel=document.getElementById("w5-e"),
+    xIn=document.getElementById("w5-x"),
+    note=document.getElementById("w5-note"),
+    stage=document.getElementById("w5-stage");
+
+function fmt(v){
+  if(!isFinite(v))return"\u2014";
+  if(Number.isInteger(v))return String(v);
+  return String(parseFloat(v.toPrecision(8)));
+}
+
+function compute(){
+  var f=parseInt(fSel.value,10),e=parseInt(eSel.value,10);
+  var ulp=Math.pow(2,e-f);
+  var min=Math.pow(2,e);
+  var max=(Math.pow(2,f+1)-1)*ulp;
+  var x=parseFloat(xIn.value);
+  if(!isFinite(x)||x<=0)x=min;
+  if(x<min)x=min;else if(x>=Math.pow(2,e+1))x=max;
+  var q=x/ulp,fl=Math.floor(q),d=q-fl,n;
+  if(d>0.5){n=fl+1;}else if(d<0.5){n=fl;}else{n=(fl%2===0)?fl:fl+1;}
+  return{ulp:ulp,min:min,top:Math.pow(2,e+1),x:x,
+         low:fl*ulp,high:(fl+1)*ulp,mid:(fl+0.5)*ulp,
+         round:n*ulp,tie:Math.abs(d-0.5)<1e-9};
+}
+
+function render(){
+  var s=compute();
+  var w=stage.clientWidth;
+  if(!(w>0))w=696;
+  if(w<280)w=280;
+  var H=186,base=118,pad=10;
+  var xmin=s.low-0.35*s.ulp,xmax=s.high+0.35*s.ulp;
+  function X(v){return pad+(v-xmin)/(xmax-xmin)*(w-2*pad);}
+  var xl=X(s.low),xm=X(s.mid),xh=X(s.high),xi=X(s.x),xr=X(s.round);
+
+  function sideOf(xc,txt,prefer){
+    var est=txt.length*7.4+8,sd=prefer;
+    if(sd===1&&xc+6+est>w-4)sd=-1;
+    if(sd===-1&&xc-6-est<4)sd=1;
+    return sd;
+  }
+  function txtEl(xc,y,txt,sd,color,id){
+    var a=sd===1?"start":"end";
+    var x=sd===1?xc+6:xc-6;
+    return '<text x="'+x.toFixed(1)+'" y="'+y+'" text-anchor="'+a+'" fill="'+color+'"'+(id?' id="'+id+'"':'')+'>'+txt+'</text>';
+  }
+
+  var rdTxt="rounded "+fmt(s.round)+(s.tie?" (tie)":"");
+  var inTxt="input "+fmt(s.x);
+  var rdRight=xr>=xi;
+  var sRd=sideOf(xr,rdTxt,rdRight?1:-1);
+  var sIn=sideOf(xi,inTxt,rdRight?-1:1);
+
+  var g="";
+  g+='<line x1="'+pad+'" y1="'+base+'" x2="'+(w-pad)+'" y2="'+base+'" stroke="#000" stroke-width="1"/>';
+  var ticks=[[xl,fmt(s.low)],[xm,"mid "+fmt(s.mid)],[xh,fmt(s.high)]];
+  ticks.forEach(function(t){
+    g+='<line x1="'+t[0].toFixed(1)+'" y1="'+(base-5)+'" x2="'+t[0].toFixed(1)+'" y2="'+(base+5)+'" stroke="#000" stroke-width="1"/>';
+    g+='<text x="'+t[0].toFixed(1)+'" y="138" text-anchor="middle" fill="#000">'+t[1]+'</text>';
+  });
+  g+='<line x1="'+xi.toFixed(1)+'" y1="90" x2="'+xi.toFixed(1)+'" y2="'+base+'" stroke="#666" stroke-width="1"/>';
+  g+=txtEl(xi,84,inTxt,sIn,"#333","w5-inputtext");
+  g+='<line x1="'+xr.toFixed(1)+'" y1="50" x2="'+xr.toFixed(1)+'" y2="112" stroke="#a86f1a" stroke-width="1"/>';
+  g+='<circle cx="'+xr.toFixed(1)+'" cy="'+base+'" r="4" fill="#a86f1a"/>';
+  g+=txtEl(xr,44,rdTxt,sRd,"#a86f1a","w5-roundtext");
+  var ay=170;
+  g+='<text x="'+((xl+xh)/2).toFixed(1)+'" y="160" text-anchor="middle" fill="#a86f1a" id="w5-ulptext">ULP = '+fmt(s.ulp)+'</text>';
+  g+='<line x1="'+xl.toFixed(1)+'" y1="'+ay+'" x2="'+xh.toFixed(1)+'" y2="'+ay+'" stroke="#a86f1a" stroke-width="1"/>';
+  g+='<path d="M '+(xl+7).toFixed(1)+' '+(ay-4)+' L '+xl.toFixed(1)+' '+ay+' L '+(xl+7).toFixed(1)+' '+(ay+4)+'" fill="none" stroke="#a86f1a" stroke-width="1"/>';
+  g+='<path d="M '+(xh-7).toFixed(1)+' '+(ay-4)+' L '+xh.toFixed(1)+' '+ay+' L '+(xh-7).toFixed(1)+' '+(ay+4)+'" fill="none" stroke="#a86f1a" stroke-width="1"/>';
+
+  stage.innerHTML='<svg width="'+w+'" height="'+H+'" viewBox="0 0 '+w+' '+H+'">'+g+'</svg>';
+  note.textContent="Input clamped to ["+fmt(s.min)+", "+fmt(s.top)+"); exact ties round to even.";
+}
+
+fSel.addEventListener("change",render);
+eSel.addEventListener("change",render);
+xIn.addEventListener("input",render);
+window.addEventListener("resize",render);
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Arithmetic and Absorption</h3>
+<ul>
+<li class="in-el"><strong>Addition:</strong> align exponents, add or subtract significands, normalize, and round. With $f=3$, both $1.5 = 1.100_2 \times 2^0$ and $0.1875 = 1.100_2 \times 2^{-3}$ are exact; aligning binary points gives $1.100_2 + 0.001100_2 = 1.101100_2$, an exact midpoint that rounds to $1.110_2 = 1.75$.</li>
+<li class="in-el"><strong>Multiplication:</strong> XOR signs, add exponents, multiply significands, normalize, and round. With $f=3$, $(-1.5) \times 1.75 = -2.625$, whose midpoint rounds to $-2.5$.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">When an increment is smaller than half an ULP, rounding absorbs it. For $f=3$, $\operatorname{ULP}(8) = 1$, so $8 + 0.25 \to 8$ and repeated additions stay stuck. In FP32 (C <code>float</code>), $\operatorname{ULP}(8) = 2^{3-23} = 2^{-20}$, so adding <code>0.25f</code> one hundred times to <code>8.0f</code> produces $33$. Mixed-precision training exploits this: multiply in low precision, accumulate in FP32.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not confuse a toy format with C <code>float</code>, and never assume every small repeated update changes an accumulator.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Trading Range for Precision</h3>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Format</th><th>Exp / Frac</th><th>Bias</th><th>Precision</th></tr>
+</thead>
+<tbody>
+<tr><td>FP32</td><td>8 / 23</td><td>127</td><td>24 bits</td></tr>
+<tr><td>FP16</td><td>5 / 10</td><td>15</td><td>11 bits</td></tr>
+<tr><td>BF16</td><td>8 / 7</td><td>127</td><td>8 bits</td></tr>
+<tr><td>FP8 E4M3</td><td>4 / 3</td><td>7</td><td>4 bits</td></tr>
+</tbody>
+</table></div>
+<p class="in-el">More exponent bits widen dynamic range; more fraction bits sharpen precision. BF16 matches FP32's exponent width for wider range than FP16, while FP16 delivers finer precision.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q6">A toy accumulator with $f=3$ fraction bits holds $8$. What happens when you repeatedly add $0.25$, and why does FP32 behave differently?</div>
+<div class="ans" data-q="q6"><p class="in-el">The toy accumulator stays at $8$ because $0.25 \lt 0.5$, half its ULP of $1$. Near $8$, FP32 has $\operatorname{ULP} = 2^{-20}$, so $0.25$ accumulates cleanly.</p></div>
+</div></section>
+<div class="tail"></div>
+</main>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const els = [...document.querySelectorAll(".in-el")], beats = [...document.querySelectorAll(".beat")];
+  const items = [...document.querySelectorAll(".ans")].map(a => ({ a, q: document.getElementById(a.dataset.q), y0: null, done: false }));
+  if (!reduce) document.documentElement.classList.add("m");
+  else { const s = document.createElement("style"); s.textContent = ".ans:not(.shown){visibility:hidden}"; document.head.append(s); }
+  // each block appears when it is reached, one after another in reading order
+  let next = 0;
+  const show = e => { if (e.classList.contains("on") || e.dataset.w) return; e.dataset.w = 1;
+    const now = performance.now(); next = Math.max(now, next + 110); if (next - now > 900) next = now + 900;
+    setTimeout(() => e.classList.add("on"), next - now); };
+  // question first: the answer keeps its place and appears after a further 28vh (24vh on phones) of scrolling
+  const tick = () => {
+    const H = innerHeight, need = H * (innerWidth <= 600 ? .24 : .28);
+    items.forEach(it => { if (it.done) return;
+      const q = it.q.getBoundingClientRect(), a = it.a.getBoundingClientRect();
+      const vis = Math.min(q.bottom, H) - Math.max(q.top, 0);
+      if (it.y0 === null && vis >= Math.min(q.height, H) * .5) it.y0 = scrollY;
+      if ((it.y0 !== null && scrollY - it.y0 >= need && a.top <= H * .62) || a.bottom < 0 ||
+          (it.y0 !== null && scrollY > 0 && scrollY + H >= document.documentElement.scrollHeight - 4)) { it.done = true; it.a.classList.add("shown"); } });
+    els.forEach(e => { if (e.dataset.w) return; const p = e.closest(".ans"); if (p && !p.classList.contains("shown")) return;
+      if (e.getBoundingClientRect().top < H * .88) show(e); });
+    beats.forEach(b => b.classList.toggle("past", b.getBoundingClientRect().bottom < H * .3));
+  };
+  let raf = 0; const ask = () => { raf = raf || requestAnimationFrame(() => { raf = 0; tick(); }); };
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); addEventListener("load", ask); tick();
+  document.addEventListener("focusin", e => { const x = e.target.closest(".in-el"); if (x) x.classList.add("on"); });
+  addEventListener("beforeprint", () => { items.forEach(i => { i.done = true; i.a.classList.add("shown"); }); els.forEach(e => e.classList.add("on")); });
+})();
+</script>
+</body>
+</html>

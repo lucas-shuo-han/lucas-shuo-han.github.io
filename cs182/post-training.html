@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS182 Final Review — Post-Training</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'widget'
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
+<style>
+:root{--ink:#1d1d1b;--muted:#6b6a66;--paper:#faf9f6;--surface:#f1efe9;--accent:#a86f1a;--rule:rgba(0,0,0,.12);--serif:"Times New Roman",Times,serif;--ease:cubic-bezier(.22,1,.36,1)}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 19px/1.6 var(--serif);-webkit-font-smoothing:antialiased}
+main{padding:0 32px}
+a{color:var(--accent);text-underline-offset:3px}
+.beat{min-height:56svh;padding:9svh 0;display:flex;align-items:center;justify-content:center}
+.beat.pstart{padding-top:20svh}
+.beat.intro{min-height:92svh}
+.stage{width:100%;max-width:720px;min-width:0}
+.eyebrow{font-size:13px;line-height:1.2;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font:400 46px/1.12 var(--serif);margin:0 0 14px;letter-spacing:-.005em}
+h2:not(.wbox *){font:400 38px/1.15 var(--serif);margin:0 0 28px;letter-spacing:-.005em}
+h3:not(.wbox *){font:400 28px/1.25 var(--serif);margin:0 0 22px}
+.stage p:not(.wbox *){margin:0 0 22px}
+.stage p.eyebrow:not(.wbox *){margin:0 0 14px}
+.stage p.subtitle:not(.wbox *){color:var(--muted);margin-bottom:26px}
+.stage p.dl:not(.wbox *){font-size:17px;margin-bottom:44px}
+.toc{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+.toc li{margin:0;border-bottom:1px solid var(--rule)}
+.toc a{display:block;padding:11px 0;color:var(--ink);text-decoration:none}
+.toc a:hover{color:var(--accent)}
+.stage ul:not(.toc):not(.wbox *),.stage ol:not(.wbox *){margin:0 0 24px;padding-left:1.25em}
+.stage ul:not(.toc)>li:not(.wbox *),.stage ol>li:not(.wbox *){margin:0 0 14px}
+.stage li::marker{color:var(--accent)}
+.dm{margin:8px 0 26px;font-size:20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.dm mjx-container[display="true"]{margin:0!important}
+mjx-container{scrollbar-width:none}
+mjx-container::-webkit-scrollbar,.dm::-webkit-scrollbar{display:none}
+code,pre{font-family:Consolas,"Courier New",monospace;font-size:.84em}
+code{overflow-wrap:anywhere}
+pre:not(.wbox *){background:var(--surface);border-radius:14px;padding:24px 28px;margin:6px 0 26px;overflow-x:auto;line-height:1.6;font-size:16px}
+pre:not(.wbox *) code{font-size:1em;overflow-wrap:normal}
+.tbl{overflow-x:auto;margin:6px 0 26px}
+.tbl table{border-collapse:collapse;width:100%;font-size:17px}
+.tbl th,.tbl td{border-bottom:1px solid var(--rule);padding:12px 12px 12px 0;text-align:left;vertical-align:top}
+.tbl th{font-weight:400;color:var(--muted);font-size:15px}
+.pitfall{border-left:2px solid var(--accent);padding:2px 0 2px 24px;margin:34px 0 22px}
+.pitfall>:last-child,.pitfall p:last-child{margin-bottom:0!important}
+.pitfall>strong:first-child,.pitfall>p:first-child>strong:first-child{display:block;font-weight:400;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.prompt{background:var(--surface);border-radius:14px;padding:30px 34px;font-size:20px;line-height:1.55}
+.ans{margin-top:34px}
+.stage>:last-child:not(.wbox *),.ans>:last-child:not(.wbox *){margin-bottom:0!important}
+.wbox{margin:30px 0 0}
+.wbox>.widget>[id^="w"]{max-width:none!important;border:1px solid var(--rule)!important;border-radius:14px!important;padding:24px 26px!important;background:#fff!important}
+.wbox input{accent-color:var(--accent)}
+@media(max-width:600px){.wbox{margin-left:-14px;margin-right:-14px}}
+@media(min-width:900px){.wbox{margin-left:-50px;margin-right:-50px}.stage mjx-container[display="true"]>svg{max-width:100%;height:auto}}
+.tail{height:40svh}
+/* scroll reveal */
+.m .in-el{opacity:0;transform:translateY(14px);transition:opacity 520ms var(--ease),transform 520ms var(--ease)}
+.m .in-el.on{opacity:1;transform:none}
+.m .beat{transition:opacity 600ms var(--ease)}
+.m .beat.past{opacity:.72}
+.m .beat.past:hover,.m .beat.past:focus-within{opacity:1}
+@media(max-width:600px){
+ body{font-size:18px}main{padding:0 20px}
+ .beat{min-height:auto;padding:44px 0;align-items:flex-start}.beat.pstart{padding-top:110px}.beat.intro{padding-top:64px}
+ h1{font-size:34px}h2:not(.wbox *){font-size:30px}h3:not(.wbox *){font-size:24px}.dm{font-size:18px}
+ pre:not(.wbox *){padding:18px 16px;font-size:14px}.prompt{padding:22px 18px;font-size:18px}
+ .wbox>.widget>[id^="w"]{padding:14px 12px!important}
+ mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
+}
+@media print{.beat{min-height:0;padding:12px 0}.tail{display:none}}
+#w3svg{max-width:100%;height:auto}
+.stage mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.asm{background:var(--surface);border-radius:14px;padding:8px 28px;margin:6px 0 26px}
+.ar{display:grid;grid-template-columns:118px minmax(0,1fr);padding:18px 0;align-items:baseline}
+.ar+.ar{border-top:1px solid var(--rule)}
+.al{font-style:italic;color:var(--muted);font-size:18px}
+.asm pre:not(.wbox *){background:none;border-radius:0;padding:0;margin:0}
+.stage p.casep:not(.wbox *){margin:0 0 18px}
+.case+.case{margin-top:34px}
+.prompt .ql{display:block}
+.prompt pre:not(.wbox *){background:var(--paper);margin:16px 0;padding:16px 20px}
+.prompt pre:last-child{margin-bottom:0!important}
+@media(max-width:600px){.asm{padding:4px 18px}.ar{grid-template-columns:1fr;gap:8px;padding:14px 0}}
+</style>
+</head>
+<body>
+<main>
+<section class="beat intro"><div class="stage">
+<p class="eyebrow in-el">CS182 Final Review</p>
+<h1 class="in-el">Post-Training</h1>
+<p class="subtitle in-el">From imitation to clipped policy updates</p>
+<p class="dl in-el"><a download="" href="cs182-post-training.pdf">Download PDF</a> · <a href="./">All topics</a></p>
+<ul class="toc in-el"><li><a href="#S1">Learning by Imitation</a></li><li><a href="#S2">Changing Billions of Parameters Without Training Them All</a></li><li><a href="#S3">What Does It Mean to Learn a Distribution?</a></li><li><a href="#S4">Learning From Answers We Generate Ourselves</a></li><li><a href="#S5">Learning What Humans Prefer</a></li><li><a href="#S6">Eliminating the Explicit Reward Model</a></li><li><a href="#S7">Learning From Success and Failure</a></li><li><a href="#S8">When Should the Update Stop?</a></li></ul>
+</div></section>
+<section class="beat pstart" id="S1"><div class="stage">
+<h2 class="in-el">Learning by Imitation</h2>
+<p class="in-el"><strong>What exactly changes when we teach a language model to produce better answers?</strong> Not a lookup table of facts, and not a list of hard-coded rules, but a probability distribution over text. Every post-training method we study reshapes that distribution.</p>
+<p class="in-el">Given a prompt $x$ and prefix $y_{&lt; t}$, the model's weights $\theta$ produce a vector of real-valued scores called <em>logits</em> $z$. Softmax turns those logits into a next-token distribution over the vocabulary, subtracting $m$ for numerical stability:</p>
+<div class="dm in-el">$$p_i = \frac{e^{z_i - m}}{\sum_j e^{z_j - m}}, \qquad m = \max_j z_j$$</div>
+<p class="in-el">Because the model generates one token at a time until emitting an end-of-sequence token ($\mathrm{EOS}$) to handle variable lengths, the probability of an entire response $y = (y_1, \dots, y_T)$ (with $y_T = \mathrm{EOS}$ so termination is included) factors by the chain rule:</p>
+<div class="dm in-el">$$\pi_\theta(y \mid x) = \prod_{t=1}^{T} \pi_\theta(y_t \mid x, y_{&lt; t})$$</div>
+<p class="in-el">How do we fit $\pi_\theta$ to examples? Think of estimating a biased coin's heads probability from observed flips: <strong>maximum likelihood estimation (MLE)</strong> chooses $\theta$ to make the observed data most probable. Since $\log$ is strictly increasing, maximizing a product of probabilities is equivalent to minimizing the negative log-likelihood (NLL):</p>
+<div class="dm in-el">$$\begin{aligned}
+\max_\theta \prod_t p_t &amp;\iff \max_\theta \sum_t \log p_t \\
+&amp;\iff \min_\theta -\sum_t \log p_t
+\end{aligned}$$</div>
+<p class="in-el">Cross-entropy compares a target distribution $q$ over vocabulary tokens $v$ against the model's predictions $p$:</p>
+<div class="dm in-el">$$L_{\mathrm{CE}} = -\sum_v q_v \log p_v$$</div>
+<p class="in-el">Maximum likelihood estimation is implemented by minimizing negative log-likelihood; when a training example specifies a single observed token $k$, $q$ is one-hot ($q_k = 1$), so cross-entropy equals the per-token NLL:</p>
+<div class="dm in-el">$$L_{\mathrm{SFT}} = -\log p_k$$</div>
+<p class="in-el"><strong>Pre-training</strong> and <strong>supervised fine-tuning (SFT)</strong> share this exact objective, differing in their data and loss mask: pre-training applies the loss to every token in raw text, whereas SFT trains on prompt-response pairs and masks the prediction loss on prompt tokens so the loss is computed only on the target response (including $\mathrm{EOS}$), though gradients still propagate through computations involving the prompt. Both perform <em>in-weight learning</em>—permanently updating $\theta$—unlike <em>in-context learning</em>, which steers outputs using prompt examples while leaving $\theta$ frozen.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Keep four distinctions sharp:
+<ul>
+<li><strong>Logits, probabilities, and rewards:</strong> logits are unbounded scores; probabilities lie in $[0, 1]$ and sum to $1$; rewards score completed outputs and are not probabilities.</li>
+<li><strong>Minimizing surprisal, not maximizing entropy:</strong> NLL minimizes expected <em>surprisal</em> (self-information, $-\log p_k$) on training tokens; averaged over the data, that is cross-entropy minimization, not entropy maximization.</li>
+<li><strong>Fixed vocabulary:</strong> in-weight learning shifts probability mass over existing tokens rather than adding new words to the vocabulary.</li>
+<li><strong>Teacher forcing:</strong> SFT conditions each step on the ground-truth prefix $y_{&lt; t}$, not on tokens the model generated itself.</li>
+</ul>
+</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q1">A two-token target has conditional token probabilities $0.5$ and $0.2$. What are its sequence probability and NLL?</div>
+<div class="ans" data-q="q1"><p class="in-el">Multiply the conditional probabilities and take the negative natural logarithm:
+$$P(y \mid x) = 0.5 \cdot 0.2 = 0.1, \qquad L = -\ln(0.1) = \ln 10$$
+</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">The training objective tells us what to optimize, but not which parameters we need to update.</p>
+</div></section>
+<section class="beat pstart" id="S2"><div class="stage">
+<h2 class="in-el">Changing Billions of Parameters Without Training Them All</h2>
+<p class="in-el">Can we substantially change a model's behavior while learning only a tiny fraction of its parameters? Supervised fine-tuning defines the objective, not how updates are parameterized. Updating a full matrix $W \in \mathbb{R}^{m \times n}$ trains $N_{\mathrm{full}} = mn$ weights plus their gradients and optimizer states. LoRA keeps the objective fixed, freezes $W_0$, and learns a low-rank update through a rank-$r$ bottleneck ($r \ll \min(m, n)$):</p>
+<div class="dm in-el">$$W = W_0 + BA, \qquad B \in \mathbb{R}^{m \times r}, \qquad A \in \mathbb{R}^{r \times n}, \qquad \operatorname{rank}(BA) \le r.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Trainable parameters drop from $N_{\mathrm{full}} = mn$ to $N_{\mathrm{LoRA}} = r(m+n)$. For a $4096 \times 4096$ layer with $r = 16$, this falls from $16{,}777{,}216$ to $131{,}072$ ($0.78\%$). Rank selection balances adaptation capacity against parameter cost and overfitting.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> $\operatorname{rank}(BA) \le r$ bounds only the <em>update</em>, not the final matrix $W_0 + BA$. Also watch naming conventions: some sources write $AB$ instead of $BA$.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Predict how the parameter count and low-rank reconstruction error respond as $r$ grows, then test your prediction below.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W1">
+<div id="w1" class="widget" role="group" aria-label="Low-rank adaptation laboratory: edit the rank-one factors B and A and watch the update and its gradients">
+<style>
+#w1{position:relative;max-width:720px;margin:0 auto;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.45;color:#111;background:#fff;border:1px solid #ccc;border-radius:10px;padding:12px 14px;box-sizing:border-box}
+#w1 *,#w1 *::before,#w1 *::after{box-sizing:border-box}
+#w1 svg{display:block}
+#w1 .w1-top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:flex-start}
+#w1 .w1-exprbox{flex:0 1 292px;min-width:270px}
+#w1 .w1-exprbox svg{width:100%;height:auto}
+#w1 .w1-sliders{flex:1 1 240px;min-width:220px;display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;align-content:start;padding-top:5px}
+#w1 .w1-srow{display:flex;align-items:center;gap:7px;min-width:0}
+#w1 .w1-srow label{flex:none;min-width:17px;font-style:italic}
+#w1 .w1-srow input[type=range]{flex:1 1 50px;min-width:46px;height:20px;margin:0;accent-color:#a86f1a}
+#w1 .w1-srow output{flex:none;width:33px;text-align:right;font-size:14px}
+#w1 .w1-mid{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:flex-start;margin-top:7px}
+#w1 .w1-planebox{flex:none;margin:0}
+#w1 .w1-planebox svg{width:166px;height:auto}
+#w1 .w1-legend{display:flex;justify-content:center;gap:16px;font-size:12px;color:#555;margin-top:3px;line-height:1.3}
+#w1 .w1-legend .w1-sw{display:inline-block;width:18px;height:0;border-top:2px solid #a86f1a;margin:0 4px 3px 0;vertical-align:middle}
+#w1 .w1-legend .w1-sw.g{border-top-color:#555}
+#w1 .w1-grads{flex:none;width:138px;padding-top:2px}
+#w1 .w1-side{flex:1 1 200px;min-width:200px}
+#w1 .w1-prompt{margin:0 0 8px;font-size:13.5px;font-style:italic;color:#333}
+#w1 .w1-presets{display:flex;flex-wrap:wrap;gap:6px}
+#w1 .w1-presets button{font-family:inherit;font-size:13.5px;color:#111;background:#fff;border:1px solid #ccc;border-radius:6px;padding:3px 10px;cursor:pointer}
+#w1 .w1-presets button:hover{border-color:#a86f1a;color:#a86f1a}
+#w1 .w1-presets button:focus-visible{outline:2px solid #a86f1a;outline-offset:1px}
+#w1 .w1-rank{margin:9px 0 0;font-size:14.5px}
+#w1 .w1-rank strong{font-size:15.5px}
+#w1 .w1-caption{margin:8px 0 0;padding-top:7px;border-top:1px solid #ccc;font-size:12.5px;font-style:italic;color:#666;line-height:1.4}
+#w1 .w1-sronly{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#w1 .w1-lab{font-size:11px;font-style:italic;fill:#111}
+#w1 .w1-opx{font-size:15px;fill:#111}
+</style>
+<div class="w1-top">
+<div class="w1-exprbox">
+<svg id="w1-expr" viewBox="0 0 292 84" role="img" aria-label="Matrix expression: B times A equals the update Delta W, whose entries follow the sliders">
+<g id="w1-gB"></g>
+<g id="w1-gA"></g>
+<g id="w1-gP"></g>
+<text class="w1-lab" x="49" y="12" text-anchor="middle">B</text>
+<text class="w1-opx" x="74" y="46" text-anchor="middle">&#215;</text>
+<text class="w1-lab" x="116" y="12" text-anchor="middle">A</text>
+<text class="w1-opx" x="180" y="46" text-anchor="middle">=</text>
+<text class="w1-lab" x="249" y="12" text-anchor="middle">&#916;W = BA</text>
+</svg>
+</div>
+<div class="w1-sliders">
+<div class="w1-srow"><label for="w1-s-b1">b<sub>1</sub></label><input type="range" id="w1-s-b1" min="-2" max="2" step="0.5" value="1"><output id="w1-o-b1" for="w1-s-b1">1</output></div>
+<div class="w1-srow"><label for="w1-s-b2">b<sub>2</sub></label><input type="range" id="w1-s-b2" min="-2" max="2" step="0.5" value="2"><output id="w1-o-b2" for="w1-s-b2">2</output></div>
+<div class="w1-srow"><label for="w1-s-a1">a<sub>1</sub></label><input type="range" id="w1-s-a1" min="-2" max="2" step="0.5" value="2"><output id="w1-o-a1" for="w1-s-a1">2</output></div>
+<div class="w1-srow"><label for="w1-s-a2">a<sub>2</sub></label><input type="range" id="w1-s-a2" min="-2" max="2" step="0.5" value="1"><output id="w1-o-a2" for="w1-s-a2">1</output></div>
+</div>
+</div>
+<div class="w1-mid">
+<figure class="w1-planebox">
+<svg id="w1-plane" viewBox="0 0 166 166" role="img" aria-label="Column space of Delta W: its two columns drawn as arrows from the origin, coordinate domain from minus 4 to 4 on each axis">
+<g id="w1-grid"></g>
+<g id="w1-arrows" clip-path="url(#w1-clip)"></g>
+<g id="w1-alabels"></g>
+</svg>
+<div class="w1-legend"><span><span class="w1-sw"></span>col 1</span><span><span class="w1-sw g"></span>col 2</span></div>
+</figure>
+<svg id="w1-grads" class="w1-grads" viewBox="0 0 138 102" role="img" aria-label="Gradients of L with respect to B and with respect to A">
+<text x="0" y="31" font-size="14" font-style="italic">&#8711;<tspan font-size="10" dy="4">B</tspan><tspan font-size="14" dy="-4">&#8201;L =</tspan></text>
+<path d="M63 10 L58 10 L58 48 L63 48" fill="none" stroke="#555"/>
+<text id="w1-gb1" x="95" y="22" text-anchor="end" font-size="13"></text>
+<text id="w1-gb2" x="95" y="43" text-anchor="end" font-size="13"></text>
+<path d="M99 10 L104 10 L104 48 L99 48" fill="none" stroke="#555"/>
+<text x="0" y="84" font-size="14" font-style="italic">&#8711;<tspan font-size="10" dy="4">A</tspan><tspan font-size="14" dy="-4">&#8201;L =</tspan></text>
+<path d="M63 66 L58 66 L58 94 L63 94" fill="none" stroke="#555"/>
+<text id="w1-ga1" x="88" y="84" text-anchor="end" font-size="13"></text>
+<text x="95" y="84" font-size="13">,</text>
+<text id="w1-ga2" x="123" y="84" text-anchor="end" font-size="13"></text>
+<path d="M128 66 L133 66 L133 94 L128 94" fill="none" stroke="#555"/>
+</svg>
+<div class="w1-side">
+<p class="w1-prompt">Pause and predict: for each zero-init preset, what happens to <i>&#8711;<sub>B</sub>L</i> and <i>&#8711;<sub>A</sub>L</i>?</p>
+<div class="w1-presets" role="group" aria-label="Presets">
+<button type="button" data-p="nonzero">Nonzero factors</button>
+<button type="button" data-p="bothzero">Both zero</button>
+<button type="button" data-p="zerob">Zero B</button>
+</div>
+<p class="w1-rank" aria-live="polite">Rank(<i>&#916;W</i>) = <strong id="w1-rank">1</strong><span id="w1-ranknote"> &#8212; columns share a single direction</span></p>
+</div>
+</div>
+<p class="w1-caption">Both columns of <i>&#916;W</i> = <i>BA</i> remain collinear; zeroing one factor makes <i>&#916;W</i> = 0, while gradients can remain nonzero.</p>
+<p class="w1-sronly" id="w1-basum" aria-live="polite"></p>
+<script>
+(function(){
+"use strict";
+var root=document.getElementById("w1");
+var NS="http://www.w3.org/2000/svg",ACC="#a86f1a";
+function E(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function fmt(v){v=Math.round(v*100)/100;if(v===0)v=0;return String(v).replace(/-/,"\u2212")}
+function fmt1(v){v=Math.round(v*10)/10;if(v===0)v=0;return String(v).replace(/-/,"\u2212")}
+function op(v){return (0.08+Math.min(Math.abs(v),4)*0.09).toFixed(3)}
+var st={b1:1,b2:2,a1:2,a2:1};
+function buildCells(g,cxs,cys,cw,ch,fs){
+  var m=[];
+  for(var i=0;i<cys.length;i++){m.push([]);
+    for(var j=0;j<cxs.length;j++){
+      var x=cxs[j],y=cys[i];
+      var r=E("rect",{x:x,y:y,width:cw,height:ch,rx:2,fill:ACC,"fill-opacity":op(0),stroke:ACC},g);
+      var t=E("text",{x:x+cw/2,y:y+ch/2+4,"text-anchor":"middle","font-size":fs,fill:"#111"},g);
+      m[i].push({r:r,t:t});
+    }}
+  return m;
+}
+function setCell(c,v){c.t.textContent=fmt(v);c.t.setAttribute("fill",v===0?"#777":"#111");c.r.setAttribute("fill-opacity",op(v))}
+var mB=buildCells(document.getElementById("w1-gB"),[36],[16,42],26,24,12);
+var mA=buildCells(document.getElementById("w1-gA"),[88,118],[29],26,24,12);
+var mP=buildCells(document.getElementById("w1-gP"),[216,250],[16,42],32,24,10.5);
+var plane=document.getElementById("w1-plane");
+var L=18,T=5,W=140,H=140,R=L+W,B=T+H,U=W/8,OX=L+4*U,OY=T+4*U;
+var defs=E("defs",{},plane);
+var cp=E("clipPath",{id:"w1-clip"},defs);
+E("rect",{x:L,y:T,width:W,height:H},cp);
+var grid=document.getElementById("w1-grid");
+E("rect",{x:L,y:T,width:W,height:H,fill:"none",stroke:"#ccc"},grid);
+for(var k=-4;k<=4;k+=2){
+  var x=L+(k+4)*U,y=T+(4-k)*U;
+  if(k!==0){
+    E("line",{x1:x,y1:T,x2:x,y2:B,stroke:"#e9e9e9"},grid);
+    E("line",{x1:L,y1:y,x2:R,y2:y,stroke:"#e9e9e9"},grid);
+  }
+  var t1=E("text",{x:x,y:B+11,"text-anchor":"middle","font-size":8.5,fill:"#777"},grid);
+  t1.textContent=fmt(k);
+  var t2=E("text",{x:L-4,y:y+3,"text-anchor":"end","font-size":8.5,fill:"#777"},grid);
+  t2.textContent=fmt(k);
+}
+E("line",{x1:OX,y1:T,x2:OX,y2:B,stroke:"#999"},grid);
+E("line",{x1:L,y1:OY,x2:R,y2:OY,stroke:"#999"},grid);
+var gArr=document.getElementById("w1-arrows"),gLab=document.getElementById("w1-alabels");
+function mkArrow(color,label,side){
+  var g=E("g",{},gArr);
+  var ln=E("line",{stroke:color,"stroke-width":2,"stroke-linecap":"round"},g);
+  var hd=E("polygon",{fill:color},g);
+  var tx=E("text",{"font-size":9,fill:color},gLab);
+  tx.textContent=label;
+  return {g:g,ln:ln,hd:hd,tx:tx,side:side};
+}
+var ar1=mkArrow(ACC,"col 1",1),ar2=mkArrow("#555","col 2",-1);
+function setArrow(a,vx,vy){
+  var px=OX+vx*U,py=OY-vy*U;
+  if(vx===0&&vy===0){a.g.setAttribute("display","none");a.tx.setAttribute("display","none");return}
+  a.g.removeAttribute("display");a.tx.removeAttribute("display");
+  var dx=px-OX,dy=py-OY,len=Math.sqrt(dx*dx+dy*dy),ux=dx/len,uy=dy/len;
+  var hx=px-ux*7,hy=py-uy*7;
+  a.ln.setAttribute("x1",OX);a.ln.setAttribute("y1",OY);
+  a.ln.setAttribute("x2",hx);a.ln.setAttribute("y2",hy);
+  a.hd.setAttribute("points",px+","+py+" "+(hx-uy*3.2).toFixed(2)+","+(hy+ux*3.2).toFixed(2)+" "+(hx+uy*3.2).toFixed(2)+","+(hy-ux*3.2).toFixed(2));
+  var s=a.side*(ux>=0?1:-1);
+  var lx=px+ux*11+s*(ux>=0?uy:-uy)*8;
+  var ly=py+uy*11+s*(ux>=0?-ux:ux)*8+3;
+  a.tx.setAttribute("x",Math.min(Math.max(lx,28),148));
+  a.tx.setAttribute("y",Math.min(Math.max(ly,12),143));
+}
+var gb1=document.getElementById("w1-gb1"),gb2=document.getElementById("w1-gb2");
+var ga1=document.getElementById("w1-ga1"),ga2=document.getElementById("w1-ga2");
+var rankEl=document.getElementById("w1-rank"),rankNote=document.getElementById("w1-ranknote");
+var baSum=document.getElementById("w1-basum");
+var sliders={b1:"w1-s-b1",b2:"w1-s-b2",a1:"w1-s-a1",a2:"w1-s-a2"};
+var outs={b1:"w1-o-b1",b2:"w1-o-b2",a1:"w1-o-a1",a2:"w1-o-a2"};
+function render(){
+  var b1=st.b1,b2=st.b2,a1=st.a1,a2=st.a2;
+  setCell(mB[0][0],b1);setCell(mB[1][0],b2);
+  setCell(mA[0][0],a1);setCell(mA[0][1],a2);
+  var p00=b1*a1,p01=b1*a2,p10=b2*a1,p11=b2*a2;
+  setCell(mP[0][0],p00);setCell(mP[0][1],p01);setCell(mP[1][0],p10);setCell(mP[1][1],p11);
+  gb1.textContent=fmt1(a1+2*a2);gb2.textContent=fmt1(3*a1+4*a2);
+  ga1.textContent=fmt1(b1+3*b2);ga2.textContent=fmt1(2*b1+4*b2);
+  var rank=((b1===0&&b2===0)||(a1===0&&a2===0))?0:1;
+  rankEl.textContent=rank;
+  rankNote.textContent=rank?" \u2014 columns share a single direction":" \u2014 one factor is zero";
+  setArrow(ar1,p00,p10);setArrow(ar2,p01,p11);
+  baSum.textContent="Delta W entries: "+fmt(p00)+", "+fmt(p01)+", "+fmt(p10)+", "+fmt(p11)+"; rank "+rank;
+  for(var kk in outs)document.getElementById(outs[kk]).textContent=fmt(st[kk]);
+}
+for(var key in sliders){
+  (function(kname){
+    var inp=document.getElementById(sliders[kname]);
+    inp.value=st[kname];
+    inp.addEventListener("input",function(){st[kname]=parseFloat(inp.value);render()});
+  })(key);
+}
+var presets={nonzero:{b1:1,b2:2,a1:2,a2:1},bothzero:{b1:0,b2:0,a1:0,a2:0},zerob:{b1:0,b2:0,a1:2,a2:1}};
+var btns=root.querySelectorAll("button[data-p]");
+for(var i=0;i<btns.length;i++){
+  (function(btn){
+    btn.addEventListener("click",function(){
+      var p=presets[btn.getAttribute("data-p")];
+      for(var kk in p)st[kk]=p[kk];
+      for(var kk2 in sliders)document.getElementById(sliders[kk2]).value=st[kk2];
+      render();
+    });
+  })(btns[i]);
+}
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Gradients and Initialization</h3>
+<p class="in-el">Given $G = \nabla_W L \in \mathbb{R}^{m \times n}$, the chain rule yields factor gradients that preserve each parameter's shape—$(m \times n)(n \times r) = m \times r$ and $(r \times m)(m \times n) = r \times n$:</p>
+<div class="dm in-el">$$\nabla_B L = G A^\top, \qquad \nabla_A L = B^\top G.$$</div>
+<p class="in-el">For $y = Wx$ with $g = \nabla_y L \in \mathbb{R}^m$, substituting $G = gx^\top$ avoids forming $G$ explicitly:</p>
+<div class="dm in-el">$$\nabla_B L = g(Ax)^\top, \qquad \nabla_A L = B^\top g x^\top.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">To match the pretrained model at step zero, we need $BA = 0$. Why can't we set both factors to zero?</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q2">If $A = B = 0$, but the full weight gradient $G \ne 0$, can gradient descent initiate LoRA training?</div>
+<div class="ans" data-q="q2"><p class="in-el">No. Both gradients vanish: $$G A^\top = 0, \qquad B^\top G = 0.$$ Initializing one factor randomly and the other at zero preserves the initial model while generally permitting learning.</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> The best rank-$r$ approximation to $G$ under the Frobenius or spectral norm is its top-$r$ SVD, but that truncated SVD is not necessarily the optimal LoRA update: LoRA updates $B$ and $A$ jointly across steps rather than fitting a single gradient.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Trainable vs. Total Memory</h3>
+<p class="in-el">In FP32 Adam, each trainable parameter uses $16$ bytes ($4$ each for weight, gradient, and two moments). On $10^6$ weights, full fine-tuning needs $16\text{ MB}$; LoRA at $1\%$ trainable parameters still stores frozen $W_0$ ($4\text{ MB}$) plus adapters ($0.16\text{ MB}$), totaling $4.16\text{ MB}$. Frozen weights still participate in computation and activation memory stays large; <strong>activation checkpointing</strong> recomputes activations to save memory, and <strong>QLoRA</strong> quantizes frozen $W_0$ to shrink base-weight storage further.</p>
+<p class="in-el">Parameter changes matter because they change the probability distribution. We therefore need a mathematical language for comparing distributions.</p>
+</div></section>
+<section class="beat pstart" id="S3"><div class="stage">
+<h2 class="in-el">What Does It Mean to Learn a Distribution?</h2>
+<p class="in-el">If a model is supposed to learn the real world, how should we measure the difference between its world and the real one? Every post-training method—from SFT to RLHF and DPO—depends on comparing probability distributions.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Surprisal, Entropy, and Cross-Entropy</h3>
+<p class="in-el">For an outcome $x$ drawn from a distribution $P$, its <strong>surprisal</strong> is the cost of observing it:</p>
+<div class="dm in-el">$$I(x) = -\log P(x)$$</div>
+<p class="in-el">Rare events carry high surprisal; certain events carry zero. Using $\log_2$ measures information in <strong>bits</strong>, while the natural logarithm $\ln$ uses <strong>nats</strong>; converting bits to nats multiplies every value by $\ln 2$ (and nats to bits divides by $\ln 2$), leaving minimizers unchanged.</p>
+<p class="in-el">Averaging surprisal under $P$ gives <strong>entropy</strong>, the irreducible uncertainty of the true distribution:</p>
+<div class="dm in-el">$$H(P) = -\sum_x P(x)\log P(x)$$</div>
+<p class="in-el">If outcomes still come from $P$, but we score them with a model $Q$, we get <strong>cross-entropy</strong>:</p>
+<div class="dm in-el">$$H(P, Q) = -\sum_x P(x)\log Q(x)$$</div>
+<p class="in-el">Here $P$ supplies the expectation while $Q$ supplies the log-probabilities. Because their roles differ, cross-entropy is generally asymmetric: $H(P, Q) \neq H(Q, P)$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">KL Divergence and Its Two Directions</h3>
+<p class="in-el">The excess average surprisal paid for modeling $P$ with $Q$ is the <strong>KL divergence</strong>:</p>
+<div class="dm in-el">$$D_{\mathrm{KL}}(P\|Q) = \sum_x P(x)\log\frac{P(x)}{Q(x)} = H(P, Q) - H(P)$$</div>
+<p class="in-el">Three properties govern how KL behaves in post-training:</p>
+<ul>
+<li class="in-el"><strong>Non-negativity and equality:</strong> $D_{\mathrm{KL}}(P\|Q) \ge 0$, equaling $0$ if and only if $P = Q$.</li>
+<li class="in-el"><strong>Asymmetry:</strong> Argument order is meaningful; $D_{\mathrm{KL}}(P\|Q)$ and $D_{\mathrm{KL}}(Q\|P)$ are distinct objectives.</li>
+<li class="in-el"><strong>Support sensitivity:</strong> If $P(x) &gt; 0$ anywhere that $Q(x) = 0$, then $D_{\mathrm{KL}}(P\|Q) = \infty$.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">For a fixed data distribution $P$ and model $Q_\theta$, $H(P)$ is constant in $\theta$, so maximum likelihood is <strong>forward-KL</strong> minimization:</p>
+<div class="dm in-el">$$\arg\min_\theta H(P, Q_\theta) = \arg\min_\theta D_{\mathrm{KL}}(P\|Q_\theta), \qquad \nabla_\theta H(P, Q_\theta) = \nabla_\theta D_{\mathrm{KL}}(P\|Q_\theta)$$</div>
+<p class="in-el">Reversing the arguments puts the expectation under $Q_\theta$, giving <strong>reverse KL</strong>:</p>
+<div class="dm in-el">$$D_{\mathrm{KL}}(Q_\theta\|P) = H(Q_\theta, P) - H(Q_\theta)$$</div>
+<p class="in-el">When a constrained model $Q_\theta$ approximates a multi-modal target $P$, the two directions tend to behave differently (depending on the target and model family). Forward KL tends to be <strong>mode-covering</strong>: penalizing missing mass wherever $P(x) &gt; 0$, it often stretches $Q_\theta$ across modes and their low-probability valleys. Reverse KL tends to be <strong>mode-seeking</strong>: penalizing mass where $P(x)$ is tiny or zero, a flexible unimodal $Q_\theta$ often concentrates on a single peak of $P$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Cross-entropy is not a symmetric average, and KL argument order changes the objective—yet asymmetry does not mean $D_{\mathrm{KL}}(P\|Q) \neq D_{\mathrm{KL}}(Q\|P)$ for <em>every</em> distinct pair, such as $(0.2, 0.8)$ and $(0.8, 0.2)$. Also, fixed-data entropy $H(P)$ may be dropped during optimization, but parameter-dependent entropy $H(Q_\theta)$ in reverse KL cannot—it actively opposes collapse.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Predict where a unimodal $Q_\theta$ will settle on a bimodal $P$, then toggle between forward and reverse KL below to test your intuition.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W2">
+<div id="w2" class="widget">
+<style>
+#w2{max-width:720px;margin:0 auto;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.35;color:#000;}
+#w2 *{box-sizing:border-box;}
+#w2 .w2-prompt{font-size:13px;font-style:italic;color:#444;margin:0 0 3px;}
+#w2 .w2-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:0 0 4px;}
+#w2 .w2-row label{white-space:nowrap;}
+#w2 input[type="range"]{width:150px;margin:0 6px 0 4px;accent-color:#a86f1a;vertical-align:middle;}
+#w2 input[type="radio"]{accent-color:#a86f1a;margin:0 4px 0 0;vertical-align:middle;}
+#w2 output{display:inline-block;min-width:42px;font-size:13px;}
+#w2 button{font-family:inherit;font-size:13px;color:#000;background:#fff;border:1px solid #ccc;border-radius:3px;padding:1px 8px;cursor:pointer;}
+#w2 button:hover,#w2 button:focus-visible{border-color:#a86f1a;}
+#w2 .w2-presets-label{font-size:13px;color:#444;}
+#w2 svg{display:block;width:100%;height:auto;font-family:"Times New Roman",Times,serif;}
+#w2 .w2-legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;font-size:13px;color:#444;margin-top:2px;}
+#w2 .w2-key{display:inline-flex;align-items:center;gap:5px;}
+#w2 .w2-swatch{display:inline-block;width:18px;border-top:2px solid #a86f1a;}
+#w2 .w2-swatch.w2-q{border-top-color:#666;border-top-style:dashed;}
+#w2 .w2-kl{color:#666;}
+#w2 .w2-kl.sel{color:#a86f1a;font-weight:700;}
+@media (max-width:460px){#w2 input[type="range"]{width:118px;}}
+</style>
+<p class="w2-prompt">Minimize the active divergence (highlighted below) using only the mean &mu; and width <i>s</i>. Then flip the objective without moving the model &mdash; does the best fit shift?</p>
+<div class="w2-row">
+  <label>mean &mu; <input id="w2-mu" type="range" min="-3" max="3" step="0.1" value="0"><output id="w2-muv">0.0</output></label>
+  <label>std. dev. <i>s</i> <input id="w2-sd" type="range" min="0.5" max="3.5" step="0.05" value="2.5"><output id="w2-sdv">2.50</output></label>
+</div>
+<div class="w2-row">
+  <span role="radiogroup" aria-label="Optimization objective">
+    <label><input type="radio" name="w2obj" value="fwd" checked> Forward KL</label>
+    <label><input type="radio" name="w2obj" value="rev"> Reverse KL</label>
+  </span>
+  <span><span class="w2-presets-label">presets:</span>
+    <button type="button" data-mu="0" data-s="2.5">Broad approximation</button>
+    <button type="button" data-mu="-2" data-s="0.65">Left mode</button>
+    <button type="button" data-mu="2" data-s="0.65">Right mode</button>
+  </span>
+</div>
+<svg id="w2-svg" viewBox="0 0 720 216" role="img" aria-label="Density plots for the fixed bimodal target P and tunable unimodal model Q, plus a strip showing signed contributions to the chosen KL objective"></svg>
+<div class="w2-legend" aria-live="polite">
+  <span class="w2-key"><span class="w2-swatch"></span>target P (bimodal, fixed)</span>
+  <span class="w2-key"><span class="w2-swatch w2-q"></span>model Q (unimodal, tunable)</span>
+  <span class="w2-kl sel" id="w2-df"></span>
+  <span class="w2-kl" id="w2-dr"></span>
+</div>
+<script>
+(function(){
+'use strict';
+var root=document.getElementById('w2');
+var svg=document.getElementById('w2-svg');
+var muIn=document.getElementById('w2-mu'),sIn=document.getElementById('w2-sd');
+var muOut=document.getElementById('w2-muv'),sOut=document.getElementById('w2-sdv');
+var dfEl=document.getElementById('w2-df'),drEl=document.getElementById('w2-dr');
+var radios=[].slice.call(root.querySelectorAll('input[name="w2obj"]'));
+var presets=[].slice.call(root.querySelectorAll('button[data-mu]'));
+var N=241,L=34,Rm=10;
+var XS=new Array(N),LU=new Array(N);
+function lae(a,b){if(a===-Infinity)return b;if(b===-Infinity)return a;var m=a>b?a:b;return m+Math.log1p(Math.exp(-Math.abs(a-b)));}
+function lse(a){var m=-Infinity,i,s=0;for(i=0;i<a.length;i++)if(a[i]>m)m=a[i];if(m===-Infinity)return m;for(i=0;i<a.length;i++)s+=Math.exp(a[i]-m);return m+Math.log(s);}
+function fmt(v,d){var p=Math.pow(10,d),r=Math.round(v*p)/p;if(r===0)r=0;return r.toFixed(d).replace('-','\u2212');}
+function nice(v){if(!(v>0))return 1;var e=Math.floor(Math.log(v)/Math.LN10);var b=v/Math.pow(10,e);var m=b<=1?1:(b<=2?2:(b<=5?5:10));return m*Math.pow(10,e);}
+function scaleTxt(v){return String(parseFloat(v.toPrecision(3)));}
+function r2(v){return Math.round(v*100)/100;}
+(function(){for(var i=0;i<N;i++){var x=-6+0.05*i,a=(x+2)/0.65,b=(x-2)/0.65;XS[i]=x;LU[i]=lae(Math.log(0.5)-0.5*a*a,Math.log(0.5)-0.5*b*b);}})();
+function render(){
+  var mu=parseFloat(muIn.value),s=parseFloat(sIn.value);
+  muOut.textContent=fmt(mu,1);sOut.textContent=fmt(s,2);
+  var W=Math.max(300,Math.min(720,root.clientWidth||720)),pw=W-L-Rm,compact=pw<480;
+  var HB=compact?108:126,HT=compact?10:14,HK=(HB-HT)/0.85;
+  var TICKY=HB+12,LBY=HB+27,ZL=compact?165:185,UP=compact?21:29,DN=compact?21:29,H=ZL+DN+2;
+  var X=function(x){return L+(x+6)/12*pw;},Yd=function(d){return HB-d*HK;};
+  var lv=new Array(N),i;
+  for(i=0;i<N;i++)lv[i]=-0.5*((XS[i]-mu)/s)*((XS[i]-mu)/s);
+  var lsu=lse(LU),lsv=lse(lv),lP=new Array(N),lQ=new Array(N);
+  for(i=0;i<N;i++){lP[i]=LU[i]-lsu;lQ[i]=lv[i]-lsv;}
+  var DF=0,DR=0;
+  for(i=0;i<N;i++){var p=Math.exp(lP[i]),q=Math.exp(lQ[i]);DF+=p*(lP[i]-lQ[i]);DR+=q*(lQ[i]-lP[i]);}
+  var fwd=radios[0].checked,C=new Array(N),mx=0;
+  for(i=0;i<N;i++){var p2=Math.exp(lP[i]),q2=Math.exp(lQ[i]),c=fwd?p2*(lP[i]-lQ[i]):q2*(lQ[i]-lP[i]);C[i]=c;if(c>mx)mx=c;if(-c>mx)mx=-c;}
+  var sc=nice(mx),barW=Math.max(1,r2((pw/N)*0.8));
+  var dP='',dQ='',dPos='',dNeg='';
+  for(i=0;i<N;i++){
+    var x=r2(X(XS[i])),yp=r2(Yd(Math.exp(lP[i])/0.05)),yq=r2(Yd(Math.exp(lQ[i])/0.05));
+    dP+=(i?'L':'M')+x+' '+yp;dQ+=(i?'L':'M')+x+' '+yq;
+    var c2=C[i];
+    if(c2>0)dPos+='M'+x+' '+ZL+'V'+r2(ZL-Math.min(1,c2/sc)*UP);
+    else if(c2<0)dNeg+='M'+x+' '+ZL+'V'+r2(ZL-Math.max(-1,c2/sc)*DN);
+  }
+  var m='',Wx=W-Rm,obj=fwd?'forward':'reverse';
+  [0.2,0.4,0.6,0.8].forEach(function(d){
+    m+='<line x1="'+L+'" y1="'+r2(Yd(d))+'" x2="'+Wx+'" y2="'+r2(Yd(d))+'" stroke="#e0e0e0" stroke-width="1"/><text x="'+(L-4)+'" y="'+r2(Yd(d)+3)+'" font-size="9" fill="#666" text-anchor="end">'+d+'</text>';
+  });
+  m+='<line x1="'+L+'" y1="'+HT+'" x2="'+L+'" y2="'+HB+'" stroke="#999" stroke-width="1"/><line x1="'+L+'" y1="'+HB+'" x2="'+Wx+'" y2="'+HB+'" stroke="#999" stroke-width="1"/><text x="2" y="12" font-size="10" font-style="italic" fill="#666">density</text>';
+  [-6,-4,-2,0,2,4,6].forEach(function(t){
+    var xt=r2(X(t));
+    m+='<line x1="'+xt+'" y1="'+HB+'" x2="'+xt+'" y2="'+(HB+3)+'" stroke="#999" stroke-width="1"/><text x="'+xt+'" y="'+TICKY+'" font-size="10" fill="#666" text-anchor="middle">'+fmt(t,0)+'</text>';
+  });
+  m+='<path d="'+dQ+'" fill="none" stroke="#666" stroke-width="2" stroke-dasharray="5 3"/><path d="'+dP+'" fill="none" stroke="#a86f1a" stroke-width="2"/>';
+  m+='<text x="'+L+'" y="'+LBY+'" font-size="10" fill="#444">'+(compact?('signed terms ('+obj+' KL)'):('signed terms \u2014 positive above, negative below ('+obj+' KL)'))+'</text>';
+  m+='<text x="'+Wx+'" y="'+LBY+'" font-size="10" fill="#444" text-anchor="end">'+(compact?('\u00b1'+scaleTxt(sc)+' nats'):('strip scale \u00b1'+scaleTxt(sc)+' nats'))+'</text>';
+  m+='<line x1="'+L+'" y1="'+ZL+'" x2="'+Wx+'" y2="'+ZL+'" stroke="#bbb" stroke-width="1"/><text x="'+(L-4)+'" y="'+(ZL+3)+'" font-size="9" fill="#666" text-anchor="end">0</text>';
+  m+='<path class="w2-neg" d="'+dNeg+'" fill="none" stroke="#808080" stroke-width="'+barW+'"/><path class="w2-pos" d="'+dPos+'" fill="none" stroke="#a86f1a" stroke-width="'+barW+'"/>';
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.innerHTML=m;
+  dfEl.innerHTML='Forward KL&nbsp;<i>D</i><sub>F</sub>(P\u2016Q) = '+fmt(DF,3)+' nats';
+  drEl.innerHTML='Reverse KL&nbsp;<i>D</i><sub>R</sub>(Q\u2016P) = '+fmt(DR,3)+' nats';
+  dfEl.className='w2-kl'+(fwd?' sel':'');
+  drEl.className='w2-kl'+(fwd?'':' sel');
+}
+muIn.addEventListener('input',render);
+sIn.addEventListener('input',render);
+radios.forEach(function(r){r.addEventListener('change',render);});
+presets.forEach(function(b){b.addEventListener('click',function(){muIn.value=b.getAttribute('data-mu');sIn.value=b.getAttribute('data-s');render();});});
+window.addEventListener('resize',render);
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q3">Let $P = (0.5, 0.5)$ and $Q = (1, 0)$. Which direction of KL is infinite, and why?</div>
+<div class="ans" data-q="q3"><p class="in-el">$D_{\mathrm{KL}}(P\|Q) = \infty$, whereas $D_{\mathrm{KL}}(Q\|P) = 1\text{ bit}$. Forward KL evaluates an event that exists under $P$ ($0.5$) but has zero probability under $Q$. Reverse KL gives that event weight $Q(x_2) = 0$, leaving $1 \cdot \log_2(1 / 0.5) = 1\text{ bit}$.</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Maximum likelihood assumes we have examples from a desired distribution. What if we only know how to evaluate the answers our model generates?</p>
+</div></section>
+<section class="beat pstart" id="S4"><div class="stage">
+<h2 class="in-el">Learning From Answers We Generate Ourselves</h2>
+<p class="in-el">How can a neural network learn from an answer if generating that answer involves a non-differentiable sampling operation? Imitation learning requires a dataset of target answers, yet for many tasks we would rather let the model generate its own answer $y \sim \pi_\theta$ and score the result with a reward $R(y)$. Our goal shifts from matching demonstrations to maximizing expected reward:</p>
+<div class="dm in-el">$$J(\theta) = \mathbb{E}_{y \sim \pi_\theta}[R(y)]$$</div>
+<p class="in-el">To see why ordinary backpropagation stalls, consider a single coin flip $y \sim \mathrm{Bernoulli}(p_\theta)$ taking values in $\{0,1\}$. With fixed sampling noise, a realized sample is a step function of $p_\theta$: $\partial y / \partial p_\theta = 0$ almost everywhere and is undefined at the switching threshold, so naïve backpropagation does not recover the gradient of the expected reward. Yet the <em>expectation</em> $J(\theta) = p_\theta R(1) + (1 - p_\theta)R(0)$ is completely smooth in $\theta$. The discreteness lives inside the sample, not inside the objective.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Continuous rewards do not make discrete sampling differentiable. Even if $R(y)$ is smooth, the discrete draw $y \sim \pi_\theta$ still blocks gradients from flowing through $y$.</aside>
+<p class="in-el">Instead of differentiating through the sample, we expand the expectation and differentiate through the sampling probabilities. Applying the log-derivative identity $\nabla_\theta \pi_\theta(y) = \pi_\theta(y)\nabla_\theta \log \pi_\theta(y)$ turns the sum back into an expectation:</p>
+<div class="dm in-el">$$\begin{aligned}
+\nabla_\theta J &amp;= \sum_y R(y)\nabla_\theta \pi_\theta(y) \\
+&amp;= \sum_y R(y)\pi_\theta(y)\nabla_\theta \log \pi_\theta(y) \\
+&amp;= \mathbb{E}_{\pi_\theta}[R(y)\nabla_\theta \log \pi_\theta(y)]
+\end{aligned}$$</div>
+<p class="in-el">Drawing $N$ answers $y_1, \dots, y_N \sim \pi_\theta$ gives the Monte Carlo <strong>REINFORCE</strong> gradient estimate:</p>
+<div class="dm in-el">$$\widehat{\nabla J} = \frac{1}{N}\sum_{i=1}^{N} R_i \nabla_\theta \log \pi_\theta(y_i)$$</div>
+<p class="in-el">Because $\nabla_y R(y)$ never appears, $R$ can be any black-box score. To compute this update with standard automatic differentiation, we minimize a scalar surrogate loss while treating $R$ as a detached constant:</p>
+<div class="dm in-el">$$L_{\mathrm{RF}} = -R \log \pi_\theta(y)$$</div>
+<p class="in-el">Look at what this does to the logits $z$ of a softmax policy $p = \mathrm{softmax}(z)$ when token $k$ is sampled. Differentiating with respect to the sampled logit $z_k$ gives:</p>
+<div class="dm in-el">$$\frac{\partial L}{\partial z_k} = -\frac{R}{p_k} p_k(1 - p_k) = R(p_k - 1)$$</div>
+<p class="in-el">For every unsampled token $j \neq k$, softmax coupling yields $\partial L / \partial z_j = -(R/p_k)(-p_k p_j) = R p_j$. Assembling all entries reveals the familiar cross-entropy gradient scaled by $R$:</p>
+<div class="dm in-el">$$\boxed{\nabla_z L = R(p - e_k)}$$</div>
+<aside class="pitfall in-el"><strong>Pitfall</strong> The surrogate loss $L_{\mathrm{RF}}$ is a scalar objective whose gradient matches the negative REINFORCE estimate; it is not itself a gradient. Notice also that no reward derivative is required, and unsampled logits still receive gradients because softmax probabilities must sum to $1$.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Before adjusting the reward below, predict how both sampled and unsampled logits will move when $R$ turns negative, then drag the reward slider to watch the entire gradient flip.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W3">
+<div id="w3" class="widget">
+<style>
+#w3{max-width:720px;box-sizing:border-box;margin:0 auto;padding:10px 12px;border:1px solid #ccc;border-radius:4px;background:#fff;color:#111;font:15px/1.5 "Times New Roman",Times,serif}
+#w3 *{box-sizing:border-box}
+#w3 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 8px}
+#w3 .grp{display:flex;align-items:center;gap:6px}
+#w3 .lbl{font-size:13px;color:#555}
+#w3 .tokbtn{font:13px "Times New Roman",Times,serif;padding:1px 9px;border:1px solid #ccc;border-radius:3px;background:#fff;color:#111;cursor:pointer}
+#w3 .tokbtn[aria-pressed="true"]{border-color:#a86f1a;color:#a86f1a}
+#w3 input[type=range]{width:132px;margin:0;accent-color:#a86f1a}
+#w3 output{font-size:13px;color:#111;min-width:36px;font-variant-numeric:tabular-nums}
+#w3 .math{font-style:italic;font-size:14px;margin:0 0 6px}
+#w3 .math sub{font-size:11px}
+#w3 .legend{font-size:12.5px;color:#666;margin:0 0 8px}
+#w3 .row{display:grid;grid-template-columns:18px 1fr 108px;grid-template-areas:"tok p pn" "tok d dn";gap:2px 8px;align-items:center;margin:0 0 6px}
+#w3 .tok{grid-area:tok;justify-self:center;font-weight:bold;font-size:14px;line-height:1;padding:2px 3px;border:1px solid transparent;border-radius:3px}
+#w3 .row.sel .tok{border-color:#a86f1a;color:#a86f1a}
+#w3 .bar{display:block;width:100%;height:16px;border:1px solid #ccc;background:#fff}
+#w3 .pt{grid-area:p}
+#w3 .dt{grid-area:d}
+#w3 .sgn.neg{fill:#808080}
+#w3 .sgn.pos{fill:#a86f1a}
+#w3 .pnum{grid-area:pn;text-align:right;font-size:12.5px;color:#333;white-space:nowrap;font-variant-numeric:tabular-nums}
+#w3 .dnum{grid-area:dn;text-align:right;font-size:12.5px;color:#333;white-space:nowrap;font-variant-numeric:tabular-nums}
+#w3 .cap{border-top:1px solid #ccc;padding-top:6px;font-size:12.5px;color:#666}
+@media (max-width:480px){
+#w3 .row{grid-template-columns:16px 1fr 92px}
+#w3 .pnum,#w3 .dnum{font-size:12px}
+#w3 input[type=range]{width:108px}
+}
+</style>
+<div class="ctl">
+<span class="grp" role="group" aria-label="sampled token">
+<span class="lbl">token</span>
+<button type="button" class="tokbtn" data-k="0" aria-pressed="false">A</button>
+<button type="button" class="tokbtn" data-k="1" aria-pressed="false">B</button>
+<button type="button" class="tokbtn" data-k="2" aria-pressed="false">C</button>
+</span>
+<span class="grp">
+<label class="lbl" for="w3-r">reward R</label>
+<input type="range" id="w3-r" min="-3" max="3" step="0.5" value="2">
+<output id="w3-rv">2.0</output>
+</span>
+<span class="grp">
+<label class="lbl" for="w3-d">offset d</label>
+<input type="range" id="w3-d" min="-2" max="2" step="0.1" value="0">
+<output id="w3-dv">0.0</output>
+</span>
+<span class="lbl">&#951; = 0.2</span>
+</div>
+<div class="math" id="w3-math" aria-live="polite"></div>
+<div class="legend">left bar: current p (solid) and next p&#8242; (outlined) on a shared 0&#8211;1 scale &#183; right bar: update step &#916;z = &#8722;&#951;&#183;g, centered at zero, range &#177;0.6</div>
+<div class="row" data-i="0">
+<span class="tok">A</span>
+<svg class="bar pt" role="img" aria-label="">
+<rect class="fill" x="0" y="3" width="0%" height="10" fill="#9ca3af"/>
+<rect class="upd" x="0" y="1" width="0%" height="14" fill="none" stroke="#a86f1a" stroke-width="1"/>
+</svg>
+<span class="pnum"></span>
+<svg class="bar dt" role="img" aria-label="">
+<line x1="50%" y1="0" x2="50%" y2="16" stroke="#bbb" stroke-width="1"/>
+<rect class="sgn" x="50%" y="3" width="0%" height="10" fill="#808080"/>
+</svg>
+<span class="dnum"></span>
+</div>
+<div class="row" data-i="1">
+<span class="tok">B</span>
+<svg class="bar pt" role="img" aria-label="">
+<rect class="fill" x="0" y="3" width="0%" height="10" fill="#9ca3af"/>
+<rect class="upd" x="0" y="1" width="0%" height="14" fill="none" stroke="#a86f1a" stroke-width="1"/>
+</svg>
+<span class="pnum"></span>
+<svg class="bar dt" role="img" aria-label="">
+<line x1="50%" y1="0" x2="50%" y2="16" stroke="#bbb" stroke-width="1"/>
+<rect class="sgn" x="50%" y="3" width="0%" height="10" fill="#808080"/>
+</svg>
+<span class="dnum"></span>
+</div>
+<div class="row" data-i="2">
+<span class="tok">C</span>
+<svg class="bar pt" role="img" aria-label="">
+<rect class="fill" x="0" y="3" width="0%" height="10" fill="#9ca3af"/>
+<rect class="upd" x="0" y="1" width="0%" height="14" fill="none" stroke="#a86f1a" stroke-width="1"/>
+</svg>
+<span class="pnum"></span>
+<svg class="bar dt" role="img" aria-label="">
+<line x1="50%" y1="0" x2="50%" y2="16" stroke="#bbb" stroke-width="1"/>
+<rect class="sgn" x="50%" y="3" width="0%" height="10" fill="#808080"/>
+</svg>
+<span class="dnum"></span>
+</div>
+<div class="cap">A single sampled token shifts all three logits: &#916;z = &#8722;&#951;&#183;R(p &#8722; e<sub>k</sub>) scales the whole gradient by the reward; when R = 0, the step disappears.</div>
+<script>
+(function(){
+var BASE=[Math.log(0.2),Math.log(0.5),Math.log(0.3)];
+var LET=["A","B","C"];
+var ETA=0.2,SCALE=0.6,MIN="\u2212";
+var state={k:1,R:2,d:0};
+var root=document.getElementById("w3");
+var rows=[].slice.call(root.querySelectorAll(".row"));
+var outR=document.getElementById("w3-rv");
+var outD=document.getElementById("w3-dv");
+var math=document.getElementById("w3-math");
+function softmax(z){
+var m=Math.max.apply(null,z),s=0;
+var e=z.map(function(v){var q=Math.exp(v-m);s+=q;return q});
+return e.map(function(q){return q/s});
+}
+function f2(v){return (Math.round(v*100)/100).toFixed(2)}
+function f1(v){var r=Math.round(v*10)/10;return r<0?MIN+(-r):String(r)}
+function sgn(v,plus){
+if(v>0)return (plus?"+":"")+f2(v);
+if(v<0)return MIN+f2(-v);
+return f2(v);
+}
+function update(){
+var k=state.k;
+var z=BASE.slice();z[k]+=state.d;
+var p=softmax(z);
+var g=p.map(function(pi,i){return state.R*(pi-(i===k?1:0))});
+var L=-state.R*Math.log(p[k]);
+var dz=g.map(function(gi){return -ETA*gi});
+var pp=softmax(z.map(function(v,i){return v+dz[i]}));
+rows.forEach(function(row,i){
+row.classList.toggle("sel",i===k);
+var fill=row.querySelector(".fill"),upd=row.querySelector(".upd"),sgnR=row.querySelector(".sgn");
+fill.setAttribute("width",(Math.round(p[i]*10000)/100)+"%");
+upd.setAttribute("width",(Math.round(pp[i]*10000)/100)+"%");
+var w=Math.round(Math.abs(dz[i])/SCALE*50000)/1000;/*|dz|=SCALE(0.6) maps to the full half-width, 50%*/
+sgnR.setAttribute("width",w+"%");
+sgnR.setAttribute("x",dz[i]<0?(Math.round((50-w)*1000)/1000)+"%":"50%");
+sgnR.setAttribute("class","sgn "+(dz[i]>0?"pos":"neg"));
+row.querySelector(".pnum").textContent="p "+f2(p[i])+" \u2192 p\u2032 "+f2(pp[i]);
+row.querySelector(".dnum").textContent="\u0394z "+sgn(dz[i],true);
+row.querySelector(".pt").setAttribute("aria-label",LET[i]+": probability p="+f2(p[i])+", updated p'="+f2(pp[i]));
+row.querySelector(".dt").setAttribute("aria-label",LET[i]+": descent step \u0394z="+sgn(dz[i],true));
+});
+outR.textContent=f1(state.R);
+outD.textContent=f1(state.d);
+math.innerHTML="g = R(p \u2212 e<sub>"+LET[k]+"</sub>) = ("
++g.map(function(v){return sgn(v,false)}).join(", ")
++")&ensp;\u00b7&ensp;\u0394z = \u2212\u03b7\u00b7g = ("
++dz.map(function(v){return sgn(v,false)}).join(", ")
++")&ensp;\u00b7&ensp;L = \u2212R\u00b7ln p<sub>"+LET[k]+"</sub> = "+sgn(L,false);
+root.querySelectorAll(".tokbtn").forEach(function(b){
+b.setAttribute("aria-pressed",String(+b.dataset.k===state.k));
+});
+}
+root.querySelectorAll(".tokbtn").forEach(function(b){
+b.addEventListener("click",function(){state.k=+b.dataset.k;update()});
+});
+document.getElementById("w3-r").addEventListener("input",function(e){state.R=parseFloat(e.target.value);update()});
+document.getElementById("w3-d").addEventListener("input",function(e){state.d=parseFloat(e.target.value);update()});
+update();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Score-Function vs. Pathwise Estimators</h3>
+<p class="in-el">REINFORCE is an instance of the <strong>score-function estimator</strong> for differentiating $F(\theta) = \mathbb{E}_{X \sim p_\theta}[f(X)]$:
+$$\nabla_\theta F = \mathbb{E}[f(X)\nabla_\theta \log p_\theta(X)]$$
+When $X$ can instead be rewritten as a differentiable transformation $X = g_\theta(Z)$ of parameter-free noise $Z$ and $f$ is differentiable, the <strong>pathwise (reparameterization) estimator</strong> pushes gradients directly through $f$:
+$$\nabla_\theta F = \mathbb{E}_Z[J_{g_\theta}(Z)^\top \nabla_X f(X)]$$
+Where both apply, they have the same expectation (the true gradient), though individual sample estimates can differ. For $X \sim \mathcal{N}(\mu, \sigma^2)$ with $f(X) = X$, differentiating with respect to $\mu$ (holding $\sigma$ fixed) via $X = \mu + \sigma Z$ ($Z \sim \mathcal{N}(0,1)$) gives the pathwise gradient $\mathbb{E}_Z[1 \cdot 1] = 1$, while $\partial_\mu \log p(X) = (X - \mu)/\sigma^2$ gives the score-function gradient $\mathbb{E}[X(X - \mu)/\sigma^2] = \sigma^2 / \sigma^2 = 1$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> The two estimators have different applicability conditions: standard pathwise gradients require a differentiable reparameterization, a differentiable $f$, and regularity conditions for differentiating under the expectation, whereas score-function gradients also handle discrete tokens and non-differentiable rewards, often with higher variance.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q4">Given $p = (0.2, 0.5, 0.3)$, sampled token $k = 2$, and reward $R = -2$, compute the logit gradient $\nabla_z L$ and identify which logits increase under gradient descent.</div>
+<div class="ans" data-q="q4"><p class="in-el">With $e_2 = (0, 1, 0)$, we get $\nabla_z L = R(p - e_2) = -2(0.2, -0.5, 0.3) = (-0.4, 1, -0.6)$. Because gradient descent updates $z \leftarrow z - \eta \nabla_z L$, the sampled token's logit ($z_2$) decreases while the other two ($z_1$ and $z_3$) increase.</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Policy gradient explains how to learn from rewards. It does not explain where useful rewards come from.</p>
+</div></section>
+<section class="beat pstart" id="S5"><div class="stage">
+<h2 class="in-el">Learning What Humans Prefer</h2>
+<p class="in-el"><em>How can we assign a numerical reward to answers whose quality cannot be determined by an exact answer key?</em></p>
+<p class="in-el">Policy gradients let a model learn from rewards, yet open-ended writing, helpfulness, and tone have no grading script. Reinforcement learning from human feedback (RLHF) bridges this gap by splitting alignment into two distinct learning problems: first learn a reward model from human judgments, then optimize the language model against it. Together with supervised fine-tuning from S1, this forms the three-stage pipeline: <strong>SFT</strong> yields a starting reference policy $\pi_{\mathrm{ref}}$, <strong>reward modeling</strong> fits a scalar scorer $r_\phi(x,y)$, and <strong>RL fine-tuning</strong> updates the policy $\pi_\theta$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">From Pairwise Preferences to a Reward Model</h3>
+<p class="in-el">Humans struggle to assign consistent absolute scores, but comparing two candidate answers $y_w$ (preferred) and $y_l$ (dispreferred) to the same prompt $x$ is far more reliable. Under the <strong>Bradley–Terry</strong> model, the reward model maps each answer to a scalar logit $r_w = r_\phi(x,y_w)$ and $r_l = r_\phi(x,y_l)$, turning them into a two-way softmax probability:</p>
+<div class="dm in-el">$$P(y_w \succ y_l) = \frac{e^{r_w}}{e^{r_w} + e^{r_l}} = \sigma(r_w - r_l)$$</div>
+<p class="in-el">Minimizing negative log-likelihood on human preference pairs gives the reward-model loss:</p>
+<div class="dm in-el">$$L_{\mathrm{RM}} = -\log \sigma(r_w - r_l)$$</div>
+<p class="in-el">Letting $p = \sigma(r_w - r_l)$, the cross-entropy gradient machinery from S1 applies directly (prediction minus target, with target $1$ for $y_w$ and $0$ for $y_l$):</p>
+<div class="dm in-el">$$\frac{\partial L}{\partial r_w} = p - 1, \qquad \frac{\partial L}{\partial r_l} = 1 - p$$</div>
+<p class="in-el">Because both probability and loss depend only on the difference $r_w - r_l$, the model is <strong>shift-invariant</strong>: adding any constant $c$ to both scores leaves $P(y_w \succ y_l)$ and $L_{\mathrm{RM}}$ unchanged.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Reward-model training is supervised preference classification, not policy gradient. Do not apply softmax twice to raw scores, and do not add an outer reward multiplier to $L_{\mathrm{RM}}$.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q5">A reward model assigns scores $3$ and $1$ to two answers. If both scores increase by $100$, what happens to the preference probability and loss?</div>
+<div class="ans" data-q="q5"><p class="in-el">Neither changes, because both depend only on the score difference: $$(3+100)-(1+100)=2$$</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Optimizing with a KL Leash</h3>
+<p class="in-el">With $r_\phi$ trained, we optimize $\pi_\theta$ via policy gradients while anchoring it to $\pi_{\mathrm{ref}}$:</p>
+<div class="dm in-el">$$J(\theta) = \mathbb{E}_{\pi_\theta}[r_\phi(x,y)] - \beta D_{\mathrm{KL}}(\pi_\theta \| \pi_{\mathrm{ref}})$$</div>
+<div class="dm in-el">$$D_{\mathrm{KL}}(\pi_\theta \| \pi_{\mathrm{ref}}) = \mathbb{E}_{\pi_\theta}[\log \pi_\theta - \log \pi_{\mathrm{ref}}]$$</div>
+<p class="in-el">This is <strong>distribution regularization</strong>, not parameter regularization: it penalizes shifts in output probabilities rather than raw weight distance from $\theta_{\mathrm{ref}}$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Both the reward model $r_\phi$ and reference policy $\pi_{\mathrm{ref}}$ remain frozen during this RL stage. KL regularization reduces—but does not guarantee elimination of—reward hacking when $\pi_\theta$ exploits flaws in $r_\phi$.</aside>
+<p class="in-el">Bradley–Terry only needs reward differences. Could those differences be recovered from the language model itself?</p>
+</div></section>
+<section class="beat pstart" id="S6"><div class="stage">
+<h2 class="in-el">Eliminating the Explicit Reward Model</h2>
+<p class="in-el"><strong>What if we could train the policy directly from human preferences without separately learning a reward model?</strong> Direct Preference Optimization (DPO) is not an ad hoc loss; it falls directly out of the KL-regularized RLHF objective from S5.</p>
+<p class="in-el">For a fixed prompt $x$, RLHF maximizes $J(\pi) = \mathbb{E}_{y\sim\pi}[r(x,y)] - \beta D_{\mathrm{KL}}(\pi\|\pi_{\mathrm{ref}})$. Consider the Gibbs distribution that tilts the reference policy toward higher reward:</p>
+<div class="dm in-el">$$\pi^*(y\mid x) = \frac{\pi_{\mathrm{ref}}(y\mid x)e^{r(x,y)/\beta}}{Z(x)}, \qquad Z(x) = \sum_y \pi_{\mathrm{ref}}(y\mid x)e^{r(x,y)/\beta}$$</div>
+<p class="in-el">Multiplying and dividing inside the KL logarithm by $\pi^*(y\mid x)$ gives</p>
+<div class="dm in-el">$$\log\frac{\pi(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)} = \log\frac{\pi(y\mid x)}{\pi^*(y\mid x)} + \frac{r(x,y)}{\beta} - \log Z(x).$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Taking the expectation under $\pi$ and rearranging cancels the reward term and leaves a constant minus a single KL divergence:</p>
+<div class="dm in-el">$$\boxed{J(\pi) = \beta\log Z(x) - \beta D_{\mathrm{KL}}(\pi\|\pi^*)}$$</div>
+<p class="in-el">This identity holds when $\beta &gt; 0$, the partition function $Z(x)$ is finite and positive, and $\pi$ is supported by $\pi_{\mathrm{ref}}$. Because KL divergence is nonnegative and zero only when $\pi = \pi^*$, $\pi^*$ is the unique maximizer of $J(\pi)$ over admissible probability distributions (a restricted neural policy family need not realize it).</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">From Optimal Policy to Implicit Reward</h3>
+<p class="in-el">On the support of the reference policy, we can invert the Gibbs equation to write the reward in terms of its optimal policy (up to a prompt-dependent additive constant):</p>
+<div class="dm in-el">$$r(x,y) = \beta\log\frac{\pi^*(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)} + \beta\log Z(x)$$</div>
+<p class="in-el">Normally, $Z(x)$ is intractable because it sums over all possible completions. Yet in a Bradley-Terry preference model comparing two answers $y_w$ and $y_l$ to the <em>same</em> prompt $x$, only the difference $r(x,y_w) - r(x,y_l)$ enters the sigmoid—so $\beta\log Z(x)$ cancels out completely. Replacing $\pi^*$ with a parameterized policy $\pi_\theta$ defines the <strong>implicit reward</strong> and the DPO objective:</p>
+<div class="dm in-el">$$\hat r_\theta(x,y) = \beta\log\frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}, \qquad L_{\mathrm{DPO}} = -\log\sigma(\hat r_w - \hat r_l)$$</div>
+<p class="in-el">where $\hat r_w = \hat r_\theta(x,y_w)$ and $\hat r_l = \hat r_\theta(x,y_l)$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> The implicit reward measures <em>relative probability change</em> from $\pi_{\mathrm{ref}}$, not absolute probability: a response with lower probability than another can still have a higher implicit reward if $\pi_\theta$ boosted it more. Moreover, $\beta\log Z(x)$ cancels only when $y_w$ and $y_l$ share the same prompt $x$.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Before dragging the sliders, predict what happens to $\hat r_w - \hat r_l$ when both $\pi_\theta(y_w\mid x)$ and $\pi_{\mathrm{ref}}(y_w\mid x)$ double; then test your prediction by varying the policy and reference probabilities below.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W4">
+<div id="w4" class="widget">
+<style>
+#w4{container-type:inline-size;box-sizing:border-box;max-width:720px;border:1px solid #ccc;background:#fff;color:#000;padding:6px 12px;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.3}
+#w4 *,#w4 *::before,#w4 *::after{box-sizing:border-box}
+#w4 .w4-row{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline}
+#w4 .w4-ctl{display:flex;align-items:center;gap:8px;flex:1 1 240px;min-width:0;margin:0;white-space:nowrap}
+#w4 .w4-ctl input[type=range]{flex:1 1 auto;min-width:80px;accent-color:#a86f1a;margin:0;height:16px}
+#w4 .w4-ctl output{min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
+#w4 .w4-presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+#w4 .w4-presets>span{font-size:12px;color:#555}
+#w4 button{font-family:inherit;font-size:13px;color:#000;background:#fff;border:1px solid #ccc;padding:1px 8px;cursor:pointer}
+#w4 button:hover{border-color:#a86f1a;color:#a86f1a}
+#w4 button:focus-visible{outline:2px solid #a86f1a;outline-offset:1px}
+#w4 .w4-cap{font-size:12px;color:#555;margin:4px 0 0}
+#w4 .w4-cols{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:3px}
+#w4 svg{display:block;width:100%;height:auto}
+#w4 svg text{font-family:"Times New Roman",Times,serif}
+#w4 .track{fill:#eee;stroke:#ccc;stroke-width:1}
+#w4 .refbar{fill:#9ca3af}
+#w4 .curbar{fill:#a86f1a}
+#w4 .posbar{fill:#a86f1a}
+#w4 .negbar{fill:#555555}
+#w4 .rzbox{fill:none;stroke:#ccc;stroke-width:1;stroke-dasharray:3 3}
+#w4 text.h{font-size:15px;font-weight:bold;fill:#000}
+#w4 text.cap{font-size:12px;fill:#555}
+#w4 text.val{font-size:15px;fill:#000}
+#w4 text.tick{font-size:11px;fill:#777}
+#w4 text.grad{font-size:13px;fill:#555}
+#w4 .dim{fill:#999}
+#w4 .w4-strip{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid #ccc;margin-top:4px}
+#w4 .w4-strip>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:3px 10px}
+#w4 .w4-strip>div+div{border-left:1px solid #ccc}
+#w4 .w4-strip .cap{display:block;margin:0}
+#w4 .w4-big{font-size:17px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+#w4 .w4-note{font-size:12px;color:#555;margin:4px 0 0}
+#w4 .w4-ask{font-size:15px;color:#000;margin:4px 0 0}
+#w4 .w4-ask button{margin-left:6px}
+#w4 sub,#w4 sup{font-size:72%}
+#w4 [hidden]{display:none!important}
+#w4 rect.refbar,#w4 rect.curbar{transition:width .12s ease}
+#w4 rect.posbar,#w4 rect.negbar{transition:width .12s ease,x .12s ease}
+@container (max-width:559px){
+  #w4 .w4-cols{grid-template-columns:1fr}
+  #w4 .w4-strip{grid-template-columns:1fr 1fr}
+  #w4 .w4-strip>div:nth-child(3){border-left:0}
+  #w4 .w4-strip>div:nth-child(n+3){border-top:1px solid #ccc}
+}
+@media (prefers-reduced-motion:reduce){#w4 *{transition:none!important}}
+</style>
+
+<div class="w4-row">
+  <label class="w4-ctl" aria-label="Preferred-answer probability a">Preferred answer <i>a</i>
+    <input type="range" id="w4-a" min="0.03" max="0.57" step="0.01" value="0.24">
+    <output id="w4-ao">0.24</output>
+  </label>
+  <label class="w4-ctl" aria-label="DPO coefficient beta">DPO coefficient <i>β</i>
+    <input type="range" id="w4-b" min="0.25" max="3" step="0.25" value="1">
+    <output id="w4-bo">1</output>
+  </label>
+</div>
+<div class="w4-presets"><span>Presets:</span>
+  <button type="button" data-a="0.2" title="a = 0.20, β = 1">Unchanged policy</button>
+  <button type="button" data-a="0.24" title="a = 0.24, β = 1">Relative improvement</button>
+  <button type="button" data-a="0.1" title="a = 0.10, β = 1">Reversed preference</button>
+  <button type="button" data-a="0.4" title="a = 0.40, β = 1">Sheet example</button>
+</div>
+<p class="w4-cap">Probabilities: preferred (<i>a</i>), rejected (0.6&#8722;<i>a</i>), remaining fixed at 0.4 &middot; policy <i>π</i><sub>θ</sub>&nbsp;=&nbsp;(<i>a</i>, 0.6&#8722;<i>a</i>, 0.4), reference <i>π</i><sub>ref</sub>&nbsp;=&nbsp;(0.2, 0.4, 0.4).</p>
+<div class="w4-cols">
+  <div id="w4-colw"></div>
+  <div id="w4-coll"></div>
+</div>
+<div class="w4-strip" aria-live="polite">
+  <div><span class="cap">Preference probability <i>p</i><sub>w</sub></span><span class="w4-big" id="w4-pw">&#8212;</span></div>
+  <div><span class="cap">DPO loss <i>L</i></span><span class="w4-big" id="w4-loss">&#8212;</span></div>
+  <div><span class="cap">Adaptive weight 1&#8722;<i>p</i><sub>w</sub></span><span class="w4-big" id="w4-wt">&#8212;</span></div>
+</div>
+<p class="w4-cap">Individual gradients &#8706;<i>L</i>/&#8706;<i>s</i><sub>w</sub>, &#8706;<i>L</i>/&#8706;<i>s</i><sub>l</sub> (shown in columns) apply to each answer&rsquo;s sequence log-probability. The slider derivative &#8706;<i>L</i>/&#8706;<i>a</i> = &#8722;<i>β</i>(1&#8722;<i>p</i><sub>w</sub>)(1/<i>a</i> + 1/(0.6&#8722;<i>a</i>)) = <b id="w4-dla">&#8212;</b> links both answers because <i>a</i> and 0.6&#8722;<i>a</i> split the fixed 0.6 mass.</p>
+<div id="w4-ask" class="w4-ask">Take a guess first &#8212; which answer gets the higher implicit reward under this policy?
+  <button type="button" id="w4-ans-w">Preferred</button>
+  <button type="button" id="w4-ans-l">Rejected</button>
+</div>
+<p id="w4-fb" class="w4-note" hidden aria-live="polite"></p>
+</div>
+<script>
+(function(){
+'use strict';
+var A=document.getElementById('w4-a');
+var B=document.getElementById('w4-b');
+var AO=document.getElementById('w4-ao');
+var BO=document.getElementById('w4-bo');
+var STRIP={
+  pw:document.getElementById('w4-pw'),
+  loss:document.getElementById('w4-loss'),
+  wt:document.getElementById('w4-wt'),
+  dla:document.getElementById('w4-dla')
+};
+var ASK=document.getElementById('w4-ask');
+var FB=document.getElementById('w4-fb');
+var revealed=false;
+var DASH='\u2014', MIN='\u2212';
+
+function sig(x){var z;if(x>=0){z=Math.exp(-x);return 1/(1+z);}z=Math.exp(x);return z/(1+z);}
+function sp(x){if(x>30)return x;if(x<-30)return Math.exp(x);return Math.log1p(Math.exp(x));}
+function f3(x){return x.toFixed(3).replace('-',MIN);}
+function f3s(x){if(Math.abs(x)<5e-4)return '0.000';return (x<0?MIN:'+')+Math.abs(x).toFixed(3);}
+function f2t(x){return (Math.round(x*100)/100).toString().replace('-',MIN);}
+
+var COLS=[
+  {s:'w',el:document.getElementById('w4-colw'),title:'Preferred answer',ref:0.2},
+  {s:'l',el:document.getElementById('w4-coll'),title:'Rejected answer',ref:0.4}
+];
+
+function buildCol(c){
+  var s=c.s;
+  c.el.innerHTML=
+  '<svg viewBox="0 0 350 150" role="img" aria-label="'+c.title+' panel: reference and current probability, probability ratio, implicit reward and gradient">'+
+  '<text class="h" x="8" y="12">'+c.title+'</text>'+
+  '<text class="cap" x="8" y="25">Reference probability</text>'+
+  '<rect class="track" x="8" y="28" width="260" height="12"/>'+
+  '<rect class="refbar" x="8" y="28" width="'+(c.ref/0.6*260).toFixed(2)+'" height="12"/>'+
+  '<text class="val" x="274" y="39">'+c.ref.toFixed(2)+'</text>'+
+  '<text class="cap" x="8" y="53">Current probability</text>'+
+  '<rect class="track" x="8" y="56" width="260" height="12"/>'+
+  '<rect class="curbar" id="w4-cur-'+s+'" x="8" y="56" width="0" height="12"/>'+
+  '<text class="val" id="w4-curv-'+s+'" x="274" y="67"></text>'+
+  '<text class="cap" x="8" y="80">Probability ratio <tspan font-style="italic">π</tspan><tspan dy="2" font-size="9">θ</tspan><tspan dy="-2">/</tspan><tspan font-style="italic">π</tspan><tspan dy="2" font-size="9">ref</tspan></text>'+
+  '<text class="val" id="w4-ratio-'+s+'" x="274" y="80"></text>'+
+  '<text class="cap" x="8" y="94">Implicit reward <tspan font-style="italic">β</tspan> ln(<tspan font-style="italic">π</tspan><tspan dy="2" font-size="9">θ</tspan><tspan dy="-2">/</tspan><tspan font-style="italic">π</tspan><tspan dy="2" font-size="9">ref</tspan>)</text>'+
+  '<g id="w4-rz-'+s+'"></g>'+
+  '<text class="grad" x="8" y="145">&#8706;<tspan font-style="italic">L</tspan>/&#8706;<tspan font-style="italic">s</tspan><tspan dy="2" font-size="9">'+s+'</tspan><tspan dy="-2"> = </tspan><tspan id="w4-g-'+s+'" fill="#999">?</tspan></text>'+
+  '</svg>';
+}
+
+function zone(s,r,k,masked){
+  var g=document.getElementById('w4-rz-'+s);
+  if(masked){
+    g.innerHTML=
+      '<rect class="rzbox" x="8" y="97" width="334" height="38"/>'+
+      '<text class="cap dim" x="175" y="119" text-anchor="middle">hidden \u2014 guess which answer earns the higher reward</text>';
+    return;
+  }
+  var cx=175,len=r*66/k,w=Math.abs(len),pos=r>=0,half=Math.max(w,1);
+  var parts=[
+    '<line x1="175" y1="97" x2="175" y2="121" stroke="#000" stroke-width="1"/>',
+    '<text class="tick" x="109" y="133" text-anchor="middle">'+MIN+f2t(k)+'</text>',
+    '<text class="tick" x="175" y="133" text-anchor="middle">0</text>',
+    '<text class="tick" x="241" y="133" text-anchor="middle">+'+f2t(k)+'</text>'
+  ];
+  if(w>0.5){
+    parts.push('<rect class="'+(pos?'posbar':'negbar')+'" x="'+(pos?cx:cx-half).toFixed(2)+'" y="100" width="'+half.toFixed(2)+'" height="11"/>');
+  }
+  var lx=pos?cx+half+4:cx-half-4;
+  parts.push('<text class="val" x="'+lx.toFixed(2)+'" y="110" text-anchor="'+(pos?'start':'end')+'">'+f3s(r)+'</text>');
+  g.innerHTML=parts.join('');
+}
+
+function render(){
+  var a=parseFloat(A.value),b=parseFloat(B.value);
+  AO.value=a.toFixed(2);
+  BO.value=b.toString();
+  var rw=b*Math.log(a/0.2),rl=b*Math.log((0.6-a)/0.4);
+  var m=rw-rl,pw=sig(m),L=sp(-m),wt=1-pw;
+  var k=Math.max(0.5,Math.ceil(Math.max(Math.abs(rw),Math.abs(rl))*2)/2);
+  var cur={w:a,l:0.6-a},ratio={w:a/0.2,l:(0.6-a)/0.4},rew={w:rw,l:rl},grad={w:-b*wt,l:b*wt};
+  COLS.forEach(function(c){
+    var s=c.s;
+    document.getElementById('w4-cur-'+s).setAttribute('width',(cur[s]/0.6*260).toFixed(2));
+    document.getElementById('w4-curv-'+s).textContent=cur[s].toFixed(2);
+    document.getElementById('w4-ratio-'+s).textContent=ratio[s].toFixed(3);
+    zone(s,rew[s],k,!revealed);
+    var g=document.getElementById('w4-g-'+s);
+    g.textContent=revealed?f3s(grad[s]):'?';
+    g.setAttribute('fill',revealed?'#000':'#999');
+  });
+  if(revealed){
+    STRIP.pw.textContent=f3(pw);
+    STRIP.loss.textContent=f3(L);
+    STRIP.wt.textContent=f3(wt);
+    STRIP.dla.textContent=f3s(-b*wt*(1/a+1/(0.6-a)));
+  }else{
+    STRIP.pw.textContent=DASH;
+    STRIP.loss.textContent=DASH;
+    STRIP.wt.textContent=DASH;
+    STRIP.dla.textContent=DASH;
+  }
+}
+
+function answer(pick){
+  if(revealed)return;
+  revealed=true;
+  ASK.hidden=true;
+  FB.hidden=false;
+  var a=parseFloat(A.value),b=parseFloat(B.value);
+  var rw=b*Math.log(a/0.2),rl=b*Math.log((0.6-a)/0.4);
+  var wWins=rw>rl;
+  var correct=(pick==='w')===wWins;
+  var hi=wWins?'preferred':'rejected';
+  var tie=Math.abs(rw-rl)<1e-9;
+  var msg=(tie?'It’s a tie: both answers get the same implicit reward because neither probability moved from the reference (':(correct?'Spot on. ':'Not quite. ')+'The '+hi+' answer receives the higher implicit reward (')+f3s(rw)+' vs '+f3s(rl)+'): DPO scores the shift from the reference \u2014 ratios '+(a/0.2).toFixed(2)+' vs '+((0.6-a)/0.4).toFixed(2)+' \u2014 rather than raw probability. Now intentionally flip the ranking: drag <i>a</i> under 0.20 (preset \u201cReversed preference\u201d) so the policy favors the rejected answer, and watch the adaptive weight 1\u2212<i>p</i><sub>w</sub> climb.';
+  FB.innerHTML=msg;
+  render();
+}
+
+COLS.forEach(buildCol);
+A.addEventListener('input',render);
+B.addEventListener('input',render);
+Array.prototype.forEach.call(document.querySelectorAll('#w4 button[data-a]'),function(btn){
+  btn.addEventListener('click',function(){
+    A.value=btn.getAttribute('data-a');
+    B.value='1';
+    render();
+  });
+});
+document.getElementById('w4-ans-w').addEventListener('click',function(){answer('w');});
+document.getElementById('w4-ans-l').addEventListener('click',function(){answer('l');});
+render();
+})();
+</script>
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Gradients and Ranked Preferences</h3>
+<p class="in-el">Let $s = (\log\pi_\theta(y_w\mid x), \log\pi_\theta(y_l\mid x))$ collect the sequence log-probabilities, let $p = (p_w, 1 - p_w)$ with $p_w = \sigma(\hat r_w - \hat r_l)$, and let $e_w$ be the one-hot vector placing $1$ on the preferred response. Differentiating $L_{\mathrm{DPO}}$ gives:</p>
+<div class="dm in-el">$$\nabla_s L = \beta(p - e_w)$$</div>
+<div class="dm in-el">$$\begin{aligned}
+\nabla_\theta L = {}&amp;-\beta(1 - p_w)\\
+&amp;\cdot\left[\nabla_\theta\log\pi_\theta(y_w\mid x) - \nabla_\theta\log\pi_\theta(y_l\mid x)\right]
+\end{aligned}$$</div>
+<p class="in-el">The factor $(1 - p_w)$ acts as an adaptive gradient multiplier: confidently correct rankings ($p_w \approx 1$) get small multipliers, uncertain ones ($p_w \approx 0.5$) keep substantial multipliers, and strongly misranked pairs get large multipliers (with total update size also depending on $\beta$ and the log-probability gradients).</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Unlike REINFORCE, DPO has no outer reward multiplier—the update scales by the preference error $(1 - p_w)$. Also, $s$ holds <em>sequence log-probabilities</em>, not per-token logits, and the one-hot target $e_w$ is always anchored to whichever response was preferred.</aside>
+<p class="in-el">The same cancellation extends beyond pairs. Given a full ranking $\tau = (\tau(1), \dots, \tau(K))$ over $K$ responses to one prompt, the Plackett-Luce model drops $\beta\log Z(x)$ from every ratio:</p>
+<div class="dm in-el">$$P(\tau) = \prod_{k=1}^{K} \frac{e^{\hat r_{\tau(k)}}}{\sum_{j=k}^{K} e^{\hat r_{\tau(j)}}}, \qquad L_{\mathrm{rank}} = -\log P(\tau)$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q6">Check yourself: The preferred answer has probability $0.2 \to 0.4$, and the rejected answer has probability $0.4 \to 0.2$. With $\beta = 1$, compute the DPO loss.</div>
+<div class="ans" data-q="q6"><p class="in-el">First compute the implicit rewards: $\hat r_w = \ln(0.4/0.2) = \ln 2$ and $\hat r_l = \ln(0.2/0.4) = -\ln 2$. Their difference is $2\ln 2 = \ln 4$, so $p_w = \sigma(2\ln 2) = 4/5 = 0.8$ and $L = -\ln 0.8 \approx 0.2231$.</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">DPO simplifies learning from existing preferences. For tasks with automatically verifiable outcomes, we can instead learn from fresh rollouts.</p>
+</div></section>
+<section class="beat pstart" id="S7"><div class="stage">
+<h2 class="in-el">Learning From Success and Failure</h2>
+<p class="in-el">If a verifier can identify correct answers automatically, how do we turn those outcomes into useful learning signals? On tasks with objective truth—math proofs, unit-tested code, exact-match answers—<strong>reinforcement learning with verifiable rewards (RLVR)</strong> replaces a learned reward model with an automated checker. That changes the reward source, not the policy-gradient update: the policy still learns from scalar scores without backpropagating through the checker.</p>
+<p class="in-el">Raw reward $R(x,y)$ still leaves a problem. Scoring $R = 1$ on an easy prompt is expected; scoring $R = 1$ on a hard prompt is a breakthrough. Rather than reinforcing every positive outcome equally, we compare each answer against what the model typically achieves on prompt $x$ using an <strong>advantage</strong></p>
+<div class="dm in-el">$$A(x,y) = R(x,y) - b(x)$$</div>
+<p class="in-el">in the policy-gradient loss $L = -A \log \pi_\theta(y \mid x)$. Subtracting any prompt-only baseline $b(x)$ leaves the expected gradient unbiased, because the log-derivative identity collapses the baseline term to the gradient of a constant:</p>
+<div class="dm in-el">$$\mathbb{E}_{\pi_\theta}\bigl[b(x)\nabla_\theta \log \pi_\theta(y \mid x)\bigr] = b(x)\sum_y \nabla_\theta \pi_\theta(y \mid x) = b(x)\nabla_\theta \sum_y \pi_\theta(y \mid x) = 0.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el"><strong>Group Relative Policy Optimization (GRPO)</strong> turns relative scoring into a critic-free update. For a prompt $x$, sample a group of $G$ answers with rewards $R_1, \dots, R_G$ and normalize each against the group:</p>
+<div class="dm in-el">$$A_i = \frac{R_i - \bar{R}}{\sigma_R + \varepsilon}.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">For binary rewards $R_i \in \{0,1\}$ with pass rate $\mu = \bar{R}$, the population standard deviation is $\sigma_R = \sqrt{\mu(1-\mu)}$, and the sample-standard-deviation correction is $s_R = \sigma_R\sqrt{\frac{G}{G-1}}$. Notice the boundary case: when all $G$ answers succeed or all fail, $R_i = \bar{R}$ for every $i$, so every advantage vanishes and the group supplies no advantage-based learning signal.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Before moving the controls below, predict how one correct answer's advantage changes as the rest of the group shifts from all failures to mostly successes, then test your prediction.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W5">
+<div id="w5" class="widget">
+<style>
+#w5{font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.45;color:#000;background:#fff;border:1px solid #ccc;border-radius:8px;padding:12px 14px;max-width:720px;box-sizing:border-box}
+#w5 *{box-sizing:border-box}
+#w5 .w5-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#w5 .w5-note{color:#444}
+#w5 .w5-sep{color:#999;padding:0 2px}
+#w5 button{font-family:inherit;font-size:15px;color:#555;background:#fff;border:1px solid #ccc;border-radius:4px;cursor:pointer;padding:0}
+#w5 button:focus-visible{outline:2px solid #a86f1a;outline-offset:1px}
+#w5 .w5-gbtn{min-width:56px;height:26px}
+#w5 .w5-gbtn[aria-pressed="true"]{background:#a86f1a;border-color:#a86f1a;color:#fff}
+#w5 .w5-row{display:flex;margin-bottom:8px}
+#w5 .w5-slot{flex:1 1 0;min-width:0;text-align:center}
+#w5 .w5-y{font-size:13px;color:#444;margin-bottom:4px}
+#w5 .w5-toggle{width:46px;height:32px;font-size:17px}
+#w5 .w5-toggle[aria-pressed="true"]{background:#a86f1a;border-color:#a86f1a;color:#fff}
+#w5 .w5-stats{margin:0 0 8px 0}
+#w5 .w5-scale{color:#777;font-size:12px}
+#w5 svg{display:block}
+#w5 .w5-cap{color:#666;font-size:12px;margin-top:8px}
+</style>
+<div class="w5-head">
+  <span class="w5-note">Group size</span>
+  <button type="button" class="w5-gbtn" data-g="4" aria-pressed="true"><em>G</em> = 4</button>
+  <button type="button" class="w5-gbtn" data-g="5" aria-pressed="false"><em>G</em> = 5</button>
+</div>
+<div class="w5-row" id="w5-tiles"></div>
+<div class="w5-stats" id="w5-stats" aria-live="polite"></div>
+<div id="w5-chart"></div>
+<div class="w5-cap">Predict before clicking: flip one passing answer to a failure and see if the untouched answers change advantage too. Then test all-pass and all-fail groups.</div>
+<script>
+(function(){
+  "use strict";
+  var ACCENT="#a86f1a", NEG="#8f8f8f", PMAX=2.1, Y0=54, HALF=34, CH=104;
+  var RESETS={4:[1,1,1,0],5:[1,0,0,0,0]};
+  var state={G:4,R:RESETS[4].slice()};
+  var root=document.getElementById("w5");
+  var tiles=document.getElementById("w5-tiles");
+  var stats=document.getElementById("w5-stats");
+  var chart=document.getElementById("w5-chart");
+
+  function r2(v){return Math.round(v*100)/100}
+  function fmt(v){return v.toFixed(3)}
+  function sgn(v){return (v>0?"+":"")+v.toFixed(3)}
+
+  function compute(){
+    var G=state.G,sum=0,i;
+    for(i=0;i<G;i++) sum+=state.R[i];
+    var mu=sum/G, sigma=Math.sqrt(mu*(1-mu)), uniform=(sigma===0), A=[];
+    for(i=0;i<G;i++) A.push(uniform?0:(state.R[i]-mu)/(sigma+1e-8));
+    return {mu:mu,sigma:sigma,uniform:uniform,A:A};
+  }
+
+  function renderTiles(){
+    var h="",i;
+    for(i=0;i<state.G;i++){
+      h+='<div class="w5-slot"><div class="w5-y"><em>y</em><sub>'+(i+1)+'</sub></div>'
+        +'<button type="button" class="w5-toggle" data-i="'+i+'" aria-pressed="false"></button></div>';
+    }
+    tiles.innerHTML=h;
+    syncToggles();
+  }
+
+  function syncToggles(){
+    var b=tiles.querySelectorAll(".w5-toggle"),i;
+    for(i=0;i<b.length;i++){
+      b[i].textContent=String(state.R[i]);
+      b[i].setAttribute("aria-pressed",state.R[i]===1?"true":"false");
+      b[i].setAttribute("aria-label","Answer y"+(i+1)+": reward "+state.R[i]+"; activate to toggle between 0 and 1");
+    }
+  }
+
+  function renderChart(c){
+    var w=chart.clientWidth||root.clientWidth-30;
+    var G=state.G, slot=w/G, bw=Math.min(slot*0.55,48), ppu=HALF/PMAX;
+    var s='<svg width="'+r2(w)+'" height="'+CH+'" viewBox="0 0 '+r2(w)+' '+CH+'" role="img" aria-label="Signed bar chart of the advantages A1 to A'+G+'">';
+    s+='<line x1="0" y1="'+r2(Y0-HALF)+'" x2="'+r2(w)+'" y2="'+r2(Y0-HALF)+'" stroke="#ddd" stroke-dasharray="3 3"/>';
+    s+='<line x1="0" y1="'+r2(Y0+HALF)+'" x2="'+r2(w)+'" y2="'+r2(Y0+HALF)+'" stroke="#ddd" stroke-dasharray="3 3"/>';
+    s+='<line x1="0" y1="'+Y0+'" x2="'+r2(w)+'" y2="'+Y0+'" stroke="#b3b3b3"/>';
+    var i,a,h,cx,y;
+    for(i=0;i<G;i++){
+      a=Math.max(-PMAX,Math.min(PMAX,c.A[i]));
+      h=Math.abs(a)*ppu;
+      cx=slot*(i+0.5);
+      if(h>0.01){
+        y=a>0?Y0-h:Y0;
+        s+='<rect x="'+r2(cx-bw/2)+'" y="'+r2(y)+'" width="'+r2(bw)+'" height="'+r2(h)+'" rx="2" fill="'+(a>0?ACCENT:NEG)+'"/>';
+      }
+      if(!c.uniform){
+        s+='<text x="'+r2(cx)+'" y="'+r2(a>=0?Y0-h-5:Y0+h+12)+'" text-anchor="middle" font-size="11" fill="#000">'+sgn(c.A[i])+'</text>';
+      }
+    }
+    if(c.uniform){
+      s+='<text x="'+r2(w/2)+'" y="34" text-anchor="middle" font-size="13" fill="#444">'
+        +'<tspan font-style="italic">A</tspan><tspan dy="3" font-size="9">1</tspan>'
+        +'<tspan dy="-3"> = \u22EF = </tspan>'
+        +'<tspan font-style="italic">A</tspan><tspan dy="3" font-size="9">'+G+'</tspan>'
+        +'<tspan dy="-3"> = 0</tspan></text>';
+    }
+    s+='</svg>';
+    chart.innerHTML=s;
+  }
+
+  function render(){
+    var c=compute();
+    syncToggles();
+    stats.innerHTML='Mean reward <em>\u03BC</em> = <strong>'+fmt(c.mu)+'</strong>'
+      +' <span class="w5-sep">&middot;</span> Population std. <em>\u03C3</em><sub>R</sub> = <strong>'+fmt(c.sigma)+'</strong>'
+      +' <span class="w5-scale">(bar scale -2.1 to +2.1)</span>';
+    renderChart(c);
+  }
+
+  tiles.addEventListener("click",function(e){
+    var b=e.target&&e.target.closest?e.target.closest("button.w5-toggle"):null;
+    if(!b) return;
+    var i=+b.getAttribute("data-i");
+    state.R[i]=state.R[i]?0:1;
+    render();
+  });
+
+  var gb=root.querySelectorAll(".w5-gbtn"),gi;
+  function setGroup(G){
+    if(G===state.G) return;
+    state.G=G;
+    state.R=RESETS[G].slice();
+    for(var j=0;j<gb.length;j++) gb[j].setAttribute("aria-pressed",+gb[j].getAttribute("data-g")===G?"true":"false");
+    renderTiles();
+    render();
+  }
+  for(gi=0;gi<gb.length;gi++){
+    (function(btn){ btn.addEventListener("click",function(){ setGroup(+btn.getAttribute("data-g")); }); })(gb[gi]);
+  }
+
+  var lastW=-1;
+  function onResize(){
+    var w=chart.clientWidth;
+    if(w>0&&Math.abs(w-lastW)>0.5){lastW=w;render();}
+  }
+  if(window.ResizeObserver){new ResizeObserver(onResize).observe(chart);}
+  window.addEventListener("resize",onResize);
+  renderTiles();
+  render();
+  lastW=chart.clientWidth;
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Reward quality is not optimization quality: a perfect verifier still yields no progress if the policy never samples a passing answer, and the verifier itself need not be differentiable. Keep reward $R$ distinct from advantage $A$. Finally, uniform rewards eliminate only the advantage-based gradient (not necessarily KL or other regularization gradients), and because $\bar{R}$ and $\sigma_R$ depend on the sampled group, GRPO's normalization is not covered by the action-independent baseline's unbiasedness argument.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q7">Five answers receive rewards $(1,0,0,0,0)$. Compute the group-normalized advantages, ignoring $\varepsilon$.</div>
+<div class="ans" data-q="q7"><p class="in-el">The mean reward is $\mu = \bar{R} = \frac{1}{5} = 0.2$, giving population standard deviation $\sigma_R = \sqrt{0.2(1-0.2)} = \sqrt{0.16} = 0.4$. Applying $A_i = (R_i - \mu)/\sigma_R$ yields $A = (2, -0.5, -0.5, -0.5, -0.5)$.</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Advantage tells us which behavior to reinforce or discourage. It does not tell us when a particular update incentive should stop.</p>
+</div></section>
+<section class="beat pstart" id="S8"><div class="stage">
+<h2 class="in-el">When Should the Update Stop?</h2>
+<p class="in-el">If an answer has positive advantage, should we keep increasing its probability every time we reuse that training example? Reusing a batch of GRPO rollouts saves sampling cost, yet repeated gradient steps can push the model far from the distribution that generated the batch, making the advantage estimates stale and destabilizing training.</p>
+<p class="in-el">Three policies now play distinct roles: the <em>rollout policy</em> $\pi_{\mathrm{old}}$ that sampled the batch, the <em>current policy</em> $\pi_\theta$ being updated, and the frozen <em>reference policy</em> $\pi_{\mathrm{ref}}$ used for KL regularization. To measure how far the current policy has moved from the rollout distribution, we form the probability ratio</p>
+<div class="dm in-el">$$\rho_i = \frac{\pi_\theta(y_i \mid x)}{\pi_{\mathrm{old}}(y_i \mid x)}.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">This is an answer-level simplification; token-level PPO/GRPO instead uses $\rho_{i,t} = \frac{\pi_\theta(y_{i,t} \mid x, y_{i,&lt;t})}{\pi_{\mathrm{old}}(y_{i,t} \mid x, y_{i,&lt;t})}$ and aggregates the clipped objective across tokens.</p>
+<p class="in-el">PPO-style clipping controls the update incentive by taking the pessimistic minimum of an unclipped and a clipped surrogate objective, with loss $L_i = -J_i$:</p>
+<div class="dm in-el">$$J_i = \min\left(\rho_i A_i,\, \operatorname{clip}(\rho_i, 1-\delta, 1+\delta) A_i\right).$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">The outer $\min$ makes clipping asymmetric. When $A_i &gt; 0$, pushing $\rho_i$ above $1+\delta$ is a favorable over-update, so $J_i$ flattens; if $\rho_i$ drops below $1-\delta$, the move is unfavorable and stays active:</p>
+<div class="dm in-el">$$J_i = A_i \min(\rho_i, 1+\delta) \quad (A_i &gt; 0).$$</div>
+<p class="in-el">When $A_i &lt; 0$, multiplying by a negative number flips the extremum. Decreasing $\rho_i$ below $1-\delta$ is now the favorable over-update that flattens, while an unfavorable rise above $1+\delta$ remains active:</p>
+<div class="dm in-el">$$J_i = A_i \max(\rho_i, 1-\delta) \quad (A_i &lt; 0).$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">In both cases, the favorable over-update region has zero local surrogate gradient with respect to $\rho_i$, whereas unfavorable directions keep a nonzero slope pulling $\pi_\theta$ back.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Before dragging $\rho$ past $1-\delta$ and $1+\delta$ below, predict which side of the curve turns flat when you flip the sign of $A$.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W6">
+<div id="w6" class="widget">
+<style>
+#w6{max-width:720px;margin:0 auto;background:#fff;border:1px solid #ccc;border-radius:6px;padding:10px 14px;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.45;color:#111;}
+#w6,#w6 *{box-sizing:border-box;}
+#w6 .w6-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-bottom:4px;}
+#w6 .w6-ctl{display:flex;align-items:center;gap:6px;white-space:nowrap;}
+#w6 .w6-lab{font-style:italic;color:#333;}
+#w6 input[type="range"]{width:140px;margin:0;accent-color:#a86f1a;}
+#w6 input[type="radio"]{margin:0 4px 0 0;accent-color:#a86f1a;}
+#w6 .w6-opt{display:inline-flex;align-items:center;margin-right:8px;cursor:pointer;}
+#w6 .w6-val{display:inline-block;min-width:36px;font-variant-numeric:tabular-nums;}
+#w6 .w6-legend{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:11px;color:#555;margin:2px 0;}
+#w6 .w6-legend i{font-style:italic;}
+#w6 .w6-sw{display:inline-block;width:20px;height:0;margin-right:5px;vertical-align:middle;border-top:3px solid #a86f1a;}
+#w6 .w6-swU{border-top:2px dashed #999;}
+#w6 .w6-swC{border-top:2px solid rgba(168,111,26,0.45);}
+#w6 .w6-plot{margin:0;}
+#w6 svg{display:block;width:100%;height:auto;}
+#w6 svg text{font-family:"Times New Roman",Times,serif;}
+#w6 .w6-readout{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin-top:4px;font-size:14px;}
+#w6 .w6-readout i{font-style:italic;}
+#w6 .w6-readout b{font-weight:bold;font-variant-numeric:tabular-nums;}
+#w6 .w6-J{color:#a86f1a;}
+#w6 .w6-branch{font-style:italic;color:#444;}
+#w6 .w6-hint{margin:5px 0 0;font-size:13px;line-height:1.4;color:#555;font-style:italic;}
+@media (max-width:480px){
+ #w6{padding:8px 10px;}
+ #w6 input[type="range"]{width:min(140px,32vw);}
+ #w6 .w6-readout{font-size:12.5px;gap:2px 10px;}
+ #w6 .w6-legend{gap:3px 10px;}
+ #w6 .w6-hint{font-size:12.5px;}
+}
+</style>
+<div class="w6-controls">
+ <div class="w6-ctl" role="radiogroup" aria-label="advantage A">
+  <span class="w6-lab">A&nbsp;=</span>
+  <label class="w6-opt"><input type="radio" name="w6A" value="2" checked><span>+2</span></label>
+  <label class="w6-opt"><input type="radio" name="w6A" value="-2"><span>&minus;2</span></label>
+ </div>
+ <div class="w6-ctl">
+  <label class="w6-lab" for="w6-rho">&rho;</label>
+  <input type="range" id="w6-rho" min="0.2" max="2" step="0.05" value="1.5">
+  <span class="w6-val" id="w6-rhoVal">1.50</span>
+ </div>
+ <div class="w6-ctl">
+  <label class="w6-lab" for="w6-delta">&delta;</label>
+  <input type="range" id="w6-delta" min="0.1" max="0.4" step="0.05" value="0.2">
+  <span class="w6-val" id="w6-delVal">0.20</span>
+ </div>
+</div>
+<div class="w6-legend">
+ <span><span class="w6-sw"></span>actual <i>J</i> = min(<i>u</i>,&nbsp;<i>c</i>)</span>
+ <span><span class="w6-sw w6-swU"></span>unclipped <i>u</i> = <i>&rho;A</i></span>
+ <span><span class="w6-sw w6-swC"></span>clipped <i>c</i></span>
+</div>
+<div class="w6-plot">
+ <svg id="w6-svg" role="img" aria-label="Clipped surrogate objective J plotted against probability ratio rho from 0.2 to 2. Grey dashed line: unclipped u. Muted accent line: clipped c. Thick accent line: actual J. Shaded band: clip interval between 1 minus delta and 1 plus delta. Marker: selected ratio."></svg>
+</div>
+<div class="w6-readout">
+ <span><i>u</i> = <b id="w6-u">3.00</b></span>
+ <span><i>c</i> = <b id="w6-c">2.40</b></span>
+ <span><i>J</i> = <b id="w6-J" class="w6-J">2.40</b></span>
+ <span><i>&pi;</i><sub>&theta;</sub> = <b id="w6-pi">0.30</b></span>
+ <span><i>&part;J</i>/<i>&part;&rho;</i> = <b id="w6-dJ">0</b></span>
+ <span class="w6-branch" id="w6-branch">clipped branch in effect (J = c) &#8212; flat plateau</span>
+</div>
+<p class="w6-hint">Predict first: does pushing &rho; above 1+&delta; still increase J? Then switch to A = &minus;2 (same &rho;) and spot where the new plateau starts.</p>
+<script>
+(function(){
+"use strict";
+var svg=document.getElementById("w6-svg");
+var wrap=svg.parentNode;
+var rhoEl=document.getElementById("w6-rho");
+var delEl=document.getElementById("w6-delta");
+var radios=document.querySelectorAll('input[name="w6A"]');
+var out={
+ u:document.getElementById("w6-u"),
+ c:document.getElementById("w6-c"),
+ J:document.getElementById("w6-J"),
+ pi:document.getElementById("w6-pi"),
+ dJ:document.getElementById("w6-dJ"),
+ branch:document.getElementById("w6-branch"),
+ rhoVal:document.getElementById("w6-rhoVal"),
+ delVal:document.getElementById("w6-delVal")
+};
+var TOP=16,BOT=30,ML=42,MR=26;
+var MINUS="\u2212";
+function R2(v){return Math.round(v*100)/100;}
+function f2(v){return (v<0?MINUS:"")+Math.abs(v).toFixed(2);}
+function fS(v){return v>0?"+"+v:(v<0?MINUS+(-v):"0");}
+function getState(){
+ var A=2,i;
+ for(i=0;i<radios.length;i++){if(radios[i].checked){A=parseFloat(radios[i].value);}}
+ return {A:A,r:R2(parseFloat(rhoEl.value)),d:R2(parseFloat(delEl.value))};
+}
+function compute(s){
+ var u=s.A*s.r;
+ var c=s.A*Math.max(1-s.d,Math.min(s.r,1+s.d));
+ var J=Math.min(u,c);
+ var b=s.A>0?1+s.d:1-s.d;
+ var dJ;
+ if(Math.abs(s.r-b)<1e-9){dJ=null;}
+ else if(s.A>0){dJ=s.r<b?s.A:0;}
+ else{dJ=s.r<b?0:s.A;}
+ return {u:u,c:c,J:J,b:b,dJ:dJ};
+}
+function render(){
+ var W=Math.max(280,Math.min(704,wrap.clientWidth||640));
+ var H=W<480?138:192;
+ var PW=W-ML-MR,PH=H-TOP-BOT;
+ var s=getState(),r=compute(s),A=s.A,d=s.d,i,p,jv;
+ function x(rho){return ML+(rho-0.2)/1.8*PW;}
+ function y(j){return TOP+(4.2-j)/8.4*PH;}
+ function q(v){return Math.round(v*100)/100;}
+ var S=[];
+ S.push('<rect x="'+q(x(1-d))+'" y="'+TOP+'" width="'+q(x(1+d)-x(1-d))+'" height="'+PH+'" fill="#8a8a8a" fill-opacity="0.13"><title>clip interval [1\u2212\u03B4, 1+\u03B4]</title></rect>');
+ S.push('<line x1="'+q(x(1-d))+'" y1="'+TOP+'" x2="'+q(x(1-d))+'" y2="'+(TOP+PH)+'" stroke="#bbb" stroke-width="1" stroke-dasharray="2 3"/>');
+ S.push('<line x1="'+q(x(1+d))+'" y1="'+TOP+'" x2="'+q(x(1+d))+'" y2="'+(TOP+PH)+'" stroke="#bbb" stroke-width="1" stroke-dasharray="2 3"/>');
+ S.push('<text x="'+q(x(1-d)-4)+'" y="'+(TOP+11)+'" font-size="11" font-style="italic" fill="#777" text-anchor="end">1\u2212\u03B4</text>');
+ S.push('<text x="'+q(x(1+d)+4)+'" y="'+(TOP+11)+'" font-size="11" font-style="italic" fill="#777" text-anchor="start">1+\u03B4</text>');
+ S.push('<line x1="'+ML+'" y1="'+q(y(0))+'" x2="'+(W-MR)+'" y2="'+q(y(0))+'" stroke="#ccc" stroke-width="1"/>');
+ S.push('<line x1="'+ML+'" y1="'+TOP+'" x2="'+ML+'" y2="'+(TOP+PH)+'" stroke="#999" stroke-width="1"/>');
+ S.push('<line x1="'+ML+'" y1="'+(TOP+PH)+'" x2="'+(W-MR)+'" y2="'+(TOP+PH)+'" stroke="#999" stroke-width="1"/>');
+ var rt=[0.2,0.5,1.0,1.5,2.0];
+ for(i=0;i<rt.length;i++){p=rt[i];
+  S.push('<line x1="'+q(x(p))+'" y1="'+(TOP+PH)+'" x2="'+q(x(p))+'" y2="'+(TOP+PH+4)+'" stroke="#999" stroke-width="1"/>');
+  S.push('<text x="'+q(x(p))+'" y="'+(TOP+PH+15)+'" font-size="11" fill="#666" text-anchor="middle">'+p.toFixed(1)+'</text>');
+ }
+ var jt=[-4,-2,0,2,4];
+ for(i=0;i<jt.length;i++){jv=jt[i];
+  S.push('<line x1="'+(ML-4)+'" y1="'+q(y(jv))+'" x2="'+ML+'" y2="'+q(y(jv))+'" stroke="#999" stroke-width="1"/>');
+  S.push('<text x="'+(ML-7)+'" y="'+q(y(jv)+4)+'" font-size="11" fill="#666" text-anchor="end">'+(jv<0?MINUS+(-jv):""+jv)+'</text>');
+ }
+ S.push('<text x="'+(ML-8)+'" y="9" font-size="13" font-style="italic" fill="#333" text-anchor="end">J</text>');
+ S.push('<text x="'+(W-4)+'" y="'+(TOP+PH+15)+'" font-size="13" font-style="italic" fill="#333" text-anchor="end">\u03C1</text>');
+ S.push('<line x1="'+q(x(0.2))+'" y1="'+q(y(0.2*A))+'" x2="'+q(x(2))+'" y2="'+q(y(2*A))+'" stroke="#999" stroke-width="1.3" stroke-dasharray="5 4"/>');
+ S.push('<polyline fill="none" stroke="#a86f1a" stroke-opacity="0.45" stroke-width="1.4" points="'
+  +q(x(0.2))+','+q(y(A*(1-d)))+' '+q(x(1-d))+','+q(y(A*(1-d)))+' '+q(x(1+d))+','+q(y(A*(1+d)))+' '+q(x(2))+','+q(y(A*(1+d)))+'"/>');
+ var ap=A>0?[[0.2,0.2*A],[1+d,A*(1+d)],[2,A*(1+d)]]:[[0.2,A*(1-d)],[1-d,A*(1-d)],[2,2*A]];
+ var pts=[];
+ for(i=0;i<ap.length;i++){pts.push(q(x(ap[i][0]))+','+q(y(ap[i][1])));}
+ S.push('<polyline fill="none" stroke="#a86f1a" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" points="'+pts.join(' ')+'"/>');
+ S.push('<line x1="'+q(x(s.r))+'" y1="'+TOP+'" x2="'+q(x(s.r))+'" y2="'+(TOP+PH)+'" stroke="#888" stroke-width="1" stroke-dasharray="2 3"/>');
+ S.push('<circle cx="'+q(x(s.r))+'" cy="'+q(y(r.J))+'" r="4" fill="#a86f1a" stroke="#fff" stroke-width="1.5"><title>\u03C1 = '+s.r.toFixed(2)+', J = '+f2(r.J)+'</title></circle>');
+ svg.setAttribute("viewBox","0 0 "+W+" "+H);
+ svg.setAttribute("width",W);
+ svg.setAttribute("height",H);
+ svg.innerHTML=S.join("");
+ out.u.textContent=f2(r.u);
+ out.c.textContent=f2(r.c);
+ out.J.textContent=f2(r.J);
+ out.pi.textContent=f2(0.2*s.r);
+ out.dJ.textContent=r.dJ===null?"kink: derivative not unique":fS(r.dJ);
+ var br=r.u===r.c?"branches match (u = c)":(r.J===r.u?"unclipped branch in effect (J = u)":"clipped branch in effect (J = c)");
+ if(r.dJ===0){br+=" \u2014 flat plateau";}
+ out.branch.textContent=br;
+ out.rhoVal.textContent=s.r.toFixed(2);
+ out.delVal.textContent=s.d.toFixed(2);
+}
+rhoEl.addEventListener("input",render);
+delEl.addEventListener("input",render);
+for(var i=0;i<radios.length;i++){radios[i].addEventListener("change",render);}
+window.addEventListener("resize",render);
+if(window.ResizeObserver){try{new ResizeObserver(render).observe(wrap);}catch(e){}}
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not confuse $\rho_i$ with an absolute probability, or $\pi_{\mathrm{old}}$ with the frozen $\pi_{\mathrm{ref}}$. Likewise, a nonzero objective value $J_i$ does not imply a nonzero gradient. Clipping is not a hard probability constraint, nor does a zero local gradient mean zero total model gradient—other unclipped examples or the KL penalty still move $\theta$. Finally, answer-level GRPO is a simplification of the token-level formulation.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q8">Suppose $A = -2$, $\rho = 0.6$, and $\delta = 0.2$. Calculate both objective branches and determine whether the clipped surrogate supplies a gradient.</div>
+<div class="ans" data-q="q8"><p class="in-el">The unclipped branch is $\rho A = -1.2$ and the clipped branch is $\operatorname{clip}(\rho, 0.8, 1.2)A = 0.8(-2) = -1.6$, so $J = \min(-1.2, -1.6) = -1.6$. Because the probability has already decreased past the favorable clipping threshold $1-\delta$, the local surrogate gradient is zero.</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">One Unifying View of Post-Training</h3>
+<p class="in-el">Every method we studied reshapes a probability distribution through the same template: choose a supervision signal, define a loss, and steer probabilities along a local gradient.</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Method</th><th>Loss</th><th>Local gradient</th><th>Variable</th></tr>
+</thead>
+<tbody>
+<tr><td>SFT</td><td>$-\log p_k$</td><td>$p - e_k$</td><td>Token logits</td></tr>
+<tr><td>REINFORCE</td><td>$-R\log p_k$</td><td>$R(p - e_k)$</td><td>Token logits</td></tr>
+<tr><td>Advantage PG</td><td>$-A\log p_k$</td><td>$A(p - e_k)$</td><td>Token logits</td></tr>
+<tr><td>Reward model</td><td>$-\log p_w$</td><td>$p - e_w$</td><td>Reward scores</td></tr>
+<tr><td>DPO</td><td>$-\log p_w$</td><td>$\beta(p - e_w)$</td><td>Sequence log-probabilities</td></tr>
+<tr><td>PPO/GRPO</td><td>$-J_i$</td><td>Piecewise</td><td>Probability ratio</td></tr>
+</tbody>
+</table></div>
+<p class="in-el"><strong>Paired-study reconstruction:</strong> cover the table and recover each method with a partner by identifying its supervision source, objective, differentiation variable, and update mechanism.</p>
+</div></section>
+<div class="tail"></div>
+</main>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const els = [...document.querySelectorAll(".in-el")], beats = [...document.querySelectorAll(".beat")];
+  const items = [...document.querySelectorAll(".ans")].map(a => ({ a, q: document.getElementById(a.dataset.q), y0: null, done: false }));
+  if (!reduce) document.documentElement.classList.add("m");
+  else { const s = document.createElement("style"); s.textContent = ".ans:not(.shown){visibility:hidden}"; document.head.append(s); }
+  // each block appears when it is reached, one after another in reading order
+  let next = 0;
+  const show = e => { if (e.classList.contains("on") || e.dataset.w) return; e.dataset.w = 1;
+    const now = performance.now(); next = Math.max(now, next + 110); if (next - now > 900) next = now + 900;
+    setTimeout(() => e.classList.add("on"), next - now); };
+  // question first: the answer keeps its place and appears after a further 28vh (24vh on phones) of scrolling
+  const tick = () => {
+    const H = innerHeight, need = H * (innerWidth <= 600 ? .24 : .28);
+    items.forEach(it => { if (it.done) return;
+      const q = it.q.getBoundingClientRect(), a = it.a.getBoundingClientRect();
+      const vis = Math.min(q.bottom, H) - Math.max(q.top, 0);
+      if (it.y0 === null && vis >= Math.min(q.height, H) * .5) it.y0 = scrollY;
+      if ((it.y0 !== null && scrollY - it.y0 >= need && a.top <= H * .62) || a.bottom < 0 ||
+          (it.y0 !== null && scrollY > 0 && scrollY + H >= document.documentElement.scrollHeight - 4)) { it.done = true; it.a.classList.add("shown"); } });
+    els.forEach(e => { if (e.dataset.w) return; const p = e.closest(".ans"); if (p && !p.classList.contains("shown")) return;
+      if (e.getBoundingClientRect().top < H * .88) show(e); });
+    beats.forEach(b => b.classList.toggle("past", b.getBoundingClientRect().bottom < H * .3));
+  };
+  let raf = 0; const ask = () => { raf = raf || requestAnimationFrame(() => { raf = 0; tick(); }); };
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); addEventListener("load", ask); tick();
+  document.addEventListener("focusin", e => { const x = e.target.closest(".in-el"); if (x) x.classList.add("on"); });
+  addEventListener("beforeprint", () => { items.forEach(i => { i.done = true; i.a.classList.add("shown"); }); els.forEach(e => e.classList.add("on")); });
+})();
+</script>
+</body>
+</html>

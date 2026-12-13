@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS61C Final Review — RISC-V, Assembly & CALL</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'widget'
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
+<style>
+:root{--ink:#1d1d1b;--muted:#6b6a66;--paper:#faf9f6;--surface:#f1efe9;--accent:#a86f1a;--rule:rgba(0,0,0,.12);--serif:"Times New Roman",Times,serif;--ease:cubic-bezier(.22,1,.36,1)}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 19px/1.6 var(--serif);-webkit-font-smoothing:antialiased}
+main{padding:0 32px}
+a{color:var(--accent);text-underline-offset:3px}
+.beat{min-height:56svh;padding:9svh 0;display:flex;align-items:center;justify-content:center}
+.beat.pstart{padding-top:20svh}
+.beat.intro{min-height:92svh}
+.stage{width:100%;max-width:720px;min-width:0}
+.eyebrow{font-size:13px;line-height:1.2;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font:400 46px/1.12 var(--serif);margin:0 0 14px;letter-spacing:-.005em}
+h2:not(.wbox *){font:400 38px/1.15 var(--serif);margin:0 0 28px;letter-spacing:-.005em}
+h3:not(.wbox *){font:400 28px/1.25 var(--serif);margin:0 0 22px}
+.stage p:not(.wbox *){margin:0 0 22px}
+.stage p.eyebrow:not(.wbox *){margin:0 0 14px}
+.stage p.subtitle:not(.wbox *){color:var(--muted);margin-bottom:26px}
+.stage p.dl:not(.wbox *){font-size:17px;margin-bottom:44px}
+.toc{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+.toc li{margin:0;border-bottom:1px solid var(--rule)}
+.toc a{display:block;padding:11px 0;color:var(--ink);text-decoration:none}
+.toc a:hover{color:var(--accent)}
+.stage ul:not(.toc):not(.wbox *),.stage ol:not(.wbox *){margin:0 0 24px;padding-left:1.25em}
+.stage ul:not(.toc)>li:not(.wbox *),.stage ol>li:not(.wbox *){margin:0 0 14px}
+.stage li::marker{color:var(--accent)}
+.dm{margin:8px 0 26px;font-size:20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.dm mjx-container[display="true"]{margin:0!important}
+mjx-container{scrollbar-width:none}
+mjx-container::-webkit-scrollbar,.dm::-webkit-scrollbar{display:none}
+code,pre{font-family:Consolas,"Courier New",monospace;font-size:.84em}
+code{overflow-wrap:anywhere}
+pre:not(.wbox *){background:var(--surface);border-radius:14px;padding:24px 28px;margin:6px 0 26px;overflow-x:auto;line-height:1.6;font-size:16px}
+pre:not(.wbox *) code{font-size:1em;overflow-wrap:normal}
+.tbl{overflow-x:auto;margin:6px 0 26px}
+.tbl table{border-collapse:collapse;width:100%;font-size:17px}
+.tbl th,.tbl td{border-bottom:1px solid var(--rule);padding:12px 12px 12px 0;text-align:left;vertical-align:top}
+.tbl th{font-weight:400;color:var(--muted);font-size:15px}
+.pitfall{border-left:2px solid var(--accent);padding:2px 0 2px 24px;margin:34px 0 22px}
+.pitfall>:last-child,.pitfall p:last-child{margin-bottom:0!important}
+.pitfall>strong:first-child,.pitfall>p:first-child>strong:first-child{display:block;font-weight:400;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.prompt{background:var(--surface);border-radius:14px;padding:30px 34px;font-size:20px;line-height:1.55}
+.ans{margin-top:34px}
+.stage>:last-child:not(.wbox *),.ans>:last-child:not(.wbox *){margin-bottom:0!important}
+.wbox{margin:30px 0 0}
+.wbox>.widget>[id^="w"]{max-width:none!important;border:1px solid var(--rule)!important;border-radius:14px!important;padding:24px 26px!important;background:#fff!important}
+.wbox input{accent-color:var(--accent)}
+@media(max-width:600px){.wbox{margin-left:-14px;margin-right:-14px}}
+@media(min-width:900px){.wbox{margin-left:-50px;margin-right:-50px}.stage mjx-container[display="true"]>svg{max-width:100%;height:auto}}
+.tail{height:40svh}
+/* scroll reveal */
+.m .in-el{opacity:0;transform:translateY(14px);transition:opacity 520ms var(--ease),transform 520ms var(--ease)}
+.m .in-el.on{opacity:1;transform:none}
+.m .beat{transition:opacity 600ms var(--ease)}
+.m .beat.past{opacity:.72}
+.m .beat.past:hover,.m .beat.past:focus-within{opacity:1}
+@media(max-width:600px){
+ body{font-size:18px}main{padding:0 20px}
+ .beat{min-height:auto;padding:44px 0;align-items:flex-start}.beat.pstart{padding-top:110px}.beat.intro{padding-top:64px}
+ h1{font-size:34px}h2:not(.wbox *){font-size:30px}h3:not(.wbox *){font-size:24px}.dm{font-size:18px}
+ pre:not(.wbox *){padding:18px 16px;font-size:14px}.prompt{padding:22px 18px;font-size:18px}
+ .wbox>.widget>[id^="w"]{padding:14px 12px!important}
+ mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
+}
+@media print{.beat{min-height:0;padding:12px 0}.tail{display:none}}
+#w3svg{max-width:100%;height:auto}
+.stage mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.asm{background:var(--surface);border-radius:14px;padding:8px 28px;margin:6px 0 26px}
+.ar{display:grid;grid-template-columns:118px minmax(0,1fr);padding:18px 0;align-items:baseline}
+.ar+.ar{border-top:1px solid var(--rule)}
+.al{font-style:italic;color:var(--muted);font-size:18px}
+.asm pre:not(.wbox *){background:none;border-radius:0;padding:0;margin:0}
+.stage p.casep:not(.wbox *){margin:0 0 18px}
+.case+.case{margin-top:34px}
+.prompt .ql{display:block}
+.prompt pre:not(.wbox *){background:var(--paper);margin:16px 0;padding:16px 20px}
+.prompt pre:last-child{margin-bottom:0!important}
+@media(max-width:600px){.asm{padding:4px 18px}.ar{grid-template-columns:1fr;gap:8px;padding:14px 0}}
+</style>
+</head>
+<body>
+<main>
+<section class="beat intro"><div class="stage">
+<p class="eyebrow in-el">CS61C Final Review</p>
+<h1 class="in-el">RISC-V, Assembly &amp; CALL</h1>
+<p class="subtitle in-el">From a C function to the bits the CPU runs</p>
+<p class="dl in-el"><a download="" href="cs61c-risc-v.pdf">Download PDF</a> · <a href="./">All topics</a></p>
+<ul class="toc in-el"><li><a href="#S1">Registers, Memory &amp; Loads/Stores</a></li><li><a href="#S2">Control Flow, Branches &amp; Jumps</a></li><li><a href="#S3">Calling Convention &amp; Function Stack Frames</a></li><li><a href="#S4">Base Instruction Formats &amp; 32-Bit Constants</a></li><li><a href="#S5">Bit-Level B-Type &amp; J-Type Encoding and Decoding</a></li><li><a href="#S6">The CALL Pipeline: Compiler, Assembler, Linker, Loader</a></li></ul>
+</div></section>
+<section class="beat pstart" id="S1"><div class="stage">
+<h2 class="in-el">Registers, Memory &amp; Loads/Stores</h2>
+<p class="in-el">We will follow one C function, <code>int f(int *arr, int n)</code>, from C source to a running process. Before <code>f</code> can loop, call a helper <code>g(x)</code>, or mask results, it must move data between registers and memory. <em>When <code>f</code> reads a byte or a 4-byte <code>int</code> from memory, how does RV32I locate the address, order the bytes, and decide whether the upper bits become <code>0</code>s or <code>1</code>s?</em></p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Registers, Addressing, and Little-Endian Order</h3>
+<p class="in-el">RV32I has 32 32-bit registers (<code>x0</code> through <code>x31</code>), with <code>x0</code> (<code>zero</code>) hard-wired to <code>0</code>. Memory is byte-addressed and <strong>little-endian</strong>: the least-significant byte (LSB) sits at the lowest address. Storing <code>0x12345678</code> at <code>a0</code> places bytes <code>78 56 34 12</code> at <code>a0+0</code> through <code>a0+3</code>.</p>
+<p class="in-el">Element $i$ of an array of type $T$ lives at</p>
+<div class="dm in-el">$$\mathrm{addr}(a[i]) = a + i \cdot \mathrm{sizeof}(T).$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">For 4-byte <code>int</code> elements, scaling $i$ by $4$ is <code>slli t1, t0, 2</code>, and <code>lw</code>/<code>sw</code> expect 4-byte-aligned addresses. Zeroing an array (<code>for (i = 0; i &lt; n; i++) arr[i] = 0;</code> with <code>arr</code> in <code>a0</code> and <code>n</code> in <code>a1</code>) computes that pointer each iteration:</p>
+<pre class="in-el"><code>li   t0, 0
+loop:
+  bge  t0, a1, done
+  slli t1, t0, 2      # offset = i * 4
+  add  t1, a0, t1     # t1 = &amp;arr[i]
+  sw   zero, 0(t1)    # arr[i] = 0
+  addi t0, t0, 1
+  j    loop
+done:</code></pre>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Sign Extension vs. Zero Extension</h3>
+<p class="in-el">Because every register is 32 bits wide, byte and halfword loads must fill the upper bits. Plain <code>lb</code> and <code>lh</code> <strong>sign-extend</strong>, replicating the MSB (bit 7 for <code>lb</code>, bit 15 for <code>lh</code>) into bits <code>[31:8]</code> or <code>[31:16]</code>. Unsigned <code>lbu</code> and <code>lhu</code> <strong>zero-extend</strong>, filling those upper bits with <code>0</code> (<code>u</code> = zero-fill; no <code>u</code> = sign-fill).</p>
+<p class="in-el"><strong>Worked example.</strong> Suppose memory at <code>a0</code> holds bytes <code>80 FF 00 00</code>:</p>
+<ul>
+<li class="in-el"><code>lb</code> loads <code>0x80</code> (binary <code>1000 0000</code>). Bit 7 is <code>1</code>, so sign extension yields <code>0xFFFFFF80</code> ($-128$). Similarly, <code>lb</code> on <code>0xFE</code> (<code>1111 1110</code>) yields <code>0xFFFFFFFE</code> ($-2$).</li>
+<li class="in-el"><code>lbu</code> loads <code>0x80</code> and zero-extends to <code>0x00000080</code> ($+128$).</li>
+<li class="in-el"><code>lh</code> reads little-endian halfword <code>0xFF80</code> (low byte <code>80</code> at <code>a0+0</code>, high byte <code>FF</code> at <code>a0+1</code>); bit 15 is <code>1</code>, giving <code>0xFFFFFF80</code> ($-128$).</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Watch out for three traps: reading <code>0x80</code> as binary <code>0100 0000</code> (that is <code>0x40</code>, bit 7 = <code>0</code>); assuming plain <code>lb</code>/<code>lh</code> is unsigned; and passing <code>zero</code> as an address or raw index <code>t0</code> instead of the computed pointer <code>t1</code> to <code>sw</code>.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Try the preset buttons (<code>80 FF 00 00</code>, <code>78 56 34 12</code>, <code>FE 00 00 00</code>) or edit the four hex byte inputs below, then toggle <code>lb</code>, <code>lbu</code>, <code>lh</code>, <code>lhu</code>, and <code>lw</code> to compare little-endian byte order and upper-bit fill.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W1">
+<div id="w1" class="widget">
+<style>
+#w1 { max-width:720px; box-sizing:border-box; border:1px solid #ccc; padding:8px 12px; background:#fff; color:#000; font-family:"Times New Roman",Times,serif; font-size:15px; line-height:1.4; }
+#w1 *,#w1 *::before,#w1 *::after { box-sizing:border-box; }
+#w1 .row { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin:0 0 7px; }
+#w1 .lbl { font-style:italic; color:#444; }
+#w1 .bytegrp { display:flex; gap:5px; }
+#w1 .bw { display:flex; flex-direction:column; align-items:center; gap:2px; }
+#w1 .bw input { width:42px; height:28px; padding:0 2px; border:1px solid #ccc; border-radius:0; background:#fff; color:#000; text-align:center; font:14px Consolas,monospace; }
+#w1 .bw input:focus { outline:none; border-color:#a86f1a; }
+#w1 .addr { font:11px Consolas,monospace; color:#666; }
+#w1 .presets { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
+#w1 .presets button { font:11px Consolas,monospace; padding:4px 8px; border:1px solid #ccc; border-radius:0; background:#fff; color:#000; cursor:pointer; }
+#w1 .presets button:hover { border-color:#a86f1a; color:#a86f1a; }
+#w1 .instr { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
+#w1 .instr input[type=radio] { position:absolute; width:1px; height:1px; opacity:0; margin:0; }
+#w1 .instr label { font:13px Consolas,monospace; padding:3px 11px; border:1px solid #ccc; border-radius:0; background:#fff; color:#000; cursor:pointer; user-select:none; }
+#w1 .instr input:checked + label { border-color:#a86f1a; color:#a86f1a; background:#e8e8e8; font-weight:bold; }
+#w1 .instr input:focus-visible + label { outline:1px solid #a86f1a; outline-offset:1px; }
+#w1 .notice { margin:0 0 4px; font-style:italic; font-size:13px; color:#444; }
+#w1 svg { display:block; width:100%; height:auto; }
+#w1 svg text { font-family:Consolas,monospace; }
+#w1 svg text.serif { font-family:"Times New Roman",Times,serif; }
+#w1 svg .ba { font-size:9.5px; fill:#888; }
+#w1 svg .bv { font-size:14px; fill:#777; }
+#w1 svg .bc rect { fill:#fff; stroke:#ccc; stroke-width:1; }
+#w1 svg .bc.on rect { stroke:#a86f1a; stroke-width:1.5; }
+#w1 svg .bc.on .bv { fill:#a86f1a; font-weight:bold; }
+#w1 svg .cn { stroke:#ddd; stroke-width:1; stroke-dasharray:3 3; }
+#w1 svg .cn.on { stroke:#a86f1a; stroke-width:1.5; stroke-dasharray:none; }
+#w1 .readout { margin-top:6px; font:15px Consolas,monospace; color:#000; }
+#w1 .readout .hex { color:#a86f1a; font-weight:bold; }
+</style>
+<div class="row">
+  <span class="lbl">memory bytes:</span>
+  <span class="bytegrp">
+    <span class="bw"><input id="w1b0" maxlength="2" autocomplete="off" spellcheck="false" value="80" aria-label="hex byte at address a0 plus 0"><span class="addr">a0+0</span></span>
+    <span class="bw"><input id="w1b1" maxlength="2" autocomplete="off" spellcheck="false" value="FF" aria-label="hex byte at address a0 plus 1"><span class="addr">a0+1</span></span>
+    <span class="bw"><input id="w1b2" maxlength="2" autocomplete="off" spellcheck="false" value="00" aria-label="hex byte at address a0 plus 2"><span class="addr">a0+2</span></span>
+    <span class="bw"><input id="w1b3" maxlength="2" autocomplete="off" spellcheck="false" value="00" aria-label="hex byte at address a0 plus 3"><span class="addr">a0+3</span></span>
+  </span>
+  <span class="presets">
+    <span class="lbl">presets:</span>
+    <button type="button" data-b="80 FF 00 00">80 FF 00 00</button>
+    <button type="button" data-b="78 56 34 12">78 56 34 12</button>
+    <button type="button" data-b="FE 00 00 00">FE 00 00 00</button>
+  </span>
+</div>
+<div class="row">
+  <span class="lbl">instruction:</span>
+  <span class="instr">
+    <input type="radio" name="w1-op" id="w1i-lb" value="lb" checked><label for="w1i-lb">lb</label>
+    <input type="radio" name="w1-op" id="w1i-lbu" value="lbu"><label for="w1i-lbu">lbu</label>
+    <input type="radio" name="w1-op" id="w1i-lh" value="lh"><label for="w1i-lh">lh</label>
+    <input type="radio" name="w1-op" id="w1i-lhu" value="lhu"><label for="w1i-lhu">lhu</label>
+    <input type="radio" name="w1-op" id="w1i-lw" value="lw"><label for="w1i-lw">lw</label>
+  </span>
+</div>
+<p class="notice" id="w1-notice"></p>
+<svg viewBox="0 0 694 140" role="img" aria-label="Little-endian memory bytes loaded into a 32-bit register" text-anchor="middle">
+  <g id="w1-bytes">
+    <line class="cn" id="w1-cn3" x1="116.75" y1="34" x2="116.75" y2="64"/>
+    <line class="cn" id="w1-cn2" x1="270.25" y1="34" x2="270.25" y2="64"/>
+    <line class="cn" id="w1-cn1" x1="423.75" y1="34" x2="423.75" y2="64"/>
+    <line class="cn" id="w1-cn0" x1="577.25" y1="34" x2="577.25" y2="64"/>
+    <g class="bc" id="w1-bc3"><rect x="40" y="4" width="153.5" height="30"/><text class="ba" x="116.75" y="14">a0+3</text><text class="bv" id="w1-bv3" x="116.75" y="29">00</text></g>
+    <g class="bc" id="w1-bc2"><rect x="193.5" y="4" width="153.5" height="30"/><text class="ba" x="270.25" y="14">a0+2</text><text class="bv" id="w1-bv2" x="270.25" y="29">00</text></g>
+    <g class="bc" id="w1-bc1"><rect x="347" y="4" width="153.5" height="30"/><text class="ba" x="423.75" y="14">a0+1</text><text class="bv" id="w1-bv1" x="423.75" y="29">FF</text></g>
+    <g class="bc" id="w1-bc0"><rect x="500.5" y="4" width="153.5" height="30"/><text class="ba" x="577.25" y="14">a0+0</text><text class="bv" id="w1-bv0" x="577.25" y="29">80</text></g>
+  </g>
+  <rect id="w1-fill" x="40" y="64" width="460.5" height="40" fill="#a86f1a"/>
+  <rect id="w1-pay" x="500.5" y="64" width="153.5" height="40" fill="#fff" stroke="#a86f1a" stroke-width="1.5"/>
+  <rect x="40" y="64" width="614" height="40" fill="none" stroke="#999" stroke-width="1"/>
+  <g id="w1-bits" font-size="10.5"></g>
+  <text id="w1-phex" x="577.25" y="100" font-size="13" font-weight="bold">80</text>
+  <text class="serif" x="34" y="88" font-size="15" font-style="italic" text-anchor="end">rd</text>
+  <text id="w1-flbl" x="270.25" y="118" font-size="11" fill="#a86f1a">bits[31:8] = 1...1</text>
+  <text id="w1-plbl" x="577.25" y="118" font-size="11" fill="#666">bits[7:0]</text>
+  <g id="w1-ptr">
+    <path d="M504.09 121 L516.09 121 L510.09 105.5 Z" fill="#a86f1a"/>
+    <text id="w1-ptrlbl" x="510.09" y="134" font-size="11" fill="#a86f1a">bit 7 (sign)</text>
+  </g>
+</svg>
+<div class="readout" id="w1-ro">rd = <span class="hex" id="w1-rohex">0xFFFFFF80</span> = <span id="w1-rodec">-128</span></div>
+<script>
+(function () {
+  'use strict';
+  var X0 = 40, X1 = 654, BW = (X1 - X0) / 32;
+  var NS = 'http://www.w3.org/2000/svg';
+  var bytes = [0x80, 0xFF, 0x00, 0x00];
+
+  var byt = [];
+  for (var k = 0; k < 4; k++) byt.push(document.getElementById('w1b' + k));
+
+  var bitsG = document.getElementById('w1-bits');
+  var bitEls = [];
+  for (var i = 0; i < 32; i++) {
+    var t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', (X0 + (31 - i) * BW + BW / 2).toFixed(2));
+    t.setAttribute('y', '82');
+    t.textContent = '0';
+    bitsG.appendChild(t);
+    bitEls.push(t);
+  }
+
+  function hex(n, w) {
+    var s = (n >>> 0).toString(16).toUpperCase();
+    while (s.length < w) s = '0' + s;
+    return s;
+  }
+
+  function getOp() {
+    var r = document.querySelector('input[name="w1-op"]:checked');
+    return r ? r.value : 'lb';
+  }
+
+  var NOTES = {
+    lb: 'lb: read byte b0 and copy bit 7 into bits [31:8].',
+    lbu: 'lbu: read byte b0, zero out bits [31:8].',
+    lh: 'lh: read little-endian b0 + 256\u00b7b1, then sign-extend bit 15.',
+    lhu: 'lhu: read halfword b0 + 256\u00b7b1, zeroing bits [31:16].',
+    lw: 'lw: read all four bytes little-endian, with b0 as lowest byte.'
+  };
+
+  function render() {
+    var op = getOp(), b = bytes, v, payBits, fillBit = 0, signBit = -1, h;
+    if (op === 'lb') {
+      v = (b[0] >= 128) ? (b[0] - 256) : b[0];
+      payBits = 8; fillBit = (b[0] >= 128) ? 1 : 0; signBit = 7;
+    } else if (op === 'lbu') {
+      v = b[0]; payBits = 8;
+    } else if (op === 'lh') {
+      h = b[0] + 256 * b[1];
+      v = (h >= 32768) ? (h - 65536) : h;
+      payBits = 16; fillBit = (h >= 32768) ? 1 : 0; signBit = 15;
+    } else if (op === 'lhu') {
+      v = b[0] + 256 * b[1]; payBits = 16;
+    } else {
+      v = (b[0] + 256 * b[1] + 65536 * b[2] + 16777216 * b[3]) >>> 0;
+      payBits = 32;
+    }
+    var hexV = v >>> 0;
+    var dec = (hexV >= 2147483648) ? hexV - 4294967296 : hexV;
+    var fillBits = 32 - payBits;
+    var payHex = (op === 'lw') ? hex(hexV, 8) : (payBits === 8 ? hex(b[0], 2) : hex(b[0] + 256 * b[1], 4));
+
+    var active = (op === 'lw') ? [0, 1, 2, 3] : (payBits === 16 ? [0, 1] : [0]);
+    for (var k = 0; k < 4; k++) {
+      var on = active.indexOf(k) >= 0;
+      document.getElementById('w1-bc' + k).classList.toggle('on', on);
+      document.getElementById('w1-cn' + k).classList.toggle('on', on);
+      document.getElementById('w1-bv' + k).textContent = hex(b[k], 2);
+    }
+
+    var fill = document.getElementById('w1-fill');
+    fill.setAttribute('width', (fillBits * BW).toFixed(2));
+    fill.setAttribute('fill', fillBit === 1 ? '#a86f1a' : '#e0e0e0');
+    var pay = document.getElementById('w1-pay');
+    pay.setAttribute('x', (X0 + fillBits * BW).toFixed(2));
+    pay.setAttribute('width', (payBits * BW).toFixed(2));
+
+    for (var i = 0; i < 32; i++) {
+      var el = bitEls[i];
+      el.textContent = String((hexV >>> i) & 1);
+      var wgt = 'normal', col;
+      if (fillBits > 0 && i >= payBits) col = (fillBit === 1) ? '#e8e8e8' : '#666666';
+      else if (i === signBit) { col = '#a86f1a'; wgt = 'bold'; }
+      else col = '#000000';
+      el.setAttribute('fill', col);
+      el.setAttribute('font-weight', wgt);
+    }
+
+    var phex = document.getElementById('w1-phex');
+    phex.textContent = payHex;
+    phex.setAttribute('x', (X0 + fillBits * BW + payBits * BW / 2).toFixed(2));
+
+    var flbl = document.getElementById('w1-flbl');
+    if (fillBits > 0) {
+      flbl.setAttribute('display', 'inline');
+      flbl.textContent = 'bits[31:' + payBits + '] = ' + fillBit + '...' + fillBit;
+      flbl.setAttribute('x', (X0 + fillBits * BW / 2).toFixed(2));
+      flbl.setAttribute('fill', (fillBit === 1) ? '#a86f1a' : '#777777');
+    } else {
+      flbl.setAttribute('display', 'none');
+    }
+
+    var plbl = document.getElementById('w1-plbl');
+    plbl.textContent = 'bits[' + (payBits - 1) + ':0]';
+    plbl.setAttribute('x', (X0 + fillBits * BW + payBits * BW / 2).toFixed(2));
+
+    var ptr = document.getElementById('w1-ptr');
+    if (signBit >= 0) {
+      ptr.setAttribute('display', 'inline');
+      var cx = X0 + (31 - signBit) * BW + BW / 2;
+      ptr.firstElementChild.setAttribute('d',
+        'M' + (cx - 6).toFixed(2) + ' 121 L' + (cx + 6).toFixed(2) + ' 121 L' + cx.toFixed(2) + ' 105.5 Z');
+      var pl = document.getElementById('w1-ptrlbl');
+      pl.setAttribute('x', cx.toFixed(2));
+      pl.textContent = 'bit ' + signBit + ' (sign)';
+    } else {
+      ptr.setAttribute('display', 'none');
+    }
+
+    document.getElementById('w1-rohex').textContent = '0x' + hex(hexV, 8);
+    document.getElementById('w1-rodec').textContent = String(dec);
+    document.getElementById('w1-notice').textContent = NOTES[op];
+  }
+
+  byt.forEach(function (inp, k) {
+    inp.addEventListener('input', function () {
+      var t = inp.value.replace(/[^0-9a-fA-F]/g, '').toUpperCase().slice(0, 2);
+      if (t !== inp.value) inp.value = t;
+      bytes[k] = parseInt(t, 16) || 0;
+      render();
+    });
+  });
+
+  var presets = document.querySelectorAll('#w1 .presets button');
+  for (var p = 0; p < presets.length; p++) {
+    presets[p].addEventListener('click', function () {
+      var parts = this.getAttribute('data-b').split(' ');
+      for (var k = 0; k < 4; k++) { bytes[k] = parseInt(parts[k], 16); byt[k].value = parts[k]; }
+      render();
+    });
+  }
+
+  var radios = document.querySelectorAll('input[name="w1-op"]');
+  for (var r = 0; r < radios.length; r++) radios[r].addEventListener('change', render);
+
+  render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q1">Memory at <code>a0</code> holds bytes <code>80 FF 00 00</code>. What 32-bit hex values do <code>lb t0, 0(a0)</code>, <code>lbu t1, 0(a0)</code>, and <code>lhu t2, 0(a0)</code> write?</div>
+<div class="ans" data-q="q1"><p class="in-el"><code>t0 = 0xFFFFFF80</code> (bit 7 of <code>0x80</code> is <code>1</code>, sign-extended), <code>t1 = 0x00000080</code> (zero-extended), and <code>t2 = 0x0000FF80</code> (little-endian halfword <code>0xFF80</code>, zero-extended).</p></div>
+</div></section>
+<section class="beat pstart" id="S2"><div class="stage">
+<h2 class="in-el">Control Flow, Branches &amp; Jumps</h2>
+<p class="in-el">How does <code>f</code> loop over <code>arr</code> and transfer control to helper <code>g</code>—and what exact value gets written into <code>ra</code> when a jump executes?</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Conditional Branches</h3>
+<p class="in-el">To test the loop condition in <code>f</code>, RV32I provides six conditional branches: <code>beq</code>, <code>bne</code>, <code>blt</code>, <code>bge</code>, <code>bltu</code>, and <code>bgeu</code>. Each compares two registers and updates the program counter:</p>
+<div class="dm in-el">$$\text{PC} \leftarrow \begin{cases} \text{PC} + \text{imm} &amp; \text{if taken}, \\ \text{PC} + 4 &amp; \text{otherwise}. \end{cases}$$</div>
+<p class="in-el">The suffix <code>u</code> changes how the same 32-bit patterns are interpreted. Signed branches read two's complement values in $[-2^{31}, 2^{31}-1]$, while unsigned branches read $[0, 2^{32}-1]$. Consider:</p>
+<pre class="in-el"><code>li   t0, -1
+li   t1, 1
+bltu t0, t1, target</code></pre>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Register <code>t0</code> holds <code>0xFFFFFFFF</code>, which unsigned is $2^{32}-1 \gt 1$, so the branch is <strong>not</strong> taken even though $-1 \lt 1$ as signed integers.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Jumps and the Link Register</h3>
+<p class="in-el">Calling <code>g</code> requires jumping to its entry point while saving a return address. Two instructions handle all unconditional transfers:</p>
+<ul>
+<li class="in-el"><code>jal rd, imm</code>: $\text{rd} \leftarrow \text{PC} + 4$, $\text{PC} \leftarrow \text{PC} + \text{imm}$.</li>
+<li class="in-el"><code>jalr rd, imm(rs1)</code>: $\text{rd} \leftarrow \text{PC} + 4$, $\text{PC} \leftarrow (\text{rs1} + \text{imm}) \mathbin{\&amp;} \sim 1$ (clearing bit $0$ forces an even address).</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Trace <code>jal ra, 8</code> at <code>PC</code> $=$ <code>0x100</code>: hardware writes $\text{PC}+4 =$ <code>0x104</code> into <code>ra</code> and sets <code>PC</code> to $\text{PC}+8 =$ <code>0x108</code>. Now place <code>jal ra, g</code> inside <code>f</code>. Hardware writes $\text{PC}+4$ <em>inside <code>f</code></em>—the instruction right after the call—into <code>ra</code>, clobbering the return address <code>f</code>'s own caller left there. When <code>g</code> returns, <code>ret</code> $\equiv$ <code>jalr zero, 0(ra)</code> still computes $\text{PC}+4$, discards it into <code>x0</code>, and jumps to <code>ra</code> (with bit $0$ cleared). Likewise, <code>j label</code> $\equiv$ <code>jal zero, label</code>.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Two common mistakes: thinking <code>jal ra, g</code> stores an address inside <code>g</code> in <code>ra</code> (it always stores $\text{PC}+4$ in the <em>caller</em>), and forgetting that <code>jalr</code> clears the least-significant bit of $\text{rs1} + \text{imm}$.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Try the <code>jal ra, 8 @ 0x100</code>, <code>ret (jalr zero, 0(ra))</code>, and <code>jalr odd-target LSB clear</code> presets—or toggle <code>jal</code>/<code>jalr</code> and <code>rd</code>—to watch <code>PC</code> and <code>ra</code> update together.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W2">
+<div id="w2" class="widget">
+<style>
+#w2{box-sizing:border-box;max-width:720px;border:1px solid #ccc;padding:8px 12px;background:#fff;color:#000;font-family:"Times New Roman",Times,serif;font-size:15px}
+#w2 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px}
+#w2 label{font-size:13px;color:#333;white-space:nowrap}
+#w2 .plabel{font-size:13px;color:#666}
+#w2 input,#w2 select{font:13px Consolas,monospace;color:#000;background:#fff;border:1px solid #ccc;border-radius:0;padding:2px 5px}
+#w2 input{width:9ch}
+#w2 button{font:13px Consolas,monospace;color:#000;background:#fff;border:1px solid #ccc;border-radius:0;padding:3px 10px;cursor:pointer}
+#w2 button.on{background:#a86f1a;border-color:#a86f1a;color:#fff}
+#w2 .hidden{display:none}
+#w2 svg{display:block;width:100%;height:auto}
+#w2 svg text{font-family:"Times New Roman",Times,serif;fill:#000}
+#w2 .lbl{font-size:12.5px}
+#w2 .f{font-style:italic}
+#w2 .m{font-family:Consolas,monospace;font-size:12px}
+#w2 .code{font-family:Consolas,monospace;font-size:13px}
+#w2 .dim{font-size:12px;font-style:italic;fill:#666}
+#w2 .hdr{font-size:11px;fill:#666}
+#w2 .rlab{font-size:13px}
+#w2 .rval{font-family:Consolas,monospace;font-size:13px}
+#w2 .box{fill:none;stroke:#ccc;stroke-width:1}
+#w2 .div{stroke:#ccc;stroke-width:1}
+#w2 .lnk line{stroke:#a86f1a;stroke-width:1.4}
+#w2 .lnk.cut line{stroke:#999;stroke-dasharray:4 3}
+#w2 .lnk.cut .x line{stroke:#000;stroke-dasharray:none;stroke-width:1.2}
+#w2 .x{display:none}
+#w2 .lnk.cut .x{display:inline}
+#w2 .tarr{stroke:#a86f1a;stroke-width:1.4}
+#w2 .note{font-size:12.5px;font-style:italic;color:#666;margin-top:2px}
+</style>
+<div class="row">
+  <button id="opJal" type="button" class="on">jal</button>
+  <button id="opJalr" type="button">jalr</button>
+  <label>rd <select id="rdSel"><option value="ra">ra (x1)</option><option value="zero">zero (x0)</option></select></label>
+  <label>PC <input id="pcIn" value="0x100"></label>
+  <label>imm <input id="immIn" value="8" style="width:6ch" inputmode="numeric"></label>
+  <label id="rs1Wrap" class="hidden">rs1 <input id="rs1In" value="0x2000"></label>
+</div>
+<div class="row">
+  <span class="plabel">presets:</span>
+  <button id="p1" type="button">jal ra, 8 @ 0x100</button>
+  <button id="p2" type="button">ret: jalr zero, 0(ra)</button>
+  <button id="p3" type="button">jalr LSB clear</button>
+</div>
+<svg id="svgD" viewBox="0 0 696 196" aria-label="PC and link register diagram">
+  <defs>
+    <marker id="ahD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#a86f1a"/></marker>
+    <marker id="ahDg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#999"/></marker>
+  </defs>
+  <rect class="box" x="6" y="26" width="172" height="48"/>
+  <text class="lbl" x="14" y="45">PC = <tspan class="m" data-t="pcv">0x100</tspan></text>
+  <text class="code" x="14" y="66" data-t="instr">jal ra, 8</text>
+  <rect class="box" x="6" y="138" width="172" height="48"/>
+  <text class="lbl" x="14" y="157">PC+4 = <tspan class="m" data-t="pc4v">0x104</tspan></text>
+  <text class="dim" x="14" y="178">next in caller</text>
+  <g class="lnk" id="lnkD">
+    <line x1="178" y1="162" x2="320" y2="162"/>
+    <line class="mk" data-a="ahD" data-g="ahDg" x1="320" y1="162" x2="446" y2="124" marker-end="url(#ahD)"/>
+    <g class="x"><line x1="241" y1="154" x2="257" y2="170"/><line x1="257" y1="154" x2="241" y2="170"/></g>
+  </g>
+  <text class="lbl" x="249" y="149" text-anchor="middle">link = PC + 4</text>
+  <text class="lbl" x="313" y="44" text-anchor="middle"><tspan class="f" data-t="formula">PC + imm</tspan><tspan class="m"> = </tspan><tspan class="m" data-t="tval">0x108</tspan></text>
+  <line class="tarr" x1="330" y1="54" x2="446" y2="72" marker-end="url(#ahD)"/>
+  <rect class="box" x="452" y="26" width="238" height="116"/>
+  <text class="hdr" x="462" y="46">registers (before &#8594; after)</text>
+  <text class="rlab" x="462" y="80">PC</text>
+  <text class="rval" x="500" y="80" data-t="pcRow">0x100 &#8594; 0x108</text>
+  <line class="div" x1="452" y1="98" x2="690" y2="98"/>
+  <text class="rlab" x="462" y="130" data-t="rdName">ra</text>
+  <text class="rval" x="500" y="130" data-t="rdRow">&#8212; &#8594; 0x104</text>
+</svg>
+<svg id="svgM" class="hidden" viewBox="0 0 340 300" aria-label="PC and link register diagram (narrow)">
+  <defs>
+    <marker id="ahM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#a86f1a"/></marker>
+    <marker id="ahMg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#999"/></marker>
+  </defs>
+  <rect class="box" x="4" y="4" width="332" height="42"/>
+  <text class="lbl" x="12" y="20">PC = <tspan class="m" data-t="pcv">0x100</tspan></text>
+  <text class="code" x="12" y="38" data-t="instr">jal ra, 8</text>
+  <rect class="box" x="4" y="54" width="332" height="42"/>
+  <text class="lbl" x="12" y="70">PC+4 = <tspan class="m" data-t="pc4v">0x104</tspan></text>
+  <text class="dim" x="12" y="88">next in caller</text>
+  <text class="lbl" x="170" y="120" text-anchor="middle"><tspan class="f" data-t="formula">PC + imm</tspan><tspan class="m"> = </tspan><tspan class="m" data-t="tval">0x108</tspan></text>
+  <g class="lnk" id="lnkM">
+    <line class="mk" data-a="ahM" data-g="ahMg" x1="300" y1="98" x2="300" y2="272" marker-end="url(#ahM)"/>
+    <g class="x"><line x1="292" y1="172" x2="308" y2="188"/><line x1="308" y1="172" x2="292" y2="188"/></g>
+  </g>
+  <text class="lbl" x="292" y="150" text-anchor="end">link = PC + 4</text>
+  <line class="tarr" x1="150" y1="126" x2="190" y2="230" marker-end="url(#ahM)"/>
+  <rect class="box" x="4" y="200" width="332" height="96"/>
+  <text class="hdr" x="12" y="218">registers (before &#8594; after)</text>
+  <text class="rlab" x="12" y="244">PC</text>
+  <text class="rval" x="52" y="244" data-t="pcRow">0x100 &#8594; 0x108</text>
+  <line class="div" x1="4" y1="258" x2="336" y2="258"/>
+  <text class="rlab" x="12" y="282" data-t="rdName">ra</text>
+  <text class="rval" x="52" y="282" data-t="rdRow">&#8212; &#8594; 0x104</text>
+</svg>
+<div class="note">ra stores caller PC+4, not the target address.</div>
+<script>
+(function(){
+  var root=document.getElementById('w2');
+  function one(id){return document.getElementById(id);}
+  function q(s){return root.querySelectorAll(s);}
+  var st={op:'jal',rd:'ra',pc:0x100,imm:8,rs1:0x2000};
+  var opJal=one('opJal'),opJalr=one('opJalr'),rdSel=one('rdSel');
+  var pcIn=one('pcIn'),immIn=one('immIn'),rs1In=one('rs1In'),rs1Wrap=one('rs1Wrap');
+  var svgD=one('svgD'),svgM=one('svgM');
+  function fmt(v){return '0x'+(v>>>0).toString(16).toUpperCase();}
+  function parseHex(s){s=(s||'').trim().toLowerCase();if(s.slice(0,2)==='0x')s=s.slice(2);return /^[0-9a-f]+$/.test(s)?parseInt(s,16)>>>0:null;}
+  function set(k,v){q('[data-t="'+k+'"]').forEach(function(e){e.textContent=v;});}
+  function render(){
+    var link=(st.pc+4)>>>0;
+    var rdAfter=st.rd==='zero'?0:link;
+    var pcAfter=st.op==='jal'?(st.pc+st.imm)>>>0:((st.rs1+st.imm)&~1)>>>0;
+    var rn=st.rd==='zero'?'zero':'ra';
+    set('pcv',fmt(st.pc));
+    set('pc4v',fmt(link));
+    set('tval',fmt(pcAfter));
+    set('instr',st.op==='jal'?('jal '+rn+', '+st.imm):('jalr '+rn+', '+st.imm+'(rs1)'));
+    set('formula',st.op==='jal'?'PC + imm':'rs1 + imm & ~1');
+    set('pcRow',fmt(st.pc)+' \u2192 '+fmt(pcAfter));
+    set('rdName',st.rd==='zero'?'x0':'ra');
+    set('rdRow',st.rd==='zero'?'0 \u2192 0 (discarded)':('\u2014 \u2192 '+fmt(rdAfter)));
+    var cut=st.rd==='zero';
+    q('.lnk').forEach(function(g){g.classList.toggle('cut',cut);});
+    q('.mk').forEach(function(l){l.setAttribute('marker-end','url(#'+(cut?l.getAttribute('data-g'):l.getAttribute('data-a'))+')');});
+    opJal.classList.toggle('on',st.op==='jal');
+    opJalr.classList.toggle('on',st.op==='jalr');
+    rs1Wrap.classList.toggle('hidden',st.op!=='jalr');
+  }
+  function syncInputs(){pcIn.value=fmt(st.pc);immIn.value=String(st.imm);rs1In.value=fmt(st.rs1);rdSel.value=st.rd;}
+  function apply(p){var k;for(k in p)st[k]=p[k];syncInputs();render();}
+  opJal.addEventListener('click',function(){st.op='jal';render();});
+  opJalr.addEventListener('click',function(){st.op='jalr';render();});
+  rdSel.addEventListener('change',function(){st.rd=rdSel.value;render();});
+  pcIn.addEventListener('input',function(){var v=parseHex(pcIn.value);if(v!==null){st.pc=v&~3;render();}});
+  pcIn.addEventListener('change',syncInputs);
+  immIn.addEventListener('input',function(){var v=parseInt(immIn.value,10);if(!isNaN(v)){st.imm=v;render();}});
+  immIn.addEventListener('change',syncInputs);
+  rs1In.addEventListener('input',function(){var v=parseHex(rs1In.value);if(v!==null){st.rs1=v;render();}});
+  rs1In.addEventListener('change',syncInputs);
+  one('p1').addEventListener('click',function(){apply({op:'jal',rd:'ra',pc:0x100,imm:8,rs1:0x2000});});
+  one('p2').addEventListener('click',function(){apply({op:'jalr',rd:'zero',pc:0x10C,imm:0,rs1:0x2000});});
+  one('p3').addEventListener('click',function(){apply({op:'jalr',rd:'ra',pc:0x200,imm:1,rs1:0x300});});
+  function layout(){
+    var mob=root.clientWidth<520;
+    svgD.classList.toggle('hidden',mob);
+    svgM.classList.toggle('hidden',!mob);
+  }
+  window.addEventListener('resize',layout);
+  render();
+  layout();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Pseudoinstructions and Offset Counting</h3>
+<p class="in-el">Pseudoinstructions such as <code>li</code>, <code>la</code>, <code>mv</code>, <code>ret</code>, <code>j</code>, <code>call</code>, <code>nop</code>, <code>bgt</code>, and <code>ble</code> are assembler shorthands that expand into $1$ or $2$ real RV32I instructions (for instance, <code>call g</code> expands to <code>auipc</code> and <code>jalr</code>, and a 32-bit <code>li</code> may expand to <code>lui</code> and <code>addi</code> depending on the constant).</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Every extra instruction from pseudoinstruction expansion shifts PC-relative branch and jump offsets by $4$ bytes. Expand all pseudoinstructions before counting offsets by hand.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q2">Function <code>f</code> is entered with <code>ra = 0x2000</code>. At <code>PC = 0x100C</code>, <code>f</code> executes <code>jal ra, g</code> (where <code>g</code> is at <code>0x1040</code>). What are <code>ra</code> and <code>PC</code> immediately after <code>jal</code>?</div>
+<div class="ans" data-q="q2"><p class="in-el"><code>ra = 0x1010</code> ($\text{PC}+4$ inside <code>f</code>, overwriting <code>0x2000</code>) and <code>PC = 0x1040</code>.</p></div>
+</div></section>
+<section class="beat pstart" id="S3"><div class="stage">
+<h2 class="in-el">Calling Convention &amp; Function Stack Frames</h2>
+<p class="in-el"><strong>Opening question:</strong> Since <code>jal ra, g</code> overwrites <code>ra</code> and <code>g</code> is allowed to overwrite <code>t*</code> and <code>a*</code> registers, how do we write a complete non-leaf function so <code>sp</code> and all callee-saved registers return intact while preserving any live caller-saved values?</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">The RISC-V calling convention divides registers into two ownership groups so caller and callee never have to guess who protects what. Arguments arrive in <code>a0</code> through <code>a7</code> (any argument beyond the eighth is passed on the stack), and return values come back in <code>a0</code> and <code>a1</code>. A <em>leaf</em> function—one that makes no function calls (never overwrites <code>ra</code> via <code>jal</code>/<code>jalr</code>)—can skip saving <code>ra</code> and needs no stack frame if it avoids <code>s*</code> registers and needs no stack space for locals or spills.</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Registers</th>
+<th>Guarantee across <code>jal</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Caller-saved</strong> (volatile)</td>
+<td><code>t0</code>–<code>t6</code>, <code>a0</code>–<code>a7</code>, <code>ra</code> (<code>x1</code>)</td>
+<td>Callee may freely overwrite; caller must save any live value before <code>jal</code>.</td>
+</tr>
+<tr>
+<td><strong>Callee-saved</strong> (preserved)</td>
+<td><code>s0</code>–<code>s11</code>, <code>sp</code> (<code>x2</code>)</td>
+<td>Callee must restore original values before returning; safe across <code>jal</code>.</td>
+</tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Stack Allocation and the Three-Beat Frame</h3>
+<p class="in-el">The stack grows <em>downward</em> toward lower addresses. To reserve $N$ bytes, subtract from <code>sp</code> with <code>addi sp, sp, -N</code>; to release the frame, add it back with <code>addi sp, sp, N</code>. For example, starting from <code>sp = 0x1000</code> and allocating $N = 32$ bytes moves <code>sp</code> to <code>0x0FE0</code>. The RISC-V ABI requires 16-byte alignment, so</p>
+<div class="dm in-el">$$N \equiv 0 \pmod{16}, \qquad k \in \{0, 4, \dots, N - 4\}$$</div>
+<p class="in-el">gives every valid 4-byte word slot offset $k$ inside the frame. Every non-leaf function follows three beats: a <strong>Prologue</strong> (allocate frame, save <code>ra</code> plus any <code>s*</code> registers or live caller-saved values), a <strong>Body</strong> (run <code>jal</code> and compute the result in <code>a0</code>), and an <strong>Epilogue</strong> (restore registers from the mirror offsets, deallocate <code>sp</code>, and <code>ret</code>).</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Worked Non-Leaf Examples</h3>
+<div class="case"><p class="casep in-el"><strong><code>f(x) = g(x) + 1</code></strong> (needs only <code>ra</code>, so 1 word fits in $N = 16$):</p><div class="asm"><div class="ar in-el"><span class="al">Prologue</span><pre><code>addi sp, sp, -16
+sw   ra, 12(sp)</code></pre></div><div class="ar in-el"><span class="al">Body</span><pre><code>jal  ra, g
+addi a0, a0, 1</code></pre></div><div class="ar in-el"><span class="al">Epilogue</span><pre><code>lw   ra, 12(sp)
+addi sp, sp, 16
+ret</code></pre></div></div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="case"><p class="casep in-el"><strong><code>f(x) = g(x) + x</code></strong> (<code>x</code> must survive <code>jal</code>, kept in <code>s0</code>, 2 words in $N = 16$):</p><div class="asm"><div class="ar in-el"><span class="al">Prologue</span><pre><code>addi sp, sp, -16
+sw   ra, 12(sp)
+sw   s0, 8(sp)</code></pre></div><div class="ar in-el"><span class="al">Body</span><pre><code>mv  s0, a0
+jal ra, g
+add a0, a0, s0</code></pre></div><div class="ar in-el"><span class="al">Epilogue</span><pre><code>lw   s0, 8(sp)
+lw   ra, 12(sp)
+addi sp, sp, 16
+ret</code></pre></div></div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="case"><p class="casep in-el"><strong><code>f(x) = g(x) + h(x)</code></strong> (two calls: <code>s0</code> holds <code>x</code> across <code>g</code>, <code>s1</code> holds <code>g(x)</code> across <code>h</code>, 3 words in $N = 16$):</p><div class="asm"><div class="ar in-el"><span class="al">Prologue</span><pre><code>addi sp, sp, -16
+sw   ra, 12(sp)
+sw   s0, 8(sp)
+sw   s1, 4(sp)</code></pre></div><div class="ar in-el"><span class="al">Body</span><pre><code>mv  s0, a0
+jal ra, g
+mv  s1, a0
+mv  a0, s0
+jal ra, h
+add a0, s1, a0</code></pre></div><div class="ar in-el"><span class="al">Epilogue</span><pre><code>lw   s1, 4(sp)
+lw   s0, 8(sp)
+lw   ra, 12(sp)
+addi sp, sp, 16
+ret</code></pre></div></div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Use the function preset selector, frame size $N$ stepper, save checkboxes, slot-offset dropdowns, and initial <code>sp</code> readout below to see what breaks when you uncheck <code>ra</code>, step $N$ to $8$, or move a slot to <code>18(sp)</code>.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W3">
+<div id="w3" class="widget">
+<style>
+#w3{box-sizing:border-box;max-width:720px;width:100%;height:360px;overflow:hidden;border:1px solid #ccc;padding:8px 12px;font-family:"Times New Roman",Times,serif;font-size:15px;color:#000;background:#fff}
+#w3 *{box-sizing:border-box}
+#w3 .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:0 0 6px}
+#w3 label{white-space:nowrap}
+#w3 select,#w3 input[type=number]{font-family:Consolas,monospace;font-size:12px;border:1px solid #ccc;padding:1px 2px;background:#fff;color:#000;max-width:100%}
+#w3 input[type=number]{width:64px}
+#w3 .step{display:inline-flex;align-items:center;gap:3px}
+#w3 .step button{width:18px;height:20px;border:1px solid #ccc;background:#fff;font-family:Consolas,monospace;font-size:13px;line-height:1;cursor:pointer;padding:0;color:#000}
+#w3 .nval{font-family:Consolas,monospace;font-size:13px;min-width:22px;text-align:center;display:inline-block}
+#w3 .spalloc{color:#a86f1a;font-weight:bold;font-family:Consolas,monospace;font-size:13px}
+#w3 .hint{font-size:12px;color:#555}
+#w3 .main{display:flex;gap:12px;align-items:flex-start}
+#w3 svg.stack{width:240px;flex:0 0 auto;height:auto;display:block}
+#w3 .code{flex:1;min-width:0;font-family:Consolas,monospace;font-size:11px;line-height:1.3}
+#w3 .blk{margin:0 0 5px}
+#w3 .bh{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-family:"Times New Roman",Times,serif;font-size:13px;border-bottom:1px solid #ccc;margin-bottom:1px;overflow:hidden}
+#w3 .badge{font-family:Consolas,monospace;font-size:10px;padding:0 4px;border:1px solid currentColor;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#w3 .ok{color:#2e7d32}
+#w3 .bad{color:#b23b3b}
+#w3 pre{margin:0;font-family:inherit;white-space:pre;overflow:hidden}
+#w3 .cm{color:#777}
+@media (max-width:520px){
+ #w3 svg.stack{width:172px}
+ #w3 .row{gap:3px 10px}
+ #w3 .hint{display:none}
+ #w3 .code{font-size:10px}
+ #w3 .bh{font-size:12px}
+}
+</style>
+<div class="row">
+  <label>Preset <select id="w3-preset">
+    <option value="0">f(x) = g(x) + 1</option>
+    <option value="1" selected>f(x) = g(x) + x</option>
+    <option value="2">f(x) = g(x) + h(x)</option>
+  </select></label>
+  <span class="step">N <button id="w3-nminus" aria-label="decrease N">&minus;</button><span class="nval" id="w3-nval">16</span><button id="w3-nplus" aria-label="increase N">+</button></span>
+  <label><i>sp</i><sub>init</sub> <input type="number" id="w3-spin" value="1024"></label>
+  <span><i>sp</i><sub>alloc</sub> = <span class="spalloc" id="w3-spalloc">984</span></span>
+</div>
+<div class="row">
+  <label><input type="checkbox" id="w3-ck-ra" checked> ra <select id="w3-off-ra"></select></label>
+  <label><input type="checkbox" id="w3-ck-a0" checked> a0/s0 <select id="w3-off-a0"></select></label>
+  <label><input type="checkbox" id="w3-ck-s1"> s1 <select id="w3-off-s1"></select></label>
+  <span class="hint">N grows by 4, offsets by 2; keep N divisible by 16.</span>
+</div>
+<div class="main">
+  <svg class="stack" id="w3-svg" viewBox="0 0 240 162" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="stack frame diagram"></svg>
+  <div class="code">
+    <div class="blk"><div class="bh">Prologue <span class="badge" id="w3-bad-p"></span></div><pre id="w3-pre-p"></pre></div>
+    <div class="blk"><div class="bh">Body <span class="badge" id="w3-bad-b"></span></div><pre id="w3-pre-b"></pre></div>
+    <div class="blk"><div class="bh">Epilogue <span class="badge" id="w3-bad-e"></span></div><pre id="w3-pre-e"></pre></div>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var presetEl=$("w3-preset"), nvalEl=$("w3-nval"), spinEl=$("w3-spin"), spallocEl=$("w3-spalloc");
+  var svg=$("w3-svg");
+  var items=[
+    {ck:$("w3-ck-ra"), off:$("w3-off-ra"), name:"ra"},
+    {ck:$("w3-ck-a0"), off:$("w3-off-a0"), name:"s0"},
+    {ck:$("w3-ck-s1"), off:$("w3-off-s1"), name:"s1"}
+  ];
+  var N=16;
+  [0,1,2].forEach(function(i){
+    var opts="";
+    for(var k=0;k<=30;k+=2){ opts+='<option value="'+k+'">'+k+'</option>'; }
+    items[i].off.innerHTML=opts;
+  });
+  items[0].off.value="12"; items[1].off.value="8"; items[2].off.value="4";
+
+  function spInit(){ var v=parseInt(spinEl.value,10); return isNaN(v)?1024:v; }
+
+  function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+  function render(){
+    var sp=spInit();
+    var n=N;
+    spallocEl.textContent=String(sp-n);
+    nvalEl.textContent=String(n);
+    var preset=parseInt(presetEl.value,10);
+    var saved=items.filter(function(it){return it.ck.checked;});
+    var num=saved.length;
+    var aligned=(n%16===0)&&(n>=4*num);
+    var counts={};
+    saved.forEach(function(it){ var k=parseInt(it.off.value,10); counts[k]=(counts[k]||0)+1; });
+    saved.forEach(function(it){
+      var k=parseInt(it.off.value,10);
+      var errs=[];
+      if(k%4!==0) errs.push("unaligned");
+      if(k>n-4) errs.push("out of frame");
+      if(counts[k]>1) errs.push("duplicate");
+      it.errs=errs;
+      it.k=k;
+    });
+    var badItems=saved.filter(function(it){return it.errs.length>0;});
+
+    /* stack diagram */
+    var slotH=22, frameTop=50, frameH=(n/4)*slotH, bottom=frameTop+frameH;
+    var p=[];
+    p.push('<text x="4" y="14" font-size="12" font-family="Times New Roman,Times,serif" font-style="italic">sp<tspan font-size="9" dy="3">init</tspan><tspan dy="-3" font-style="normal"> = '+sp+'</tspan></text>');
+    if(badItems.length){
+      var seen={}, parts=[];
+      badItems.forEach(function(it){
+        var key=it.k+":"+it.errs.join("/");
+        if(seen[key])return; seen[key]=1;
+        parts.push(it.k+"(sp)"+(it.errs.indexOf("duplicate")>=0?" dup":""));
+      });
+      p.push('<rect x="60" y="26" width="176" height="18" fill="none" stroke="#b23b3b" stroke-dasharray="3,2"/>');
+      p.push('<text x="64" y="39" font-size="10" font-family="Consolas,monospace" fill="#b23b3b">bad: '+esc(parts.join(", "))+'</text>');
+    }
+    p.push('<rect x="60" y="'+frameTop+'" width="176" height="'+frameH+'" fill="#fff" stroke="#888"/>');
+    for(var i=1;i<n/4;i++){
+      p.push('<line x1="60" y1="'+(frameTop+i*slotH)+'" x2="236" y2="'+(frameTop+i*slotH)+'" stroke="#ccc"/>');
+    }
+    saved.forEach(function(it){
+      if(it.errs.length>0) return;
+      if(it.k<0||it.k>n-4) return;
+      var sy=bottom-(it.k/4+1)*slotH;
+      var mates=saved.filter(function(o){return o.errs.length===0&&o.k===it.k;});
+      var regText=mates.map(function(m){return m.name;}).join(" ");
+      var red=mates.length>1;
+      p.push('<text x="64" y="'+(sy+15)+'" font-size="10" font-family="Consolas,monospace">'+it.k+'(sp)</text>');
+      p.push('<text x="232" y="'+(sy+16)+'" text-anchor="end" font-size="12" font-style="italic" font-family="Times New Roman,Times,serif" fill="'+(red?"#b23b3b":"#a86f1a")+'">'+regText+'</text>');
+    });
+    p.push('<text x="4" y="'+(bottom+16)+'" font-size="12" font-family="Times New Roman,Times,serif" font-style="italic">sp<tspan font-size="9" dy="3">alloc</tspan><tspan dy="-3" font-style="normal"> = '+(sp-n)+'</tspan></text>');
+    svg.setAttribute("viewBox","0 0 240 "+Math.max(bottom+24,80));
+    svg.innerHTML=p.join("");
+
+    /* badges */
+    var pErr=[];
+    if(n%16!==0) pErr.push("N%16≠0");
+    if(n<4*num) pErr.push("frame<4·saved");
+    badItems.forEach(function(it){ pErr.push("off "+it.k+": "+it.errs.join(", ")); });
+    setBadge($("w3-bad-p"), pErr.length?pErr.join("; "):"ok", pErr.length===0);
+
+    var bErr=[];
+    var linesB;
+    if(preset===0){ linesB=["jal g","addi a0, a0, 1"]; }
+    else if(preset===1){
+      linesB = saved.some(function(it){return it.name==="s0";})
+        ? ["jal g","add a0, a0, s0"]
+        : ["jal g","# x (a0) clobbered by jal g"];
+      if(!saved.some(function(it){return it.name==="s0";})) bErr.push("a0 (x) clobbered by jal g");
+    } else {
+      var hasS0=saved.some(function(it){return it.name==="s0";});
+      var hasS1=saved.some(function(it){return it.name==="s1";});
+      if(hasS0){
+        linesB=["jal g", hasS1?"mv s1, a0":"mv t0, a0","mv a0, s0","jal h","add a0, a0, "+(hasS1?"s1":"t0")];
+        if(!hasS1) bErr.push("t0 clobbered by jal h");
+      } else {
+        linesB=["jal g","# x (a0) clobbered by jal g"];
+        bErr.push("a0 (x) clobbered by jal g");
+      }
+    }
+    setBadge($("w3-bad-b"), bErr.length?bErr.join("; "):"ok", bErr.length===0);
+
+    var hasRa=saved.some(function(it){return it.name==="ra";});
+    var linesE=[];
+    saved.forEach(function(it){ linesE.push("lw "+it.name+", "+it.k+"(sp)"); });
+    linesE.push("addi sp, sp, "+n);
+    linesE.push("ret");
+    setBadge($("w3-bad-e"), hasRa?"ok":"ra not saved: ret broken", hasRa);
+
+    /* code blocks */
+    var linesP=["addi sp, sp, -"+n];
+    saved.forEach(function(it){
+      if(it.name==="s0"){ linesP.push("sw s0, "+it.k+"(sp)"); linesP.push("mv s0, a0"); }
+      else linesP.push("sw "+it.name+", "+it.k+"(sp)");
+    });
+    $("w3-pre-p").innerHTML=codeHtml(linesP);
+    $("w3-pre-b").innerHTML=codeHtml(linesB);
+    $("w3-pre-e").innerHTML=codeHtml(linesE);
+  }
+
+  function codeHtml(lines){
+    return lines.map(function(l){
+      if(l.charAt(0)==="#") return '<span class="cm">'+esc(l)+'</span>';
+      return esc(l);
+    }).join("\n");
+  }
+  function setBadge(el,text,ok){
+    el.className="badge "+(ok?"ok":"bad");
+    el.textContent=text;
+  }
+
+  $("w3-nminus").addEventListener("click",function(){ N=Math.max(0,N-4); render(); });
+  $("w3-nplus").addEventListener("click",function(){ N=Math.min(32,N+4); render(); });
+  presetEl.addEventListener("change",render);
+  spinEl.addEventListener("input",render);
+  items.forEach(function(it){
+    it.ck.addEventListener("change",render);
+    it.off.addEventListener("change",render);
+  });
+  render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Recursive functions such as <code>sum(n) = n + sum(n - 1)</code> obey the exact same rules: each active call owns its own frame. Testing the base case first (e.g., returning $0$ immediately when $n \le 0$) lets the leaf base case return without touching <code>sp</code>, while every recursive call balances its prologue allocation with an identical epilogue deallocation.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not assume <code>t0</code> survives <code>jal</code>, and never write to <code>s0</code> without saving and restoring it. Allocate with <code>addi sp, sp, -16</code>—not <code>add sp, sp, 16</code>, which grows the wrong way and misuses an R-type instruction. Keep every word store aligned and inside the frame (<code>sw a0, 18(sp)</code> in a 16-byte frame is both unaligned, since $18 \bmod 4 \ne 0$, and out of bounds, since $18 \gt 12$). Finally, never omit <code>jal ra, g</code> itself, and keep <code>a0</code> (return value) distinct from <code>ra</code> (return address) and <code>PC</code>.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q3">Write the prologue and epilogue for <code>f(x) = g(x) + x</code> if <code>f</code> spills <code>ra</code> and <code>a0</code> to the stack. What is the minimum ABI-aligned frame size $N$?</div>
+<div class="ans" data-q="q3"><p class="in-el">Minimum $N = 16$ bytes (two saved words need $8$ bytes, rounded up to the next multiple of $16$).</p>
+<div class="asm"><div class="ar in-el"><span class="al">Prologue</span><pre><code>addi sp, sp, -16
+sw   ra, 12(sp)
+sw   a0, 8(sp)</code></pre></div></div>
+<p class="in-el">After <code>jal ra, g</code>, the body runs:</p>
+<pre class="in-el"><code>lw  t0, 8(sp)
+add a0, a0, t0</code></pre>
+<div class="asm"><div class="ar in-el"><span class="al">Epilogue</span><pre><code>lw   ra, 12(sp)
+addi sp, sp, 16
+ret</code></pre></div></div></div>
+</div></section>
+<section class="beat pstart" id="S4"><div class="stage">
+<h2 class="in-el">Base Instruction Formats &amp; 32-Bit Constants</h2>
+<p class="in-el"><em>How do RV32I's R-, I-, S-, and U-type formats pack registers and immediates into 32 bits, and why does <code>lui</code> + <code>addi</code> break by $2^{12}$ when the low 12 bits are negative?</em></p>
+<p class="in-el">Once <code>f(int *arr, int n)</code> has a valid stack frame, every instruction must fit into a single 32-bit machine word. To keep hardware decoding fast, RV32I locks key fields into fixed bit positions: <code>opcode[6:0]</code>, <code>rd[11:7]</code> (in R/I/U/J), <code>funct3[14:12]</code>, <code>rs1[19:15]</code>, and <code>rs2[24:20]</code>.</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Type</th><th>Bits <code>[31:20]</code></th><th>Bits <code>[19:12]</code></th><th>Bits <code>[11:0]</code></th></tr>
+</thead>
+<tbody>
+<tr><td><strong>R</strong></td><td><code>funct7[31:25]</code>, <code>rs2[24:20]</code></td><td><code>rs1[19:15]</code>, <code>funct3[14:12]</code></td><td><code>rd[11:7]</code>, <code>opcode[6:0]</code></td></tr>
+<tr><td><strong>I</strong></td><td><code>imm[11:0]</code></td><td><code>rs1[19:15]</code>, <code>funct3[14:12]</code></td><td><code>rd[11:7]</code>, <code>opcode[6:0]</code></td></tr>
+<tr><td><strong>S</strong></td><td><code>imm[11:5]</code>, <code>rs2[24:20]</code></td><td><code>rs1[19:15]</code>, <code>funct3[14:12]</code></td><td><code>imm[4:0]</code>, <code>opcode[6:0]</code></td></tr>
+<tr><td><strong>U</strong></td><td><code>imm[31:20]</code></td><td><code>imm[19:12]</code></td><td><code>rd[11:7]</code>, <code>opcode[6:0]</code></td></tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">In R-type, <code>add x5, x6, x7</code> packs <code>funct7=0000000</code>, <code>rs2=00111</code>, <code>rs1=00110</code>, <code>funct3=000</code>, <code>rd=00101</code>, and <code>opcode=0110011</code> into <code>0x007302B3</code>. Immediate shifts (<code>slli</code>, <code>srli</code>, <code>srai</code>) split I-type's upper 12 bits into <code>shamt[24:20]</code> and <code>funct7[31:25]</code>. Stores write to memory rather than a register, so S-type omits <code>rd</code> and splits its 12-bit offset across <code>[31:25]</code> and <code>[11:7]</code>.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Signed 12-Bit Immediates</h3>
+<p class="in-el">I- and S-type immediates are 12-bit signed two's complement integers in $[-2048, +2047]$ (<code>0x800</code> to <code>0x7FF</code>); negative $x$ encodes as $2^{12} - |x| = 4096 - |x|$. An S-type offset of $-4$ encodes as $4096 - 4 = 4092$, or <code>0xFFC</code> (<code>111111111100</code>), split into <code>1111111</code> at <code>[31:25]</code> and <code>11100</code> at <code>[11:7]</code>. Decoding <code>lw x5, -8(x6)</code> reads <code>imm[11:0] = 0xFF8</code>; since bit 11 is <code>1</code>, it sign-extends to $4088 - 4096 = -8$.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> S-type is not the only format with a split immediate: B-type branches also split their offset to keep <code>rs1</code> and <code>rs2</code> in fixed slots.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Building 32-Bit Constants with <code>lui</code> + <code>addi</code></h3>
+<p class="in-el">To load <code>f</code>'s 32-bit mask, RV32I pairs a U-type instruction with <code>addi</code>. U-type carries a 20-bit immediate: <code>lui</code> sets $\mathrm{rd} = \mathrm{imm} \ll 12$, and <code>auipc</code> sets $\mathrm{rd} = \text{PC} + (\mathrm{imm} \ll 12)$. Because <code>addi</code> sign-extends its 12-bit <code>lo</code> field, any <code>lo</code> with bit 11 equal to <code>1</code> (leading hex digit <code>8</code> to <code>F</code>) is negative and subtracts $2^{12}$ (<code>0x1000</code>). Adding $+1$ to <code>hi</code> cancels that borrow (with <code>hi = target[31:12]</code>, <code>lo = target[11:0]</code>, and indicator $\mathbb{1}[\cdot]$ equal to $1$ if its condition holds and $0$ otherwise):</p>
+<div class="dm in-el">$$\mathrm{target} = \bigl((\mathrm{hi} + \mathbb{1}[\mathrm{lo}_{11}=1]) \ll 12\bigr) + \mathrm{sext}_{12}(\mathrm{lo}).$$</div>
+<div class="case"><p class="casep in-el"><code>0x12345678</code>: <code>lo = 0x678</code> (bit 11 is <code>0</code>, $+1656$), no adjustment:</p><pre class="in-el"><code>lui  t0, 0x12345
+addi t0, t0, 0x678</code></pre></div>
+<div class="case"><p class="casep in-el"><code>0x12345FFF</code>: <code>lo = 0xFFF</code> (bit 11 is <code>1</code>, $-1$), bump <code>hi</code> to <code>0x12346</code>:</p><pre class="in-el"><code>lui  t0, 0x12346
+addi t0, t0, -1</code></pre></div>
+<div class="case"><p class="casep in-el"><code>0xABCDEF00</code>: <code>lo = 0xF00</code> (bit 11 is <code>1</code>, $-256$), bump <code>hi</code> to <code>0xABCDF</code>:</p><pre class="in-el"><code>lui  t0, 0xABCDF
+addi t0, t0, -256</code></pre></div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Pairing <code>lui t0, 0x12345</code> with <code>addi t0, t0, -1</code> produces <code>0x12344FFF</code>, off by $-2^{12}$ (<code>-0x1000</code>), not <code>0x12345FFF</code>.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Try an 8-digit hex target or preset (<code>0x12345678</code>, <code>0x12345FFF</code>, <code>0xABCDEF00</code>), then toggle <code>Compensate hi (+1 when lo[11]=1)</code> ON and OFF to see the $-2^{12}$ error vanish.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W4">
+<div id="w4" class="widget">
+<style>
+#w4{font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.4;color:#000;background:#fff;width:100%;max-width:720px;box-sizing:border-box;border:1px solid #ccc;padding:8px 12px;}
+#w4 .w4-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 7px;}
+#w4 .w4-row:last-of-type{margin-bottom:3px;}
+#w4 .w4-lab{font-size:13px;color:#666;}
+#w4 .w4-in{font-family:Consolas,monospace;font-size:14px;color:#000;background:#fff;border:1px solid #ccc;border-radius:0;padding:2px 6px;width:13ch;min-width:0;}
+#w4 .w4-pre{font-family:Consolas,monospace;font-size:12px;color:#000;background:#fff;border:1px solid #ccc;border-radius:0;padding:2px 7px;cursor:pointer;}
+#w4 .w4-pre:hover{background:#eee;}
+#w4 .w4-sw{position:relative;flex:0 0 auto;width:44px;height:20px;margin:0;padding:0;background:#e6e6e6;border:1px solid #999;cursor:pointer;}
+#w4 .w4-sw .w4-knob{position:absolute;top:2px;left:2px;width:16px;height:14px;background:#fff;border:1px solid #666;transition:left .12s;}
+#w4 .w4-sw[aria-checked="true"]{border-color:#a86f1a;background:#fff;}
+#w4 .w4-sw[aria-checked="true"] .w4-knob{left:24px;background:#a86f1a;border-color:#a86f1a;}
+#w4 .w4-swlab{font-size:13px;}
+#w4 .w4-state{font-size:13px;font-weight:bold;color:#666;min-width:26px;}
+#w4 .w4-state.on{color:#a86f1a;}
+#w4 .w4-svg{display:block;width:100%;height:auto;margin-top:1px;}
+</style>
+<div class="w4-row">
+  <span class="w4-lab">target</span>
+  <input class="w4-in" value="0x12345FFF" maxlength="12" spellcheck="false" autocomplete="off" aria-label="target 8-digit hex">
+  <button class="w4-pre" type="button" data-v="0x12345678">0x12345678</button>
+  <button class="w4-pre" type="button" data-v="0x12345FFF">0x12345FFF</button>
+  <button class="w4-pre" type="button" data-v="0xABCDEF00">0xABCDEF00</button>
+</div>
+<div class="w4-row">
+  <button class="w4-sw" type="button" role="switch" aria-checked="false" aria-label="Compensate hi"><span class="w4-knob"></span></button>
+  <span class="w4-swlab">Compensate hi (+1 when lo[11]=1)</span>
+  <span class="w4-state">OFF</span>
+</div>
+<svg class="w4-svg" role="img" aria-label="lui and addi constant synthesis diagram"></svg>
+<script>
+(function(){
+  var root=document.getElementById('w4');
+  if(!root)return;
+  var svg=root.querySelector('.w4-svg');
+  var input=root.querySelector('.w4-in');
+  var sw=root.querySelector('.w4-sw');
+  var st=root.querySelector('.w4-state');
+  var pres=[].slice.call(root.querySelectorAll('.w4-pre'));
+  var comp=false;
+  var TF="'Times New Roman', Times, serif";
+  var MF="Consolas, monospace";
+  var ACC='#a86f1a',GREY='#666';
+  var cvs=document.createElement('canvas').getContext('2d');
+  function tw(s,f){cvs.font=f;return cvs.measureText(s).width;}
+  var IT13='italic 13px '+TF, N13='13px '+TF, B13='bold 13px '+TF, BI13='italic bold 13px '+TF, M14='14px '+MF;
+  function norm(v){
+    var s=String(v==null?'':v).replace(/^\s*0?[xX]/,'').replace(/[^0-9a-fA-F]/g,'').toUpperCase();
+    if(s.length>8)s=s.slice(-8);
+    while(s.length<8)s='0'+s;
+    return s;
+  }
+  function hx(v,n){var s=(v>>>0).toString(16).toUpperCase();while(s.length<n)s='0'+s;return s;}
+  function render(){
+    var hex=norm(input.value);
+    var target=parseInt(hex,16)>>>0;
+    var hi=(target>>>12)&0xFFFFF;
+    var lo=target&0xFFF;
+    var b11=(lo>>>11)&1;
+    var loSext=b11?(lo-4096):lo;
+    var hiUsed=(comp&&b11)?((hi+1)&0xFFFFF):hi;
+    var result=((((hiUsed<<12)>>>0)+loSext)>>>0);
+    var err=(result-target)|0;
+
+    var W=Math.max(280,(root.clientWidth||694)-24);
+    var wide=W>=560;
+    var bw=wide?32:(W>=400?28:24), gap=wide?4:2, gg=wide?16:10;
+    var labW=Math.max(tw('target',IT13),tw('result',IT13));
+    var preW=tw('0x',M14);
+    var px=8+labW+10, bx=px+preW+4;
+    if(bx+8*bw+7*gap+gg>W-2){bw=Math.max(15,Math.floor((W-2-px-preW-4-7*gap-gg)/8));}
+    var hiW=5*bw+4*gap, loX=bx+hiW+gg;
+    var yBox=24,bh=26,ry=122,ty=140,yStat=166,H=176;
+    var S=[];
+    function txt(x,y,s,size,fill,anchor,o){
+      o=o||{};
+      S.push('<text x="'+(Math.round(x*10)/10)+'" y="'+y+'" font-family="'+(o.mono?MF:TF)+'" font-size="'+size+'"'+(o.it?' font-style="italic"':'')+(o.b?' font-weight="bold"':'')+' fill="'+fill+'" text-anchor="'+(anchor||'start')+'">'+s+'</text>');
+    }
+    function rect(x,y,w,h,fill,stroke,swd,extra){
+      S.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+swd+'"'+(extra||'')+'/>');
+    }
+    var tHex=hex.split('');
+    var rHex=hx(result,8).split('');
+    var h5=hx(hiUsed,5), h3=hx(lo,3);
+    var i,x;
+
+    txt(bx+hiW/2,16,'hi[31:12]',13,'#000','middle',{it:1});
+    txt(loX+(3*bw+2*gap)/2,16,'lo[11:0]',13,'#000','middle',{it:1});
+    txt(8,42,'target',13,GREY,'start',{it:1});
+    txt(px,42,'0x',14,GREY,'start',{mono:1});
+    for(i=0;i<8;i++){
+      x=i<5?bx+i*(bw+gap):loX+(i-5)*(bw+gap);
+      var isB=(i===5&&b11===1);
+      rect(x,yBox,bw,bh,isB?ACC:(i>=5?'#f2f2f2':'#fff'),isB?ACC:'#ccc',isB?1.5:1,isB?' fill-opacity="0.12"':'');
+      txt(x+bw/2,42,tHex[i],14,'#000','middle',{mono:1});
+    }
+    S.push('<line x1="'+(loX-gg/2)+'" y1="22" x2="'+(loX-gg/2)+'" y2="'+(yBox+bh+2)+'" stroke="#bbb" stroke-width="1"/>');
+    txt(loX+bw/2,66,'bit 11 = '+b11,12,b11?ACC:GREY,'middle',{it:1});
+
+    var luiS='lui  t0, 0x'+h5;
+    txt(8,90,luiS,14,'#000','start',{mono:1});
+    var nx=8+tw(luiS,M14)+14;
+    if(hiUsed!==hi){
+      if(nx+tw('hi + 1',BI13)<W-2)txt(nx,90,'hi + 1',13,ACC,'start',{it:1,b:1});
+    }else if(b11){
+      if(nx+tw('needs hi + 1',BI13)<W-2)txt(nx,90,'needs hi + 1',13,ACC,'start',{it:1,b:1});
+    }
+    var addiS='addi t0, t0, '+loSext;
+    txt(8,112,addiS,14,'#000','start',{mono:1});
+    var nx2=8+tw(addiS,M14)+14;
+    var an='sext(0x'+h3+') = '+(loSext>0?'+':'')+loSext;
+    if(nx2+tw(an,IT13)<W-2)txt(nx2,112,an,13,GREY,'start',{it:1});
+
+    txt(8,ty,'result',13,GREY,'start',{it:1});
+    txt(px,ty,'0x',14,GREY,'start',{mono:1});
+    for(i=0;i<8;i++){
+      x=i<5?bx+i*(bw+gap):loX+(i-5)*(bw+gap);
+      var mis=rHex[i]!==tHex[i];
+      rect(x,ry,bw,bh,'#fff',mis?ACC:'#ccc',mis?1.5:1);
+      txt(x+bw/2,ty,rHex[i],14,mis?ACC:'#000','middle',{mono:1});
+    }
+
+    var tgtS='target 0x'+hex;
+    var status=err===0?'MATCH':('OFF BY '+(err<0?'-0x':'0x')+Math.abs(err).toString(16).toUpperCase()+' ('+err+')');
+    txt(8,yStat,tgtS,13,GREY,'start');
+    var sx=8+tw(tgtS,N13)+16;
+    if(sx+tw(status,B13)>W-2){
+      H=194;
+      txt(8,yStat+20,status,13,ACC,'start',{b:1});
+    }else{
+      txt(sx,yStat,status,13,ACC,'start',{b:1});
+    }
+
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);
+    svg.setAttribute('height',H);
+    svg.innerHTML=S.join('');
+  }
+  sw.addEventListener('click',function(){
+    comp=!comp;
+    sw.setAttribute('aria-checked',comp?'true':'false');
+    st.textContent=comp?'ON':'OFF';
+    st.className='w4-state'+(comp?' on':'');
+    render();
+  });
+  pres.forEach(function(b){
+    b.addEventListener('click',function(){input.value=b.getAttribute('data-v');render();});
+  });
+  input.addEventListener('input',render);
+  input.addEventListener('change',function(){input.value='0x'+norm(input.value);render();});
+  window.addEventListener('resize',render);
+  if(document.readyState==='loading')window.addEventListener('load',render);
+  render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q4">What <code>lui</code> and <code>addi</code> immediates load <code>0x80000FFF</code> into <code>t0</code>?</div>
+<div class="ans" data-q="q4"><p class="in-el">Here <code>lo = 0xFFF</code> ($-1$) has bit 11 equal to <code>1</code>, so compensate <code>hi = 0x80000</code> by $+1$ to <code>0x80001</code>:</p>
+<pre class="in-el"><code>lui  t0, 0x80001
+addi t0, t0, -1</code></pre></div>
+</div></section>
+<section class="beat pstart" id="S5"><div class="stage">
+<h2 class="in-el">Bit-Level B-Type &amp; J-Type Encoding and Decoding</h2>
+<p class="in-el"><em>Why are B-type and J-type immediates scrambled across the 32-bit word with bit 0 missing, and why is $+4092$—not $+4094$—the farthest legal RV32I forward branch?</em></p>
+<p class="in-el">To pack the loop branch and the <code>jal</code> call to <code>g(x)</code> inside <code>f(int *arr, int n)</code> into 32-bit machine words, RISC-V encodes every B-type branch and J-type (<code>jal</code>) jump target as a PC-relative signed byte offset:</p>
+<div class="dm in-el">$$\text{offset} = \text{target} - \text{PC}_{\text{instr}}$$</div>
+<p class="in-el">Notice the anchor: the offset is measured from the branch or jump's own address $\text{PC}_{\text{instr}}$, never from $\text{PC}+4$. Because RISC-V guarantees at least 2-byte alignment (to support 16-bit compressed instructions), every valid target address is even, so <code>imm[0]</code> is always <code>0</code>. Dropping that redundant bit doubles the reachable range for free. The remaining bits are scrambled to simplify hardware: keeping the sign bit fixed at <code>[31]</code> across every instruction format lets sign-extension start immediately, while keeping other bit slices aligned with S-type and I-type positions minimizes decoder multiplexing.</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Format</th><th>Opcode</th><th>Encoded Bitfields</th><th>Decode Order (then sign-extend)</th></tr>
+</thead>
+<tbody>
+<tr><td>B-type (<code>beq</code>, etc.)</td><td><code>1100011</code></td><td><code>[31]=12</code>, <code>[30:25]=10:5</code>, <code>[11:8]=4:1</code>, <code>[7]=11</code></td><td><code>[31]|[7]|[30:25]|[11:8]|0</code></td></tr>
+<tr><td>J-type (<code>jal</code>)</td><td><code>1101111</code></td><td><code>[31]=20</code>, <code>[30:21]=10:1</code>, <code>[20]=11</code>, <code>[19:12]=19:12</code></td><td><code>[31]|[19:12]|[20]|[30:21]|0</code></td></tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">B-type encodes a 13-bit signed offset in $[-4096, +4094]$ (sign-extended from bit 12); J-type encodes a 21-bit signed offset in $[-2^{20}, +2^{20}-2]$ (sign-extended from bit 20).</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Worked Examples</h3>
+<ul>
+<li class="in-el"><strong>B-type backward branch:</strong> Suppose <code>f</code>'s loop branch sits at <code>0x100</code> and jumps back to <code>0x0F0</code>. Subtracting <code>0x100</code> from <code>0x0F0</code> gives $\text{offset} = -16$ bytes, which in 13-bit two's complement is <code>1 1111 1111 0000</code> (with implied <code>imm[0]=0</code>). Packing by index gives <code>[31]=1</code>, <code>[30:25]=111111</code> (so <code>[31:25]=1111111</code>), <code>[11:8]=1000</code>, and <code>[7]=1</code> (so <code>[11:7]=10001</code>). Decoding <code>[31]|[7]|[30:25]|[11:8]|0</code> yields <code>1 1 111111 1000 0</code>, which sign-extends back to $-16$.</li>
+<li class="in-el"><strong>J-type forward and backward jumps:</strong> For <code>jal ra, +8</code> (<code>0x100</code> to <code>0x108</code>), the 21-bit offset is <code>0 0000 0000 0000 0000 1000</code>, packing into <code>[31]=0</code>, <code>[30:21]=0000000100</code>, <code>[20]=0</code>, and <code>[19:12]=00000000</code>. For <code>jal ra, -8</code>, two's complement is <code>1 1111 1111 1111 1111 1000</code>, filling upper sign bits across non-adjacent fields: <code>[31]=1</code>, <code>[30:21]=1111111100</code>, <code>[20]=1</code>, and <code>[19:12]=11111111</code>. Reassembling <code>[31]|[19:12]|[20]|[30:21]|0</code> and sign-extending from bit 20 recovers $+8$ and $-8$.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el"><strong>The RV32I 4-byte alignment cap.</strong> Although B-type bits can represent $+4094$ (<code>0 1111 1111 1110</code>), pure RV32I instructions are 4 bytes wide and 4-byte aligned. An offset of $+4094$ lands halfway through an instruction. Therefore, the farthest legal RV32I forward branch is $+4092$, giving a legal B-type span of $[-4096, +4092]$ ($[-1024, +1023]$ instructions) and a legal J-type span of $[-2^{20}, +2^{20}-4]$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Toggle between <code>B-Type (beq)</code> and <code>J-Type (jal)</code>, try the presets (<code>B: 0x100 -&gt; 0x0F0 (-16)</code>, <code>B: +4094 trap</code>, <code>J: jal ra, +8</code>, <code>J: jal ra, -8</code>), or enter your own <code>PC</code>, <code>Target</code>, or signed byte <code>offset</code> to trace how every bit slice packs and unpacks.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W5">
+<div id="w5" class="widget">
+<style>
+#w5{max-width:720px;box-sizing:border-box;border:1px solid #ccc;padding:8px 12px;background:#fff;font-family:Times New Roman,Times,serif;font-size:15px;color:#000;}
+#w5 .w5ctl{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:6px;}
+#w5 .w5btn{font-family:inherit;font-size:13px;padding:2px 8px;border:1px solid #ccc;background:#fff;color:#000;cursor:pointer;}
+#w5 .w5btn.on{background:#a86f1a;border-color:#a86f1a;color:#fff;}
+#w5 .w5f{font-size:13px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
+#w5 input,#w5 select{font-family:Consolas,monospace;font-size:12px;padding:1px 4px;border:1px solid #ccc;background:#fff;color:#000;}
+#w5 input{width:66px;}
+#w5 select{max-width:190px;}
+#w5 svg{display:block;width:100%;height:auto;}
+</style>
+<div class="w5ctl">
+  <button type="button" id="w5btnB" class="w5btn on">B-Type (beq)</button>
+  <button type="button" id="w5btnJ" class="w5btn">J-Type (jal)</button>
+  <label class="w5f">PC <input id="w5pc" value="0x100" spellcheck="false"></label>
+  <label class="w5f">target <input id="w5tg" value="0x0F0" spellcheck="false"></label>
+  <label class="w5f">offset <input id="w5off" value="-16" spellcheck="false"></label>
+  <label class="w5f">presets
+    <select id="w5pre">
+      <option value="">custom</option>
+      <option value="0">B: 0x100 -&gt; 0x0F0 (-16)</option>
+      <option value="1">B: +4094 trap</option>
+      <option value="2">J: jal ra, +8</option>
+      <option value="3">J: jal ra, -8</option>
+    </select>
+  </label>
+</div>
+<svg id="w5svg" viewBox="0 0 694 160" role="img" aria-label="B-type and J-type immediate scrambler"></svg>
+<script>
+(function(){
+  var ACC='#a86f1a', MON='Consolas, monospace', SER='Times New Roman, Times, serif';
+  var svg=document.getElementById('w5svg');
+  var btnB=document.getElementById('w5btnB'), btnJ=document.getElementById('w5btnJ');
+  var pcI=document.getElementById('w5pc'), tgI=document.getElementById('w5tg'), offI=document.getElementById('w5off');
+  var pre=document.getElementById('w5pre');
+  var fmt='B', pc=0x100, target=0x0F0;
+  var presets=[
+    {f:'B',pc:0x100,tg:0x0F0},
+    {f:'B',pc:0x100,tg:0x100+4094},
+    {f:'J',pc:0x100,tg:0x100+8},
+    {f:'J',pc:0x100,tg:0x100-8}
+  ];
+  function hexStr(v){return '0x'+((v>>>0).toString(16).toUpperCase()).padStart(3,'0');}
+  function parseHex(s){s=String(s).trim().replace(/^0x/i,'');return (/^[0-9a-fA-F]+$/.test(s))?parseInt(s,16):null;}
+  function bits(v,n){var s='';for(var k=n-1;k>=0;k--)s+=String((v>>>k)&1);return s;}
+  function signed(v){return (v<0?'-':'+')+Math.abs(v);}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function T(x,y,s,fs,ff,fill,anchor){
+    return '<text x="'+x+'" y="'+y+'" font-size="'+fs+'" font-family="'+ff+'" fill="'+fill+'" text-anchor="'+(anchor||'start')+'">'+esc(s)+'</text>';
+  }
+  function cell(x,y,w,h,fill,stroke,txt,tc,fs){
+    var t=txt===''?'':'<text x="'+(x+w/2)+'" y="'+(y+h/2+fs*0.36)+'" font-size="'+fs+'" font-family="'+MON+'" fill="'+tc+'" text-anchor="middle">'+esc(txt)+'</text>';
+    return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'"/>'+t;
+  }
+  function line(x1,y1,x2,y2,stroke,wdt){
+    return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+stroke+'" stroke-width="'+wdt+'"/>';
+  }
+  function render(){
+    var off=target-pc;
+    var isB=(fmt==='B');
+    var mask=isB?0x1FFF:0x1FFFFF, nb=isB?13:21;
+    var u=off&mask;
+    var bin=u.toString(2);
+    while(bin.length<nb)bin='0'+bin;
+    var S=[];
+    S.push(T(2,12,'u = offset & 0x'+mask.toString(16).toUpperCase()+' = 0x'+u.toString(16).toUpperCase()+' ('+nb+'-bit signed)',11,SER,'#666666'));
+    var cw=isB?53:32, x0=isB?2:11, cy=18, ch=22;
+    var i;
+    for(i=0;i<nb;i++){
+      var imp=(i===nb-1);
+      S.push(cell(x0+i*cw,cy,cw-1,ch,imp?'#eeeeee':ACC,imp?'#cccccc':ACC,bin.charAt(i),imp?'#666666':'#ffffff',13));
+    }
+    var groups=isB
+      ?[[0,0,'imm[12]'],[1,1,'imm[11]'],[2,7,'imm[10:5]'],[8,11,'imm[4:1]'],[12,12,'imm[0]=0',1]]
+      :[[0,0,'imm[20]'],[1,8,'imm[19:12]'],[9,9,'imm[11]'],[10,19,'imm[10:1]'],[20,20,'imm[0]=0',1]];
+    groups.forEach(function(g){
+      var xL=x0+g[0]*cw, xR=x0+(g[1]+1)*cw-1, grey=g[3];
+      S.push(line(xL,45,xR,45,grey?'#aaaaaa':ACC,2));
+      S.push(T((xL+xR)/2,57,g[2],10,MON,grey?'#999999':'#555555','middle'));
+    });
+    var b31,fA,nA,fB,nB,fC,fields,inst,dec;
+    if(isB){
+      b31=(u>>>12)&1; fA=(u>>>5)&0x3F; nA=6; fB=(u>>>1)&0xF; nB=4; fC=(u>>>11)&1;
+      fields=[[31,31,'[31]',1],[30,25,'[30:25]',1],[24,20,'rs2',0],[19,15,'rs1',0],[14,12,'f3',0],[11,8,'[11:8]',1],[7,7,'[7]',1],[6,0,'op',0]];
+      inst=[String(b31)].concat(bits(fA,nA).split(''),['?','?','?','?','?','?','?','?','?','?','0','0','0'],bits(fB,nB).split(''),[String(fC)],'1100011'.split(''));
+      dec=(b31<<12)|(fC<<11)|(fA<<5)|(fB<<1);
+      if(dec&0x1000)dec-=0x2000;
+    }else{
+      b31=(u>>>20)&1; fA=(u>>>1)&0x3FF; nA=10; fB=(u>>>12)&0xFF; nB=8; fC=(u>>>11)&1;
+      fields=[[31,31,'[31]',1],[30,21,'[30:21]',1],[20,20,'[20]',1],[19,12,'[19:12]',1],[11,7,'rd',0],[6,0,'op',0]];
+      inst=[String(b31)].concat(bits(fA,nA).split(''),[String(fC)],bits(fB,nB).split(''),'00001'.split(''),'1101111'.split(''));
+      dec=(b31<<20)|(fB<<12)|(fC<<11)|(fA<<1);
+      if(dec&0x100000)dec-=0x200000;
+    }
+    function isAcc(bit){
+      for(var k=0;k<fields.length;k++){var f=fields[k];if(f[3]&&bit<=f[0]&&bit>=f[1])return true;}
+      return false;
+    }
+    var w2=21, xa=11, y2=90, h2=22;
+    for(i=0;i<32;i++){
+      var c=inst[i], fill,stroke,tc;
+      if(c==='?'){fill='#f2f2f2';stroke='#cccccc';tc='#999999';}
+      else if(isAcc(31-i)){fill=ACC;stroke=ACC;tc='#ffffff';}
+      else{fill='#f2f2f2';stroke='#cccccc';tc='#555555';}
+      S.push(cell(xa+i*w2,y2,w2-1,h2,fill,stroke,c,tc,11));
+    }
+    fields.forEach(function(f){
+      var xL=xa+(31-f[0])*w2, xR=xa+(31-f[1]+1)*w2-1, a=f[3];
+      var col=a?ACC:'#999999';
+      S.push(line(xL,86,xR,86,col,1.5));
+      S.push(line(xL,86,xL,90,col,1.5));
+      S.push(line(xR,86,xR,90,col,1.5));
+      S.push(T((xL+xR)/2,80,f[2],10,MON,a?ACC:'#555555','middle'));
+    });
+    var minL=isB?-4096:-1048576;
+    var enc=(off%2===0&&off>=minL&&off<=(isB?4094:1048574));
+    var legal=(off%4===0&&off>=minL&&off<=(isB?4092:1048572));
+    var encTxt=enc?'encodable: yes':'encodable: no ('+(off%2!==0?'odd':'range')+')';
+    var maxL=isB?4092:1048572;
+    var legTxt=legal?'RV32I: legal':'RV32I: illegal ('+(off>maxL?('max +'+maxL):(off<minL?'range':'not mult of 4'))+')';
+    function badge(txt,xR,ok){
+      var w=Math.round(txt.length*5.3)+16;
+      S.push('<rect x="'+(xR-w)+'" y="132" width="'+w+'" height="20" fill="'+(ok?'#ffffff':'#eeeeee')+'" stroke="'+(ok?ACC:'#aaaaaa')+'"/>');
+      S.push(T(xR-w/2,146,txt,11,SER,ok?ACC:'#000000','middle'));
+      return xR-w-8;
+    }
+    var xr=692;
+    xr=badge(legTxt,xr,legal);
+    badge(encTxt,xr,enc);
+    S.push(T(2,146,'decoded: '+signed(dec)+(dec===off?' (matches)':' (mismatch)'),13,SER,'#000000'));
+    svg.innerHTML=S.join('');
+    window.__w5={fmt:fmt,pc:pc,target:target,offset:off,u:u,b31:String(b31),A:bits(fA,nA),B:bits(fB,nB),C:String(fC),decoded:dec,enc:enc,legal:legal};
+  }
+  function sync(){
+    pcI.value=hexStr(pc);
+    tgI.value=hexStr(target);
+    offI.value=String(target-pc);
+    btnB.className='w5btn'+(fmt==='B'?' on':'');
+    btnJ.className='w5btn'+(fmt==='J'?' on':'');
+  }
+  btnB.addEventListener('click',function(){fmt='B';pre.value='';sync();render();});
+  btnJ.addEventListener('click',function(){fmt='J';pre.value='';sync();render();});
+  pcI.addEventListener('input',function(){var v=parseHex(pcI.value);if(v!==null){pc=v;offI.value=String(target-pc);render();}});
+  tgI.addEventListener('input',function(){var v=parseHex(tgI.value);if(v!==null){target=v;offI.value=String(target-pc);render();}});
+  offI.addEventListener('input',function(){var n=parseInt(offI.value,10);if(!isNaN(n)){target=pc+n;tgI.value=hexStr(target);render();}});
+  pre.addEventListener('change',function(){
+    var k=parseInt(pre.value,10);
+    if(!isNaN(k)&&presets[k]){var p=presets[k];fmt=p.f;pc=p.pc;target=p.tg;sync();render();}
+  });
+  sync();
+  render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Four mistakes dominate exam errors here: computing offsets from $\text{PC}+4$ instead of $\text{PC}_{\text{instr}}$; treating <code>jalr</code> as J-type when it is actually I-type; forgetting to append the implied <code>0</code> LSB when decoding; and confusing the maximum encodable B-type offset ($+4094$) with the maximum legal RV32I target ($+4092$).</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q5">A B-type instruction has <code>[31]=1</code>, <code>[30:25]=111111</code>, <code>[11:8]=1100</code>, and <code>[7]=1</code>. What is the signed byte offset?</div>
+<div class="ans" data-q="q5"><p class="in-el">Reassemble <code>[31]|[7]|[30:25]|[11:8]|0</code> to get <code>1 1 111111 1100 0</code>, or <code>1 1111 1111 1000</code> in 13-bit two's complement, which sign-extends to $-8$ bytes.</p></div>
+</div></section>
+<section class="beat pstart" id="S6"><div class="stage">
+<h2 class="in-el">The CALL Pipeline: Compiler, Assembler, Linker, Loader</h2>
+<p class="in-el">When <code>f</code> branches to its own <code>loop</code> label, calls external <code>g</code>, and loads a static array from <code>.data</code>, which CALL stage resolves each address—and what belongs in the Symbol Table versus the Relocation Table?</p>
+<p class="in-el">Four stages carry C code to a running process:</p>
+<div class="dm in-el">$$\text{C source} \xrightarrow{\text{Compiler}} \text{assembly} \xrightarrow{\text{Assembler}} \text{object file} \xrightarrow{\text{Linker}} \text{executable} \xrightarrow{\text{Loader}} \text{process}$$</div>
+<p class="in-el">The <strong>Compiler</strong> translates C into RISC-V assembly (<code>.s</code>) with pseudoinstructions like <code>li</code> and <code>la</code>. The <strong>Assembler</strong> then processes one <code>.s</code> file in two passes, producing an object file (<code>.o</code>) with a header, <code>.text</code>, <code>.data</code>, a <strong>Symbol Table</strong>, and a <strong>Relocation Table</strong>:</p>
+<ul>
+<li class="in-el"><strong>Pass 1:</strong> Expands pseudoinstructions into real RV32I instructions so every label gets its true byte offset, and records defined labels in the Symbol Table.</li>
+<li class="in-el"><strong>Pass 2:</strong> Encodes instructions. Same-file PC-relative branches and jumps—like <code>beq</code> or <code>jal</code> to local <code>loop</code>—resolve immediately via $\text{imm} = \text{addr}[\text{target}] - \text{addr}[\text{branch}]$. Unresolved references—external calls (<code>jal g</code>), <code>.data</code> references (<code>la</code> or <code>lui</code>+<code>addi</code>), and absolute addresses—go into the Relocation Table.</li>
+</ul>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Table</th><th>Question</th><th>Entry</th><th>Example</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Symbol Table</strong></td><td>Where is it defined?</td><td>Defined symbol (local or global) to section/offset</td><td><code>main</code> at <code>0x100</code></td></tr>
+<tr><td><strong>Relocation Table</strong></td><td>Where must we patch?</td><td>Offset to symbol + type</td><td><code>0x108</code> needs <code>g</code></td></tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not swap the two tables or misplace the resolution boundary. The Assembler resolves local PC-relative branches alone (never in the Relocation Table); external calls and <code>.data</code> addresses depend on final merged layout, so only the Linker can patch them.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Step through <strong>1. Pass 1 (Expand &amp; Symbols)</strong>, <strong>2. Pass 2 (Encode &amp; Reloc)</strong>, <strong>3. Linker (Merge &amp; Patch)</strong>, and <strong>4. Loader (Memory Map)</strong>, and toggle <strong>Include 32-bit li pseudoinstruction</strong> to see how a two-instruction expansion shifts later addresses before Pass 2 encodes offsets.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W6">
+<div id="w6" class="widget">
+<style>
+#w6{max-width:720px;width:100%;box-sizing:border-box;border:1px solid #ccc;padding:8px 12px;background:#fff;font-family:"Times New Roman",Times,serif;font-size:15px;color:#000}
+#w6 .w6-controls{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:4px}
+#w6 .w6-btn{font-family:inherit;font-size:12.5px;height:22px;padding:0 7px;border:1px solid #ccc;background:#fff;color:#000;cursor:pointer}
+#w6 .w6-btn.on{background:#a86f1a;border-color:#a86f1a;color:#fff}
+#w6 .w6-tog{font-size:13px;margin-left:6px}
+#w6 svg{display:block;width:100%;max-width:696px;height:auto}
+#w6 svg text{font-family:"Times New Roman",Times,serif}
+#w6 svg text.w6-mono{font-family:Consolas,monospace}
+</style>
+<div class="w6-controls">
+<button type="button" class="w6-btn on" data-st="1">1. Pass 1 (Expand &amp; Symbols)</button>
+<button type="button" class="w6-btn" data-st="2">2. Pass 2 (Encode &amp; Reloc)</button>
+<button type="button" class="w6-btn" data-st="3">3. Linker (Merge &amp; Patch)</button>
+<button type="button" class="w6-btn" data-st="4">4. Loader (Memory Map)</button>
+<label class="w6-tog"><input type="checkbox" id="w6-li"> Include 32-bit li pseudoinstruction</label>
+</div>
+<svg id="w6-svg" viewBox="0 0 696 264" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CALL two-pass assembler and linker explorer"></svg>
+<script>
+(function(){
+  var svg=document.getElementById('w6-svg');
+  var ACC='#a86f1a',GREY='#666',LGREY='#999',HLBG='#ececec';
+  var STAGENAMES=['','Pass 1 (Expand & Symbols)','Pass 2 (Encode & Reloc)','Linker (Merge & Patch)','Loader (Memory Map)'];
+  var stage=1,liOn=false;
+  function h(v,w){return '0x'+v.toString(16).toUpperCase().padStart(w||2,'0');}
+  function build(li){
+    var rows=[],r=0;
+    function add(label,mn,ops,d){rows.push({label:label,addr:4*r,mn:mn,ops:ops});r+=d?2:1;}
+    add('f','addi','sp, sp, -16');
+    if(li){add('','lui','t0, 0x12345');add('','addi','t0, t0, 0x678');}else{add('','li','t0, 0x7FF');}
+    add('loop','addi','t0, t0, 1');
+    add('','beq','t0, t1, loop');
+    add('','jal','ra, g');
+    add('','la','t2, arr',true);
+    add('done','lw','ra, 12(sp)');
+    add('','jalr','x0, 0(ra)');
+    function find(f){for(var i=0;i<rows.length;i++){if(f(rows[i]))return rows[i];}return null;}
+    var loop=find(function(x){return x.label=='loop';});
+    var beq=find(function(x){return x.mn=='beq';});
+    var jal=find(function(x){return x.mn=='jal';});
+    var la=find(function(x){return x.mn=='la';});
+    var done=find(function(x){return x.label=='done';});
+    return {rows:rows,loop:loop,beq:beq,jal:jal,la:la,done:done,
+      beqImm:loop.addr-beq.addr,
+      site:0x1000+jal.addr,
+      jalImm:0x1040-(0x1000+jal.addr)};
+  }
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function T(x,y,s,o){o=o||{};var cls=(o.m?'w6-mono':'')+(o.c?' '+o.c:'');
+    return '<text x="'+x+'" y="'+y+'" font-size="'+(o.fs||13)+'" fill="'+(o.fill||'#000')+'"'+
+      (o.a?' text-anchor="'+o.a+'"':'')+(cls?' class="'+cls+'"':'')+(o.i?' font-style="italic"':'')+'>'+esc(s)+'</text>';}
+  function R(x,y,w,hh,f,st){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" fill="'+f+'"'+(st||'')+'/>';}
+  function render(){
+    var m=build(liOn),s='';
+    var hlRow=null;
+    if(stage==1)hlRow=m.rows.find(function(x){return x.mn=='li'||x.mn=='lui';});
+    else if(stage==2)hlRow=m.beq;
+    else if(stage==3)hlRow=m.jal;
+    s+=T(4,14,'f.s (f.o)',{fs:13});
+    s+=T(66,14,'\u00b7 '+STAGENAMES[stage],{fs:12,fill:GREY});
+    m.rows.forEach(function(row,i){
+      var y=46+i*15;
+      if(row===hlRow){s+=R(0,y-11,302,15,HLBG);s+=R(0,y-11,2,15,ACC);}
+      var lab=(row.label?row.label+':':'');
+      while(lab.length<6)lab+=' ';
+      var mn=row.mn;while(mn.length<6)mn+=' ';
+      s+='<text x="4" y="'+y+'" font-size="13" class="w6-mono" fill="#000"><tspan>'+esc(lab)+'</tspan><tspan fill="'+(row===hlRow?ACC:'#000')+'">'+esc(h(row.addr,2))+'</tspan><tspan>  '+esc(mn+row.ops)+'</tspan></text>';
+    });
+    function rowY(row){return 46+m.rows.indexOf(row)*15;}
+    if(liOn)s+=T(240,rowY(m.rows[2]||m.la),'(li)',{fs:12,fill:GREY,i:1});
+    s+=T(240,rowY(m.la),'(auipc+addi)',{fs:12,fill:GREY,i:1});
+    if(stage==2)s+=T(240,rowY(m.beq),'imm = '+m.beqImm,{fs:12,fill:ACC,i:1});
+    if(stage==3)s+=T(240,rowY(m.jal),'imm = '+h(m.jalImm,2),{fs:12,fill:ACC,i:1});
+    if(stage<4){
+      var syms=[];
+      m.rows.forEach(function(x){if(x.label)syms.push({s:x.label,a:x.addr});});
+      if(stage==3){syms=[{s:'f',a:0x1000},{s:'loop',a:0x1000+m.loop.addr},{s:'done',a:0x1000+m.done.addr},{s:'g',a:0x1040},{s:'arr',a:0x2000}];}
+      s+=T(318,14,'Symbol Table',{fs:13});
+      s+=R(318,18,170,122,'none',' stroke="#ccc"');
+      s+=T(324,30,'Symbol',{fs:11,fill:GREY});
+      s+=T(440,30,'Addr',{fs:11,fill:GREY});
+      syms.forEach(function(r,i){var y=46+i*15;
+        s+=T(324,y,r.s,{fs:13});
+        s+=T(440,y,h(r.a,2),{m:1,c:'w6-saddr'});
+      });
+      s+=T(500,14,'Relocation Table',{fs:13});
+      s+=R(500,18,196,122,'none',' stroke="#ccc"');
+      s+=T(506,30,'Offset',{fs:11,fill:GREY});
+      s+=T(566,30,'Symbol',{fs:11,fill:GREY});
+      s+=T(626,30,'Type',{fs:11,fill:GREY});
+      if(stage==1){s+=T(506,52,'(empty)',{fs:12,fill:LGREY,i:1});}
+      else{
+        var reloc=[{off:m.jal.addr,sym:'g',type:'R_CALL'},{off:m.la.addr,sym:'arr',type:'R_PCREL'}];
+        reloc.forEach(function(r,i){var y=46+i*15;
+          s+=T(506,y,h(r.off,2),{m:1,c:'w6-roff'});
+          s+=T(566,y,r.sym,{fs:13});
+          s+=T(626,y,r.type,{fs:12,fill:GREY});
+        });
+      }
+    }else{
+      var bx=318,by=46,bw=378,bh=58,x=bx;
+      var segs=[['Text',0.40,'0x1000'],['Static',0.24,'0x2000'],['Heap',0.18,'0x3000+'],['Stack',0.18,'0x7FFFFFFC']];
+      segs.forEach(function(sg,i){var w=bw*sg[1];
+        s+=R(x,by,w,bh,i%2?'#e6e6e6':'#f4f4f4',' stroke="#ccc"');
+        s+=T(x+w/2,by+24,sg[0],{fs:12,a:'middle'});
+        s+=T(x+w/2,by+42,sg[2],{fs:sg[2].length>8?10:11,fill:GREY,a:'middle',m:1});
+        x+=w;
+      });
+    }
+    var notes={
+      1: liOn?'Pass 1: li t0, 0x12345678 -> lui + addi (+4 B): loop 0x08 -> 0x0C, jal g 0x10 -> 0x14'
+             :'Pass 1: li t0, 0x7FF fits in 12 bits (1 instr); undefined g, arr wait for Pass 2',
+      2: 'Pass 2: beq imm = addr[loop] - addr[beq] = '+h(m.loop.addr,2)+' - '+h(m.beq.addr,2)+' = '+m.beqImm+'  (local: no reloc entry)',
+      3: 'Linker: jal imm = 0x1040 - '+h(m.site,4)+' = '+h(m.jalImm,2)+'  (merged: g -> 0x1040, arr -> 0x2000)',
+      4: 'Loader: arr at 0x2000 (Static Data); heap grows up from 0x3000; stack grows down from 0x7FFFFFFC'
+    };
+    s+=T(4,184,notes[stage],{fs:13});
+    svg.innerHTML=s;
+    var btns=document.querySelectorAll('#w6 .w6-btn');
+    for(var i=0;i<btns.length;i++){btns[i].className='w6-btn'+((i+1)==stage?' on':'');}
+  }
+  var btns=document.querySelectorAll('#w6 .w6-btn');
+  for(var i=0;i<btns.length;i++){(function(b){b.addEventListener('click',function(){stage=parseInt(b.getAttribute('data-st'),10);render();});})(btns[i]);}
+  document.getElementById('w6-li').addEventListener('change',function(e){liOn=e.target.checked;render();});
+  render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Linking and Loading</h3>
+<p class="in-el">The <strong>Linker</strong> merges <code>f.o</code>, <code>g.o</code>, and libraries—combining <code>.text</code> and <code>.data</code>, assigning final addresses, and resolving link-time relocations while preparing any dynamic relocations for runtime (e.g., $\text{imm} = \text{addr}[g] - \text{addr}[\text{call}]$, which for <code>call</code> splits into HI20 and LO12 fields for <code>auipc</code>/<code>jalr</code>)—to emit an executable. <strong>Static linking</strong> copies libraries into the executable for fast startup and zero missing-library risk, at the cost of larger binaries and no automatic library updates. <strong>Dynamic linking</strong> loads shared libraries at runtime, shrinking binaries, sharing memory across processes, and picking up updates automatically, but adding startup cost and dependency risk.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Finally, the <strong>Loader</strong> maps <code>.text</code> and <code>.data</code> into the four-segment process layout (Text, Static Data, Heap, Stack), sets <code>sp</code> and <code>gp</code>, and jumps to the entry point.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q6">In <code>f.o</code>, <code>f</code> is defined at <code>.text + 0x0</code>, branches to local label <code>loop</code> at <code>.text + 0x10</code>, and calls external <code>g</code> at <code>.text + 0x18</code>. Which table(s) get entries, and which instruction needs relocation?</div>
+<div class="ans" data-q="q6"><p class="in-el">The Symbol Table records <code>f</code> at <code>.text + 0x0</code>. The Relocation Table records <code>.text + 0x18</code> referencing <code>g</code> (patched by the Linker). The local branch to <code>loop</code> is resolved by the Assembler in Pass 2 and needs no relocation.</p></div>
+</div></section>
+<div class="tail"></div>
+</main>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const els = [...document.querySelectorAll(".in-el")], beats = [...document.querySelectorAll(".beat")];
+  const items = [...document.querySelectorAll(".ans")].map(a => ({ a, q: document.getElementById(a.dataset.q), y0: null, done: false }));
+  if (!reduce) document.documentElement.classList.add("m");
+  else { const s = document.createElement("style"); s.textContent = ".ans:not(.shown){visibility:hidden}"; document.head.append(s); }
+  // each block appears when it is reached, one after another in reading order
+  let next = 0;
+  const show = e => { if (e.classList.contains("on") || e.dataset.w) return; e.dataset.w = 1;
+    const now = performance.now(); next = Math.max(now, next + 110); if (next - now > 900) next = now + 900;
+    setTimeout(() => e.classList.add("on"), next - now); };
+  // question first: the answer keeps its place and appears after a further 28vh (24vh on phones) of scrolling
+  const tick = () => {
+    const H = innerHeight, need = H * (innerWidth <= 600 ? .24 : .28);
+    items.forEach(it => { if (it.done) return;
+      const q = it.q.getBoundingClientRect(), a = it.a.getBoundingClientRect();
+      const vis = Math.min(q.bottom, H) - Math.max(q.top, 0);
+      if (it.y0 === null && vis >= Math.min(q.height, H) * .5) it.y0 = scrollY;
+      if ((it.y0 !== null && scrollY - it.y0 >= need && a.top <= H * .62) || a.bottom < 0 ||
+          (it.y0 !== null && scrollY > 0 && scrollY + H >= document.documentElement.scrollHeight - 4)) { it.done = true; it.a.classList.add("shown"); } });
+    els.forEach(e => { if (e.dataset.w) return; const p = e.closest(".ans"); if (p && !p.classList.contains("shown")) return;
+      if (e.getBoundingClientRect().top < H * .88) show(e); });
+    beats.forEach(b => b.classList.toggle("past", b.getBoundingClientRect().bottom < H * .3));
+  };
+  let raf = 0; const ask = () => { raf = raf || requestAnimationFrame(() => { raf = 0; tick(); }); };
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); addEventListener("load", ask); tick();
+  document.addEventListener("focusin", e => { const x = e.target.closest(".in-el"); if (x) x.classList.add("on"); });
+  addEventListener("beforeprint", () => { items.forEach(i => { i.done = true; i.a.classList.add("shown"); }); els.forEach(e => e.classList.add("on")); });
+})();
+</script>
+</body>
+</html>
