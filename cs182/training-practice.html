@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS182 Final Review — Generalization, Scaling & Training Practice</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'widget'
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
+<style>
+:root{--ink:#1d1d1b;--muted:#6b6a66;--paper:#faf9f6;--surface:#f1efe9;--accent:#a86f1a;--rule:rgba(0,0,0,.12);--serif:"Times New Roman",Times,serif;--ease:cubic-bezier(.22,1,.36,1)}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 19px/1.6 var(--serif);-webkit-font-smoothing:antialiased}
+main{padding:0 32px}
+a{color:var(--accent);text-underline-offset:3px}
+.beat{min-height:56svh;padding:9svh 0;display:flex;align-items:center;justify-content:center}
+.beat.pstart{padding-top:20svh}
+.beat.intro{min-height:92svh}
+.stage{width:100%;max-width:720px;min-width:0}
+.eyebrow{font-size:13px;line-height:1.2;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font:400 46px/1.12 var(--serif);margin:0 0 14px;letter-spacing:-.005em}
+h2:not(.wbox *){font:400 38px/1.15 var(--serif);margin:0 0 28px;letter-spacing:-.005em}
+h3:not(.wbox *){font:400 28px/1.25 var(--serif);margin:0 0 22px}
+.stage p:not(.wbox *){margin:0 0 22px}
+.stage p.eyebrow:not(.wbox *){margin:0 0 14px}
+.stage p.subtitle:not(.wbox *){color:var(--muted);margin-bottom:26px}
+.stage p.dl:not(.wbox *){font-size:17px;margin-bottom:44px}
+.toc{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+.toc li{margin:0;border-bottom:1px solid var(--rule)}
+.toc a{display:block;padding:11px 0;color:var(--ink);text-decoration:none}
+.toc a:hover{color:var(--accent)}
+.stage ul:not(.toc):not(.wbox *),.stage ol:not(.wbox *){margin:0 0 24px;padding-left:1.25em}
+.stage ul:not(.toc)>li:not(.wbox *),.stage ol>li:not(.wbox *){margin:0 0 14px}
+.stage li::marker{color:var(--accent)}
+.dm{margin:8px 0 26px;font-size:20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.dm mjx-container[display="true"]{margin:0!important}
+mjx-container{scrollbar-width:none}
+mjx-container::-webkit-scrollbar,.dm::-webkit-scrollbar{display:none}
+code,pre{font-family:Consolas,"Courier New",monospace;font-size:.84em}
+code{overflow-wrap:anywhere}
+pre:not(.wbox *){background:var(--surface);border-radius:14px;padding:24px 28px;margin:6px 0 26px;overflow-x:auto;line-height:1.6;font-size:16px}
+pre:not(.wbox *) code{font-size:1em;overflow-wrap:normal}
+.tbl{overflow-x:auto;margin:6px 0 26px}
+.tbl table{border-collapse:collapse;width:100%;font-size:17px}
+.tbl th,.tbl td{border-bottom:1px solid var(--rule);padding:12px 12px 12px 0;text-align:left;vertical-align:top}
+.tbl th{font-weight:400;color:var(--muted);font-size:15px}
+.pitfall{border-left:2px solid var(--accent);padding:2px 0 2px 24px;margin:34px 0 22px}
+.pitfall>:last-child,.pitfall p:last-child{margin-bottom:0!important}
+.pitfall>strong:first-child,.pitfall>p:first-child>strong:first-child{display:block;font-weight:400;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.prompt{background:var(--surface);border-radius:14px;padding:30px 34px;font-size:20px;line-height:1.55}
+.ans{margin-top:34px}
+.stage>:last-child:not(.wbox *),.ans>:last-child:not(.wbox *){margin-bottom:0!important}
+.wbox{margin:30px 0 0}
+.wbox>.widget>[id^="w"]{max-width:none!important;border:1px solid var(--rule)!important;border-radius:14px!important;padding:24px 26px!important;background:#fff!important}
+.wbox input{accent-color:var(--accent)}
+@media(max-width:600px){.wbox{margin-left:-14px;margin-right:-14px}}
+@media(min-width:900px){.wbox{margin-left:-50px;margin-right:-50px}.stage mjx-container[display="true"]>svg{max-width:100%;height:auto}}
+.tail{height:40svh}
+/* scroll reveal */
+.m .in-el{opacity:0;transform:translateY(14px);transition:opacity 520ms var(--ease),transform 520ms var(--ease)}
+.m .in-el.on{opacity:1;transform:none}
+.m .beat{transition:opacity 600ms var(--ease)}
+.m .beat.past{opacity:.72}
+.m .beat.past:hover,.m .beat.past:focus-within{opacity:1}
+@media(max-width:600px){
+ body{font-size:18px}main{padding:0 20px}
+ .beat{min-height:auto;padding:44px 0;align-items:flex-start}.beat.pstart{padding-top:110px}.beat.intro{padding-top:64px}
+ h1{font-size:34px}h2:not(.wbox *){font-size:30px}h3:not(.wbox *){font-size:24px}.dm{font-size:18px}
+ pre:not(.wbox *){padding:18px 16px;font-size:14px}.prompt{padding:22px 18px;font-size:18px}
+ .wbox>.widget>[id^="w"]{padding:14px 12px!important}
+ mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
+}
+@media print{.beat{min-height:0;padding:12px 0}.tail{display:none}}
+#w3svg{max-width:100%;height:auto}
+.stage mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.asm{background:var(--surface);border-radius:14px;padding:8px 28px;margin:6px 0 26px}
+.ar{display:grid;grid-template-columns:118px minmax(0,1fr);padding:18px 0;align-items:baseline}
+.ar+.ar{border-top:1px solid var(--rule)}
+.al{font-style:italic;color:var(--muted);font-size:18px}
+.asm pre:not(.wbox *){background:none;border-radius:0;padding:0;margin:0}
+.stage p.casep:not(.wbox *){margin:0 0 18px}
+.case+.case{margin-top:34px}
+.prompt .ql{display:block}
+.prompt pre:not(.wbox *){background:var(--paper);margin:16px 0;padding:16px 20px}
+.prompt pre:last-child{margin-bottom:0!important}
+@media(max-width:600px){.asm{padding:4px 18px}.ar{grid-template-columns:1fr;gap:8px;padding:14px 0}}
+</style>
+</head>
+<body>
+<main>
+<section class="beat intro"><div class="stage">
+<p class="eyebrow in-el">CS182 Final Review</p>
+<h1 class="in-el">Generalization, Scaling &amp; Training Practice</h1>
+<p class="subtitle in-el">Control the size of the signal, the update and the bill</p>
+<p class="dl in-el"><a download="" href="cs182-training-practice.pdf">Download PDF</a> · <a href="./">All topics</a></p>
+<ul class="toc in-el"><li><a href="#S1">The Geometry of Learning: RMS, GD, SignGD and Muon</a></li><li><a href="#S2">Width Changes Everything: Maximal Update Parameterization ($\mu$P)</a></li><li><a href="#S3">Fitting Does Not Guarantee Generalization: Bias, Variance and Regularization</a></li><li><a href="#S4">Adapting Pretrained Models: What Should We Allow to Change?</a></li><li><a href="#S5">Training Under Constraints: Scaling Laws and Quantization</a></li><li><a href="#S6">Memory and Communication: Making Training Affordable</a></li><li><a href="#S7">When Training Fails: A Fixed Debugging Routine</a></li></ul>
+</div></section>
+<section class="beat pstart" id="S1"><div class="stage">
+<h2 class="in-el">The Geometry of Learning: RMS, GD, SignGD and Muon</h2>
+<p class="in-el">A gradient tells us which direction reduces the loss. Why, then, do different optimizers produce completely different parameter updates from the exact same gradient?</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">RMS Norm versus L2 Norm</h3>
+<p class="in-el">To track update sizes as a network grows wider, we separate total magnitude from typical per-coordinate magnitude. <strong>★ Memorize:</strong></p>
+<div class="dm in-el">$$\|x\|_2 = \sqrt{\sum_{i=1}^{d} x_i^2}, \qquad \operatorname{RMS}(x) = \sqrt{\frac{1}{d}\sum_{i=1}^{d} x_i^2} = \frac{\|x\|_2}{\sqrt{d}}.$$</div>
+<ul>
+<li class="in-el">For $x = (3, 3, 3, 3)$, $\|x\|_2 = 6$ while $\operatorname{RMS}(x) = 3$.</li>
+<li class="in-el">For $512$ coordinates each equal to $0.01$, $\operatorname{RMS}(x) = 0.01$ while $\|x\|_2 = 0.01\sqrt{512}$.</li>
+<li class="in-el">Multiplying every coordinate by $2$ doubles both norms.</li>
+<li class="in-el">Duplicating the vector doubles its dimension: $\|x\|_2$ grows by $\sqrt{2}$, while $\operatorname{RMS}(x)$ stays unchanged.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Three Optimizers, Three Geometries</h3>
+<p class="in-el">Given a matrix gradient with singular value decomposition $G = U\Sigma V^\top$, three optimizers make distinct geometric choices:</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Optimizer</th><th>Update</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>GD</td><td>$-\eta G$</td><td>Preserves relative singular values</td></tr>
+<tr><td>SignGD</td><td>$-\eta\operatorname{sign}(G)$</td><td>Discards entrywise magnitudes</td></tr>
+<tr><td>Idealized Muon</td><td>$-\eta UV^\top$</td><td>Equalizes nonzero singular directions</td></tr>
+</tbody>
+</table></div>
+<p class="in-el"><strong>★ Idealized Muon</strong> replaces every <strong>nonzero singular value</strong> of $G$ with $1$ while preserving its singular vectors. Consider the symmetric positive definite gradient</p>
+<div class="dm in-el">$$G = \begin{bmatrix} 3 &amp; -1 \\ -1 &amp; 3 \end{bmatrix},$$</div>
+<p class="in-el">whose singular values are $4$ and $2$. Because $G$ is symmetric positive definite, $U = V$ and $UV^\top = I$. With $\eta = 1$:</p>
+<div class="dm in-el">$$\Delta W_{\rm GD} = \begin{bmatrix} -3 &amp; 1 \\ 1 &amp; -3 \end{bmatrix}, \quad \Delta W_{\rm SignGD} = \begin{bmatrix} -1 &amp; 1 \\ 1 &amp; -1 \end{bmatrix}, \quad \Delta W_{\rm Muon} = \begin{bmatrix} -1 &amp; 0 \\ 0 &amp; -1 \end{bmatrix}.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Try varying the number of datapoint-A copies, the number of datapoint-B copies, and the learning rate below to see how GD scales while Muon's normalized update stays fixed.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W2">
+<div id="w2" class="widget">
+<style>
+#w2 {
+  max-width: 720px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  padding: 8px 12px;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 15px;
+  color: #000;
+  background: #fff;
+}
+#w2 .w2-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 4px;
+}
+#w2 .w2-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+#w2 .w2-controls input {
+  width: 58px;
+  border: 1px solid #ccc;
+  background: #fff;
+  color: #000;
+  font-family: Consolas, monospace;
+  font-size: 14px;
+  padding: 2px 4px;
+}
+#w2 svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#w2 .w2-note {
+  margin-top: 2px;
+  font-size: 13px;
+  font-style: italic;
+  color: #555;
+}
+#w2 svg text {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 15px;
+  fill: #000;
+}
+#w2 svg text.w2-title {
+  font-weight: bold;
+}
+#w2 svg text.w2-math {
+  font-style: italic;
+}
+#w2 svg text.w2-val {
+  font-family: Consolas, monospace;
+  font-size: 14px;
+}
+</style>
+<div class="w2-controls">
+  <label>a, copies of A <input id="w2-a" type="number" min="1" max="10" step="1" value="1"></label>
+  <label>b, copies of B <input id="w2-b" type="number" min="1" max="10" step="1" value="2"></label>
+  <label>&eta; <input id="w2-e" type="number" min="0.1" max="2" step="0.1" value="1"></label>
+</div>
+<svg viewBox="0 0 696 214" role="img" aria-label="GD, SignGD and Muon updates for the same gradient">
+  <text class="w2-title" x="116" y="36" text-anchor="middle">GD: &#8722;&#951;G</text>
+  <text class="w2-title" x="348" y="36" text-anchor="middle">SignGD: &#8722;&#951;&#183;sign(G)</text>
+  <text class="w2-title" x="580" y="36" text-anchor="middle">Muon: &#8722;&#951;UV<tspan dy="-5" font-size="11">T</tspan></text>
+  <g stroke="#666" stroke-width="1" fill="none">
+    <path d="M 54 56 h -8 v 80 h 8"/>
+    <path d="M 178 56 h 8 v 80 h -8"/>
+    <path d="M 286 56 h -8 v 80 h 8"/>
+    <path d="M 410 56 h 8 v 80 h -8"/>
+    <path d="M 518 56 h -8 v 80 h 8"/>
+    <path d="M 642 56 h 8 v 80 h -8"/>
+  </g>
+  <g text-anchor="middle">
+    <text id="w2-gd00" class="w2-val" x="90"  y="86"></text>
+    <text id="w2-gd01" class="w2-val" x="142" y="86"></text>
+    <text id="w2-gd10" class="w2-val" x="90"  y="124"></text>
+    <text id="w2-gd11" class="w2-val" x="142" y="124"></text>
+    <text id="w2-sg00" class="w2-val" x="322" y="86"></text>
+    <text id="w2-sg01" class="w2-val" x="374" y="86"></text>
+    <text id="w2-sg10" class="w2-val" x="322" y="124"></text>
+    <text id="w2-sg11" class="w2-val" x="374" y="124"></text>
+    <text id="w2-mu00" class="w2-val" x="554" y="86"></text>
+    <text id="w2-mu01" class="w2-val" x="606" y="86"></text>
+    <text id="w2-mu10" class="w2-val" x="554" y="124"></text>
+    <text id="w2-mu11" class="w2-val" x="606" y="124"></text>
+  </g>
+  <text class="w2-math" x="24" y="172">&#963;(G): 2a=<tspan id="w2-sv1" class="w2-val">2</tspan>, 2b=<tspan id="w2-sv2" class="w2-val">4</tspan></text>
+  <text class="w2-math" x="24" y="196">Muon normalized nonzero &#963;: <tspan class="w2-val">1, 1</tspan></text>
+</svg>
+<div class="w2-note">Same gradient, three different update geometries.</div>
+<script>
+(function () {
+  var inA = document.getElementById('w2-a');
+  var inB = document.getElementById('w2-b');
+  var inE = document.getElementById('w2-e');
+  if (!inA || !inB || !inE) return;
+  function fmt(v) {
+    return Number(v.toFixed(2)).toString().replace(/-/g, '\u2212');
+  }
+  function read(el, min, max, def, integer) {
+    var v = parseFloat(el.value);
+    if (isNaN(v)) v = def;
+    v = Math.min(max, Math.max(min, v));
+    if (integer) v = Math.round(v);
+    el.value = String(v);
+    return v;
+  }
+  function set(id, s) {
+    var t = document.getElementById(id);
+    if (t) t.textContent = s;
+  }
+  function update() {
+    var a = read(inA, 1, 10, 1, true);
+    var b = read(inB, 1, 10, 2, true);
+    var e = read(inE, 0.1, 2, 1, false);
+    var s = a + b, d = a - b;
+    var sg = d > 0 ? 1 : (d < 0 ? -1 : 0);
+    set('w2-gd00', fmt(-e * s)); set('w2-gd01', fmt(-e * d));
+    set('w2-gd10', fmt(-e * d)); set('w2-gd11', fmt(-e * s));
+    set('w2-sg00', fmt(-e));     set('w2-sg01', fmt(-e * sg));
+    set('w2-sg10', fmt(-e * sg)); set('w2-sg11', fmt(-e));
+    set('w2-mu00', fmt(-e));     set('w2-mu01', '0');
+    set('w2-mu10', '0');         set('w2-mu11', fmt(-e));
+    set('w2-sv1', String(2 * a));
+    set('w2-sv2', String(2 * b));
+  }
+  [inA, inB, inE].forEach(function (el) {
+    el.addEventListener('input', update);
+  });
+  update();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Muon is not elementwise SignGD: it orthogonalizes in singular-value space, and zero singular values remain zero rather than becoming $1$.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Newton-Schulz: Practical Muon</h3>
+<p class="in-el">Computing an explicit SVD every step is costly, so practical Muon approximates $UV^\top$ with polynomial iterations starting from an appropriately normalized matrix $X_0$. <strong>★ Memorize:</strong></p>
+<div class="dm in-el">$$X_{k+1} = \frac{1}{2}(3I - X_k X_k^\top)X_k.$$</div>
+<p class="in-el">Each singular value transforms independently by $\sigma \mapsto \frac{3}{2}\sigma - \frac{1}{2}\sigma^3$, with fixed points $0$ and $\pm 1$. The nonzero fixed points are stable: starting at $\sigma = 0.5$ gives $\sigma_{\rm next} = 0.75 - 0.0625 = 0.6875$, moving it toward $1$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q1">For $G = \operatorname{diag}(4, 1)$ with learning rate $\eta = 1$, what are the GD and idealized Muon updates?</div>
+<div class="ans" data-q="q1"><p class="in-el">GD gives $\operatorname{diag}(-4, -1)$; idealized Muon replaces both nonzero singular values with $1$, giving $\operatorname{diag}(-1, -1)$.</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Knowing how each optimizer shapes a weight update brings us to the next problem: how to scale those updates so layer outputs stay well-behaved as width grows.</p>
+</div></section>
+<section class="beat pstart" id="S2"><div class="stage">
+<h2 class="in-el">Width Changes Everything: Maximal Update Parameterization ($\mu$P)</h2>
+<p class="in-el">Suppose every weight in a layer changes by just $0.001$. Why can the output of a $256$-input layer change by $0.256$?</p>
+<p class="in-el">The answer separates <em>parameter</em> updates from <em>output</em> updates. For a dense layer $y = Wx$ with upstream gradient $g = \nabla_y L$, a single-example SignGD step uses $\nabla_W L = g x^\top$ and $\Delta W = -\eta \operatorname{sign}(g)\operatorname{sign}(x)^\top$. Multiplying by $x$ aligns every input coordinate's contribution in the same direction (<strong>★</strong>):</p>
+<div class="dm in-el">$$
+\Delta y = \Delta W x = -\eta \|x\|_1 \operatorname{sign}(g)
+$$</div>
+<p class="in-el">Take $d_{\rm in} = 256$, every input coordinate equal to $1$, and $\eta = 0.001$. Each weight moves by $0.001$, yet all $256$ terms add coherently: $|\Delta y| = 256(0.001) = 0.256$. At width $1024$, the same $\eta$ gives $|\Delta y| = 1.024$. Preserving the output update as width grows requires (<strong>★</strong>):</p>
+<div class="dm in-el">$$
+\boxed{\eta_{\rm dense} \propto \frac{1}{d_{\rm in}}}
+$$</div>
+<p class="in-el">This rule is not an assumption-free universal law. It requires five conditions: a single training example (batch size $1$), a nonzero upstream gradient $g$, SignGD as a simplified, approximate idealization of Adam, input norm $\operatorname{RMS}(x) = 1$, and dense input coordinates with order-one average absolute magnitude.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Try switching the input dimension $d_{\rm in}$ from $256$ to $1024$, adjusting the learning rate $\eta$ slider, and toggling $\mu$P scaling on and off to compare parameter steps against the accumulated output change.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W1">
+<div id="w1" class="widget">
+<style>
+#w1{max-width:720px;box-sizing:border-box;padding:8px 12px;border:1px solid #ccc;background:#fff;color:#000;font-family:"Times New Roman",Times,serif;font-size:15px}
+#w1 .controls{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 4px;max-width:100%}
+#w1 .controls label{font-size:13px;white-space:nowrap}
+#w1 select{font-family:inherit;font-size:13px;color:#000;background:#fff;border:1px solid #ccc;padding:1px 2px;max-width:140px}
+#w1 input[type=range]{width:150px;max-width:100%;accent-color:#a86f1a;margin:0 4px;vertical-align:middle}
+#w1 .val{font-family:Consolas,monospace;font-size:12px}
+#w1 svg{display:block;width:100%;height:auto;max-width:696px}
+#w1 .lbl{font:11px "Times New Roman",Times,serif;fill:#000}
+#w1 .gut{font:11px "Times New Roman",Times,serif;fill:#444}
+#w1 .sig{font:italic 11px "Times New Roman",Times,serif;fill:#666}
+#w1 .num{font:11px Consolas,monospace;fill:#000}
+#w1 .axis{stroke:#ccc;stroke-width:1}
+#w1 .fan{stroke:#666;stroke-width:1;fill:none}
+#w1 .dash{stroke:#bbb;stroke-width:1;stroke-dasharray:3 3}
+#w1 .acc{fill:#a86f1a}
+#w1 .bar,#w1 .grey{fill:#999}
+#w1 .note{margin:4px 0 0;font-size:13px;color:#444}
+</style>
+<div class="controls">
+  <label>d_in
+    <select id="w1-d">
+      <option>4</option>
+      <option selected>256</option>
+      <option>512</option>
+      <option>1024</option>
+    </select>
+  </label>
+  <label>&eta;
+    <input id="w1-eta" type="range" min="0.0001" max="0.01" step="0.0001" value="0.001">
+    <span class="val" id="w1-etaval">0.001</span>
+  </label>
+  <label><input id="w1-mup" type="checkbox"> &mu;P <span class="val" id="w1-mupval">off</span></label>
+</div>
+<svg viewBox="0 0 696 200" role="img" aria-label="Width, RMS and output update diagram">
+  <defs>
+    <marker id="w1-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#666"/>
+    </marker>
+  </defs>
+  <text class="lbl" x="8" y="12" id="w1-lin">x: d_in = 256 &#183; x_i = 1</text>
+  <text class="lbl" x="240" y="12" id="w1-ldw">&#916;w_i = &#951; = 0.001</text>
+  <text class="lbl" x="510" y="12" id="w1-ldy">|&#916;y| = &#951;&#183;d_in = 0.256</text>
+  <g id="w1-xbars"></g>
+  <line class="axis" x1="8" y1="57" x2="206" y2="57"/>
+  <g id="w1-wbars"></g>
+  <line class="axis" x1="240" y1="57" x2="438" y2="57"/>
+  <line class="axis" x1="510" y1="57" x2="570" y2="57"/>
+  <line class="fan" x1="452" y1="28" x2="500" y2="37"/>
+  <line class="fan" x1="452" y1="38" x2="499" y2="38" marker-end="url(#w1-arr)"/>
+  <line class="fan" x1="452" y1="48" x2="500" y2="39"/>
+  <text class="sig" x="477" y="26" text-anchor="middle">&#931;</text>
+  <rect class="acc" id="w1-ybar" x="510" y="29" width="60" height="28"/>
+  <text class="num" x="8" y="74" id="w1-rmsx">RMS(x) = 1</text>
+  <text class="num" x="8" y="88" id="w1-l2x">L2(x) = &#8730;256 = 16</text>
+  <text class="num" x="240" y="74" id="w1-rmsw">RMS(&#916;w) = 0.001</text>
+  <text class="num" x="240" y="88" id="w1-l2w">L2(&#916;w) = 0.001&#183;&#8730;256 &#8776; 0.016</text>
+  <text class="lbl" x="8" y="106">output y: before &#8594; after one update</text>
+  <text class="gut" x="104" y="136" text-anchor="end">before</text>
+  <text class="gut" x="104" y="172" text-anchor="end">after</text>
+  <rect class="grey" x="110" y="122" width="8" height="20"/>
+  <rect class="grey" x="110" y="158" width="8" height="20"/>
+  <rect class="acc" id="w1-dybar" x="118" y="158" width="310" height="20"/>
+  <line class="dash" x1="118" y1="118" x2="118" y2="181"/>
+  <text class="num" x="434" y="172" id="w1-dy2">|&#916;y| = 0.256</text>
+</svg>
+<p class="note">&#916;w_i stays small while |&#916;y| grows with width; &mu;P rescales &eta; so |&#916;y| stays &eta;&#183;256.</p>
+<script>
+(function(){
+  var dSel=document.getElementById('w1-d'),
+      eta=document.getElementById('w1-eta'),
+      mup=document.getElementById('w1-mup'),
+      NS='http://www.w3.org/2000/svg';
+  function el(id){return document.getElementById(id);}
+  function fmt(v){
+    var s=v.toFixed(6);
+    s=s.replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');
+    return s;
+  }
+  function fmt3(v){return String(Number(v.toPrecision(3)));}
+  function log10(v){return Math.log(v)/Math.LN10;}
+  function cl(v){return Math.max(0,Math.min(1,v));}
+  var LOGW_LO=log10(0.0001*256/1024), LOGW_HI=log10(0.01*256/4);
+  var SPANW=LOGW_HI-LOGW_LO;
+  var LOGY_LO=log10(0.0001*4), LOGY_HI=log10(0.01*1024);
+  var SPANY=LOGY_HI-LOGY_LO;
+  function buildBars(g,n,x0,h,cls){
+    while(g.firstChild){g.removeChild(g.firstChild);}
+    for(var i=0;i<n;i++){
+      var r=document.createElementNS(NS,'rect');
+      r.setAttribute('x',x0+i*5);
+      r.setAttribute('y',57-h);
+      r.setAttribute('width',3);
+      r.setAttribute('height',h);
+      r.setAttribute('class',cls);
+      g.appendChild(r);
+    }
+  }
+  function render(){
+    var d=parseInt(dSel.value,10),
+        e=parseFloat(eta.value),
+        p=mup.checked,
+        eff=p? e*256/d : e,
+        dy=eff*d,
+        s=Math.sqrt(d),
+        l2=eff*s;
+    el('w1-etaval').textContent=fmt(e);
+    el('w1-mupval').textContent=p?'on':'off';
+    el('w1-lin').textContent='x: d_in = '+d+' \u00B7 x_i = 1';
+    el('w1-ldw').textContent='\u0394w_i = '+(p?'\u03B7_eff':'\u03B7')+' = '+fmt(eff);
+    el('w1-ldy').textContent='|\u0394y| = '+(p?'\u03B7_eff\u00B7d_in':'\u03B7\u00B7d_in')+' = '+fmt(dy);
+    el('w1-rmsx').textContent='RMS(x) = 1';
+    el('w1-l2x').textContent='L2(x) = \u221A'+d+' = '+fmt3(s);
+    el('w1-rmsw').textContent='RMS(\u0394w) = '+fmt(eff);
+    el('w1-l2w').textContent='L2(\u0394w) = '+fmt(eff)+'\u00B7\u221A'+d+' \u2248 '+fmt3(l2);
+    el('w1-dy2').textContent='|\u0394y| = '+fmt(dy);
+    var n=Math.min(d,40);
+    buildBars(el('w1-xbars'),n,8,38,'bar');
+    var hw=6+34*cl((log10(eff)-LOGW_LO)/SPANW);
+    buildBars(el('w1-wbars'),n,240,hw,'acc');
+    var hy=6+34*cl((log10(dy)-LOGY_LO)/SPANY);
+    var yb=el('w1-ybar');
+    yb.setAttribute('y',57-hy);
+    yb.setAttribute('height',hy);
+    var W=30+440*cl((log10(dy)-LOGY_LO)/SPANY);
+    var db=el('w1-dybar');
+    db.setAttribute('width',W);
+    el('w1-dy2').setAttribute('x',118+W+6);
+  }
+  dSel.addEventListener('change',render);
+  eta.addEventListener('input',render);
+  eta.addEventListener('change',render);
+  mup.addEventListener('change',render);
+  render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Embeddings and Biases</h3>
+<p class="in-el">Not every layer sums across a large width. An embedding lookup multiplies by a one-hot vector $x = e_j$, so $\|x\|_1 = 1$. Even a $50{,}000$-token vocabulary selects one column: with $\eta = 0.001$, the output moves by $0.001$, not $50{,}000(0.001)$. Likewise, a bias vector acts as a $d_{\rm out} \times 1$ matrix multiplying a constant $1$, so $d_{\rm in,bias} = 1$ (<strong>★</strong>):</p>
+<div class="dm in-el">$$
+\eta_{\rm embedding} = O(1), \qquad \boxed{\eta_{\rm bias} = O(1)}
+$$</div>
+<p class="in-el">In a $256$-input dense layer, you scale the weight learning rate by $1/256$ while leaving the bias unscaled.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Parameterization as Effective Learning Rate</h3>
+<p class="in-el">Rewriting a layer as $y = c W' x$ changes its effective learning rate. To preserve the initial function, set $W'_0 = W_0 / c$, which reduces initialization variance to $\operatorname{Var}(W'_0) = \operatorname{Var}(W_0) / c^2$. Because SignGD and idealized Adam (with $c &gt; 0$ and negligible $\epsilon$) are approximately invariant to positive gradient rescaling, $\Delta y \approx c \Delta W' x$. With $c = 10$, the effective learning rate becomes $10\times$ larger while initialization variance must drop to $1/100$ of its original value. If the bias sits inside the same scaled expression, scale its initialization too.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not equate parameter update size with output update size, do not confuse vocabulary size with an embedding's effective input dimension, and remember that dividing initial weights by $c$ divides their <em>variance</em> by $c^2$, not $c$.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q2">A dense layer grows from $256$ to $1024$ inputs. What happens to its learning rate if we want the same output update?</div>
+<div class="ans" data-q="q2"><p class="in-el">Divide the original learning rate by four, since width quadrupled and $\eta_{\rm dense} \propto 1/d_{\rm in}$.</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Width-aware scaling keeps optimization stable, yet minimizing training loss alone does not guarantee generalization to unseen data.</p>
+</div></section>
+<section class="beat pstart" id="S3"><div class="stage">
+<h2 class="in-el">Fitting Does Not Guarantee Generalization: Bias, Variance and Regularization</h2>
+<p class="in-el">Stable updates let a network fit its training set, yet a model can reach almost zero training error and still perform poorly on unseen data. What exactly is going wrong, and how do we restrain it?</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Bias and Variance</h3>
+<p class="in-el">Because a trained predictor $f_D(x)$ depends on the random training dataset $D$, define its average predictor as $\bar f(x)=\mathbb E_D[f_D(x)]$. Adding and subtracting $\bar f(x)$ inside the squared error against the true target $f(x)$ gives</p>
+<div class="dm in-el">$$\mathbb E_D[(f_D(x)-f(x))^2]=\mathbb E_D[(f_D(x)-\bar f(x))^2]+(\bar f(x)-f(x))^2+2(\bar f(x)-f(x))\mathbb E_D[f_D(x)-\bar f(x)].$$</div>
+<p class="in-el">Since $\mathbb E_D[f_D(x)-\bar f(x)]=0$, the cross-term disappears, leaving the ★ <strong>bias–variance decomposition</strong>:</p>
+<div class="dm in-el">$$\mathbb E_D[(f_D(x)-f(x))^2]=\operatorname{Bias}(x)^2+\operatorname{Var}(x),$$</div>
+<p class="in-el">where $\operatorname{Bias}(x)=\bar f(x)-f(x)$ and $\operatorname{Var}(x)=\mathbb E_D[(f_D(x)-\bar f(x))^2]$. For instance, if the true value is $3$ and two equally likely datasets produce predictions $2$ and $4$, then $\bar f(x)=3$, $\operatorname{Bias}(x)=0$, $\operatorname{Var}(x)=1$, and the expected squared error is $1$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">L2 Regularization Versus Weight Decay</h3>
+<p class="in-el">Adding an L2 penalty yields $L_{\mathrm{total}}=L_{\mathrm{data}}+\frac{\lambda}{2}\|w\|^2$ and gradient $g_{\mathrm{total}}=g+\lambda w$. For SGD, $w_{\mathrm{new}}=(1-\eta\lambda)w-\eta g$, so L2 regularization and weight decay are equivalent. Inside Adam they diverge: <strong>Adam + L2</strong> feeds $g+\lambda w$ into the first- and second-moment estimates, whereas ★ <strong>AdamW</strong> computes moments from $g$ alone and applies decay independently:</p>
+<div class="dm in-el">$$w_{\mathrm{new}}=(1-\eta\lambda)w-\eta\frac{\hat m}{\sqrt{\hat v}+\epsilon}.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Take $w=2$, $\lambda=0.05$, $\eta=0.1$, and $g=0$ on the first bias-corrected step with negligible $\epsilon$. AdamW applies a decay of $0.01$, giving $w_{\mathrm{new}}=1.99$. Adam + L2 sees $g'=0.1$, normalizes the adaptive step to $\eta=0.1$, and lands near $w_{\mathrm{new}}\approx 1.90$.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> AdamW is not Adam + L2: routing $\lambda w$ through Adam's adaptive denominator distorts the effective decay.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Adjust the current weight $w$, data gradient $g$, regularization strength $\lambda$, and learning rate $\eta$ to compare both updates side by side.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W3">
+<div id="w3" class="widget">
+<style>
+#w3{box-sizing:border-box;max-width:720px;padding:8px 12px;border:1px solid #ccc;background:#fff;font-family:"Times New Roman",Times,serif;font-size:15px;color:#000;}
+#w3 *{box-sizing:border-box;}
+#w3 .w3-head{margin:0 0 6px;}
+#w3 .w3-controls{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin:0 0 6px;}
+#w3 .w3-ctl{display:flex;align-items:center;gap:6px;min-width:0;}
+#w3 .w3-lab{font-style:italic;white-space:nowrap;}
+#w3 .w3-ctl input[type=range]{flex:1 1 auto;min-width:36px;margin:0;accent-color:#a86f1a;}
+#w3 .w3-val{font-family:Consolas,monospace;font-size:13px;width:44px;text-align:right;white-space:nowrap;}
+#w3 svg{display:block;font-family:"Times New Roman",Times,serif;}
+#w3 .w3-legend{margin:2px 0 0;text-align:center;font-size:13px;}
+#w3 .sw{display:inline-block;width:9px;height:9px;border:1px solid #666;margin:0 4px -1px 10px;}
+#w3 .swa{background:#a86f1a;}
+#w3 .swd{background:#999;}
+</style>
+<div class="w3-head">Drag a slider to re-run 10 Adam steps.</div>
+<div class="w3-controls">
+  <div class="w3-ctl"><span class="w3-lab">w</span><input id="w3-w" type="range" min="0" max="3" step="0.01" value="2" aria-label="current weight w"><span class="w3-val" id="w3-wv">2.00</span></div>
+  <div class="w3-ctl"><span class="w3-lab">g</span><input id="w3-g" type="range" min="-2" max="2" step="0.05" value="0" aria-label="data gradient g"><span class="w3-val" id="w3-gv">0.00</span></div>
+  <div class="w3-ctl"><span class="w3-lab">&lambda;</span><input id="w3-lam" type="range" min="0" max="0.2" step="0.005" value="0.05" aria-label="regularization strength lambda"><span class="w3-val" id="w3-lamv">0.050</span></div>
+  <div class="w3-ctl"><span class="w3-lab">&eta;</span><input id="w3-eta" type="range" min="0.01" max="0.3" step="0.01" value="0.1" aria-label="learning rate eta"><span class="w3-val" id="w3-etav">0.100</span></div>
+</div>
+<svg id="w3-svg" height="160" role="img" aria-label="Weight trajectories: Adam with L2 versus AdamW"></svg>
+<div class="w3-legend"><span class="sw swa"></span>decay<span class="sw swd"></span>data &middot; step 1 sizes</div>
+<script>
+(function(){
+'use strict';
+var root=document.getElementById('w3');
+var svg=document.getElementById('w3-svg');
+if(!root||!svg) return;
+var ACC='#a86f1a', GREY='#999';
+var S={w:2,g:0,lam:0.05,eta:0.1};
+var IDS={w:'w3-w',g:'w3-g',lam:'w3-lam',eta:'w3-eta'};
+var VID={w:'w3-wv',g:'w3-gv',lam:'w3-lamv',eta:'w3-etav'};
+var FMT={w:2,g:2,lam:3,eta:3};
+
+function runSim(l2){
+  var w=S.w,m=0,v=0,traj=[w],t,gr,mh,vh,step;
+  for(t=1;t<=10;t++){
+    gr=l2?(S.g+S.lam*w):S.g;
+    m=0.9*m+0.1*gr;
+    v=0.999*v+0.001*gr*gr;
+    mh=m/(1-Math.pow(0.9,t));
+    vh=v/(1-Math.pow(0.999,t));
+    step=S.eta*mh/(Math.sqrt(vh)+1e-8);
+    w=l2?(w-step):(w*(1-S.eta*S.lam)-step);
+    traj.push(w);
+  }
+  return traj;
+}
+
+function splits(){
+  var g1=S.g+S.lam*S.w,n=Math.abs(g1),dw=S.eta*S.lam*Math.abs(S.w);
+  return {
+    L2:n>1e-12?{dec:S.eta*Math.abs(S.lam*S.w)/n,dat:S.eta*Math.abs(S.g)/n}:{dec:0,dat:0},
+    AW:Math.abs(S.g)>1e-12?{dec:dw,dat:S.eta}:{dec:dw,dat:0}
+  };
+}
+
+function fmt(v){
+  var s=v.toFixed(2);
+  return s==='-0.00'?'0.00':s;
+}
+
+function rectS(x,y,w,h,fill,stroke){
+  var s='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+Math.max(0,w).toFixed(1)+'" height="'+h+'" fill="'+fill+'"';
+  if(stroke) s+=' stroke="'+stroke+'" stroke-width="1"';
+  return s+'/>';
+}
+
+function render(){
+  var W=Math.max(300,root.clientWidth-26);
+  svg.setAttribute('width',W);
+  svg.setAttribute('viewBox','0 0 '+W+' 160');
+  var trL2=runSim(true),trAW=runSim(false),sp=splits();
+  window.__W3={w1L2:trL2[1],w1AW:trAW[1],trL2:trL2,trAW:trAW};
+  var all=trL2.concat(trAW);
+  var hi=Math.max.apply(null,all),lo=Math.min(0,Math.min.apply(null,all)),pad;
+  if(hi-lo<1e-9){hi+=0.5;lo-=0.5;}else{pad=(hi-lo)*0.08;hi+=pad;if(lo<0)lo-=pad;}
+  var gap=14,pw=(W-gap)/2;
+  var mmax=Math.max(sp.L2.dec+sp.L2.dat,sp.AW.dec+sp.AW.dat,1e-9);
+  var out=[];
+
+  function panel(px,title,traj,split,w1){
+    var x0=px+34,x1=px+pw-6,top=44,bot=126,t,s='',pts=[];
+    var Y=function(wv){return bot-(wv-lo)/(hi-lo)*(bot-top);};
+    var X=function(tt){return x0+(tt/10)*(x1-x0);};
+    s+=rectS(x0,top,x1-x0,bot-top,'none','#ccc');
+    if(lo<0){var yz=Y(0);s+='<line x1="'+x0.toFixed(1)+'" y1="'+yz.toFixed(1)+'" x2="'+x1.toFixed(1)+'" y2="'+yz.toFixed(1)+'" stroke="#bbb" stroke-dasharray="3 3"/>';}
+    for(t=0;t<=10;t++){pts.push(X(t).toFixed(1)+','+Y(traj[t]).toFixed(1));}
+    s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#000" stroke-width="1.5"/>';
+    for(t=0;t<=10;t++){
+      var acc=(t===1);
+      s+='<circle cx="'+X(t).toFixed(1)+'" cy="'+Y(traj[t]).toFixed(1)+'" r="'+(acc?3:2)+'" fill="'+(acc?ACC:'#fff')+'" stroke="'+(acc?ACC:'#000')+'"/>';
+    }
+    s+='<text x="'+(px+2)+'" y="15" font-size="14" font-weight="bold" fill="#000">'+title+'</text>';
+    s+='<text x="'+(px+2)+'" y="32" font-family="Consolas,monospace" font-size="13" fill="'+ACC+'">w\u2081 = '+fmt(w1)+'</text>';
+    s+='<text x="'+(px+30)+'" y="'+(top+4)+'" font-size="11" fill="#555" text-anchor="end">'+fmt(hi)+'</text>';
+    s+='<text x="'+(px+30)+'" y="'+(bot+2)+'" font-size="11" fill="#555" text-anchor="end">'+fmt(lo)+'</text>';
+    s+='<text x="'+x0.toFixed(1)+'" y="140" font-size="11" fill="#555" text-anchor="middle">0</text>';
+    s+='<text x="'+x1.toFixed(1)+'" y="140" font-size="11" fill="#555" text-anchor="middle">10</text>';
+    var bw=x1-x0,dW=bw*split.dec/mmax,aW=bw*split.dat/mmax;
+    s+=rectS(x0,147,dW,9,ACC,null);
+    s+=rectS(x0+dW,147,aW,9,GREY,null);
+    return s;
+  }
+
+  out.push(panel(0,'Adam + L2',trL2,sp.L2,trL2[1]));
+  out.push(panel(pw+gap,'AdamW',trAW,sp.AW,trAW[1]));
+  svg.innerHTML=out.join('');
+}
+
+Object.keys(IDS).forEach(function(k){
+  var inp=document.getElementById(IDS[k]),val=document.getElementById(VID[k]);
+  inp.addEventListener('input',function(){
+    S[k]=parseFloat(inp.value);
+    val.textContent=S[k].toFixed(FMT[k]);
+    render();
+  });
+});
+
+window.addEventListener('resize',render);
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Stochastic Regularization</h3>
+<p class="in-el">Another way to curb variance is to randomize training while preserving expected scale:</p>
+<ul>
+<li class="in-el">★ <strong>Inverted dropout:</strong> drops activations with probability $p$ via a binary mask $m$ and rescales survivors, $y_{\mathrm{train}}=\frac{m\odot x}{1-p}$. For $p=0.8$, surviving activations are multiplied by $5$.</li>
+<li class="in-el"><strong>Stochastic depth:</strong> skips residual branches with probability $p$ and rescales surviving ones, $y_{\mathrm{train}}=x+\frac{m}{1-p}F(x)$. For $p=0.75$, surviving branches are multiplied by $4$.</li>
+<li class="in-el"><strong>Label smoothing:</strong> replaces one-hot targets with a softer distribution $q$, giving $L=-\sum_i q_i\log p_i$ and $\nabla_z L=p-q$. With $q=(0.8,0.1,0.1)$ and $p=(0.6,0.3,0.1)$, the gradient is $(-0.2,0.2,0)$.</li>
+<li class="in-el"><strong>Instance noise:</strong> adds zero-mean input noise $\epsilon$ with variance $\sigma^2$. In linear regression, $\mathbb E[(w(x+\epsilon)-y)^2]=(wx-y)^2+\sigma^2 w^2$; for $\sigma=0.2$ and $w=3$, the added penalty is $0.36$.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Label smoothing alters the target distribution $q$, not the cross-entropy form or its $p-q$ gradient.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Early Stopping and Data Leakage</h3>
+<p class="in-el">Validation curves diagnose generalization directly: high training and validation errors indicate <strong>underfitting</strong>, while low training error with rising validation error indicates <strong>overfitting</strong>. <strong>Early stopping</strong> selects the checkpoint with minimum validation loss.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not split augmented copies independently. Generating $10$ augmented copies from each of $100$ images and splitting the $1,000$ images afterward leaks near-identical copies into validation. Split the $100$ originals first, then augment only the training subset.</aside>
+<p class="in-el">When labeled data are scarce, regularization alone cannot supply missing signal, which brings us to fine-tuning pretrained models.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q3">Training loss continues decreasing, but validation loss has started increasing. Which checkpoint should be selected?</div>
+<div class="ans" data-q="q3"><p class="in-el">The checkpoint with the minimum validation loss.</p></div>
+</div></section>
+<section class="beat pstart" id="S4"><div class="stage">
+<h2 class="in-el">Adapting Pretrained Models: What Should We Allow to Change?</h2>
+<p class="in-el">When training data are scarce, why update every parameter of a pretrained model if useful knowledge already lives in its weights? Fine-tuning is a choice about how much pretrained knowledge to freeze and how many parameters to expose to learning.</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Strategy</th><th>What changes?</th></tr>
+</thead>
+<tbody>
+<tr><td>Feature extraction</td><td>Freeze backbone; train output head</td></tr>
+<tr><td>Full fine-tuning</td><td>Update all parameters</td></tr>
+<tr><td>LoRA</td><td>Freeze base weights; train low-rank updates</td></tr>
+<tr><td>Soft prompting</td><td>Freeze model; train input prompt embeddings</td></tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">LoRA and Soft Prompting</h3>
+<p class="in-el">Rather than updating a full weight matrix $W_0 \in \mathbb{R}^{m \times n}$, LoRA keeps $W_0$ frozen and learns a low-rank product:</p>
+<div class="dm in-el">$$W = W_0 + BA, \qquad B \in \mathbb{R}^{m \times r}, \quad A \in \mathbb{R}^{r \times n}.$$</div>
+<p class="in-el">★ Counting the entries of $B$ and $A$ gives the trainable parameter count:</p>
+<div class="dm in-el">$$\boxed{N_{\mathrm{LoRA}} = r(m + n)}$$</div>
+<p class="in-el">For $m = n = 4096$ and $r = 8$, LoRA trains $8(4096 + 4096) = 65,536$ parameters, versus $4096^2 = 16,777,216$ for the full matrix—only $1/256$ as many ($2^{16} / 2^{24}$).</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Soft prompting freezes every network weight and trains $n_{\mathrm{prompt}}$ input prompt embeddings of width $d_{\mathrm{model}}$. ★ Its trainable parameter count is:</p>
+<div class="dm in-el">$$N_{\mathrm{prompt}} = n_{\mathrm{prompt}} d_{\mathrm{model}}.$$</div>
+<p class="in-el">For $10$ learned prompts at width $4096$, that is $10(4096) = 40,960$ parameters.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Vary matrix rows $m$, matrix columns $n$, LoRA rank $r$, prompt count $n_{\mathrm{prompt}}$, and embedding width $d_{\mathrm{model}}$ to compare trainable parameter budgets.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W4">
+<div id="w4" class="widget">
+<style>
+#w4{max-width:720px;box-sizing:border-box;border:1px solid #ccc;padding:8px 12px;background:#fff;color:#000;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.35}
+#w4 .hint{margin:0 0 7px;font-size:12px;color:#666;font-style:italic}
+#w4 .ctls{display:flex;flex-wrap:wrap;gap:3px 14px;margin:0 0 8px}
+#w4 .ctl{flex:1 1 118px;min-width:110px;max-width:150px;display:block}
+#w4 .crow{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:#333;white-space:nowrap}
+#w4 .crow sub{font-size:9px;line-height:0}
+#w4 .cval{font-family:Consolas,monospace;font-size:11px;color:#000}
+#w4 input[type=range]{width:100%;height:16px;margin:1px 0 0;padding:0;accent-color:#a86f1a;background:transparent}
+#w4 .figs{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+#w4 svg{flex:1 1 300px;min-width:280px;width:100%;height:auto;display:block}
+#w4 text{font-family:"Times New Roman",Times,serif;fill:#000}
+#w4 .ttl{font-size:15px;font-weight:bold}
+#w4 .sub{font-size:11px;fill:#888}
+#w4 .row{font-size:15px}
+#w4 .num{font-family:Consolas,monospace;font-size:13px}
+#w4 .lbl{font-size:15px;fill:#444}
+#w4 .lblA{font-size:15px;fill:#a86f1a;font-style:italic}
+#w4 .op{font-size:15px;fill:#555}
+#w4 .cap{font-size:13px;fill:#777}
+#w4 .capA{font-size:13px;fill:#a86f1a}
+</style>
+<p class="hint">Drag a slider — W₀ stays frozen.</p>
+<div class="ctls">
+  <label class="ctl"><span class="crow"><span><i>m</i> rows</span><span class="cval" id="w4-cm">4,096</span></span><input id="w4-m" type="range" min="256" max="8192" step="256" value="4096" aria-label="matrix rows m"></label>
+  <label class="ctl"><span class="crow"><span><i>n</i> cols</span><span class="cval" id="w4-cn">4,096</span></span><input id="w4-n" type="range" min="256" max="8192" step="256" value="4096" aria-label="matrix columns n"></label>
+  <label class="ctl"><span class="crow"><span><i>r</i> rank</span><span class="cval" id="w4-cr">8</span></span><input id="w4-r" type="range" min="1" max="64" step="1" value="8" aria-label="LoRA rank r"></label>
+  <label class="ctl"><span class="crow"><span><i>n</i><sub>prompt</sub></span><span class="cval" id="w4-cp">10</span></span><input id="w4-p" type="range" min="0" max="64" step="1" value="10" aria-label="prompt count"></label>
+  <label class="ctl"><span class="crow"><span><i>d</i><sub>model</sub></span><span class="cval" id="w4-cd">4,096</span></span><input id="w4-d" type="range" min="256" max="8192" step="256" value="4096" aria-label="embedding width d model"></label>
+</div>
+<div class="figs">
+<svg viewBox="0 18 340 132" role="img" aria-label="Frozen base matrix plus low-rank factors A and B">
+  <rect id="w4-w0" x="6" y="44" width="76" height="76" fill="#ececec" stroke="#8a8a8a"/>
+  <text id="w4-w0t" class="lbl" text-anchor="middle" x="44" y="87">W₀</text>
+  <text id="w4-plus" class="op" text-anchor="middle" x="91" y="87">+</text>
+  <rect id="w4-a" x="100" y="44" width="10.8" height="76" fill="#a86f1a" fill-opacity="0.18" stroke="#a86f1a"/>
+  <text id="w4-aL" class="lblA" text-anchor="middle" x="105.4" y="38">A</text>
+  <text id="w4-times" class="op" text-anchor="middle" x="117.8" y="87">×</text>
+  <rect id="w4-b" x="124.8" y="44" width="76" height="10.8" fill="#a86f1a" fill-opacity="0.18" stroke="#a86f1a"/>
+  <text id="w4-bL" class="lblA" text-anchor="middle" x="162.8" y="38">B</text>
+  <text id="w4-eq" class="op" text-anchor="middle" x="207.8" y="87">=</text>
+  <rect id="w4-dw" x="214.8" y="44" width="76" height="76" fill="#a86f1a" fill-opacity="0.06" stroke="#a86f1a" stroke-dasharray="4 3"/>
+  <text id="w4-dwt" class="lblA" text-anchor="middle" x="252.8" y="87">ΔW</text>
+  <text id="w4-cf" class="cap" text-anchor="middle" x="44" y="141">frozen</text>
+  <text id="w4-ct" class="capA" text-anchor="middle" x="252.8" y="141">trainable</text>
+</svg>
+<svg viewBox="0 0 340 134" role="img" aria-label="Trainable parameter counts as proportional bars">
+  <text class="ttl" x="2" y="16">Trainable parameters</text>
+  <text class="sub" text-anchor="end" x="338" y="16">linear scale</text>
+  <text class="row" x="2" y="38">Full matrix</text>
+  <text id="w4-vf" class="num" text-anchor="end" x="338" y="38">16,777,216 (100%)</text>
+  <rect x="2" y="43" width="336" height="12" fill="#f7f7f7" stroke="#ccc"/>
+  <rect id="w4-bf" x="3" y="44" width="334" height="10" fill="#7a7a7a"/>
+  <text class="row" x="2" y="73">LoRA</text>
+  <text id="w4-vl" class="num" text-anchor="end" x="338" y="73">65,536 (0.39%)</text>
+  <rect x="2" y="78" width="336" height="12" fill="#f7f7f7" stroke="#ccc"/>
+  <rect id="w4-bl" x="3" y="79" width="2" height="10" fill="#a86f1a"/>
+  <text class="row" x="2" y="108">Soft prompt</text>
+  <text id="w4-vp" class="num" text-anchor="end" x="338" y="108">40,960 (0.24%)</text>
+  <rect x="2" y="113" width="336" height="12" fill="#f7f7f7" stroke="#ccc"/>
+  <rect id="w4-bp" x="3" y="114" width="2" height="10" fill="#a86f1a" fill-opacity="0.55"/>
+</svg>
+</div>
+<script>
+(function(){
+'use strict';
+var D=document;
+function $(i){return D.getElementById(i)}
+var IM=$('w4-m'),IN=$('w4-n'),IR=$('w4-r'),IP=$('w4-p'),ID=$('w4-d');
+function fmt(x){return x.toLocaleString('en-US')}
+function sr(i,x,y,w,h){var e=$(i);e.setAttribute('x',x);e.setAttribute('y',y);e.setAttribute('width',w);e.setAttribute('height',h)}
+function st(i,x,y,s){var e=$(i);e.setAttribute('x',x);e.setAttribute('y',y);e.textContent=s}
+function sw(i,w){$(i).setAttribute('width',w)}
+function pc(N,Nf){var q=Nf?100*N/Nf:0;return q<=0?'0':(q>=10?String(Math.round(q)):(q>=1?q.toFixed(1):q.toFixed(2)))}
+function render(){
+  var m=+IM.value,n=+IN.value,r=+IR.value,p=+IP.value,d=+ID.value;
+  var Nf=m*n,Nl=r*(m+n),Np=p*d;
+  var W=44+40*(Math.log2(n)-8)/5,H=44+40*(Math.log2(m)-8)/5;
+  var a=8+r*0.35,y0=82-H/2;
+  var xa=6+W+18,xb=xa+a+14,xd=xb+W+14;
+  sr('w4-w0',6,y0,W,H);st('w4-w0t',6+W/2,y0+H/2+5,'W₀');
+  st('w4-plus',6+W+9,y0+H/2+5,'+');
+  sr('w4-a',xa,y0,a,H);st('w4-aL',xa+a/2,y0-6,'A');
+  st('w4-times',xa+a+7,y0+H/2+5,'×');
+  sr('w4-b',xb,y0,W,a);st('w4-bL',xb+W/2,y0-6,'B');
+  st('w4-eq',xb+W+7,y0+H/2+5,'=');
+  sr('w4-dw',xd,y0,W,H);st('w4-dwt',xd+W/2,y0+H/2+5,'ΔW');
+  st('w4-cf',6+W/2,141,'frozen');st('w4-ct',xd+W/2,141,'trainable');
+  $('w4-cm').textContent=fmt(m);$('w4-cn').textContent=fmt(n);$('w4-cr').textContent=fmt(r);
+  $('w4-cp').textContent=fmt(p);$('w4-cd').textContent=fmt(d);
+  var mx=Math.max(Nf,Nl,Np);
+  sw('w4-bf',Math.max(2,334*Nf/mx));
+  sw('w4-bl',Math.max(2,334*Nl/mx));
+  sw('w4-bp',Np>0?Math.max(2,334*Np/mx):0);
+  $('w4-vf').textContent=fmt(Nf)+' ('+pc(Nf,Nf)+'%)';
+  $('w4-vl').textContent=fmt(Nl)+' ('+pc(Nl,Nf)+'%)';
+  $('w4-vp').textContent=fmt(Np)+' ('+pc(Np,Nf)+'%)';
+}
+[IM,IN,IR,IP,ID].forEach(function(el){el.addEventListener('input',render)});
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Catastrophic Forgetting</h3>
+<p class="in-el">Training solely on a new task can damage old-task capabilities—<strong>catastrophic forgetting</strong>. A joint objective helps preserve prior performance:</p>
+<div class="dm in-el">$$L = L_{\mathrm{new}} + \lambda L_{\mathrm{old}}.$$</div>
+<p class="in-el">This reflects a core tradeoff between <em>adaptation capacity</em> and <em>preserving pretrained behavior</em>: more trainable parameters and smaller $\lambda$ increase adaptation capacity, while tighter budgets and larger $\lambda$ place more weight on retaining existing skills (though neither guarantees speed or retention).</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Use $r(m + n)$, not $rm + n$, since both $B$ and $A$ scale with $r$. Keep $W_0$ frozen, and remember that low-rank adaptation does not guarantee elimination of forgetting.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q4">A $4096 \times 4096$ matrix uses rank-$8$ LoRA. How many trainable parameters?</div>
+<div class="ans" data-q="q4"><p class="in-el">$N_{\mathrm{LoRA}} = 8(4096 + 4096) = 65,536$.</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Even when few weights are trainable, activations still flow through the entire model—bringing compute budgets, numerical precision, activation memory, and inter-GPU communication to the forefront as models scale.</p>
+</div></section>
+<section class="beat pstart" id="S5"><div class="stage">
+<h2 class="in-el">Training Under Constraints: Scaling Laws and Quantization</h2>
+<p class="in-el">If increasing model size and training data both reduce loss, how should we allocate a fixed compute budget? And what happens when numerical precision itself becomes expensive?</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Compute-Optimal Scaling (Chinchilla)</h3>
+<p class="in-el">Assume training compute scales with parameter count $N$ and training tokens $D$ as $C = C_0 N D$, while loss follows a power law with positive constants $A, B, \alpha, \beta, C_0$:</p>
+<div class="dm in-el">$$L(N, D) = \frac{A}{N^\alpha} + \frac{B}{D^\beta} + L_0.$$</div>
+<p class="in-el">To minimize $L$ subject to $C_0 N D = C$, form the Lagrangian $\mathcal{L}(N, D, \lambda) = \frac{A}{N^\alpha} + \frac{B}{D^\beta} + L_0 + \lambda(C_0 N D - C)$. Setting the partial derivatives with respect to $N$ and $D$ to zero gives</p>
+<div class="dm in-el">$$\alpha A N^{-\alpha - 1} = \lambda C_0 D, \qquad \beta B D^{-\beta - 1} = \lambda C_0 N.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Multiply the first equation by $N$ and the second by $D$. Both right-hand sides equal $\lambda C_0 N D$, yielding the ★ <strong>compute-optimal balance</strong>:</p>
+<div class="dm in-el">$$\frac{\alpha A}{N^\alpha} = \frac{\beta B}{D^\beta}.$$</div>
+<p class="in-el">Together with $N D = C / C_0$, this uniquely determines the optimum. For example, if $A = B = \alpha = \beta = C_0 = 1$ and $C = 400$, symmetry gives $N = D$, so $N^* = D^* = 20$ and $\lambda = \frac{1}{20^3} = \frac{1}{8000}$.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> $N^* = D^*$ holds only because the constants are symmetric ($A = B$ and $\alpha = \beta$). In general, the optimal ratio shifts whenever the exponents or coefficients differ.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Linear Quantization and the Straight-Through Estimator</h3>
+<p class="in-el">Even at an optimal parameter count, storing and multiplying high-precision weights is costly. ★ <strong>Linear quantization</strong> maps a real value $x$ to a bounded integer code $q$ using a scale $s \gt 0$ (spacing between representable values) and an integer zero-point $z$, then reconstructs $\hat{x}$:</p>
+<div class="dm in-el">$$q = \operatorname{clip}\!\left(\operatorname{round}(x/s) + z\right), \qquad \hat{x} = s(q - z).$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">With $x = 0.37$, $s = 0.1$, and $z = 10$ (in the signed 8-bit range $[-128, 127]$), we compute $x/s = 3.7$, round to $4$, and obtain $q = 4 + 10 = 14$. Reconstructing gives $\hat{x} = 0.1(14 - 10) = 0.4$, a quantization error of $|0.4 - 0.37| = 0.03$.</p>
+<p class="in-el">When we train with quantization in the loop (quantization-aware training), ordinary backpropagation fails: $\operatorname{round}$ is piecewise constant, so its true derivative is $0$ almost everywhere and gradients vanish. The ★ <strong>straight-through estimator (STE)</strong> resolves this by decoupling the two passes:</p>
+<ul>
+<li class="in-el"><strong>Forward pass:</strong> apply actual quantization, $\hat{x} = s(q - z)$.</li>
+<li class="in-el"><strong>Backward pass:</strong> approximate $\frac{\partial \hat{x}}{\partial x} \approx 1$, so an upstream gradient of $0.8$ passes through unchanged as $0.8$.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Use $\operatorname{round}$ (nearest integer), not floor, and always clamp $q$ to the allowed integer bounds. Remember that STE is a deliberately chosen surrogate gradient, not the true derivative of quantization.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Vary the real value $x$, scale $s$, zero-point $z$, and upstream gradient below to see how rounding error changes while the gradient flows straight through.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W5">
+<div id="w5" class="widget">
+<style>
+#w5{max-width:720px;width:100%;box-sizing:border-box;border:1px solid #ccc;padding:8px 12px;background:#fff;color:#000;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.3}
+#w5 *{box-sizing:border-box}
+#w5 .w5-controls{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 6px}
+#w5 .w5-ctl{display:block;flex:1 1 145px;min-width:140px}
+#w5 .w5-lab{display:flex;justify-content:space-between;align-items:baseline;height:18px}
+#w5 .w5-name{font-style:italic}
+#w5 .w5-val{font-family:Consolas,Menlo,monospace;font-size:13px;color:#a86f1a}
+#w5 .w5-ctl input{display:block;width:100%;height:18px;margin:2px 0 0;accent-color:#a86f1a}
+#w5 svg{display:block;width:100%;height:auto}
+#w5 .w5-read{display:flex;flex-wrap:wrap;gap:1px 16px;margin-top:2px;padding-top:4px;border-top:1px solid #ccc;font-family:Consolas,Menlo,monospace;font-size:13px;color:#333}
+</style>
+<div class="w5-controls">
+<label class="w5-ctl"><span class="w5-lab"><span class="w5-name">x</span><span class="w5-val" id="w5-xv">0.37</span></span><input id="w5-x" type="range" min="-2" max="2" step="0.01" value="0.37" aria-label="real value x"></label>
+<label class="w5-ctl"><span class="w5-lab"><span class="w5-name">s</span><span class="w5-val" id="w5-sv">0.1</span></span><input id="w5-s" type="range" min="0.01" max="1" step="0.01" value="0.1" aria-label="scale s"></label>
+<label class="w5-ctl"><span class="w5-lab"><span class="w5-name">z</span><span class="w5-val" id="w5-zv">10</span></span><input id="w5-z" type="range" min="-128" max="127" step="1" value="10" aria-label="zero-point z"></label>
+<label class="w5-ctl"><span class="w5-lab"><span class="w5-name">g</span><span class="w5-val" id="w5-gv">0.8</span></span><input id="w5-g" type="range" min="-3" max="3" step="0.01" value="0.8" aria-label="upstream gradient g"></label>
+</div>
+<svg viewBox="0 0 694 210" role="img" aria-label="quantization number line and straight-through estimator flow">
+<defs>
+<marker id="w5-mg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#777"/></marker>
+<marker id="w5-ma" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#a86f1a"/></marker>
+</defs>
+<g id="w5-band"></g>
+<line x1="34" y1="74" x2="660" y2="74" stroke="#999"/>
+<g id="w5-mk"></g>
+<g id="w5-flow">
+<rect x="56" y="116" width="112" height="40" fill="#fff" stroke="#ccc"/>
+<rect x="272" y="116" width="150" height="40" fill="#fff" stroke="#ccc"/>
+<rect x="526" y="116" width="112" height="40" fill="#fff" stroke="#ccc"/>
+<line x1="168" y1="136" x2="268" y2="136" stroke="#777" marker-end="url(#w5-mg)"/>
+<line x1="422" y1="136" x2="522" y2="136" stroke="#777" marker-end="url(#w5-mg)"/>
+<text x="112" y="134" text-anchor="middle" font-size="15" font-style="italic">x</text>
+<text id="w5-bx" x="112" y="150" text-anchor="middle" font-size="13" fill="#333" font-family="Consolas,Menlo,monospace">0.37</text>
+<text x="347" y="132" text-anchor="middle" font-size="13" fill="#666" font-style="italic">clip(round(x/s)+z)</text>
+<text id="w5-bq" x="347" y="150" text-anchor="middle" font-size="13" fill="#a86f1a" font-family="Consolas,Menlo,monospace">q = 14</text>
+<text x="582" y="134" text-anchor="middle" font-size="15" font-style="italic">x&#770;</text>
+<text id="w5-bxh" x="582" y="150" text-anchor="middle" font-size="13" fill="#333" font-family="Consolas,Menlo,monospace">0.4</text>
+<path d="M582 156L582 178L112 178L112 158" fill="none" stroke="#a86f1a" marker-end="url(#w5-ma)"/>
+<text id="w5-glab" x="350" y="172" text-anchor="middle" font-size="13" fill="#a86f1a" font-family="Consolas,Menlo,monospace">g = 0.8</text>
+<text x="350" y="200" text-anchor="middle" font-size="14"><tspan>STE: </tspan><tspan font-style="italic">&#8706;x&#770;/&#8706;x</tspan><tspan> &#8776; 1</tspan></text>
+</g>
+</svg>
+<div class="w5-read">
+<span id="w5-rq">q = 14</span><span id="w5-rxh">x&#770; = 0.4</span><span id="w5-rerr">err = 0.03</span><span id="w5-rg">g = 0.8</span>
+</div>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var xE=$("w5-x"),sE=$("w5-s"),zE=$("w5-z"),gE=$("w5-g");
+var band=$("w5-band"),mk=$("w5-mk");
+var bX=$("w5-bx"),bQ=$("w5-bq"),bXH=$("w5-bxh"),GL=$("w5-glab");
+var rQ=$("w5-rq"),rXH=$("w5-rxh"),rR=$("w5-rerr"),rG=$("w5-rg");
+var vX=$("w5-xv"),vS=$("w5-sv"),vZ=$("w5-zv"),vG=$("w5-gv");
+var MONO='font-family="Consolas,Menlo,monospace" font-size="12"';
+function fmt(v){var r=Math.round(v*1000)/1000;if(Object.is(r,-0))r=0;return String(r).replace("-","\u2212");}
+function render(){
+var x=+xE.value,s=+sE.value,z=+zE.value,g=+gE.value;
+var raw=Math.round(x/s)+z;
+var q=Math.max(-128,Math.min(127,raw));
+var clipped=(raw!==q);
+var xh=s*(q-z),err=xh-x;
+vX.textContent=fmt(x);vS.textContent=fmt(s);vZ.textContent=String(z);vG.textContent=fmt(g);
+bX.textContent=fmt(x);
+bQ.textContent="q = "+q+(clipped?" (clip)":"");
+bXH.textContent=fmt(xh);
+GL.textContent="g = "+fmt(g);
+rQ.textContent="q = "+q;
+rXH.textContent="x\u0302 = "+fmt(xh);
+rR.textContent="err = "+fmt(err);
+rG.textContent="g = "+fmt(g);
+var X0=34,X1=660,qmin=Math.max(-128,q-6),qmax=Math.min(127,q+6);
+var vL=s*(qmin-z-0.5),span=(qmax-qmin+1)*s;
+function px(v){return X0+(v-vL)/span*(X1-X0);}
+var i,b="",t="",c="";
+for(i=qmin;i<=qmax;i++){var a=px(s*(i-z-0.5)),w=px(s*(i+1-z-0.5))-a;
+b+='<rect x="'+a.toFixed(2)+'" y="64" width="'+w.toFixed(2)+'" height="20" fill="'+(((i-qmin)%2)?"#f2f2f2":"none")+'"/>';}
+for(i=qmin;i<=qmax+1;i++){var p=px(s*(i-z-0.5)).toFixed(2);
+t+='<line x1="'+p+'" y1="70" x2="'+p+'" y2="78" stroke="#bbb"/>';}
+for(i=qmin;i<=qmax;i++){var cp=px(s*(i-z)).toFixed(2);
+c+='<text x="'+cp+'" y="98" text-anchor="middle" font-size="12"'+(i===q?' fill="#a86f1a" font-weight="bold"':' fill="#888"')+'>'+i+"</text>";}
+band.innerHTML=b+t+c;
+var clamped=(x<vL)?-1:((x>s*(qmax-z+0.5))?1:0);
+var xpx=(clamped===-1)?X0:((clamped===1)?X1:px(x));
+var xhpx=px(s*(q-z));
+var m='<line x1="'+xhpx.toFixed(2)+'" y1="46" x2="'+xhpx.toFixed(2)+'" y2="71" stroke="#a86f1a" stroke-dasharray="2 3"/>';
+if(clamped===1)m+='<path d="M642 69l6 3l-6 3M648 69l6 3l-6 3" fill="none" stroke="#999"/>';
+if(clamped===-1)m+='<path d="M52 69l-6 3l6 3M46 69l-6 3l6 3" fill="none" stroke="#999"/>';
+m+='<path d="M'+(xpx-4).toFixed(2)+' 66L'+(xpx+4).toFixed(2)+' 66L'+xpx.toFixed(2)+' 73Z" fill="#333"/>';
+m+='<circle cx="'+xhpx.toFixed(2)+'" cy="74" r="4" fill="#a86f1a"/>';
+var d=Math.abs(xpx-xhpx);
+if(d>=4){var lo=Math.min(xpx,xhpx),hi=Math.max(xpx,xhpx);
+m+='<path d="M'+lo.toFixed(2)+' 58V66M'+hi.toFixed(2)+' 58V66M'+lo.toFixed(2)+' 62H'+hi.toFixed(2)+'" fill="none" stroke="#a86f1a"/>';}
+var xa=(clamped===1)?' text-anchor="end" x="656"':((clamped===-1)?' text-anchor="start" x="38"':' text-anchor="middle" x="'+xpx.toFixed(2)+'"');
+m+='<text'+xa+' y="22" font-size="14"><tspan font-style="italic">x</tspan><tspan '+MONO+' fill="#333"> = '+fmt(x)+"</tspan></text>";
+m+='<text text-anchor="middle" x="'+xhpx.toFixed(2)+'" y="40" fill="#a86f1a"><tspan font-style="italic">x\u0302</tspan><tspan '+MONO+"> = "+fmt(xh)+"</tspan></text>";
+mk.innerHTML=m;
+}
+[xE,sE,zE,gE].forEach(function(el){el.addEventListener("input",render);});
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q5">With $x = 0.37$, $s = 0.1$, and $z = 10$, what integer code and reconstructed value do we obtain?</div>
+<div class="ans" data-q="q5"><p class="in-el">Since $x/s = 3.7$ rounds to $4$, we get $q = 4 + 10 = 14$ and $\hat{x} = 0.1(14 - 10) = 0.4$ (quantization error $0.03$).</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Quantizing weights reduces parameter memory, yet as models scale across devices, stored activations and inter-GPU communication quickly become the next bottlenecks.</p>
+</div></section>
+<section class="beat pstart" id="S6"><div class="stage">
+<h2 class="in-el">Memory and Communication: Making Training Affordable</h2>
+<p class="in-el">Even if the mathematics of training is correct, what happens when the model cannot fit into accelerator memory or a single GPU cannot process the workload efficiently? Scaling up adds memory and inter-GPU communication as hard constraints.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Gradient Checkpointing</h3>
+<p class="in-el">Normal backpropagation stores every intermediate activation from the forward pass to compute gradients. <strong>Gradient checkpointing</strong> trades compute for memory: it saves activations at selected boundaries, discards intermediate activations, and recomputes them during backpropagation.</p>
+<p class="in-el"><strong>Worked example.</strong> An $8$-layer network with checkpoints every $2$ layers forms $4$ segments of $2$ layers each. Using the review-sheet counting convention, backpropagation recomputes $2$ forward-layer evaluations per segment, giving $4 \times 2 = 8$ additional evaluations. Adding the original $8$ yields $16$ total forward-layer evaluations, excluding backward.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Distributed Training</h3>
+<p class="in-el">Data-parallel training splits batches across $n$ workers that synchronize $p$ parameters each step. Topologies differ in both message count and message size:</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr>
+<th>Architecture</th>
+<th>Number of messages</th>
+<th>Entries per message</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All-to-all</td>
+<td>$n(n-1)$</td>
+<td>$p$</td>
+</tr>
+<tr>
+<td>Parameter server</td>
+<td>$2n$</td>
+<td>$p$</td>
+</tr>
+<tr>
+<td>Ring all-reduce</td>
+<td>$2n(n-1)$</td>
+<td>$p/n$</td>
+</tr>
+</tbody>
+</table></div>
+<p class="in-el"><strong>★ Total scalar traffic</strong> (message count times entries per message):</p>
+<div class="dm in-el">$$\text{Ring} = 2(n-1)p, \qquad \text{Parameter server} = 2np$$</div>
+<p class="in-el"><strong>Ring all-reduce</strong> splits $p$ parameters into $n$ chunks of size $p/n$ across two phases: $n-1$ <em>reduce-scatter</em> rounds to accumulate one summed chunk per worker, then $n-1$ <em>all-gather</em> rounds to share every completed chunk. Each worker sends $2(n-1)(p/n)$ scalars ($2(n-1)p$ total), keeping per-worker traffic below $2p$ as $n$ grows, whereas a parameter server handles $2np$ aggregate scalars at the central server ($2p$ per worker).</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el"><strong>Worked example ($n = 4$, $p = 120$).</strong> All-to-all moves $12 \times 120 = 1440$ entries; parameter server moves $8 \times 120 = 960$; ring moves $24 \times 30 = 720$.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Message count is not message size: ring sends the most messages ($24$ vs. $8$) yet the fewest scalars ($720$ vs. $960$). Always count both ring phases, distinguish total from per-worker traffic, and remember that checkpointing recomputation depends on checkpoint placement.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q6">Four workers, $120$ parameters: how many ring messages, and how many entries per message?</div>
+<div class="ans" data-q="q6"><p class="in-el">$24$ messages ($2n(n-1)$), $30$ entries each ($p/n$), and $720$ entries total.</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Once training fits in memory and scales cleanly across GPUs, any remaining failure calls for a disciplined debugging procedure before changing the optimizer.</p>
+</div></section>
+<section class="beat pstart" id="S7"><div class="stage">
+<h2 class="in-el">When Training Fails: A Fixed Debugging Routine</h2>
+<p class="in-el"><strong>Training and validation losses look healthy, but the model produces garbage. Should we immediately change the learning rate?</strong></p>
+<p class="in-el">No. Debug in a fixed order. Tuning the optimizer cannot repair a broken pipeline, so verify the data, outputs, information flow, and gradients before touching hyperparameters.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">1. Data integrity</h3>
+<p class="in-el">Check dataset splitting, augmentation, and leakage first. Suppose you have $100$ original images and generate $10$ augmented copies of each. Split the $100$ originals into train and validation sets first, then augment only the training subset. Augmenting before splitting places near-identical copies in both splits, leaking validation data into training and faking generalization.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">2. Output compatibility</h3>
+<p class="in-el">Verify that the final activation can represent the target range. Consider a regression head with a sigmoid output:</p>
+<div class="dm in-el">$$\hat{y} = \operatorname{sigmoid}(Wx + b) \in (0, 1)$$</div>
+<p class="in-el">If the true targets are $30$, $50$, and $100$, no optimizer can push $\hat{y}$ past $1$. Use a linear output layer for unrestricted regression.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">3. Information flow</h3>
+<p class="in-el">In autoregressive models, verify the causal attention mask. <strong>★ Future-token scores must be set to $-\infty$ before softmax.</strong> For example, at the second token (1-based position $2$, 0-based index $1$) of a three-token sequence, raw logits $(0, 0, 2)$ become $(0, 0, -\infty)$ after masking, yielding attention weights:</p>
+<div class="dm in-el">$$\operatorname{softmax}(0, 0, -\infty) = (0.5, 0.5, 0)$$</div>
+<p class="in-el">Without this mask, the model reads future tokens during training and achieves deceptively low loss while collapsing at generation time.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">4. Gradient flow</h3>
+<p class="in-el">Check two failure modes in the backward pass:</p>
+<ul>
+<li class="in-el"><strong>Clearing gradients.</strong> The standard training step runs <code>optimizer.zero_grad()</code>, then <code>loss.backward()</code>, then <code>optimizer.step()</code>. Because gradients accumulate rather than overwrite, calling <code>optimizer.step()</code> after each of three batches with gradients $2$, $3$, and $4$ uses $2$, $3$, $4$ with <code>zero_grad()</code>, but $2$, $5$, $9$ without it (whereas intentional 3-batch accumulation before one step yields $9$).</li>
+<li class="in-el"><strong>Initialization versus activation.</strong> Xavier initialization suits zero-centered activations like tanh (and is also used with sigmoid), while He initialization compensates for ReLU zeroing out negative pre-activations: <strong>★</strong>
+  $$\operatorname{Var}(W_{ij}) = \frac{2}{d_{\mathrm{in}}}$$
+  For $d_{\mathrm{in}} = 100$, $\operatorname{Var}(W_{ij}) = 0.02$ and $\operatorname{Std}(W_{ij}) = \sqrt{0.02} \approx 0.141$. Never initialize weights to zero: doing so preserves neuron symmetry and prevents neurons in the same layer from learning distinct features.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Two frequent coding and exam slips live here: confusing variance with standard deviation when applying initialization formulas ($\operatorname{Std} = \sqrt{\operatorname{Var}}$), and tuning learning rates before checking for data leakage, missing causal masks, or unzeroed gradients.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">5. Optimization</h3>
+<p class="in-el">Only after steps 1 through 4 pass should you tune the learning rate, optimizer settings, and convergence behavior.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q7">A GPT-style model achieves very low training loss but generates incoherent sequences. Its attention implementation has no causal mask. What is the first fix?</div>
+<div class="ans" data-q="q7"><p class="in-el">Mask future-token attention scores with $-\infty$ before softmax so each position can attend only to itself and earlier tokens.</p></div>
+</div></section>
+<div class="tail"></div>
+</main>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const els = [...document.querySelectorAll(".in-el")], beats = [...document.querySelectorAll(".beat")];
+  const items = [...document.querySelectorAll(".ans")].map(a => ({ a, q: document.getElementById(a.dataset.q), y0: null, done: false }));
+  if (!reduce) document.documentElement.classList.add("m");
+  else { const s = document.createElement("style"); s.textContent = ".ans:not(.shown){visibility:hidden}"; document.head.append(s); }
+  // each block appears when it is reached, one after another in reading order
+  let next = 0;
+  const show = e => { if (e.classList.contains("on") || e.dataset.w) return; e.dataset.w = 1;
+    const now = performance.now(); next = Math.max(now, next + 110); if (next - now > 900) next = now + 900;
+    setTimeout(() => e.classList.add("on"), next - now); };
+  // question first: the answer keeps its place and appears after a further 28vh (24vh on phones) of scrolling
+  const tick = () => {
+    const H = innerHeight, need = H * (innerWidth <= 600 ? .24 : .28);
+    items.forEach(it => { if (it.done) return;
+      const q = it.q.getBoundingClientRect(), a = it.a.getBoundingClientRect();
+      const vis = Math.min(q.bottom, H) - Math.max(q.top, 0);
+      if (it.y0 === null && vis >= Math.min(q.height, H) * .5) it.y0 = scrollY;
+      if ((it.y0 !== null && scrollY - it.y0 >= need && a.top <= H * .62) || a.bottom < 0 ||
+          (it.y0 !== null && scrollY > 0 && scrollY + H >= document.documentElement.scrollHeight - 4)) { it.done = true; it.a.classList.add("shown"); } });
+    els.forEach(e => { if (e.dataset.w) return; const p = e.closest(".ans"); if (p && !p.classList.contains("shown")) return;
+      if (e.getBoundingClientRect().top < H * .88) show(e); });
+    beats.forEach(b => b.classList.toggle("past", b.getBoundingClientRect().bottom < H * .3));
+  };
+  let raf = 0; const ask = () => { raf = raf || requestAnimationFrame(() => { raf = 0; tick(); }); };
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); addEventListener("load", ask); tick();
+  document.addEventListener("focusin", e => { const x = e.target.closest(".in-el"); if (x) x.classList.add("on"); });
+  addEventListener("beforeprint", () => { items.forEach(i => { i.done = true; i.a.classList.add("shown"); }); els.forEach(e => e.classList.add("on")); });
+})();
+</script>
+</body>
+</html>
