@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS61C Final Review — Cache & Virtual Memory</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'widget'
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
+<style>
+:root{--ink:#1d1d1b;--muted:#6b6a66;--paper:#faf9f6;--surface:#f1efe9;--accent:#a86f1a;--rule:rgba(0,0,0,.12);--serif:"Times New Roman",Times,serif;--ease:cubic-bezier(.22,1,.36,1)}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 19px/1.6 var(--serif);-webkit-font-smoothing:antialiased}
+main{padding:0 32px}
+a{color:var(--accent);text-underline-offset:3px}
+.beat{min-height:56svh;padding:9svh 0;display:flex;align-items:center;justify-content:center}
+.beat.pstart{padding-top:20svh}
+.beat.intro{min-height:92svh}
+.stage{width:100%;max-width:720px;min-width:0}
+.eyebrow{font-size:13px;line-height:1.2;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font:400 46px/1.12 var(--serif);margin:0 0 14px;letter-spacing:-.005em}
+h2:not(.wbox *){font:400 38px/1.15 var(--serif);margin:0 0 28px;letter-spacing:-.005em}
+h3:not(.wbox *){font:400 28px/1.25 var(--serif);margin:0 0 22px}
+.stage p:not(.wbox *){margin:0 0 22px}
+.stage p.eyebrow:not(.wbox *){margin:0 0 14px}
+.stage p.subtitle:not(.wbox *){color:var(--muted);margin-bottom:26px}
+.stage p.dl:not(.wbox *){font-size:17px;margin-bottom:44px}
+.toc{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+.toc li{margin:0;border-bottom:1px solid var(--rule)}
+.toc a{display:block;padding:11px 0;color:var(--ink);text-decoration:none}
+.toc a:hover{color:var(--accent)}
+.stage ul:not(.toc):not(.wbox *),.stage ol:not(.wbox *){margin:0 0 24px;padding-left:1.25em}
+.stage ul:not(.toc)>li:not(.wbox *),.stage ol>li:not(.wbox *){margin:0 0 14px}
+.stage li::marker{color:var(--accent)}
+.dm{margin:8px 0 26px;font-size:20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.dm mjx-container[display="true"]{margin:0!important}
+mjx-container{scrollbar-width:none}
+mjx-container::-webkit-scrollbar,.dm::-webkit-scrollbar{display:none}
+code,pre{font-family:Consolas,"Courier New",monospace;font-size:.84em}
+code{overflow-wrap:anywhere}
+pre:not(.wbox *){background:var(--surface);border-radius:14px;padding:24px 28px;margin:6px 0 26px;overflow-x:auto;line-height:1.6;font-size:16px}
+pre:not(.wbox *) code{font-size:1em;overflow-wrap:normal}
+.tbl{overflow-x:auto;margin:6px 0 26px}
+.tbl table{border-collapse:collapse;width:100%;font-size:17px}
+.tbl th,.tbl td{border-bottom:1px solid var(--rule);padding:12px 12px 12px 0;text-align:left;vertical-align:top}
+.tbl th{font-weight:400;color:var(--muted);font-size:15px}
+.pitfall{border-left:2px solid var(--accent);padding:2px 0 2px 24px;margin:34px 0 22px}
+.pitfall>:last-child,.pitfall p:last-child{margin-bottom:0!important}
+.pitfall>strong:first-child,.pitfall>p:first-child>strong:first-child{display:block;font-weight:400;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.prompt{background:var(--surface);border-radius:14px;padding:30px 34px;font-size:20px;line-height:1.55}
+.ans{margin-top:34px}
+.stage>:last-child:not(.wbox *),.ans>:last-child:not(.wbox *){margin-bottom:0!important}
+.wbox{margin:30px 0 0}
+.wbox>.widget>[id^="w"]{max-width:none!important;border:1px solid var(--rule)!important;border-radius:14px!important;padding:24px 26px!important;background:#fff!important}
+.wbox input{accent-color:var(--accent)}
+@media(max-width:600px){.wbox{margin-left:-14px;margin-right:-14px}}
+@media(min-width:900px){.wbox{margin-left:-50px;margin-right:-50px}.stage mjx-container[display="true"]>svg{max-width:100%;height:auto}}
+.tail{height:40svh}
+/* scroll reveal */
+.m .in-el{opacity:0;transform:translateY(14px);transition:opacity 520ms var(--ease),transform 520ms var(--ease)}
+.m .in-el.on{opacity:1;transform:none}
+.m .beat{transition:opacity 600ms var(--ease)}
+.m .beat.past{opacity:.72}
+.m .beat.past:hover,.m .beat.past:focus-within{opacity:1}
+@media(max-width:600px){
+ body{font-size:18px}main{padding:0 20px}
+ .beat{min-height:auto;padding:44px 0;align-items:flex-start}.beat.pstart{padding-top:110px}.beat.intro{padding-top:64px}
+ h1{font-size:34px}h2:not(.wbox *){font-size:30px}h3:not(.wbox *){font-size:24px}.dm{font-size:18px}
+ pre:not(.wbox *){padding:18px 16px;font-size:14px}.prompt{padding:22px 18px;font-size:18px}
+ .wbox>.widget>[id^="w"]{padding:14px 12px!important}
+ mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
+}
+@media print{.beat{min-height:0;padding:12px 0}.tail{display:none}}
+#w3svg{max-width:100%;height:auto}
+.stage mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.asm{background:var(--surface);border-radius:14px;padding:8px 28px;margin:6px 0 26px}
+.ar{display:grid;grid-template-columns:118px minmax(0,1fr);padding:18px 0;align-items:baseline}
+.ar+.ar{border-top:1px solid var(--rule)}
+.al{font-style:italic;color:var(--muted);font-size:18px}
+.asm pre:not(.wbox *){background:none;border-radius:0;padding:0;margin:0}
+.stage p.casep:not(.wbox *){margin:0 0 18px}
+.case+.case{margin-top:34px}
+.prompt .ql{display:block}
+.prompt pre:not(.wbox *){background:var(--paper);margin:16px 0;padding:16px 20px}
+.prompt pre:last-child{margin-bottom:0!important}
+@media(max-width:600px){.asm{padding:4px 18px}.ar{grid-template-columns:1fr;gap:8px;padding:14px 0}}
+</style>
+</head>
+<body>
+<main>
+<section class="beat intro"><div class="stage">
+<p class="eyebrow in-el">CS61C Final Review</p>
+<h1 class="in-el">Cache &amp; Virtual Memory</h1>
+<p class="subtitle in-el">Keep what you will need next close by, and give every process its own map</p>
+<p class="dl in-el"><a download="" href="cs61c-cache-virtual-memory.pdf">Download PDF</a> · <a href="./">All topics</a></p>
+<ul class="toc in-el"><li><a href="#S1">Why the Cache Exists — Locality and Blocks</a></li><li><a href="#S2">Where Does an Address Go? — Cache Organization and Mapping</a></li><li><a href="#S3">What Happens When the Cache Fills? — LRU and Miss Classification</a></li><li><a href="#S4">How Loops and Writes Shape Memory Traffic</a></li><li><a href="#S5">How Much Does a Miss Cost? — AMAT</a></li><li><a href="#S6">Virtual Memory — Pages, Page Tables and the TLB</a></li><li><a href="#S7">One Load Through the Entire Hierarchy — The Combined Problem</a></li></ul>
+</div></section>
+<section class="beat pstart" id="S1"><div class="stage">
+<h2 class="in-el">Why the Cache Exists — Locality and Blocks</h2>
+<p class="in-el">Why can't the CPU simply retrieve every value directly from main memory whenever it needs it? Because processors execute instructions orders of magnitude faster than main memory (DRAM) can deliver data. Waiting on DRAM for every load would leave the CPU idle almost all the time. Fast memory is expensive and physically small; large memory is cheap and slow. A <strong>cache</strong> bridges that gap by sitting close to the processor and holding copies of recently used data, creating the illusion of memory that is both large and fast.</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Typical Size</th>
+<th>Speed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Registers</td>
+<td>Bytes</td>
+<td>Fastest (1 cycle)</td>
+</tr>
+<tr>
+<td>Cache (SRAM)</td>
+<td>KiB to MiB</td>
+<td>Very fast (few cycles)</td>
+</tr>
+<tr>
+<td>Main Memory (DRAM)</td>
+<td>GiB</td>
+<td>Slow (hundreds of cycles)</td>
+</tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">A tiny cache only works because real programs do not touch memory at random. They exhibit two predictable patterns:</p>
+<ul>
+<li class="in-el"><strong>Temporal locality:</strong> Data accessed recently is likely to be accessed again soon, such as a loop counter or a running sum.</li>
+<li class="in-el"><strong>Spatial locality:</strong> Data stored at nearby addresses is likely to be accessed soon, such as consecutive elements of an array.</li>
+</ul>
+<p class="in-el">To exploit spatial locality, memory transfers happen in fixed-size chunks called <strong>blocks</strong> rather than individual bytes. When a program reads <code>A[0]</code> and misses, the cache fetches the entire block containing <code>A[0]</code> from main memory. If <code>A[1]</code> sits in that same block, the very next read finds it already waiting in the cache—a hit.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">In the standard cache model, each storage slot is a <strong>line</strong> (holding one block plus bookkeeping bits). Lines are grouped into <strong>sets</strong>, and the number of lines in each set is the number of <strong>ways</strong>. ★ The cache's <strong>data capacity</strong> counts only stored data bytes:</p>
+<div class="dm in-el">$$\text{Data capacity} = \text{Lines} \times B$$</div>
+<p class="in-el">where $B$ is the block size in bytes.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Cache data capacity excludes metadata (valid bits, tags, and dirty bits), so a cache's physical silicon footprint is larger than its stated capacity. Also, a cache is never a second copy of all main memory; it holds only a small, changing subset of blocks.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q1">A program reads <code>A[0]</code>, then <code>A[1]</code>, where both elements occupy the same block. Why might the second access hit?</div>
+<div class="ans" data-q="q1"><p class="in-el">Spatial locality. The first miss on <code>A[0]</code> brings the entire block into the cache, so <code>A[1]</code> is already present for the second access.</p></div>
+</div></section>
+<section class="beat pstart" id="S2"><div class="stage">
+<h2 class="in-el">Where Does an Address Go? — Cache Organization and Mapping</h2>
+<p class="in-el">The cache cannot store everything. When a block arrives from memory, where can it live, and how does the hardware know whether it is already there?</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Binary Units and Cache Geometry</h3>
+<p class="in-el">Every cache calculation starts with binary powers: $1\text{ KiB} = 2^{10}\text{ B} = 1024\text{ B}$ (never equate KiB with decimal KB), and $1\text{ B} = 8\text{ bits}$. Keep these powers handy:</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Capacity</th><th>Power of Two</th></tr>
+</thead>
+<tbody>
+<tr><td>4 KiB</td><td>$2^{12}\text{ B}$</td></tr>
+<tr><td>16 KiB</td><td>$2^{14}\text{ B}$</td></tr>
+<tr><td>64 KiB</td><td>$2^{16}\text{ B}$</td></tr>
+</tbody>
+</table></div>
+<p class="in-el">Let $C$ be data capacity in bytes, $B$ be block size in bytes, $W$ be associativity (ways per set), and $N$ be physical address width in bits. <strong>★ Cheat-sheet core:</strong></p>
+<div class="dm in-el">$$\text{Lines} = \frac{C}{B}, \quad S = \frac{C}{BW}, \quad O = \log_2 B, \quad I = \log_2 S, \quad T = N - I - O$$</div>
+<p class="in-el">The hardware slices every $N$-bit physical address directly into three fields, from most significant to least significant bit: <strong>Tag</strong> ($T$ bits) | <strong>Index</strong> ($I$ bits) | <strong>Offset</strong> ($O$ bits). Rather than dividing at runtime, wires route those bit slices straight to the cache arrays.</p>
+<ul>
+<li class="in-el"><strong>Direct-mapped ($W = 1$):</strong> Each block maps to exactly one line ($S = \text{Lines}$).</li>
+<li class="in-el"><strong>Set-associative ($1 \lt W \lt \text{Lines}$):</strong> The index picks one set; the block may occupy any of its $W$ ways.</li>
+<li class="in-el"><strong>Fully associative ($W = \text{Lines}$, $S = 1$):</strong> Any line can hold any block, so $I = \log_2 1 = 0$ (no index bits).</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not confuse the number of sets ($S$) with the number of ways ($W$). Also remember that the index only selects a candidate set; a <strong>hit</strong> requires both a valid bit of <code>1</code> and a matching tag in one of that set's ways.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Address Decomposition</h3>
+<p class="in-el">Consider a 5-bit address $23$ (<code>0x17</code>, binary <code>10111</code>) in a cache with $B = 4\text{ B}$ blocks and $S = 4$ sets ($O = 2$, $I = 2$, $T = 1$). On paper, integer division gives the same fields the hardware reads by bit position:</p>
+<div class="dm in-el">$$\text{Block} = \lfloor 23 / 4 \rfloor = 5, \quad \text{Offset} = 23 \bmod 4 = 3, \quad \text{Index} = 5 \bmod 4 = 1, \quad \text{Tag} = \lfloor 5 / 4 \rfloor = 1$$</div>
+<p class="in-el">In binary, <code>10111</code> splits cleanly into <code>1</code> | <code>01</code> | <code>11</code> (Tag | Index | Offset).</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Adjust associativity $W$, block size $B$, address $A$, or the write-back checkbox below to see how the address fields and total storage bits shift while data capacity $C$ stays fixed.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W1">
+<div id="w1" class="widget">
+<style>
+#w1{box-sizing:border-box;width:100%;max-width:720px;border:1px solid #ccc;padding:8px 12px;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.4;color:#000;background:#fff}
+#w1,#w1 *{box-sizing:border-box}
+#w1 .w1row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:14px}
+#w1 .w1row label{white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+#w1 input[type="number"],#w1 select{font-family:"Times New Roman",Times,serif;font-size:14px;color:#000;background:#fff;border:1px solid #ccc;height:24px;padding:0 3px}
+#w1 input[type="number"]{width:54px}
+#w1 select{padding:0 2px}
+#w1 input[type="checkbox"]{margin:0}
+#w1 .w1hex{font-family:Consolas,monospace;width:78px}
+#w1 #w1-values{margin-top:7px;font-family:Consolas,monospace;font-size:13px;line-height:1.4;color:#000}
+#w1 #w1-notice{margin-top:3px;font-size:12px;font-style:italic;color:#555}
+#w1 svg{display:block;margin-top:7px}
+#w1 svg text{font-family:"Times New Roman",Times,serif}
+</style>
+<div class="w1row">
+  <label>N <input id="w1-n" type="number" min="2" max="32" step="1" value="5"></label>
+  <label>C <select id="w1-c">
+    <option value="8">8 B</option><option value="16">16 B</option><option value="32" selected>32 B</option>
+    <option value="64">64 B</option><option value="128">128 B</option><option value="256">256 B</option>
+    <option value="512">512 B</option><option value="1024">1 KiB</option><option value="2048">2 KiB</option>
+    <option value="4096">4 KiB</option><option value="8192">8 KiB</option><option value="16384">16 KiB</option>
+  </select></label>
+  <label>B <select id="w1-b">
+    <option value="2">2 B</option><option value="4" selected>4 B</option><option value="8">8 B</option>
+    <option value="16">16 B</option><option value="32">32 B</option><option value="64">64 B</option><option value="128">128 B</option>
+  </select></label>
+  <label>W <select id="w1-w">
+    <option value="1">1 (direct)</option><option value="2" selected>2-way</option><option value="4">4-way</option><option value="fa">fully assoc.</option>
+  </select></label>
+  <label>A <input id="w1-a" class="w1hex" type="text" value="0x17" spellcheck="false" autocomplete="off"></label>
+  <label><input id="w1-wb" type="checkbox" checked> write-back</label>
+</div>
+<div id="w1-values"></div>
+<div id="w1-notice">Associativity changes the number of sets, not the data capacity.</div>
+<svg id="w1-svg" role="img" aria-label="Cache address fields, sets and ways, data versus metadata bits"></svg>
+<script>
+(function(){
+  var root=document.getElementById('w1');
+  if(!root)return;
+  function $(id){return document.getElementById(id);}
+  var elN=$('w1-n'),elC=$('w1-c'),elB=$('w1-b'),elW=$('w1-w'),elA=$('w1-a'),elWB=$('w1-wb'),svg=$('w1-svg'),vals=$('w1-values');
+  var lastN=5,A=0x17;
+  function parseA(s){var m=/^\s*(0x)?([0-9a-f]+)\s*$/i.exec(s);return m?parseInt(m[2],16):null;}
+  function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+  function lg2(x){return Math.round(Math.log(x)/Math.LN2);}
+  function r2(v){return Math.round(v*100)/100;}
+
+  function render(){
+    var raw=parseInt(elN.value,10);
+    var N=isNaN(raw)?lastN:Math.max(2,Math.min(32,Math.round(raw)));
+    if(!isNaN(raw)&&elN.value!==String(N))elN.value=String(N);
+    lastN=N;
+    var C=+elC.value,B=+elB.value;
+    if(B>C){
+      var bo=elB.options;
+      for(var i=bo.length-1;i>=0;i--){if(+bo[i].value<=C){elB.value=bo[i].value;B=+bo[i].value;break;}}
+    }
+    var wsel=elW.value;
+    var pa=parseA(elA.value);if(pa!==null)A=pa;
+    var base=Math.pow(2,N);if(A>=base)A=A%base;
+    var L=C/B,Weff=(wsel==='fa')?L:Math.min(parseInt(wsel,10),L),S=L/Weff;
+    var O=lg2(B),I=lg2(S),T=N-I-O;
+    if(T<0){N=I+O;elN.value=String(N);lastN=N;T=0;}
+    var D=elWB.checked?1:0;
+    var Block=Math.floor(A/B),Off=A-Block*B,Idx=Block%S,Tag=Math.floor(Block/S);
+    var perData=8*B,perMeta=T+1+D,perLine=perData+perMeta,Total=L*perLine;
+    vals.textContent='L='+L+' S='+S+' O='+O+' I='+I+' T='+T+' | A=0x'+A.toString(16)+' | block '+Block+' \u2192 tag '+Tag+', index '+Idx+', offset '+Off+' | total '+fmt(Total)+' b';
+    draw({N:N,wsel:wsel,S:S,Weff:Weff,T:T,I:I,O:O,A:A,Block:Block,Idx:Idx,perData:perData,perMeta:perMeta,perLine:perLine});
+  }
+
+  function draw(st){
+    var WV=Math.max(240,root.clientWidth-24);
+    var M=[];
+    function txt(x,y,t,size,fill,anchor){M.push('<text x="'+r2(x)+'" y="'+y+'" font-size="'+size+'" fill="'+(fill||'#000')+'"'+(anchor?' text-anchor="'+anchor+'"':'')+'>'+t+'</text>');}
+    function rect(x,y,w,h,fill,stroke,sw){M.push('<rect x="'+r2(x)+'" y="'+r2(y)+'" width="'+r2(w)+'" height="'+r2(h)+'" fill="'+(fill||'none')+'"'+(stroke?' stroke="'+stroke+'" stroke-width="'+(sw||1)+'"':'')+'/>');}
+    function line(x1,y1,x2,y2,stroke,sw){M.push('<line x1="'+r2(x1)+'" y1="'+y1+'" x2="'+r2(x2)+'" y2="'+y2+'" stroke="'+stroke+'" stroke-width="'+(sw||1)+'"/>');}
+
+    /* address bit fields */
+    var N=st.N,cw=WV/N,cy=16,ch=20;
+    var xT=st.T*cw,xI=(st.T+st.I)*cw;
+    function gLab(a,b,name,letter){var w=b-a;if(w>=name.length*6.4+4)txt((a+b)/2,10,name,12);else if(w>=7)txt((a+b)/2,10,letter,10);}
+    gLab(0,xT,'Tag','T');
+    if(st.I>0)gLab(xT,xI,'Index','I');
+    gLab(xI,WV,'Offset','O');
+    for(var k=0;k<N;k++){
+      var x=(N-1-k)*cw,inTag=k>=st.I+st.O,inIdx=!inTag&&k>=st.O;
+      rect(x,cy,cw,ch,inTag?'#a86f1a':(inIdx?'#d9d9d9':'#f4f4f4'),'#999',0.5);
+      var bit=Math.floor(st.A/Math.pow(2,k))%2;
+      txt(x+cw/2,cy+ch/2+4,bit,cw<9?10:12,inTag?'#fff':'#000','middle');
+    }
+    for(k=0;k<N;k++){x=(N-1-k)*cw;txt(x+cw/2,cy+ch+11,k,cw<9?8:(cw<13?9:10),'#555','middle');}
+    if(st.I>0&&xT>0&&xT<WV)line(xT,cy,xT,cy+ch,'#000',1);
+    if(xI>0&&xI<WV)line(xI,cy,xI,cy+ch,'#000',1);
+    rect(0,cy,WV,ch,null,'#666',1);
+
+    /* sets and ways */
+    var sy=61;
+    var colIsSet=st.S>=st.Weff;
+    var cols=colIsSet?st.S:st.Weff,rows=colIsSet?st.Weff:st.S;
+    var MAXC=400,dc=Math.min(cols,MAXC),capped=cols>MAXC;
+    var gap=dc>150?0:1;
+    var cellW=(WV-(dc-1)*gap)/dc;
+    if(cellW>34)cellW=34;
+    if(cellW<0.8){gap=0;cellW=WV/dc;}
+    var gridW=dc*cellW+(dc-1)*gap,x0=(WV-gridW)/2;
+    var cellH=Math.min(18,Math.max(2,Math.floor(128/rows)));
+    var gridH=rows*(cellH+1)-1,gridY=sy+16;
+    var cap=fmt(st.S)+' set'+(st.S===1?'':'s')+' \u00d7 '+st.Weff+' way'+(st.Weff===1?'':'s')+(st.wsel==='fa'?' (fully assoc.)':'')+(capped?' \u2014 first '+dc+' shown':'');
+    txt(0,sy+8,cap,11,'#555');
+    var way=st.Block%st.Weff,c,r;
+    for(c=0;c<dc;c++)for(r=0;r<rows;r++){
+      var sel=colIsSet?(c===st.Idx&&r===way):(c===way);
+      rect(x0+c*(cellW+gap),gridY+r*(cellH+1),cellW,cellH,sel?'#a86f1a':'#ececec',(cellW>=3&&cellH>=3)?'#999':null,0.5);
+    }
+    if(colIsSet&&st.Idx<dc)rect(x0+st.Idx*(cellW+gap)-1,gridY-1,cellW+2,gridH+2,null,'#a86f1a',1.5);
+    if(!colIsSet)rect(x0-1,gridY-1,gridW+2,gridH+2,null,'#a86f1a',1.5);
+    var tx=null;
+    if(colIsSet){if(st.Idx<dc)tx=x0+st.Idx*(cellW+gap)+cellW/2;}
+    else if(way<dc)tx=x0+way*(cellW+gap)+cellW/2;
+    if(tx!==null)line(tx,gridY-4,tx,gridY-1,'#a86f1a',2);
+    if(colIsSet&&rows>1&&x0>=26)for(r=0;r<rows;r++)txt(x0-6,gridY+r*(cellH+1)+cellH/2+3.5,'w'+r,10,'#555','end');
+    var cands=[];
+    if(dc<=24){for(c=0;c<dc;c++)cands.push(c);}
+    else{cands.push(0);var si=colIsSet?st.Idx:way;if(si>0&&si<dc-1)cands.push(si);cands.push(dc-1);}
+    cands.sort(function(a,b){return a-b;});
+    var lastEnd=-1e9,placedAny=false;
+    for(var q=0;q<cands.length;q++){c=cands[q];
+      var cx=x0+c*(cellW+gap)+cellW/2,lab=(colIsSet?'':'w')+c,w=lab.length*5.5+2;
+      if(cx-w/2>lastEnd+3&&cx+w/2<=WV){txt(cx,gridY+gridH+11,lab,9,'#555','middle');lastEnd=cx+w/2;placedAny=true;}
+    }
+    var yAg=gridY+gridH+(placedAny?17:5);
+
+    /* data vs metadata bits per line */
+    var labY=yAg+10,barY=yAg+14,barH=13;
+    txt(0,labY,'data '+fmt(st.perData)+' b',11.5);
+    txt(WV,labY,'meta '+fmt(st.perMeta)+' b',11.5,null,'end');
+    var metaW=Math.max(1,WV*st.perMeta/st.perLine),dataW=WV-metaW;
+    rect(0,barY,dataW,barH,'#d9d9d9');
+    rect(dataW,barY,metaW,barH,'#a86f1a');
+    rect(0,barY,WV,barH,null,'#666',1);
+    var H=barY+barH+6;
+    svg.setAttribute('width',WV);svg.setAttribute('height',H);svg.setAttribute('viewBox','0 0 '+WV+' '+H);
+    svg.innerHTML=M.join('');
+  }
+
+  elN.addEventListener('input',render);
+  elA.addEventListener('input',render);
+  elA.addEventListener('change',function(){if(parseA(elA.value)!==null)elA.value='0x'+A.toString(16);});
+  [elC,elB,elW,elWB].forEach(function(el){el.addEventListener('change',render);});
+  if(typeof ResizeObserver!=='undefined'){new ResizeObserver(render).observe(root);}
+  else{window.addEventListener('resize',render);}
+  render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Total Cache Storage Bits</h3>
+<p class="in-el">Quoted cache capacity $C$ counts <em>data bytes only</em>, never metadata. Physical SRAM storage adds tag, valid, and (for write-back caches) dirty bits to every line. <strong>★ Cheat-sheet core:</strong></p>
+<div class="dm in-el">$$\text{Total bits} = \text{Lines} \times (8B + T + 1 + D)$$</div>
+<p class="in-el">Here $D = 1$ for a write-back cache and $D = 0$ for write-through. For a 16 KiB, 2-way, write-back cache with 64 B blocks and 28-bit physical addresses: $\text{Lines} = 2^{14}/2^6 = 256$ and $S = 256/2 = 128$, giving $O = 6$, $I = 7$, and $T = 28 - 7 - 6 = 15$ bits. Each line holds $8(64) + 15 + 1 + 1 = 529$ bits, so total storage is $256 \times 529 = 135{,}424\text{ bits}$. This excludes replacement metadata and ECC; 1-bit-per-set LRU adds 128 bits.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q2">A 16 KiB, 2-way cache uses 64 B blocks and 28-bit physical addresses. What are its tag, index, and offset widths?</div>
+<div class="ans" data-q="q2"><p class="in-el">15, 7, and 6 bits, respectively: $O = \log_2 64 = 6$, $S = 2^{14}/(64 \times 2) = 128$ so $I = \log_2 128 = 7$, and $T = 28 - 7 - 6 = 15$.</p></div>
+</div></section>
+<section class="beat pstart" id="S3"><div class="stage">
+<h2 class="in-el">What Happens When the Cache Fills? — LRU and Miss Classification</h2>
+<p class="in-el">If several blocks compete for limited cache space, which one gets evicted—and why can an access miss even when the cache still has empty lines?</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Least Recently Used (LRU) Replacement</h3>
+<p class="in-el">In a direct-mapped cache, each block has only one valid line, so there is no replacement choice. Once associativity is two or higher, a full set must pick a victim. Under <strong>LRU</strong>, the cache evicts the block within that set whose most recent access is furthest in the past. Recency updates on <em>both</em> hits and misses.</p>
+<p class="in-el">Trace a two-way set where all accessed blocks map to the same set, starting empty:</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Access</th><th>Result</th><th>MRU to LRU</th></tr>
+</thead>
+<tbody>
+<tr><td><code>A</code></td><td>Miss</td><td><code>A</code></td></tr>
+<tr><td><code>B</code></td><td>Miss</td><td><code>B</code>, <code>A</code></td></tr>
+<tr><td><code>A</code></td><td>Hit</td><td><code>A</code>, <code>B</code></td></tr>
+<tr><td><code>C</code></td><td>Miss</td><td><code>C</code>, <code>A</code></td></tr>
+<tr><td><code>B</code></td><td>Miss</td><td><code>B</code>, <code>C</code></td></tr>
+</tbody>
+</table></div>
+<div class="dm in-el">$$\boxed{M, M, H, M, M}$$</div>
+<p class="in-el">When <code>C</code> arrives, it evicts <code>B</code> rather than <code>A</code> because the hit on <code>A</code> moved it back to the most-recently-used position.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> LRU is strictly <em>set-local</em>—never compare recency across different sets. Also, forgetting to update recency on a hit is the most common LRU trace bug.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Try editing the access sequence, total cache lines, and associativity below (or hit Reset) to watch evictions alongside a fully associative reference.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W2">
+<div id="w2" class="widget">
+<style>
+#w2{max-width:720px;box-sizing:border-box;border:1px solid #ccc;padding:8px 12px;font-family:"Times New Roman",Times,serif;font-size:15px;color:#000;background:#fff;}
+#w2 *,#w2 *::before,#w2 *::after{box-sizing:border-box;}
+#w2 .w2-controls{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-bottom:8px;}
+#w2 .w2-controls label{font-size:14px;color:#444;white-space:nowrap;}
+#w2 input,#w2 select,#w2 button{font:inherit;font-size:14px;border:1px solid #ccc;background:#fff;color:#000;padding:2px 5px;border-radius:0;}
+#w2 .w2-seq{width:150px;font-family:Consolas,monospace;}
+#w2 .w2-lines{width:46px;}
+#w2 button{cursor:pointer;}
+#w2 .w2-panels{display:flex;flex-wrap:wrap;gap:8px;}
+#w2 .w2-panel{flex:1 1 320px;min-width:0;}
+#w2 .w2-panel svg{display:block;width:100%;height:auto;}
+#w2 .w2-trace{display:flex;flex-wrap:wrap;gap:4px;align-items:stretch;margin-top:8px;}
+#w2 .w2-tl{font-size:12px;color:#666;align-self:center;margin-right:2px;}
+#w2 .w2-chip{min-width:32px;text-align:center;border:1px solid #999;padding:1px 3px;line-height:1.15;background:#fff;}
+#w2 .w2-chip .n{font-family:Consolas,monospace;font-size:12px;white-space:nowrap;}
+#w2 .w2-chip .r{font-size:11px;}
+#w2 .w2-chip.hit{border-color:#a86f1a;color:#a86f1a;}
+#w2 .w2-chip.evict{background:#e8e8e8;}
+#w2 .w2-chip.cmp{border-bottom:1px dotted #666;}
+#w2 .w2-empty{font-size:13px;color:#666;}
+#w2 .w2-counts{margin-top:6px;}
+#w2 .w2-note{margin-top:4px;font-size:13px;color:#666;}
+</style>
+<div class="w2-controls">
+  <label for="w2-seq">Sequence</label><input id="w2-seq" class="w2-seq" type="text" value="A B A C B" spellcheck="false">
+  <label for="w2-lines">Lines</label><input id="w2-lines" class="w2-lines" type="number" min="1" max="8" step="1" value="2">
+  <label for="w2-assoc">Assoc</label><select id="w2-assoc">
+    <option value="1">1 (direct)</option>
+    <option value="2" selected>2-way</option>
+    <option value="4">4-way</option>
+    <option value="F">Fully assoc.</option>
+  </select>
+  <button id="w2-reset" type="button">Reset</button>
+</div>
+<div class="w2-panels">
+  <div class="w2-panel" id="w2-pa"></div>
+  <div class="w2-panel" id="w2-pb"></div>
+</div>
+<div class="w2-trace" id="w2-trace"></div>
+<div class="w2-counts" id="w2-counts"></div>
+<div class="w2-note">B0-style names map to sets by their number; letter names map by first use.</div>
+<script>
+(function(){
+  var root=document.getElementById('w2');
+  var seqI=document.getElementById('w2-seq');
+  var linI=document.getElementById('w2-lines');
+  var asoI=document.getElementById('w2-assoc');
+  var rstB=document.getElementById('w2-reset');
+  var pa=document.getElementById('w2-pa'), pb=document.getElementById('w2-pb');
+  var trEl=document.getElementById('w2-trace'), ctEl=document.getElementById('w2-counts');
+  var SERIF='Times New Roman, Times, serif';
+  var DEF={seq:'A B A C B',lines:'2',assoc:'2'};
+
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+  function parseSeq(){
+    var parts=(seqI.value||'').split(/[\s,;]+/),out=[];
+    for(var i=0;i<parts.length&&out.length<24;i++){
+      var t=parts[i].replace(/[^A-Za-z0-9]/g,'').slice(0,6);
+      if(t)out.push(t);
+    }
+    return out;
+  }
+  function clampLines(){
+    var v=parseInt(linI.value,10);
+    if(isNaN(v))v=2;
+    v=Math.max(1,Math.min(8,v));
+    if(String(v)!==linI.value)linI.value=String(v);
+    return v;
+  }
+  function buildNums(seq){
+    var m={},next=0;
+    seq.forEach(function(t){
+      if(!(t in m)){
+        var mm=/^(.*?)(\d+)$/.exec(t);
+        m[t]=mm?parseInt(mm[2],10):(next++);
+      }
+    });
+    return function(t){return m[t];};
+  }
+  // LRU, set-local. sets[i] holds block names, index 0 = MRU, last = LRU.
+  function simulate(seq,S,ways,num){
+    var sets=[],i;
+    for(i=0;i<S;i++)sets.push([]);
+    var seen={},trace=[],misses=0,comp=0,evicts=0;
+    seq.forEach(function(t){
+      var st=sets[num(t)%S];
+      var k=st.indexOf(t);
+      var rec={t:t,r:'H',ev:null,comp:false};
+      if(k>=0){st.splice(k,1);st.unshift(t);}
+      else{
+        misses++;rec.r='M';rec.comp=!seen[t];if(rec.comp)comp++;
+        if(st.length>=ways){rec.ev=st.pop();evicts++;}
+        st.unshift(t);
+      }
+      seen[t]=1;trace.push(rec);
+    });
+    return {trace:trace,misses:misses,comp:comp,evicts:evicts,sets:sets};
+  }
+
+  function drawTarget(S,ways,sets){
+    var x0=ways>1?46:10;
+    var cw=Math.max(14,Math.min(38,Math.floor((338-x0)/S)-4));
+    var pitch=cw+4,H=42+ways*26+6;
+    var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 '+H+'" style="font-family:'+SERIF+'">';
+    s+='<text x="6" y="17" font-size="15" font-weight="bold">Target cache \u2014 '+S+' set'+(S!==1?'s':'')+' \u00d7 '+ways+' way'+(ways!==1?'s':'')+'</text>';
+    var c,r;
+    for(c=0;c<S;c++)s+='<text x="'+(x0+c*pitch+cw/2)+'" y="35" font-size="11" fill="#666" text-anchor="middle">'+c+'</text>';
+    for(r=0;r<ways;r++){
+      var y=42+r*26;
+      for(c=0;c<S;c++){
+        var occ=r<sets[c].length;
+        s+='<rect x="'+(x0+c*pitch)+'" y="'+y+'" width="'+cw+'" height="22" fill="#fff" stroke="'+(occ?'#999':'#bbb')+'"'+(occ?'':' stroke-dasharray="3,2"')+'/>';
+        if(occ)s+='<text x="'+(x0+c*pitch+cw/2)+'" y="'+(y+15)+'" font-size="12" text-anchor="middle" font-family="Consolas,monospace">'+esc(sets[c][r])+'</text>';
+      }
+    }
+    if(ways>1){
+      s+='<text x="2" y="57" font-size="11" fill="#666">MRU</text>';
+      s+='<text x="2" y="'+(42+(ways-1)*26+15)+'" font-size="11" fill="#666">LRU</text>';
+    }
+    return s+'</svg>';
+  }
+
+  function drawComp(lines,set0){
+    var x0=8;
+    var cw=Math.max(14,Math.min(38,Math.floor((338-x0)/lines)-4));
+    var pitch=cw+4,H=72;
+    var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 '+H+'" style="font-family:'+SERIF+'">';
+    s+='<text x="6" y="17" font-size="15" font-weight="bold">Comparator \u2014 fully associative, '+lines+' lines</text>';
+    if(lines>1){
+      s+='<text x="'+(x0+cw/2)+'" y="35" font-size="11" fill="#666" text-anchor="middle">MRU</text>';
+      s+='<text x="'+(x0+(lines-1)*pitch+cw/2)+'" y="35" font-size="11" fill="#666" text-anchor="middle">LRU</text>';
+    }else{
+      s+='<text x="'+(x0+cw/2)+'" y="35" font-size="11" fill="#666" text-anchor="middle">MRU = LRU</text>';
+    }
+    for(var i=0;i<lines;i++){
+      var x=x0+i*pitch,occ=i<set0.length;
+      s+='<rect x="'+x+'" y="42" width="'+cw+'" height="22" fill="#fff" stroke="'+(occ?'#999':'#bbb')+'"'+(occ?'':' stroke-dasharray="3,2"')+'/>';
+      if(occ)s+='<text x="'+(x+cw/2)+'" y="57" font-size="12" text-anchor="middle" font-family="Consolas,monospace">'+esc(set0[i])+'</text>';
+    }
+    return s+'</svg>';
+  }
+
+  function render(){
+    var seq=parseSeq(),lines=clampLines(),av=asoI.value;
+    var fully=(av==='F');
+    var assoc=fully?lines:parseInt(av,10);
+    var S=fully?1:Math.max(1,Math.floor(lines/assoc));
+    var ways=fully?lines:assoc;
+    if(S*ways>lines)ways=Math.max(1,Math.floor(lines/S));
+    var num=buildNums(seq);
+    var A=simulate(seq,S,ways,num);
+    var B=simulate(seq,1,lines,num);
+    pa.innerHTML=drawTarget(S,ways,A.sets);
+    pb.innerHTML=drawComp(lines,B.sets[0]);
+    var chips=A.trace.map(function(r){
+      var cls='w2-chip '+(r.r==='H'?'hit':'miss')+(r.ev?' evict':'')+(r.comp?' cmp':'');
+      return '<div class="'+cls+'"><div class="n">'+esc(r.t)+'</div><div class="r">'+r.r+'</div></div>';
+    }).join('');
+    trEl.innerHTML=chips||'<div class="w2-empty">no accesses</div>';
+    ctEl.textContent='target: '+A.misses+' miss'+(A.misses===1?'':'es')+' ('+A.comp+' compulsory) \u00b7 comparator: '+B.misses+' miss'+(B.misses===1?'':'es');
+    root.__w2={
+      target:A.trace.map(function(r){return r.r;}).join(''),
+      comp:B.trace.map(function(r){return r.r;}).join(''),
+      evicted:A.trace.filter(function(r){return r.ev;}).map(function(r){return r.t;}),
+      seq:seq,S:S,ways:ways,lines:lines
+    };
+  }
+
+  seqI.addEventListener('input',render);
+  linI.addEventListener('input',render);
+  asoI.addEventListener('change',render);
+  rstB.addEventListener('click',function(){
+    seqI.value=DEF.seq;linI.value=DEF.lines;asoI.value=DEF.assoc;render();
+  });
+  render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">The Three C's of Cache Misses</h3>
+<ul>
+<li class="in-el"><strong>Compulsory:</strong> the first-ever access to a block (cold start).</li>
+<li class="in-el"><strong>Capacity:</strong> the cache lacks enough total space to hold all needed blocks.</li>
+<li class="in-el"><strong>Conflict:</strong> restricted placement makes blocks mapping to the same set compete for limited ways, causing misses an equal-capacity fully associative cache would avoid.</li>
+</ul>
+<p class="in-el">To separate capacity from conflict, replay the same sequence on an equal-capacity, equal-block-size <strong>fully associative LRU</strong> cache:</p>
+<ul>
+<li class="in-el"><strong>Conflict example:</strong> On a four-line direct-mapped cache, $B_0 \rightarrow B_4 \rightarrow B_0$ maps both blocks to set 0. The final $B_0$ misses, yet it hits in a four-line fully associative LRU cache.</li>
+<li class="in-el"><strong>Capacity example:</strong> On a four-line fully associative LRU cache, $B_0 \rightarrow B_1 \rightarrow B_2 \rightarrow B_3 \rightarrow B_4 \rightarrow B_0$ misses on the final $B_0$ because $B_4$ evicted it.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el"><strong>Exam convention:</strong> CS61C requires distinguishing compulsory from non-compulsory misses. Know the definitions of capacity and conflict misses, though you are not required to classify every individual non-compulsory miss into those two subcategories.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q3">In a four-line direct-mapped cache, consider $B_0 \rightarrow B_4 \rightarrow B_0$. Is the last miss compulsory, capacity, or conflict?</div>
+<div class="ans" data-q="q3"><p class="in-el"><strong>Conflict.</strong> Both blocks map to the same line in a direct-mapped cache, whereas an equal-capacity four-line fully associative LRU cache retains both blocks and hits on the final $B_0$.</p></div>
+</div></section>
+<section class="beat pstart" id="S4"><div class="stage">
+<h2 class="in-el">How Loops and Writes Shape Memory Traffic</h2>
+<p class="in-el">Why can changing the order of array accesses dramatically change cache performance? And why do two identical stores sometimes generate very different memory traffic?</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Stride and Hit Rate</h3>
+<p class="in-el">For an array of 4-byte integers, each cache block holds multiple consecutive elements:</p>
+<div class="dm in-el">$$\text{Elements per block} = \frac{\text{Block size}}{4}, \qquad \text{Hit rate} = \frac{\text{Hits}}{\text{Total accesses}}$$</div>
+<p class="in-el">Suppose <code>int A[8]</code> is aligned, blocks are $16\text{ B}$ (4 integers per block), and the cache retains both blocks. Run <code>for (i = 0; i &lt; 8; i += 2)</code> twice:</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Pass</th><th>Accesses</th><th>Results</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td><code>A[0], A[2], A[4], A[6]</code></td><td>M H M H</td></tr>
+<tr><td>2</td><td><code>A[0], A[2], A[4], A[6]</code></td><td>H H H H</td></tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">On pass 1, loading <code>A[0]</code> fetches <code>A[0]</code> through <code>A[3]</code>, so <code>A[2]</code> hits via spatial locality; the same holds for <code>A[4]</code> and <code>A[6]</code>. Because both blocks stay resident, temporal locality makes pass 2 reach 100% hits:</p>
+<div class="dm in-el">$$\text{Overall hit rate} = \frac{6}{8} = 75\%$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Try raising <strong>Stride</strong> to 4, then lowering <strong>Cache capacity</strong> to 1 with <strong>Number of passes</strong> at 2, to see when spatial and temporal locality break down.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W3">
+<div id="w3" class="widget">
+<style>
+#w3{box-sizing:border-box;max-width:720px;padding:8px 12px;border:1px solid #ccc;background:#fff;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.45;color:#111;}
+#w3,#w3 *{box-sizing:border-box;}
+#w3 .controls{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;}
+#w3 .ctl{white-space:nowrap;}
+#w3 .ctl input{width:2.8em;font-family:Consolas,monospace;font-size:13px;text-align:center;padding:1px 2px;border:1px solid #ccc;background:#fff;color:#111;}
+#w3 .reset{font-family:"Times New Roman",Times,serif;font-size:14px;line-height:1.4;padding:1px 10px;border:1px solid #ccc;background:#f4f4f4;color:#111;cursor:pointer;}
+#w3 .reset:hover{background:#e8e8e8;}
+#w3 .svgwrap{margin-top:8px;}
+#w3 svg{display:block;}
+#w3 .stats{margin-top:8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;font-family:Consolas,monospace;font-size:13px;color:#111;}
+#w3 .stats .ov{font-weight:bold;}
+#w3 .note{margin-top:5px;font-size:13px;font-style:italic;color:#555;}
+</style>
+<div class="controls">
+<span class="ctl">Array <input id="w3-n" type="number" min="2" max="16" step="1" value="8"> el</span>
+<span class="ctl">Elem <input id="w3-e" type="number" min="1" max="8" step="1" value="4"> B</span>
+<span class="ctl">Block <input id="w3-b" type="number" min="1" max="64" step="1" value="16"> B</span>
+<span class="ctl">Stride <input id="w3-s" type="number" min="1" max="16" step="1" value="2"> el</span>
+<span class="ctl">Passes <input id="w3-p" type="number" min="1" max="3" step="1" value="2"></span>
+<span class="ctl">Lines <input id="w3-c" type="number" min="1" max="4" step="1" value="2"></span>
+<button class="reset" id="w3-reset" type="button">Reset</button>
+</div>
+<div class="svgwrap"><svg id="w3-svg" xmlns="http://www.w3.org/2000/svg" width="694" height="121" viewBox="0 0 694 121" role="img" aria-label="Stride and locality simulator"></svg></div>
+<div class="stats" id="w3-stats"></div>
+<div class="note">Address(i)=Base+i·E,&nbsp; Block(i)=⌊Address(i)/B⌋</div>
+<script>
+(function () {
+  var SVG = document.getElementById('w3-svg');
+  var STATS = document.getElementById('w3-stats');
+  var DEFAULTS = { n: 8, e: 4, b: 16, s: 2, p: 2, c: 2 };
+
+  function f2(v) { return String(Math.round(v * 100) / 100); }
+
+  function read(key, min, max) {
+    var el = document.getElementById('w3-' + key);
+    var v = parseInt(el.value, 10);
+    if (isNaN(v)) v = DEFAULTS[key];
+    if (v < min) v = min;
+    if (v > max) v = max;
+    el.value = String(v);
+    return v;
+  }
+
+  function simulate(N, E, B, S, P, C) {
+    var cache = [], H = 0, M = 0, passes = [];
+    for (var p = 0; p < P; p++) {
+      var ph = 0, pm = 0, seq = [];
+      for (var i = 0; i < N; i += S) {
+        var blk = Math.floor((i * E) / B);
+        var at = cache.indexOf(blk);
+        var hit = at !== -1;
+        if (hit) { cache.splice(at, 1); cache.push(blk); ph++; H++; }
+        else { if (cache.length >= C) cache.shift(); cache.push(blk); pm++; M++; }
+        seq.push({ i: i, blk: blk, hit: hit });
+      }
+      passes.push({ seq: seq, h: ph, m: pm });
+    }
+    return { passes: passes, H: H, M: M };
+  }
+
+  function pct(h, m) {
+    var t = h + m;
+    if (!t) return '-';
+    return (Math.round(100 * h / t * 10) / 10).toFixed(1).replace(/\.0$/, '') + '%';
+  }
+
+  function update() {
+    var N = read('n', 2, 16);
+    var E = read('e', 1, 8);
+    var B = read('b', E, 64);
+    var S = read('s', 1, 16);
+    var P = read('p', 1, 3);
+    var C = read('c', 1, 4);
+    var sim = simulate(N, E, B, S, P, C);
+
+    var W = Math.max(280, Math.floor(SVG.parentNode.clientWidth || 694));
+    var G = 26;
+    var cw = (W - G) / N;
+    var CH = 26, yC = 6;
+    var yBr = yC + CH + 5;
+    var yLbl = yBr + 10;
+    var laneH = 36;
+    var yLane0 = yLbl + 14;
+    var svgH = yLane0 + (P - 1) * laneH + 24;
+
+    var blkOf = [], gid = [], g = 0, k;
+    for (k = 0; k < N; k++) {
+      blkOf[k] = Math.floor(k * E / B);
+      if (k > 0 && blkOf[k] !== blkOf[k - 1]) g++;
+      gid[k] = g;
+    }
+
+    var a = ['<defs><marker id="w3ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#999"/></marker></defs>'];
+
+    var fIdx = cw >= 26 ? 13 : (cw >= 20 ? 12 : 10);
+    var yMid = yC + CH / 2 + 4.5;
+    for (k = 0; k < N; k++) {
+      var x = G + k * cw;
+      a.push('<rect x="' + f2(x) + '" y="' + yC + '" width="' + f2(cw) + '" height="' + CH + '" fill="' + (gid[k] % 2 ? '#f2f2f2' : '#fff') + '" stroke="#ccc"/>');
+      a.push('<text x="' + f2(x + cw / 2) + '" y="' + f2(yMid) + '" text-anchor="middle" font-family="Consolas, monospace" font-size="' + fIdx + '" fill="#222">' + k + '</text>');
+    }
+    for (k = 1; k < N; k++) {
+      if (gid[k] !== gid[k - 1]) {
+        var xb = f2(G + k * cw);
+        a.push('<line x1="' + xb + '" y1="' + yC + '" x2="' + xb + '" y2="' + (yC + CH) + '" stroke="#999"/>');
+      }
+    }
+    var gs = 0;
+    for (k = 1; k <= N; k++) {
+      if (k === N || gid[k] !== gid[k - 1]) {
+        var x0 = G + gs * cw, x1 = G + k * cw;
+        a.push('<path d="M' + f2(x0) + ' ' + (yBr + 3) + ' V' + yBr + ' H' + f2(x1) + ' V' + (yBr + 3) + '" fill="none" stroke="#999"/>');
+        a.push('<text x="' + f2((x0 + x1) / 2) + '" y="' + yLbl + '" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#555">' + blkOf[gs] + '</text>');
+        gs = k;
+      }
+    }
+
+    sim.passes.forEach(function (ps, pi) {
+      var yL = yLane0 + pi * laneH;
+      a.push('<text x="' + (G - 5) + '" y="' + f2(yL + 3.5) + '" text-anchor="end" font-family="\'Times New Roman\', Times, serif" font-style="italic" font-size="12" fill="#555">P' + (pi + 1) + '</text>');
+      var prev = null;
+      ps.seq.forEach(function (acc) {
+        var cx = G + (acc.i + 0.5) * cw;
+        if (prev !== null && cx - prev > 14) {
+          var ar = (cx - prev - 14) >= 18 ? ' marker-end="url(#w3ar)"' : '';
+          a.push('<line x1="' + f2(prev + 7) + '" y1="' + yL + '" x2="' + f2(cx - 7) + '" y2="' + yL + '" stroke="#999"' + ar + '/>');
+        }
+        a.push('<rect class="' + (acc.hit ? 'w3h' : 'w3m') + '" x="' + f2(cx - 6) + '" y="' + (yL - 6) + '" width="12" height="12" fill="' + (acc.hit ? '#a86f1a' : '#333') + '"/>');
+        a.push('<text x="' + f2(cx) + '" y="' + f2(yL + 3) + '" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold" font-size="9" fill="#fff">' + (acc.hit ? 'H' : 'M') + '</text>');
+        prev = cx;
+      });
+    });
+
+    SVG.setAttribute('width', W);
+    SVG.setAttribute('height', svgH);
+    SVG.setAttribute('viewBox', '0 0 ' + W + ' ' + svgH);
+    SVG.innerHTML = a.join('');
+
+    var chips = sim.passes.map(function (ps, pi) {
+      return '<span>P' + (pi + 1) + ' ' + ps.h + '/' + (ps.h + ps.m) + ' = ' + pct(ps.h, ps.m) + '</span>';
+    });
+    chips.push('<span class="ov">Overall ' + sim.H + '/' + (sim.H + sim.M) + ' = ' + pct(sim.H, sim.M) + '</span>');
+    STATS.innerHTML = chips.join('');
+  }
+
+  ['n', 'e', 'b', 's', 'p', 'c'].forEach(function (key) {
+    var el = document.getElementById('w3-' + key);
+    el.addEventListener('input', update);
+    el.addEventListener('change', update);
+  });
+  document.getElementById('w3-reset').addEventListener('click', function () {
+    for (var key in DEFAULTS) document.getElementById('w3-' + key).value = DEFAULTS[key];
+    update();
+  });
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Write Policies and Memory Traffic</h3>
+<p class="in-el">Writes involve two independent choices. Course notes emphasize write-through, write-back, and dirty bits, with write-allocation as a compact comparison:</p>
+<ul>
+<li class="in-el"><strong>Write-through (WT) vs. write-back (WB):</strong> when lower-level memory is updated.</li>
+<li class="in-el"><strong>Write-allocate (WA) vs. no-write-allocate (NWA):</strong> whether a write miss fetches the block into cache.</li>
+</ul>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Policy</th><th>Behavior</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>WT</strong></td><td>Write to lower memory on every write; update cache only on hits or allocated misses.</td></tr>
+<tr><td><strong>WB</strong></td><td>Update cache and set dirty bit; write block back on eviction</td></tr>
+<tr><td><strong>WA</strong></td><td>Fetch the block on a write miss</td></tr>
+<tr><td><strong>NWA</strong></td><td>Bypass cache on a write miss</td></tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Assume $16\text{ B}$ blocks, full-block ($16\text{ B}$) reads and write-backs, and individual $4\text{ B}$ writes for WT or bypass. For two $4\text{ B}$ stores to the same initially uncached word, assuming any allocated dirty block is eventually evicted:</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Combination</th><th>Traffic</th></tr>
+</thead>
+<tbody>
+<tr><td>WB + WA</td><td>$16\text{ B read} + 16\text{ B write} = 32\text{ B}$</td></tr>
+<tr><td>WT + WA</td><td>$16\text{ B read} + 8\text{ B writes} = 24\text{ B}$</td></tr>
+<tr><td>WT + NWA</td><td>$8\text{ B writes}$</td></tr>
+<tr><td>WB + NWA</td><td>$8\text{ B bypass writes}$</td></tr>
+</tbody>
+</table></div>
+<p class="in-el">Write-back combines modifications to a cache-resident block into one eviction write-back; no-write-allocate misses bypass the cache.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> State transfer granularity explicitly: never count a $4\text{ B}$ write-through or bypass as a $16\text{ B}$ write-back. Also distinguish dirty bits: a cache dirty bit marks a modified block awaiting write-back to main memory, whereas a page-table dirty bit marks a modified page awaiting write-back to disk.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q4">Two 4 B stores target one initially uncached word, with 16 B blocks and WT + WA. What is the total traffic?</div>
+<div class="ans" data-q="q4"><p class="in-el">$16 + 4 + 4 = 24\text{ B}$: one $16\text{ B}$ block fetch on the first miss, plus two $4\text{ B}$ write-throughs.</p></div>
+</div></section>
+<section class="beat pstart" id="S5"><div class="stage">
+<h2 class="in-el">How Much Does a Miss Cost? — AMAT</h2>
+<p class="in-el">If the L2 cache has a 50% miss rate, does that mean 50% of all CPU requests reach main memory? No. L2 sees only requests that missed in L1. If L1 catches 90% of accesses, L2 fields the remaining 10%, sending just $0.10 \times 0.50 = 5\%$ of all CPU requests to main memory.</p>
+<p class="in-el"><strong>Average Memory Access Time (AMAT)</strong> measures average latency in cycles. Every access pays the hit time to check for a match, while misses also pay the miss penalty:</p>
+<div class="dm in-el">$$AMAT = \text{Hit Time} + \text{Miss Rate} \times \text{Miss Penalty}$$</div>
+<p class="in-el">With an L2 cache, the L1 miss penalty is the L2 hit time plus its expected lower-level penalty:</p>
+<div class="dm in-el">$$\boxed{AMAT = t_1 + m_1(t_2 + m_2 P)}$$</div>
+<ul>
+<li class="in-el">$t_1, t_2$: L1 and L2 hit times.</li>
+<li class="in-el">$m_1, m_2$: L1 and L2 <strong>local</strong> miss rates (misses divided by requests reaching that level).</li>
+<li class="in-el">$P$: main-memory miss penalty.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">By contrast, the <strong>global</strong> L2 miss rate divides L2 misses by all CPU requests:</p>
+<div class="dm in-el">$$\boxed{m_{2,\text{global}} = m_1 m_2}$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Worked Example</h3>
+<p class="in-el">Given $t_1 = 2$ cycles, $m_1 = 20\%$, $t_2 = 15$ cycles, $m_{2,\text{global}} = 5\%$, and $P = 100$ cycles, first solve for L2's local miss rate:</p>
+<div class="dm in-el">$$m_2 = \frac{5\%}{20\%} = 25\%$$</div>
+<p class="in-el">Then substitute $m_2$ into the nested AMAT formula:</p>
+<div class="dm in-el">$$AMAT = 2 + 0.20(15 + 0.25 \times 100) = 2 + 0.20(40) = \boxed{10\text{ cycles}}$$</div>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Never plug a global L2 miss rate into $m_2$. Every request pays $t_1$, only L1 misses ($m_1$) pay $t_2$, and only L2 misses ($m_1 m_2$) pay $P$; using $m_{2,\text{global}}$ for $m_2$ multiplies by $m_1$ twice.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Adjust L1 hit time, L1 local miss rate, L2 hit time, L2 local miss rate, and main-memory penalty below to trace each level's cost, or toggle write policy, allocation policy, and the evict allocated block checkbox to compare write traffic.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W4">
+<div id="w4" class="widget">
+<style>
+#w4{box-sizing:border-box;max-width:720px;padding:8px 12px;border:1px solid #ccc;background:#fff;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.3;color:#000;}
+#w4,#w4 *{box-sizing:border-box;}
+#w4 .hint{margin:0 0 5px;font-size:13px;font-style:italic;color:#555;}
+#w4 .panels{display:flex;flex-wrap:wrap;gap:8px;}
+#w4 .panel{flex:1 1 290px;min-width:270px;border:1px solid #ccc;padding:6px 8px;}
+#w4 .ptitle{font-weight:bold;margin:0 0 5px;}
+#w4 .crow{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:0 0 5px;}
+#w4 .ctl{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;}
+#w4 .seg{display:inline-flex;}
+#w4 .seg button{font-family:"Times New Roman",Times,serif;font-size:14px;line-height:1.3;padding:1px 9px;margin-left:-1px;background:#fff;border:1px solid #ccc;color:#000;cursor:pointer;}
+#w4 .seg button:first-child{margin-left:0;}
+#w4 .seg button.on{background:#a86f1a;border-color:#a86f1a;color:#fff;}
+#w4 input[type=number]{width:44px;font-family:Consolas,monospace;font-size:13px;padding:1px 2px;border:1px solid #ccc;background:#fff;color:#000;}
+#w4 input[type=checkbox]{accent-color:#a86f1a;margin:0;}
+#w4 .chk.dim{opacity:.35;}
+#w4 svg{display:block;width:100%;height:auto;margin-top:2px;}
+#w4 sub{font-size:10px;line-height:0;}
+</style>
+<p class="hint">All stores target the same initially uncached word.</p>
+<div class="panels">
+  <div class="panel">
+    <div class="ptitle">Write traffic</div>
+    <div class="crow">
+      <span class="ctl"><span class="seg" data-k="write"><button type="button" data-v="WT">WT</button><button type="button" data-v="WB">WB</button></span></span>
+      <span class="ctl"><span class="seg" data-k="alloc"><button type="button" data-v="WA">WA</button><button type="button" data-v="NWA">NWA</button></span></span>
+      <span class="ctl chk" id="w4-evict"><label><input type="checkbox" id="w4-evict-in" checked> evict block</label></span>
+    </div>
+    <div class="crow">
+      <span class="ctl">block <input type="number" data-k="B" value="16" min="1" max="128" step="1"> B</span>
+      <span class="ctl">store <input type="number" data-k="S" value="4" min="1" max="64" step="1"> B</span>
+      <span class="ctl">stores <input type="number" data-k="N" value="2" min="1" max="16" step="1"></span>
+    </div>
+    <svg viewBox="0 0 340 112" role="img" aria-label="Memory traffic breakdown">
+      <g font-family="Times New Roman, Times, serif" font-size="15" fill="#000">
+        <text x="4" y="16">block reads</text>
+        <rect id="w4-r-read" x="94" y="5" width="0" height="14" fill="#9e9e9e"></rect>
+        <text id="w4-v-read" x="94" y="16" fill="#999">0 B</text>
+        <text x="4" y="44">writes</text>
+        <rect id="w4-r-wr" x="94" y="33" width="0" height="14" fill="#a86f1a"></rect>
+        <text id="w4-v-wr" x="94" y="44" fill="#999">0 B</text>
+        <text x="4" y="72">write-back</text>
+        <rect id="w4-r-wb" x="94" y="61" width="0" height="14" fill="#5a5a5a"></rect>
+        <text id="w4-v-wb" x="94" y="72" fill="#999">0 B</text>
+        <text x="4" y="100"><tspan id="w4-case" fill="#555">WB + WA</tspan><tspan fill="#555"> · total </tspan><tspan id="w4-total" fill="#a86f1a" font-weight="bold">32 B</tspan></text>
+      </g>
+    </svg>
+  </div>
+  <div class="panel">
+    <div class="ptitle">AMAT</div>
+    <div class="crow">
+      <span class="ctl"><i>t</i><sub>1</sub> <input type="number" data-k="t1" value="2" min="0" max="100" step="1"></span>
+      <span class="ctl"><i>m</i><sub>1</sub> <input type="number" data-k="m1" value="0.20" min="0" max="1" step="0.01"></span>
+      <span class="ctl"><i>t</i><sub>2</sub> <input type="number" data-k="t2" value="15" min="0" max="1000" step="1"></span>
+    </div>
+    <div class="crow">
+      <span class="ctl"><i>m</i><sub>2</sub> <input type="number" data-k="m2" value="0.25" min="0" max="1" step="0.01"></span>
+      <span class="ctl"><i>P</i> <input type="number" data-k="P" value="100" min="0" max="10000" step="1"></span>
+    </div>
+    <svg viewBox="0 0 340 132" role="img" aria-label="Nested AMAT calculation">
+      <g font-family="Times New Roman, Times, serif" font-size="15" fill="#000">
+        <rect x="2" y="2" width="336" height="92" fill="#f1f1f1" stroke="#888"></rect>
+        <rect x="12" y="24" width="316" height="62" fill="#e2e2e2" stroke="#888"></rect>
+        <rect x="22" y="46" width="296" height="32" fill="#d3d3d3" stroke="#888"></rect>
+        <text x="10" y="17">L1 · <tspan id="w4-p1">100%</tspan></text>
+        <text x="330" y="17" text-anchor="end"><tspan font-style="italic">t</tspan><tspan font-size="10" dy="2">1</tspan><tspan dy="-2"> = </tspan><tspan id="w4-t1v">2</tspan></text>
+        <text x="20" y="39">L2 · <tspan id="w4-p2">20%</tspan></text>
+        <text x="320" y="39" text-anchor="end"><tspan font-style="italic">t</tspan><tspan font-size="10" dy="2">2</tspan><tspan dy="-2"> = </tspan><tspan id="w4-t2v">15</tspan></text>
+        <text x="30" y="67">Mem · <tspan id="w4-p3">5%</tspan></text>
+        <text x="310" y="67" text-anchor="end"><tspan font-style="italic">P</tspan><tspan> = </tspan><tspan id="w4-pv">100</tspan></text>
+        <text x="8" y="112" font-style="italic"><tspan id="w4-amat-e">AMAT = 2 + 0.2(15 + 0.25·100)</tspan><tspan> = </tspan><tspan id="w4-amat-v" fill="#a86f1a" font-weight="bold">10</tspan></text>
+        <text x="8" y="128" font-size="13" fill="#555"><tspan font-style="italic">m</tspan><tspan font-size="10" dy="2">2</tspan><tspan dy="-2">,global = </tspan><tspan font-style="italic">m</tspan><tspan font-size="10" dy="2">1</tspan><tspan dy="-2"> · </tspan><tspan font-style="italic">m</tspan><tspan font-size="10" dy="2">2</tspan><tspan dy="-2"> = </tspan><tspan id="w4-m2g">5%</tspan></text>
+      </g>
+    </svg>
+  </div>
+</div>
+<script>
+(function(){
+  var root=document.getElementById('w4');
+  if(!root)return;
+  function el(id){return document.getElementById(id);}
+  function f(x){return String(Math.round(x*100)/100);}
+  function pct(x){return f(x*100)+'%';}
+  var state={write:'WB',alloc:'WA',B:16,S:4,N:2,evict:true,t1:2,m1:0.2,t2:15,m2:0.25,P:100};
+  var ev=el('w4-evict-in');
+  Array.prototype.forEach.call(root.querySelectorAll('input[type=number]'),function(inp){
+    inp.addEventListener('input',function(){
+      var k=inp.getAttribute('data-k'),v=parseFloat(inp.value);
+      if(!isFinite(v))return;
+      var min=parseFloat(inp.getAttribute('min')),max=parseFloat(inp.getAttribute('max'));
+      if(isFinite(min)&&v<min)v=min;
+      if(isFinite(max)&&v>max)v=max;
+      if(k==='B'||k==='S'||k==='N')v=Math.round(v);
+      state[k]=v;
+      var s=String(v);
+      if(s!==inp.value&&(k==='B'||k==='S'||k==='N'||v===min||v===max))inp.value=s;
+      render();
+    });
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('.seg'),function(seg){
+    var k=seg.getAttribute('data-k');
+    Array.prototype.forEach.call(seg.querySelectorAll('button'),function(b){
+      b.addEventListener('click',function(){state[k]=b.getAttribute('data-v');render();});
+    });
+  });
+  ev.addEventListener('change',function(){state.evict=ev.checked;render();});
+  function lane(rid,vid,v,mx){
+    var r=el(rid),t=el(vid);
+    if(v>0){
+      var w=v/mx*180;
+      r.setAttribute('width',w);
+      t.setAttribute('x',94+w+6);
+      t.setAttribute('fill','#000');
+      t.textContent=f(v)+' B';
+    }else{
+      r.setAttribute('width',0);
+      t.setAttribute('x',94);
+      t.setAttribute('fill','#999');
+      t.textContent='0 B';
+    }
+  }
+  function render(){
+    Array.prototype.forEach.call(root.querySelectorAll('.seg'),function(seg){
+      var k=seg.getAttribute('data-k');
+      Array.prototype.forEach.call(seg.querySelectorAll('button'),function(b){
+        b.className=(b.getAttribute('data-v')===state[k])?'on':'';
+      });
+    });
+    var ns=state.S*state.N;
+    var read=state.alloc==='WA'?state.B:0;
+    var wr=state.write==='WT'?ns:(state.alloc==='NWA'?ns:0);
+    var wb=(state.write==='WB'&&state.alloc==='WA'&&state.evict)?state.B:0;
+    var mx=Math.max(read,wr,wb,1);
+    lane('w4-r-read','w4-v-read',read,mx);
+    lane('w4-r-wr','w4-v-wr',wr,mx);
+    lane('w4-r-wb','w4-v-wb',wb,mx);
+    el('w4-case').textContent=state.write+' + '+state.alloc;
+    el('w4-total').textContent=f(read+wr+wb)+' B';
+    var rel=(state.write==='WB'&&state.alloc==='WA');
+    el('w4-evict').className='ctl chk'+(rel?'':' dim');
+    ev.disabled=!rel;
+    el('w4-p1').textContent='100%';
+    el('w4-p2').textContent=pct(state.m1);
+    el('w4-p3').textContent=pct(state.m1*state.m2);
+    el('w4-t1v').textContent=f(state.t1);
+    el('w4-t2v').textContent=f(state.t2);
+    el('w4-pv').textContent=f(state.P);
+    el('w4-amat-e').textContent='AMAT = '+f(state.t1)+' + '+f(state.m1)+'('+f(state.t2)+' + '+f(state.m2)+'·'+f(state.P)+')';
+    el('w4-amat-v').textContent=f(state.t1+state.m1*(state.t2+state.m2*state.P));
+    el('w4-m2g').textContent=pct(state.m1*state.m2);
+  }
+  render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q5">If L1 local miss rate is 20% and L2 global miss rate is 5%, what is L2 local miss rate?</div>
+<div class="ans" data-q="q5"><p class="in-el">25%. Because $m_{2,\text{global}} = m_1 m_2$, divide L2 global miss rate by L1 local miss rate: $m_2 = 5\% / 20\% = 25\%$.</p></div>
+</div></section>
+<section class="beat pstart" id="S6"><div class="stage">
+<h2 class="in-el">Virtual Memory — Pages, Page Tables and the TLB</h2>
+<p class="in-el">A process uses virtual addresses, but physical memory has its own addresses. How does the computer translate between them without making every access prohibitively expensive?</p>
+<p class="in-el">Virtual memory provides address translation and process isolation, mapping fixed-size <strong>pages</strong> to physical frames. Translation replaces the virtual page number (VPN) with a physical page number (PPN) while the page offset stays unchanged:</p>
+<div class="dm in-el">$$VA = (VPN \mid \text{Page Offset}), \qquad PA = (PPN \mid \text{Page Offset})$$</div>
+<p class="in-el">★ Field widths follow from page size and each address width:</p>
+<div class="dm in-el">$$O_p = \log_2(\text{Page Size}), \qquad VPN_{\text{bits}} = VA_{\text{bits}} - O_p, \qquad PPN_{\text{bits}} = PA_{\text{bits}} - O_p$$</div>
+<p class="in-el">With a 32-bit VA, 28-bit PA, and 4 KiB ($2^{12}\text{ B}$) pages: $O_p = 12$, $VPN = 32 - 12 = 20\text{ bits}$, and $PPN = 28 - 12 = 16\text{ bits}$. VPN and PPN widths need not match.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Page Table, PTEs, and the TLB</h3>
+<p class="in-el">Each process has a flat page table in main memory with one page-table entry (PTE) per possible VPN: ★ $\#\text{PTEs} = 2^{VPN_{\text{bits}}}$. With $2^{20}$ virtual pages and 4 B PTEs, the table occupies $2^{20} \times 4 = 2^{22}\text{ B} = 4\text{ MiB}$. Each PTE stores a PPN and status bits:</p>
+<ul>
+<li class="in-el"><strong>Valid:</strong> page is resident in physical memory.</li>
+<li class="in-el"><strong>Dirty:</strong> page was modified and may need writing to disk on eviction.</li>
+<li class="in-el"><strong>Protection:</strong> controls permitted accesses.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">A small <strong>TLB</strong> caches recent translations so the CPU avoids reading the page table on every access. CS61C's default TLB is <em>fully associative</em>; use a TLB index only when set associativity is specified. For a 32-entry, 4-way TLB with a 20-bit VPN: $\text{Sets} = 32/4 = 8$, $\text{Index} = \log_2(8) = 3\text{ bits}$, and $\text{Tag} = 20 - 3 = 17\text{ bits}$.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> A 32-entry TLB holds 32 cached translations, not the page table's $2^{20}$ PTEs. A TLB miss is not automatically a page fault, and a page-table dirty bit tracks writes to disk—not cache-to-memory writes.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Memory-Access Accounting</h3>
+<p class="in-el">On a TLB miss, the hardware consults the page table: a valid PTE supplies the PPN, while an invalid PTE triggers an OS <strong>page fault</strong> to load the page from disk. Assuming a flat single-level page table in main memory, no data cache, and counting main-memory references only (excluding TLB probes and disk I/O):</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Situation</th><th>Main-memory references</th></tr>
+</thead>
+<tbody>
+<tr><td>TLB hit</td><td>1 data fetch</td></tr>
+<tr><td>TLB miss, valid PTE</td><td>1 PTE read + 1 data fetch = 2</td></tr>
+<tr><td>Page fault</td><td>No fixed total</td></tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">A page fault requires an invalid-PTE lookup, OS work, disk page-in, and instruction retry, so no single fixed reference count captures its cost. <em>Non-exam enrichment:</em> in a hypothetical two-level page table (both levels present), a TLB hit takes 1 data fetch, a valid-leaf miss takes 2 PTE reads + 1 data fetch = 3 references, and an invalid leaf takes 2 PTE reads before disk I/O, OS work, and retry.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Try varying VA width, PA width, and Page size, then switch Translation state between a TLB hit, a TLB miss with valid PTE, and a page fault.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W5">
+<div id="w5" class="widget">
+<style>
+#w5{max-width:720px;box-sizing:border-box;border:1px solid #ccc;padding:8px 12px;background:#fff;font-family:"Times New Roman",Times,serif;font-size:15px;color:#1a1a1a}
+#w5 .w5-controls{display:flex;flex-wrap:wrap;gap:5px 12px;margin:0 0 7px}
+#w5 .w5-ctl{display:flex;flex-direction:column;gap:1px}
+#w5 .w5-ctl>span{font-size:10px;line-height:1.2;color:#666}
+#w5 .w5-ctl>select{font-family:Consolas,"Courier New",monospace;font-size:12px;line-height:1.2;color:#1a1a1a;background:#fff;border:1px solid #ccc;border-radius:0;padding:1px 2px;max-width:170px}
+#w5 .w5-figure{margin:0;overflow-x:auto}
+#w5 .w5-figure svg{display:block;width:100%;min-width:600px;height:auto}
+</style>
+<div class="w5-controls">
+<label class="w5-ctl"><span>VA bits</span><select data-k="vaW"><option value="32" selected>32</option><option value="48">48</option></select></label>
+<label class="w5-ctl"><span>PA bits</span><select data-k="paW"><option value="28" selected>28</option><option value="32">32</option></select></label>
+<label class="w5-ctl"><span>Page size</span><select data-k="ps"><option value="1024">1 KiB</option><option value="4096" selected>4 KiB</option><option value="16384">16 KiB</option></select></label>
+<label class="w5-ctl"><span>TLB entries</span><select data-k="tE"><option value="16">16</option><option value="32" selected>32</option><option value="64">64</option></select></label>
+<label class="w5-ctl"><span>TLB ways</span><select data-k="tW"><option value="1">1</option><option value="2">2</option><option value="4" selected>4</option><option value="8">8</option></select></label>
+<label class="w5-ctl"><span>PTE size</span><select data-k="pte"><option value="2">2 B</option><option value="4" selected>4 B</option><option value="8">8 B</option></select></label>
+<label class="w5-ctl"><span>Virtual addr</span><select data-k="va"><option value="12345678" selected>0x12345678</option><option value="CAFEBABE">0xCAFEBABE</option><option value="ABCDEF">0x00ABCDEF</option></select></label>
+<label class="w5-ctl"><span>PPN</span><select data-k="ppn"><option value="2345" selected>0x2345</option><option value="ABC">0x0ABC</option><option value="7">0x0007</option></select></label>
+<label class="w5-ctl"><span>Cache size</span><select data-k="cc"><option value="8192">8 KiB</option><option value="16384" selected>16 KiB</option><option value="32768">32 KiB</option></select></label>
+<label class="w5-ctl"><span>Cache ways</span><select data-k="cw"><option value="1">1</option><option value="2" selected>2</option><option value="4">4</option></select></label>
+<label class="w5-ctl"><span>Block size</span><select data-k="bs"><option value="32">32 B</option><option value="64" selected>64 B</option><option value="128">128 B</option></select></label>
+<label class="w5-ctl"><span>Translation</span><select data-k="tr"><option value="hit" selected>TLB hit</option><option value="missv">TLB miss &#183; valid PTE</option><option value="fault">Page fault</option></select></label>
+<label class="w5-ctl"><span>Cache state</span><select data-k="cst"><option value="hit" selected>hit</option><option value="miss">miss</option></select></label>
+</div>
+<div class="w5-figure" data-figure></div>
+<script>
+(function(){
+"use strict";
+var ACC="#a86f1a";
+var MID="\u00B7",TM="\u00D7",EM="\u2014";
+var root=document.getElementById("w5");
+var host=root.querySelector("[data-figure]");
+var sels={};
+root.querySelectorAll("select").forEach(function(s){sels[s.getAttribute("data-k")]=s;});
+function num(k){return parseInt(sels[k].value,10);}
+function hexv(k){return parseInt(sels[k].value,16);}
+function hx(v){return "0x"+(v>>>0).toString(16).toUpperCase();}
+function lg2(n){return Math.round(Math.log(n)/Math.LN2);}
+function fmtB(b){
+  var u=[[1048576*1024,"TiB"],[1073741824,"GiB"],[1048576,"MiB"],[1024,"KiB"],[1,"B"]];
+  for(var i=0;i<u.length;i++){if(b%u[i][0]===0){return (b/u[i][0])+" "+u[i][1];}}
+  return b+" B";
+}
+function T(x,y,s,o){o=o||{};
+  var a='<text x="'+x+'" y="'+y+'" font-size="'+(o.fs||10)+'"';
+  if(o.ff){a+=' font-family="'+o.ff+'"';}
+  if(o.fill){a+=' fill="'+o.fill+'"';}
+  if(o.fw){a+=' font-weight="'+o.fw+'"';}
+  if(o.an){a+=' text-anchor="'+o.an+'"';}
+  if(o.it){a+=' font-style="italic"';}
+  return a+">"+s+"</text>";
+}
+function chW(c){
+  if(c===" "||c===MID)return 2.5;
+  if(c===TM)return 5.5;
+  if(c>="0"&&c<="9")return 5;
+  if(c>="A"&&c<="Z"){
+    if(c==="I")return 3.3;
+    if(c==="J")return 5;
+    if(c==="M")return 8.9;
+    if(c==="W")return 9.4;
+    return 6.8;
+  }
+  if("ijltf".indexOf(c)>=0)return 3;
+  if(c==="m"||c==="w")return 7.5;
+  if("rsczkvxy".indexOf(c)>=0)return 4.4;
+  return 4.8;
+}
+function labW(s,fs){var w=0,i;for(i=0;i<s.length;i++){w+=chW(s.charAt(i));}return w*(fs||10)/10;}
+function fitLab(w,parts){var av=w-14,i;
+  for(i=0;i<parts.length-1;i++){if(labW(parts[i],10)<=av){return parts[i];}}
+  return parts[parts.length-1];
+}
+function fitVal(w,v){var av=w-14,f=[12.5,11,10],i;
+  for(i=0;i<f.length;i++){if(v.length*f[i]*0.58<=av){return f[i];}}
+  return 10;
+}
+function offLabs(b){return ["Offset "+MID+" "+b+" bits","Offset"+MID+b,"Off"+MID+b,b+" b"];}
+function bar(x,y,w,segs){
+  var s='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="38" fill="#fff" stroke="'+ACC+'"/>';
+  var cx=x,i,g,vf;
+  for(i=0;i<segs.length;i++){
+    if(i>0){s+='<line x1="'+cx+'" y1="'+y+'" x2="'+cx+'" y2="'+(y+38)+'" stroke="'+ACC+'"/>';}
+    g=segs[i];
+    s+=T(cx+7,y+13,fitLab(g.w,g.lab),{fs:10,fill:"#555",it:1});
+    vf=fitVal(g.w,g.val);
+    s+=T(cx+7,y+31,g.val,{fs:vf,ff:"Consolas, monospace",fill:ACC});
+    cx+=g.w;
+  }
+  return s;
+}
+function arrow(x1,x2,y){return '<line x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'" stroke="'+ACC+'" marker-end="url(#w5-ahA)"/>';}
+function conn(d,dim){return '<g'+(dim?' opacity="0.38"':'')+'><path d="'+d+'" fill="none" stroke="#999" marker-end="url(#w5-ahG)"/></g>';}
+function render(){
+  var vaW=num("vaW"),paW=num("paW"),ps=num("ps"),tE=num("tE"),tW=num("tW"),pte=num("pte"),
+      va=hexv("va"),ppnIn=hexv("ppn"),cc=num("cc"),cw=num("cw"),bs=num("bs"),
+      tr=sels.tr.value,cst=sels.cst.value;
+  var op=lg2(ps),vpnBits=vaW-op,ppnBits=paW-op;
+  var vpn=(va>>>op)>>>0,off=va&(ps-1);
+  var tS=tE/tW,iT=lg2(tS),tT=vpnBits-iT,tIdx=vpn&(tS-1),tTag=(vpn>>>iT)>>>0;
+  var lines=cc/bs,cS=lines/cw,oc=lg2(bs),ic=lg2(cS),tc=paW-ic-oc;
+  var fault=(tr==="fault");
+  var ppn=fault?0:ppnIn;
+  var pa=fault?0:(((ppn<<op)|off)>>>0);
+  var cOf=pa&(bs-1),cIx=(pa>>>oc)&(cS-1),cTg=(pa>>>(oc+ic))>>>0;
+  var ptB=Math.pow(2,vpnBits)*pte;
+  var dimA=fault?' opacity="0.38"':'';
+  var dashV=EM;
+  var A=[];
+  A.push('<svg viewBox="0 0 696 202" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman, Times, serif" role="img" aria-label="Virtual to physical address pipeline">');
+  A.push('<defs><marker id="w5-ahA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="'+ACC+'"/></marker>'
+        +'<marker id="w5-ahG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#999"/></marker></defs>');
+  /* Row 1: VA -> VPN | Offset -> TLB -> state */
+  A.push('<rect x="8" y="6" width="118" height="38" fill="#f5f5f5" stroke="#999"/>');
+  A.push(T(14,19,"VA "+MID+" "+vaW+" bits",{fs:10,fill:"#555",it:1}));
+  A.push(T(14,34,hx(va),{fs:13,ff:"Consolas, monospace",fill:"#111"}));
+  A.push(arrow(128,140,25));
+  var vw=Math.round(300*vpnBits/(vpnBits+op));
+  A.push(bar(146,6,300,[
+    {w:vw,lab:["VPN "+MID+" "+vpnBits+" bits","VPN"+MID+vpnBits,vpnBits+" b"],val:hx(vpn)},
+    {w:300-vw,lab:offLabs(op),val:hx(off)}]));
+  A.push(arrow(448,460,25));
+  A.push('<rect x="466" y="6" width="148" height="38" fill="#f7f7f7" stroke="'+(fault?"#bbb":(tr==="hit"?ACC:"#888"))+'"/>');
+  A.push(T(473,17,"TLB "+MID+" "+tS+" sets "+TM+" "+tW+"-way",{fs:10,fill:"#555"}));
+  A.push(T(473,28,"tag "+tT+" b "+MID+" idx "+iT+" b",{fs:10,fill:"#555"}));
+  A.push(T(473,39,hx(tTag)+" "+MID+" "+hx(tIdx),{fs:10.5,ff:"Consolas, monospace",fill:ACC}));
+  A.push('<rect x="620" y="6" width="68" height="38" fill="#fff" stroke="'+(fault?"#333":(tr==="hit"?ACC:"#888"))+'"/>');
+  A.push(T(654,29,fault?"FAULT":(tr==="hit"?"HIT":"MISS"),{fs:12,fw:"bold",fill:fault?"#333":(tr==="hit"?ACC:"#444"),an:"middle"}));
+  A.push(conn("M540,44 L540,52 L67,52 L67,58",false));
+  /* Row 2: PPN -> PA bar -> PA, source badge */
+  var r2="";
+  r2+='<rect x="8" y="60" width="118" height="38" fill="#f5f5f5" stroke="#999"/>';
+  r2+=T(14,73,"PPN "+MID+" "+ppnBits+" bits",{fs:10,fill:"#555",it:1});
+  r2+=T(14,88,fault?dashV:hx(ppn),{fs:13,ff:"Consolas, monospace",fill:"#111"});
+  r2+=arrow(128,140,79);
+  var pw=Math.round(300*ppnBits/(ppnBits+op));
+  r2+=bar(146,60,300,[
+    {w:pw,lab:["PPN "+MID+" "+ppnBits+" bits","PPN"+MID+ppnBits,ppnBits+" b"],val:fault?dashV:hx(ppn)},
+    {w:300-pw,lab:offLabs(op),val:fault?dashV:hx(off)}]);
+  r2+=arrow(448,460,79);
+  r2+='<rect x="466" y="60" width="148" height="38" fill="#f5f5f5" stroke="#999"/>';
+  r2+=T(473,73,"PA "+MID+" "+paW+" bits",{fs:10,fill:"#555",it:1});
+  r2+=T(473,88,fault?dashV:hx(pa),{fs:13,ff:"Consolas, monospace",fill:"#111"});
+  A.push('<g'+dimA+'>'+r2+'</g>');
+  var src=fault?"no PPN":(tr==="hit"?"from TLB":"from PT");
+  A.push('<rect x="620" y="60" width="68" height="38" fill="#fff" stroke="#999"/>');
+  A.push(T(654,83,src,{fs:10.5,fill:fault?"#333":"#444",an:"middle"}));
+  A.push(conn("M540,98 L540,106 L150,106 L150,112",fault));
+  /* Row 3: cache config -> Tag | Index | Offset -> cache -> data */
+  var r3="";
+  r3+='<rect x="8" y="114" width="118" height="38" fill="#f5f5f5" stroke="#999"/>';
+  r3+=T(14,127,fmtB(cc)+" "+MID+" "+cw+"-way",{fs:10,fill:"#555",it:1});
+  r3+=T(14,142,bs+" B block",{fs:10,fill:"#555"});
+  var tw2=Math.round(300*tc/paW),iw2=Math.round(300*ic/paW),ow2=300-tw2-iw2;
+  r3+=bar(146,114,300,[
+    {w:tw2,lab:["Tag "+MID+" "+tc+" bits","Tag"+MID+tc,tc+" b"],val:fault?dashV:hx(cTg)},
+    {w:iw2,lab:["Index "+MID+" "+ic+" bits","Index"+MID+ic,"Ix"+MID+ic,ic+" b"],val:fault?dashV:hx(cIx)},
+    {w:ow2,lab:offLabs(oc),val:fault?dashV:hx(cOf)}]);
+  r3+=arrow(448,460,133);
+  r3+='<rect x="466" y="114" width="134" height="38" fill="#f7f7f7" stroke="'+(fault?"#bbb":(cst==="hit"?ACC:"#888"))+'"/>';
+  r3+=T(473,127,lines+" lines "+MID+" "+cS+" sets",{fs:10,fill:"#555"});
+  r3+=T(473,142,fault?"no lookup":(cst==="hit"?"HIT":"MISS"),{fs:12,fw:"bold",fill:fault?"#999":(cst==="hit"?ACC:"#444")});
+  r3+=arrow(602,610,133);
+  r3+='<rect x="614" y="114" width="74" height="38" fill="#f5f5f5" stroke="#999"/>';
+  r3+=T(621,127,"Data",{fs:10,fill:"#555"});
+  r3+=T(621,142,fault?dashV:(cst==="hit"?"hit":"miss"),{fs:11,ff:"Consolas, monospace",fill:fault?"#999":(cst==="hit"?ACC:"#444")});
+  A.push('<g'+dimA+'>'+r3+'</g>');
+  /* Notes: page-table sizing + memory-reference accounting */
+  var ptRead=(tr==="hit")?0:1,dRead=fault?0:1;
+  A.push('<text x="8" y="166" font-size="11" fill="#1a1a1a"><tspan fill="#555">Page table: </tspan>2<tspan font-size="8" dy="-3">'+vpnBits+'</tspan><tspan dy="3"> entries '+TM+" "+pte+" B = "+fmtB(ptB)+'</tspan></text>');
+  var refs="TLB probe 1 (not a memory access) "+MID+" PT read "+ptRead+" "+MID+" data read "+dRead+(fault?" "+MID+" fault: OS/disk not counted":"");
+  A.push('<text x="8" y="181" font-size="11" fill="#1a1a1a"><tspan fill="#555">Memory refs: </tspan>'+refs+'</text>');
+  A.push(T(8,196,"The page offset survives translation; the cache split needs the PPN.",{fs:11,fill:"#555",it:1}));
+  A.push('</svg>');
+  host.innerHTML=A.join("");
+}
+Object.keys(sels).forEach(function(k){sels[k].addEventListener("change",render);});
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q6">A TLB miss occurs, but the page-table entry is valid. Is this a page fault?</div>
+<div class="ans" data-q="q6"><p class="in-el">No. It is a TLB miss followed by a successful page-table lookup.</p></div>
+</div></section>
+<section class="beat pstart" id="S7"><div class="stage">
+<h2 class="in-el">One Load Through the Entire Hierarchy — The Combined Problem</h2>
+<p class="in-el">Can we follow one virtual address through every structure without confusing their different address fields? Take a complete system: 32-bit VA, 28-bit PA, 4 KiB pages, a 32-entry 4-way TLB, 4 B PTEs, and a 16 KiB 2-way physically indexed, physically tagged (PIPT) data cache with 64 B blocks.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">1. Virtual Memory and Page Table</h3>
+<p class="in-el">Page size fixes the offset; VA and PA widths then set the VPN and PPN.</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Quantity</th><th>Calculation</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Page offset</td><td>$\log_2 4096$</td><td>12 bits</td></tr>
+<tr><td>VPN</td><td>$32 - 12$</td><td>20 bits</td></tr>
+<tr><td>PPN</td><td>$28 - 12$</td><td>16 bits</td></tr>
+<tr><td>PTE count</td><td>$2^{20}$</td><td>$2^{20}$</td></tr>
+<tr><td>Flat page table</td><td>$2^{20} \times 4\text{ B}$</td><td>4 MiB</td></tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">2. TLB and Data Cache Geometry</h3>
+<p class="in-el">The TLB splits only the 20-bit VPN: $32 / 4 = 8$ sets give a $\log_2 8 = 3$-bit index and a $20 - 3 = 17$-bit tag.</p>
+<p class="in-el">The cache holds $2^{14} / 2^6 = 256$ lines across $256 / 2 = 128$ sets, splitting the 28-bit PA into a $\log_2 64 = 6$-bit offset, a $\log_2 128 = 7$-bit index, and a $28 - 7 - 6 = 15$-bit tag.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">3. Trace One Load</h3>
+<p class="in-el">Start with VA <code>0x12345678</code>. The top 20 bits give VPN <code>0x12345</code> and the bottom 12 bits give page offset <code>0x678</code>. In the 4-way TLB, the low 3 bits of <code>0x12345</code> select TLB index <code>0x5</code>, leaving TLB tag <code>0x2468</code>.</p>
+<p class="in-el">Suppose the matching TLB entry returns PPN <code>0x2345</code>. Appending the unchanged page offset builds PA <code>0x2345678</code>. Splitting that 28-bit PA for the cache gives offset <code>0x38</code> (low 6 bits), index <code>0x59</code> (next 7 bits), and tag <code>0x11A2</code> (top 15 bits).</p>
+<ol>
+<li class="in-el">Look up the VPN in the TLB.</li>
+<li class="in-el">On a TLB hit, read the PPN immediately.</li>
+<li class="in-el">On a TLB miss, read the PTE from the flat page table.</li>
+<li class="in-el">If the PTE is invalid, service the page fault and retry.</li>
+<li class="in-el">Combine PPN and page offset into the PA.</li>
+<li class="in-el">Probe the PIPT cache with the physical tag, index, and offset.</li>
+<li class="in-el">Return the data on a hit, or fetch the 64 B block on a miss.</li>
+</ol>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">★ Hardware order:</p>
+<div class="dm in-el">$$\boxed{\text{VA} \rightarrow \text{TLB} \rightarrow \text{PA} \rightarrow \text{Data Cache} \rightarrow \text{Data}}$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Change the virtual address, returned PPN, translation state, or cache state below to watch which fields change at each stage.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W6">
+<div id="w6" class="widget">
+<style>
+#w6{max-width:720px;box-sizing:border-box;border:1px solid #ccc;padding:8px 12px;background:#fff;font-family:"Times New Roman",Times,serif;font-size:15px;color:#1a1a1a}
+#w6 .w6-controls{display:flex;flex-wrap:wrap;gap:5px 12px;margin:0 0 7px}
+#w6 .w6-ctl{display:flex;flex-direction:column;gap:1px}
+#w6 .w6-ctl>span{font-size:10px;line-height:1.2;color:#666}
+#w6 .w6-ctl>select{font-family:Consolas,"Courier New",monospace;font-size:12px;line-height:1.2;color:#1a1a1a;background:#fff;border:1px solid #ccc;border-radius:0;padding:1px 2px;max-width:170px}
+#w6 .w6-figure{margin:0;overflow-x:auto}
+#w6 .w6-figure svg{display:block;width:100%;min-width:600px;height:auto}
+</style>
+<div class="w6-controls">
+<label class="w6-ctl"><span>VA bits</span><select data-k="vaW"><option value="32" selected>32</option><option value="48">48</option></select></label>
+<label class="w6-ctl"><span>PA bits</span><select data-k="paW"><option value="28" selected>28</option><option value="32">32</option></select></label>
+<label class="w6-ctl"><span>Page size</span><select data-k="ps"><option value="1024">1 KiB</option><option value="4096" selected>4 KiB</option><option value="16384">16 KiB</option></select></label>
+<label class="w6-ctl"><span>TLB entries</span><select data-k="tE"><option value="16">16</option><option value="32" selected>32</option><option value="64">64</option></select></label>
+<label class="w6-ctl"><span>TLB ways</span><select data-k="tW"><option value="1">1</option><option value="2">2</option><option value="4" selected>4</option><option value="8">8</option></select></label>
+<label class="w6-ctl"><span>PTE size</span><select data-k="pte"><option value="2">2 B</option><option value="4" selected>4 B</option><option value="8">8 B</option></select></label>
+<label class="w6-ctl"><span>Virtual addr</span><select data-k="va"><option value="12345678" selected>0x12345678</option><option value="CAFEBABE">0xCAFEBABE</option><option value="ABCDEF">0x00ABCDEF</option></select></label>
+<label class="w6-ctl"><span>PPN</span><select data-k="ppn"><option value="2345" selected>0x2345</option><option value="ABC">0x0ABC</option><option value="7">0x0007</option></select></label>
+<label class="w6-ctl"><span>Cache size</span><select data-k="cc"><option value="8192">8 KiB</option><option value="16384" selected>16 KiB</option><option value="32768">32 KiB</option></select></label>
+<label class="w6-ctl"><span>Cache ways</span><select data-k="cw"><option value="1">1</option><option value="2" selected>2</option><option value="4">4</option></select></label>
+<label class="w6-ctl"><span>Block size</span><select data-k="bs"><option value="32">32 B</option><option value="64" selected>64 B</option><option value="128">128 B</option></select></label>
+<label class="w6-ctl"><span>Translation</span><select data-k="tr"><option value="hit" selected>TLB hit</option><option value="missv">TLB miss &#183; valid PTE</option><option value="fault">Page fault</option></select></label>
+<label class="w6-ctl"><span>Cache state</span><select data-k="cst"><option value="hit" selected>hit</option><option value="miss">miss</option></select></label>
+</div>
+<div class="w6-figure" data-figure></div>
+<script>
+(function(){
+"use strict";
+var ACC="#a86f1a";
+var MID="\u00B7",TM="\u00D7",EM="\u2014";
+var root=document.getElementById("w6");
+var host=root.querySelector("[data-figure]");
+var sels={};
+root.querySelectorAll("select").forEach(function(s){sels[s.getAttribute("data-k")]=s;});
+function num(k){return parseInt(sels[k].value,10);}
+function hexv(k){return parseInt(sels[k].value,16);}
+function hx(v){return "0x"+(v>>>0).toString(16).toUpperCase();}
+function lg2(n){return Math.round(Math.log(n)/Math.LN2);}
+function fmtB(b){
+  var u=[[1048576*1024,"TiB"],[1073741824,"GiB"],[1048576,"MiB"],[1024,"KiB"],[1,"B"]];
+  for(var i=0;i<u.length;i++){if(b%u[i][0]===0){return (b/u[i][0])+" "+u[i][1];}}
+  return b+" B";
+}
+function T(x,y,s,o){o=o||{};
+  var a='<text x="'+x+'" y="'+y+'" font-size="'+(o.fs||10)+'"';
+  if(o.ff){a+=' font-family="'+o.ff+'"';}
+  if(o.fill){a+=' fill="'+o.fill+'"';}
+  if(o.fw){a+=' font-weight="'+o.fw+'"';}
+  if(o.an){a+=' text-anchor="'+o.an+'"';}
+  if(o.it){a+=' font-style="italic"';}
+  return a+">"+s+"</text>";
+}
+function chW(c){
+  if(c===" "||c===MID)return 2.5;
+  if(c===TM)return 5.5;
+  if(c>="0"&&c<="9")return 5;
+  if(c>="A"&&c<="Z"){
+    if(c==="I")return 3.3;
+    if(c==="J")return 5;
+    if(c==="M")return 8.9;
+    if(c==="W")return 9.4;
+    return 6.8;
+  }
+  if("ijltf".indexOf(c)>=0)return 3;
+  if(c==="m"||c==="w")return 7.5;
+  if("rsczkvxy".indexOf(c)>=0)return 4.4;
+  return 4.8;
+}
+function labW(s,fs){var w=0,i;for(i=0;i<s.length;i++){w+=chW(s.charAt(i));}return w*(fs||10)/10;}
+function fitLab(w,parts){var av=w-14,i;
+  for(i=0;i<parts.length-1;i++){if(labW(parts[i],10)<=av){return parts[i];}}
+  return parts[parts.length-1];
+}
+function fitVal(w,v){var av=w-14,f=[12.5,11,10],i;
+  for(i=0;i<f.length;i++){if(v.length*f[i]*0.58<=av){return f[i];}}
+  return 10;
+}
+function offLabs(b){return ["Offset "+MID+" "+b+" bits","Offset"+MID+b,"Off"+MID+b,b+" b"];}
+function bar(x,y,w,segs){
+  var s='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="38" fill="#fff" stroke="'+ACC+'"/>';
+  var cx=x,i,g,vf;
+  for(i=0;i<segs.length;i++){
+    if(i>0){s+='<line x1="'+cx+'" y1="'+y+'" x2="'+cx+'" y2="'+(y+38)+'" stroke="'+ACC+'"/>';}
+    g=segs[i];
+    s+=T(cx+7,y+13,fitLab(g.w,g.lab),{fs:10,fill:"#555",it:1});
+    vf=fitVal(g.w,g.val);
+    s+=T(cx+7,y+31,g.val,{fs:vf,ff:"Consolas, monospace",fill:ACC});
+    cx+=g.w;
+  }
+  return s;
+}
+function arrow(x1,x2,y){return '<line x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'" stroke="'+ACC+'" marker-end="url(#w6-ahA)"/>';}
+function conn(d,dim){return '<g'+(dim?' opacity="0.38"':'')+'><path d="'+d+'" fill="none" stroke="#999" marker-end="url(#w6-ahG)"/></g>';}
+function render(){
+  var vaW=num("vaW"),paW=num("paW"),ps=num("ps"),tE=num("tE"),tW=num("tW"),pte=num("pte"),
+      va=hexv("va"),ppnIn=hexv("ppn"),cc=num("cc"),cw=num("cw"),bs=num("bs"),
+      tr=sels.tr.value,cst=sels.cst.value;
+  var op=lg2(ps),vpnBits=vaW-op,ppnBits=paW-op;
+  var vpn=(va>>>op)>>>0,off=va&(ps-1);
+  var tS=tE/tW,iT=lg2(tS),tT=vpnBits-iT,tIdx=vpn&(tS-1),tTag=(vpn>>>iT)>>>0;
+  var lines=cc/bs,cS=lines/cw,oc=lg2(bs),ic=lg2(cS),tc=paW-ic-oc;
+  var fault=(tr==="fault");
+  var ppn=fault?0:ppnIn;
+  var pa=fault?0:(((ppn<<op)|off)>>>0);
+  var cOf=pa&(bs-1),cIx=(pa>>>oc)&(cS-1),cTg=(pa>>>(oc+ic))>>>0;
+  var ptB=Math.pow(2,vpnBits)*pte;
+  var dimA=fault?' opacity="0.38"':'';
+  var dashV=EM;
+  var A=[];
+  A.push('<svg viewBox="0 0 696 202" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman, Times, serif" role="img" aria-label="Virtual to physical address pipeline">');
+  A.push('<defs><marker id="w6-ahA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="'+ACC+'"/></marker>'
+        +'<marker id="w6-ahG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#999"/></marker></defs>');
+  /* Row 1: VA -> VPN | Offset -> TLB -> state */
+  A.push('<rect x="8" y="6" width="118" height="38" fill="#f5f5f5" stroke="#999"/>');
+  A.push(T(14,19,"VA "+MID+" "+vaW+" bits",{fs:10,fill:"#555",it:1}));
+  A.push(T(14,34,hx(va),{fs:13,ff:"Consolas, monospace",fill:"#111"}));
+  A.push(arrow(128,140,25));
+  var vw=Math.round(300*vpnBits/(vpnBits+op));
+  A.push(bar(146,6,300,[
+    {w:vw,lab:["VPN "+MID+" "+vpnBits+" bits","VPN"+MID+vpnBits,vpnBits+" b"],val:hx(vpn)},
+    {w:300-vw,lab:offLabs(op),val:hx(off)}]));
+  A.push(arrow(448,460,25));
+  A.push('<rect x="466" y="6" width="148" height="38" fill="#f7f7f7" stroke="'+(fault?"#bbb":(tr==="hit"?ACC:"#888"))+'"/>');
+  A.push(T(473,17,"TLB "+MID+" "+tS+" sets "+TM+" "+tW+"-way",{fs:10,fill:"#555"}));
+  A.push(T(473,28,"tag "+tT+" b "+MID+" idx "+iT+" b",{fs:10,fill:"#555"}));
+  A.push(T(473,39,hx(tTag)+" "+MID+" "+hx(tIdx),{fs:10.5,ff:"Consolas, monospace",fill:ACC}));
+  A.push('<rect x="620" y="6" width="68" height="38" fill="#fff" stroke="'+(fault?"#333":(tr==="hit"?ACC:"#888"))+'"/>');
+  A.push(T(654,29,fault?"FAULT":(tr==="hit"?"HIT":"MISS"),{fs:12,fw:"bold",fill:fault?"#333":(tr==="hit"?ACC:"#444"),an:"middle"}));
+  A.push(conn("M540,44 L540,52 L67,52 L67,58",false));
+  /* Row 2: PPN -> PA bar -> PA, source badge */
+  var r2="";
+  r2+='<rect x="8" y="60" width="118" height="38" fill="#f5f5f5" stroke="#999"/>';
+  r2+=T(14,73,"PPN "+MID+" "+ppnBits+" bits",{fs:10,fill:"#555",it:1});
+  r2+=T(14,88,fault?dashV:hx(ppn),{fs:13,ff:"Consolas, monospace",fill:"#111"});
+  r2+=arrow(128,140,79);
+  var pw=Math.round(300*ppnBits/(ppnBits+op));
+  r2+=bar(146,60,300,[
+    {w:pw,lab:["PPN "+MID+" "+ppnBits+" bits","PPN"+MID+ppnBits,ppnBits+" b"],val:fault?dashV:hx(ppn)},
+    {w:300-pw,lab:offLabs(op),val:fault?dashV:hx(off)}]);
+  r2+=arrow(448,460,79);
+  r2+='<rect x="466" y="60" width="148" height="38" fill="#f5f5f5" stroke="#999"/>';
+  r2+=T(473,73,"PA "+MID+" "+paW+" bits",{fs:10,fill:"#555",it:1});
+  r2+=T(473,88,fault?dashV:hx(pa),{fs:13,ff:"Consolas, monospace",fill:"#111"});
+  A.push('<g'+dimA+'>'+r2+'</g>');
+  var src=fault?"no PPN":(tr==="hit"?"from TLB":"from PT");
+  A.push('<rect x="620" y="60" width="68" height="38" fill="#fff" stroke="#999"/>');
+  A.push(T(654,83,src,{fs:10.5,fill:fault?"#333":"#444",an:"middle"}));
+  A.push(conn("M540,98 L540,106 L150,106 L150,112",fault));
+  /* Row 3: cache config -> Tag | Index | Offset -> cache -> data */
+  var r3="";
+  r3+='<rect x="8" y="114" width="118" height="38" fill="#f5f5f5" stroke="#999"/>';
+  r3+=T(14,127,fmtB(cc)+" "+MID+" "+cw+"-way",{fs:10,fill:"#555",it:1});
+  r3+=T(14,142,bs+" B block",{fs:10,fill:"#555"});
+  var tw2=Math.round(300*tc/paW),iw2=Math.round(300*ic/paW),ow2=300-tw2-iw2;
+  r3+=bar(146,114,300,[
+    {w:tw2,lab:["Tag "+MID+" "+tc+" bits","Tag"+MID+tc,tc+" b"],val:fault?dashV:hx(cTg)},
+    {w:iw2,lab:["Index "+MID+" "+ic+" bits","Index"+MID+ic,"Ix"+MID+ic,ic+" b"],val:fault?dashV:hx(cIx)},
+    {w:ow2,lab:offLabs(oc),val:fault?dashV:hx(cOf)}]);
+  r3+=arrow(448,460,133);
+  r3+='<rect x="466" y="114" width="134" height="38" fill="#f7f7f7" stroke="'+(fault?"#bbb":(cst==="hit"?ACC:"#888"))+'"/>';
+  r3+=T(473,127,lines+" lines "+MID+" "+cS+" sets",{fs:10,fill:"#555"});
+  r3+=T(473,142,fault?"no lookup":(cst==="hit"?"HIT":"MISS"),{fs:12,fw:"bold",fill:fault?"#999":(cst==="hit"?ACC:"#444")});
+  r3+=arrow(602,610,133);
+  r3+='<rect x="614" y="114" width="74" height="38" fill="#f5f5f5" stroke="#999"/>';
+  r3+=T(621,127,"Data",{fs:10,fill:"#555"});
+  r3+=T(621,142,fault?dashV:(cst==="hit"?"hit":"miss"),{fs:11,ff:"Consolas, monospace",fill:fault?"#999":(cst==="hit"?ACC:"#444")});
+  A.push('<g'+dimA+'>'+r3+'</g>');
+  /* Notes: page-table sizing + memory-reference accounting */
+  var ptRead=(tr==="hit")?0:1,dRead=fault?0:1;
+  A.push('<text x="8" y="166" font-size="11" fill="#1a1a1a"><tspan fill="#555">Page table: </tspan>2<tspan font-size="8" dy="-3">'+vpnBits+'</tspan><tspan dy="3"> entries '+TM+" "+pte+" B = "+fmtB(ptB)+'</tspan></text>');
+  var refs="TLB probe 1 (not a memory access) "+MID+" PT read "+ptRead+" "+MID+" data read "+dRead+(fault?" "+MID+" fault: OS/disk not counted":"");
+  A.push('<text x="8" y="181" font-size="11" fill="#1a1a1a"><tspan fill="#555">Memory refs: </tspan>'+refs+'</text>');
+  A.push(T(8,196,"The page offset survives translation; the cache split needs the PPN.",{fs:11,fill:"#555",it:1}));
+  A.push('</svg>');
+  host.innerHTML=A.join("");
+}
+Object.keys(sels).forEach(function(k){sels[k].addEventListener("change",render);});
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Never build the cache tag from VA bits, and never confuse the 12-bit page offset with the 6-bit block offset. Under CS61C's PIPT assumption, translation finishes before cache lookup begins.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q7">Why does the cache use the physical address rather than the original virtual address?</div>
+<div class="ans" data-q="q7"><p class="in-el">The specified cache is PIPT—physically indexed and physically tagged—so translation must happen first.</p></div>
+</div></section>
+<div class="tail"></div>
+</main>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const els = [...document.querySelectorAll(".in-el")], beats = [...document.querySelectorAll(".beat")];
+  const items = [...document.querySelectorAll(".ans")].map(a => ({ a, q: document.getElementById(a.dataset.q), y0: null, done: false }));
+  if (!reduce) document.documentElement.classList.add("m");
+  else { const s = document.createElement("style"); s.textContent = ".ans:not(.shown){visibility:hidden}"; document.head.append(s); }
+  // each block appears when it is reached, one after another in reading order
+  let next = 0;
+  const show = e => { if (e.classList.contains("on") || e.dataset.w) return; e.dataset.w = 1;
+    const now = performance.now(); next = Math.max(now, next + 110); if (next - now > 900) next = now + 900;
+    setTimeout(() => e.classList.add("on"), next - now); };
+  // question first: the answer keeps its place and appears after a further 28vh (24vh on phones) of scrolling
+  const tick = () => {
+    const H = innerHeight, need = H * (innerWidth <= 600 ? .24 : .28);
+    items.forEach(it => { if (it.done) return;
+      const q = it.q.getBoundingClientRect(), a = it.a.getBoundingClientRect();
+      const vis = Math.min(q.bottom, H) - Math.max(q.top, 0);
+      if (it.y0 === null && vis >= Math.min(q.height, H) * .5) it.y0 = scrollY;
+      if ((it.y0 !== null && scrollY - it.y0 >= need && a.top <= H * .62) || a.bottom < 0 ||
+          (it.y0 !== null && scrollY > 0 && scrollY + H >= document.documentElement.scrollHeight - 4)) { it.done = true; it.a.classList.add("shown"); } });
+    els.forEach(e => { if (e.dataset.w) return; const p = e.closest(".ans"); if (p && !p.classList.contains("shown")) return;
+      if (e.getBoundingClientRect().top < H * .88) show(e); });
+    beats.forEach(b => b.classList.toggle("past", b.getBoundingClientRect().bottom < H * .3));
+  };
+  let raf = 0; const ask = () => { raf = raf || requestAnimationFrame(() => { raf = 0; tick(); }); };
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); addEventListener("load", ask); tick();
+  document.addEventListener("focusin", e => { const x = e.target.closest(".in-el"); if (x) x.classList.add("on"); });
+  addEventListener("beforeprint", () => { items.forEach(i => { i.done = true; i.a.classList.add("shown"); }); els.forEach(e => e.classList.add("on")); });
+})();
+</script>
+</body>
+</html>
