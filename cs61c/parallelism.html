@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS61C Final Review — Parallelism, Concurrency & Performance</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'widget'
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
+<style>
+:root{--ink:#1d1d1b;--muted:#6b6a66;--paper:#faf9f6;--surface:#f1efe9;--accent:#a86f1a;--rule:rgba(0,0,0,.12);--serif:"Times New Roman",Times,serif;--ease:cubic-bezier(.22,1,.36,1)}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 19px/1.6 var(--serif);-webkit-font-smoothing:antialiased}
+main{padding:0 32px}
+a{color:var(--accent);text-underline-offset:3px}
+.beat{min-height:56svh;padding:9svh 0;display:flex;align-items:center;justify-content:center}
+.beat.pstart{padding-top:20svh}
+.beat.intro{min-height:92svh}
+.stage{width:100%;max-width:720px;min-width:0}
+.eyebrow{font-size:13px;line-height:1.2;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font:400 46px/1.12 var(--serif);margin:0 0 14px;letter-spacing:-.005em}
+h2:not(.wbox *){font:400 38px/1.15 var(--serif);margin:0 0 28px;letter-spacing:-.005em}
+h3:not(.wbox *){font:400 28px/1.25 var(--serif);margin:0 0 22px}
+.stage p:not(.wbox *){margin:0 0 22px}
+.stage p.eyebrow:not(.wbox *){margin:0 0 14px}
+.stage p.subtitle:not(.wbox *){color:var(--muted);margin-bottom:26px}
+.stage p.dl:not(.wbox *){font-size:17px;margin-bottom:44px}
+.toc{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+.toc li{margin:0;border-bottom:1px solid var(--rule)}
+.toc a{display:block;padding:11px 0;color:var(--ink);text-decoration:none}
+.toc a:hover{color:var(--accent)}
+.stage ul:not(.toc):not(.wbox *),.stage ol:not(.wbox *){margin:0 0 24px;padding-left:1.25em}
+.stage ul:not(.toc)>li:not(.wbox *),.stage ol>li:not(.wbox *){margin:0 0 14px}
+.stage li::marker{color:var(--accent)}
+.dm{margin:8px 0 26px;font-size:20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.dm mjx-container[display="true"]{margin:0!important}
+mjx-container{scrollbar-width:none}
+mjx-container::-webkit-scrollbar,.dm::-webkit-scrollbar{display:none}
+code,pre{font-family:Consolas,"Courier New",monospace;font-size:.84em}
+code{overflow-wrap:anywhere}
+pre:not(.wbox *){background:var(--surface);border-radius:14px;padding:24px 28px;margin:6px 0 26px;overflow-x:auto;line-height:1.6;font-size:16px}
+pre:not(.wbox *) code{font-size:1em;overflow-wrap:normal}
+.tbl{overflow-x:auto;margin:6px 0 26px}
+.tbl table{border-collapse:collapse;width:100%;font-size:17px}
+.tbl th,.tbl td{border-bottom:1px solid var(--rule);padding:12px 12px 12px 0;text-align:left;vertical-align:top}
+.tbl th{font-weight:400;color:var(--muted);font-size:15px}
+.pitfall{border-left:2px solid var(--accent);padding:2px 0 2px 24px;margin:34px 0 22px}
+.pitfall>:last-child,.pitfall p:last-child{margin-bottom:0!important}
+.pitfall>strong:first-child,.pitfall>p:first-child>strong:first-child{display:block;font-weight:400;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.prompt{background:var(--surface);border-radius:14px;padding:30px 34px;font-size:20px;line-height:1.55}
+.ans{margin-top:34px}
+.stage>:last-child:not(.wbox *),.ans>:last-child:not(.wbox *){margin-bottom:0!important}
+.wbox{margin:30px 0 0}
+.wbox>.widget>[id^="w"]{max-width:none!important;border:1px solid var(--rule)!important;border-radius:14px!important;padding:24px 26px!important;background:#fff!important}
+.wbox input{accent-color:var(--accent)}
+@media(max-width:600px){.wbox{margin-left:-14px;margin-right:-14px}}
+@media(min-width:900px){.wbox{margin-left:-50px;margin-right:-50px}.stage mjx-container[display="true"]>svg{max-width:100%;height:auto}}
+.tail{height:40svh}
+/* scroll reveal */
+.m .in-el{opacity:0;transform:translateY(14px);transition:opacity 520ms var(--ease),transform 520ms var(--ease)}
+.m .in-el.on{opacity:1;transform:none}
+.m .beat{transition:opacity 600ms var(--ease)}
+.m .beat.past{opacity:.72}
+.m .beat.past:hover,.m .beat.past:focus-within{opacity:1}
+@media(max-width:600px){
+ body{font-size:18px}main{padding:0 20px}
+ .beat{min-height:auto;padding:44px 0;align-items:flex-start}.beat.pstart{padding-top:110px}.beat.intro{padding-top:64px}
+ h1{font-size:34px}h2:not(.wbox *){font-size:30px}h3:not(.wbox *){font-size:24px}.dm{font-size:18px}
+ pre:not(.wbox *){padding:18px 16px;font-size:14px}.prompt{padding:22px 18px;font-size:18px}
+ .wbox>.widget>[id^="w"]{padding:14px 12px!important}
+ mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
+}
+@media print{.beat{min-height:0;padding:12px 0}.tail{display:none}}
+#w3svg{max-width:100%;height:auto}
+.stage mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.asm{background:var(--surface);border-radius:14px;padding:8px 28px;margin:6px 0 26px}
+.ar{display:grid;grid-template-columns:118px minmax(0,1fr);padding:18px 0;align-items:baseline}
+.ar+.ar{border-top:1px solid var(--rule)}
+.al{font-style:italic;color:var(--muted);font-size:18px}
+.asm pre:not(.wbox *){background:none;border-radius:0;padding:0;margin:0}
+.stage p.casep:not(.wbox *){margin:0 0 18px}
+.case+.case{margin-top:34px}
+.prompt .ql{display:block}
+.prompt pre:not(.wbox *){background:var(--paper);margin:16px 0;padding:16px 20px}
+.prompt pre:last-child{margin-bottom:0!important}
+@media(max-width:600px){.asm{padding:4px 18px}.ar{grid-template-columns:1fr;gap:8px;padding:14px 0}}
+</style>
+</head>
+<body>
+<main>
+<section class="beat intro"><div class="stage">
+<p class="eyebrow in-el">CS61C Final Review</p>
+<h1 class="in-el">Parallelism, Concurrency &amp; Performance</h1>
+<p class="subtitle in-el">Do more work at once, and still get the right answer</p>
+<p class="dl in-el"><a download="" href="cs61c-parallelism.pdf">Download PDF</a> · <a href="./">All topics</a></p>
+<ul class="toc in-el"><li><a href="#S1">How Much Faster Can We Actually Get?</a></li><li><a href="#S2">One Instruction, Many Data: SIMD</a></li><li><a href="#S3">Many Threads, Many Cores: OpenMP</a></li><li><a href="#S4">When Threads Collide: Data Races and Interleavings</a></li><li><a href="#S5">Restoring Correctness: Critical Sections, Reductions and Locks</a></li><li><a href="#S6">Private Caches, Shared Memory: Coherence and False Sharing</a></li><li><a href="#S7">Beyond Shared Memory: MPI and Manager–Worker</a></li></ul>
+</div></section>
+<section class="beat pstart" id="S1"><div class="stage">
+<h2 class="in-el">How Much Faster Can We Actually Get?</h2>
+<p class="in-el">If a processor already executes instructions very quickly, what determines whether a program can become faster? And why can't adding more processors make every program infinitely fast?</p>
+<p class="in-el">Single-core execution time is governed by the <strong>Iron Law</strong>:</p>
+<div class="dm in-el">$$T = IC \times CPI \times T_{\text{cycle}}$$</div>
+<div class="dm in-el">$$T = \frac{IC \times CPI}{f_{\text{clk}}}$$</div>
+<ul>
+<li class="in-el"><strong>Instruction Count ($IC$):</strong> how many instructions execute.</li>
+<li class="in-el"><strong>Cycles Per Instruction ($CPI$):</strong> average clock cycles required per instruction.</li>
+<li class="in-el"><strong>Clock Cycle Time ($T_{\text{cycle}}$):</strong> duration of one cycle, the reciprocal of clock frequency $f_{\text{clk}}$.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Because these three factors multiply, improving one in isolation does not guarantee speedup: halving $IC$ while doubling $CPI$ leaves $T$ unchanged. When single-core gains stall, we turn to parallelism, whose ceiling is set by <strong>Amdahl's Law</strong>:</p>
+<div class="dm in-el">$$S = \frac{1}{(1 - f) + f / P}$$</div>
+<div class="dm in-el">$$S_{\max} = \frac{1}{1 - f}$$</div>
+<p class="in-el">Here, $f$ is the parallelizable fraction of original execution time, $1 - f$ is the unavoidable serial fraction, and $P$ is the processor count. Picture total execution time as a horizontal bar: adding processors shrinks the parallel segment $f / P$, while the serial segment $1 - f$ stays fixed.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Suppose $f = 3/4$ and $P = 4$. First identify the serial fraction: $1 - f = 1/4$. Then compute speedup:</p>
+<div class="dm in-el">$$S = \frac{1}{1/4 + (3/4)/4} = \frac{1}{4/16 + 3/16} = \frac{16}{7} \approx 2.29$$</div>
+<p class="in-el">With infinitely many processors ($P \to \infty$), the parallel term vanishes and speedup caps at:</p>
+<div class="dm in-el">$$S_{\max} = \frac{1}{1/4} = 4$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Try adjusting the parallelizable fraction $f$ slider and the processor count $P$ dropdown to see how the serial portion limits speedup.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W1">
+<div id="w1" class="widget">
+<style>
+#w1{font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.4;color:#000;background:#fff;max-width:720px;padding:8px 12px;border:1px solid #ccc;box-sizing:border-box;}
+#w1 *{box-sizing:border-box;}
+#w1 .w1-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;}
+#w1 .w1-ctl{display:flex;align-items:center;gap:8px;}
+#w1 .w1-ctlf{flex:1 1 220px;min-width:190px;}
+#w1 .w1-fval{min-width:38px;text-align:right;}
+#w1 input[type="range"]{flex:1 1 110px;min-width:96px;max-width:320px;accent-color:#a86f1a;}
+#w1 select{font-family:inherit;font-size:inherit;color:#000;background:#fff;border:1px solid #ccc;padding:1px 2px;border-radius:0;}
+#w1 svg{display:block;margin-top:10px;}
+#w1 svg text{font-family:"Times New Roman",Times,serif;}
+#w1 .w1-legend{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:6px;font-size:13px;color:#333;}
+#w1 .w1-key{white-space:nowrap;}
+#w1 .w1-sw{display:inline-block;width:11px;height:11px;margin-right:6px;}
+#w1 .w1-sw-s{background:#666666;}
+#w1 .w1-sw-p{background:#a86f1a;}
+#w1 .w1-outs{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 28px;margin-top:10px;}
+#w1 .w1-cap{font-size:13px;color:#555;white-space:nowrap;}
+#w1 .w1-val{font-size:clamp(22px,4.2vw,30px);line-height:1.15;margin-top:1px;white-space:nowrap;}
+#w1 .w1-acc{color:#a86f1a;}
+#w1 .w1-note{margin-top:8px;font-size:13px;color:#555;font-style:italic;}
+</style>
+<div class="w1-controls">
+  <label class="w1-ctl w1-ctlf"><i>f</i><span>=</span><span class="w1-fval" id="w1-fval">0.75</span><input id="w1-f" type="range" min="0" max="1" step="0.05" value="0.75" aria-label="Parallelizable fraction f"></label>
+  <label class="w1-ctl"><i>P</i><span>=</span><select id="w1-p" aria-label="Processor count P"><option value="1">1</option><option value="2">2</option><option value="4" selected="selected">4</option><option value="8">8</option><option value="inf">&#8734;</option></select></label>
+</div>
+<svg id="w1-svg" width="694" height="66" role="img" aria-label="Normalized execution time divided into serial and parallel portions">
+  <rect id="w1-track" x="0.5" y="0.5" width="693" height="27" fill="#f2f2f2" stroke="#cccccc" shape-rendering="crispEdges"></rect>
+  <rect id="w1-serial" x="1" y="1" width="173" height="26" fill="#666666" shape-rendering="crispEdges"></rect>
+  <rect id="w1-par" x="174" y="1" width="129.75" height="26" fill="#a86f1a" shape-rendering="crispEdges"></rect>
+  <text id="w1-lserial" x="87.5" y="19.5" text-anchor="middle" font-size="15" fill="#f2f2f2">serial</text>
+  <text id="w1-lpar" x="238.9" y="19.5" text-anchor="middle" font-size="15" fill="#f2f2f2">parallel</text>
+  <line id="w1-tick" x1="303.75" y1="32" x2="303.75" y2="46" stroke="#999999" stroke-dasharray="2 3"></line>
+  <text id="w1-tlabel" x="309.75" y="60" font-size="13" fill="#333333"><tspan font-style="italic">T</tspan><tspan font-size="10" dy="3">norm</tspan><tspan id="w1-tval" dy="-3"> = 0.4375</tspan></text>
+</svg>
+<div class="w1-legend">
+  <span class="w1-key"><span class="w1-sw w1-sw-s"></span>serial 1&minus;<i>f</i> = <span id="w1-vser">0.25</span> (bottleneck)</span>
+  <span class="w1-key"><span class="w1-sw w1-sw-p"></span>parallel <i>f</i>/<i>P</i> = <span id="w1-vpar">0.1875</span></span>
+</div>
+<div class="w1-outs">
+  <div class="w1-out"><div class="w1-cap">current speedup <i>S</i></div><div class="w1-val" id="w1-sval">16/7 &#8776; 2.29</div></div>
+  <div class="w1-out"><div class="w1-cap">theoretical maximum <i>S</i><sub>max</sub></div><div class="w1-val w1-acc" id="w1-smaxval">4</div></div>
+</div>
+<div class="w1-note">More processors never shrink the serial part.</div>
+<script>
+(function () {
+  var root = document.getElementById('w1');
+  if (!root) return;
+  var el = {
+    f: document.getElementById('w1-f'),
+    fval: document.getElementById('w1-fval'),
+    p: document.getElementById('w1-p'),
+    svg: document.getElementById('w1-svg'),
+    serial: document.getElementById('w1-serial'),
+    par: document.getElementById('w1-par'),
+    lserial: document.getElementById('w1-lserial'),
+    lpar: document.getElementById('w1-lpar'),
+    tick: document.getElementById('w1-tick'),
+    tlabel: document.getElementById('w1-tlabel'),
+    tval: document.getElementById('w1-tval'),
+    vser: document.getElementById('w1-vser'),
+    vpar: document.getElementById('w1-vpar'),
+    sval: document.getElementById('w1-sval'),
+    smax: document.getElementById('w1-smaxval')
+  };
+  if (!el.f || !el.svg) return;
+  var W = 694;
+  function gcd(a, b) { while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+  function trim(x) { return String(parseFloat(x.toFixed(6))); }
+  function fmt(n, d) {
+    if (d === 1) return String(n);
+    var x = n / d, s = x * 100;
+    if (Math.abs(s - Math.round(s)) < 1e-9) return trim(Math.round(s) / 100);
+    if (d <= 8) return n + '/' + d + ' \u2248 ' + x.toFixed(2);
+    return x.toFixed(2);
+  }
+  function setLabel(t, on, x) {
+    if (on) { t.removeAttribute('display'); t.setAttribute('x', x); }
+    else t.setAttribute('display', 'none');
+  }
+  function update() {
+    var f20 = Math.round(parseFloat(el.f.value) * 20);
+    var inf = el.p.value === 'inf';
+    var P = inf ? 1 : parseInt(el.p.value, 10);
+    el.fval.textContent = trim(f20 / 20);
+    var numT = inf ? (20 - f20) : (20 - f20) * P + f20;
+    var denT = inf ? 20 : 20 * P;
+    var Wi = W - 2;
+    var s1w = Wi * (20 - f20) / 20;
+    var s2w = inf ? 0 : Wi * f20 / denT;
+    if (s1w + s2w > Wi) s2w = Math.max(0, Wi - s1w);
+    el.serial.setAttribute('width', Math.max(0, s1w));
+    el.par.setAttribute('x', 1 + s1w);
+    el.par.setAttribute('width', Math.max(0, s2w));
+    setLabel(el.lserial, s1w >= 56, 1 + s1w / 2);
+    setLabel(el.lpar, s2w >= 72, 1 + s1w + s2w / 2);
+    var tX = 1 + Wi * numT / denT;
+    el.tick.setAttribute('x1', tX);
+    el.tick.setAttribute('x2', tX);
+    if (tX < W / 2) { el.tlabel.setAttribute('text-anchor', 'start'); el.tlabel.setAttribute('x', tX + 6); }
+    else { el.tlabel.setAttribute('text-anchor', 'end'); el.tlabel.setAttribute('x', tX - 6); }
+    el.tval.textContent = ' = ' + trim(numT / denT);
+    el.vser.textContent = trim((20 - f20) / 20);
+    el.vpar.textContent = inf ? '0' : trim(f20 / (20 * P));
+    if (f20 === 20 && inf) el.sval.textContent = '\u221E';
+    else {
+      var n = inf ? 20 : 20 * P;
+      var d = inf ? (20 - f20) : (20 - f20) * P + f20;
+      var g = gcd(n, d);
+      el.sval.textContent = fmt(n / g, d / g);
+    }
+    if (f20 === 20) el.smax.textContent = '\u221E';
+    else { var g2 = gcd(20, 20 - f20); el.smax.textContent = fmt(20 / g2, (20 - f20) / g2); }
+  }
+  function fit() {
+    var w = root.clientWidth - 24;
+    if (w > 60) W = Math.floor(w);
+    el.svg.setAttribute('width', W);
+    update();
+  }
+  el.f.addEventListener('input', update);
+  el.p.addEventListener('change', update);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(fit).observe(root);
+  window.addEventListener('resize', fit);
+  fit();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Always identify the serial fraction $1 - f$ before doing arithmetic. Computing maximum speedup as $1 / f$ instead of $1 / (1 - f)$ inverts the bottleneck, and high clock frequency $f_{\text{clk}}$ or low $IC$ alone never determines execution time.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q1">A program is 75% parallelizable. With four processors, what is its speedup? What is its maximum possible speedup?</div>
+<div class="ans" data-q="q1"><p class="in-el">Since $f = 3/4$, the serial fraction is $1 - f = 1/4$. With four processors, $S = \frac{1}{1/4 + (3/4)/4} = \frac{16}{7} \approx 2.29$. Its maximum possible speedup is $S_{\max} = \frac{1}{1/4} = 4$.</p></div>
+</div></section>
+<section class="beat pstart" id="S2"><div class="stage">
+<h2 class="in-el">One Instruction, Many Data: SIMD</h2>
+<p class="in-el">Suppose we need to perform the same operation on thousands of independent numbers. Why execute the same instruction thousands of times when one vector instruction can process several numbers together?</p>
+<p class="in-el">Flynn's Taxonomy classifies parallel hardware by how many instruction and data streams run at once:</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Architecture</th><th>Meaning</th><th>Example</th></tr>
+</thead>
+<tbody>
+<tr><td>SISD</td><td>Single Instruction, Single Data</td><td>Sequential RISC-V CPU</td></tr>
+<tr><td>SIMD</td><td>Single Instruction, Multiple Data</td><td>Intel AVX vectors</td></tr>
+<tr><td>MISD</td><td>Multiple Instruction, Single Data</td><td>Fault-tolerant multi-algorithm sensor checks</td></tr>
+<tr><td>MIMD</td><td>Multiple Instruction, Multiple Data</td><td>Multicore CPU, distributed cluster</td></tr>
+</tbody>
+</table></div>
+<p class="in-el">GPUs use SIMT, which is SIMD-like rather than identical. Keep five related terms distinct:</p>
+<ul>
+<li class="in-el"><strong>Concurrency:</strong> multiple tasks make progress, possibly by interleaving on one core.</li>
+<li class="in-el"><strong>Parallelism:</strong> multiple operations execute at the exact same time.</li>
+<li class="in-el"><strong>DLP:</strong> data-level parallelism across independent data elements.</li>
+<li class="in-el"><strong>TLP:</strong> thread-level parallelism across independent threads.</li>
+<li class="in-el"><strong>SPMD:</strong> one program operating on different data, typically on MIMD hardware.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Vector Lanes and Loop Bounds</h3>
+<p class="in-el">A SIMD register is partitioned into $L$ parallel lanes, where</p>
+<div class="dm in-el">$$L = \frac{\text{Register width (bits)}}{\text{Element width (bits)}}$$</div>
+<p class="in-el">A 256-bit register holds eight 32-bit integers, eight 32-bit floats, or four 64-bit floats—simply different interpretations of the same 256 bits. Every vector computation follows one lifecycle: <strong>load</strong> consecutive elements into a vector register, <strong>operate</strong> across all lanes simultaneously, and <strong>store</strong> the result.</p>
+<p class="in-el">Because array length $N$ is rarely a multiple of $L$, a safe SIMD loop pairs a vector loop with a scalar tail:</p>
+<pre class="in-el"><code>int i = 0;
+for (; i + 4 &lt;= N; i += 4) {
+    vector v = vec_load(&amp;vals[i]);
+}
+for (; i &lt; N; i++) {
+    /* scalar tail */
+}</code></pre>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">The guard $i + L \le N$ guarantees that a full vector of $L$ elements fits inside the array; the follow-up condition $i \lt N$ finishes any leftover elements one at a time. For $N = 10$ and $L = 4$, the loop runs two vector iterations and two scalar iterations:</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Iteration</th><th>Elements</th></tr>
+</thead>
+<tbody>
+<tr><td>Vector 1</td><td>0, 1, 2, 3</td></tr>
+<tr><td>Vector 2</td><td>4, 5, 6, 7</td></tr>
+<tr><td>Scalar tail</td><td>8, 9</td></tr>
+</tbody>
+</table></div>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Never let a vector loop read past $N$ elements. Unchecked loads past the array boundary risk out-of-bounds memory faults or corrupting your result with garbage values.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Pointer Arithmetic and Automatic Scaling</h3>
+<p class="in-el">In C, adding an integer to a pointer scales automatically by the pointed-to type's byte size $S$, given by <code>sizeof(*p)</code>:</p>
+<div class="dm in-el">$$\operatorname{addr}(p + i) = \operatorname{addr}(p) + i \cdot S$$</div>
+<p class="in-el">For <code>uint32_t *p</code>, <code>p + 1</code> advances 4 bytes and <code>p + 4</code> advances 16 bytes. For a pointer <code>vp</code> to a four-lane vector of 32-bit elements, <code>vp + 1</code> also advances 16 bytes. Consequently, <code>vals + i</code> and <code>&amp;vals[i]</code> produce the exact same address, while <code>vals + i * 4</code> is wrong for a <code>uint32_t *</code> because C already multiplies by 4.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Vary the array length $N$, lane count $L$, and element size below to see how vector loads, the scalar tail, and pointer offsets respond.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W2">
+<div id="w2" class="widget">
+<style>
+#w2{box-sizing:border-box;max-width:720px;width:100%;border:1px solid #ccc;padding:8px 12px;font-family:"Times New Roman",Times,serif;font-size:15px;color:#000;background:#fff;line-height:1.4}
+#w2 .w2-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-bottom:6px}
+#w2 label{display:inline-flex;align-items:center;gap:6px}
+#w2 input[type=range]{width:130px;accent-color:#a86f1a}
+#w2 select{font-family:Consolas,monospace;font-size:14px;border:1px solid #ccc;background:#fff}
+#w2 code{font-family:Consolas,monospace;font-size:14px}
+#w2 .w2-fig{overflow-x:auto}
+#w2 svg{display:block;width:100%;min-width:520px;height:auto}
+#w2 .w2-out div{margin:3px 0}
+#w2 b{color:#a86f1a}
+</style>
+<div class="w2-row">
+<label><i>N</i> <input type="range" min="0" max="32" value="10" data-k="N"> <code data-o="N">10</code></label>
+<label>lanes <i>L</i> <select data-k="L"><option>1</option><option>2</option><option selected>4</option><option>8</option></select></label>
+<label>element <select data-k="E"><option value="4" selected>4 B</option><option value="8">8 B</option></select></label>
+</div>
+<div class="w2-fig"><svg viewBox="0 0 696 112" role="img" aria-label="Vector loads and scalar tail"></svg></div>
+<div class="w2-out"></div>
+<script>
+(function(){
+  var root=document.getElementById("w2"),svg=root.querySelector("svg"),out=root.querySelector(".w2-out"),ACC="#a86f1a";
+  function get(k){return +root.querySelector('[data-k="'+k+'"]').value;}
+  function hex(a){return "0x"+a.toString(16).toUpperCase();}
+  function draw(){
+    var N=get("N"),L=get("L"),E=get("E"),V=Math.floor(N/L),R=N%L,s="",i,k,x;
+    root.querySelector('[data-o="N"]').textContent=N;
+    var w=Math.min(56,680/Math.max(N,1)),x0=8,y=26,h=30,fs=w<24?11:14;
+    s+='<defs><marker id="w2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#555"/></marker></defs>';
+    for(i=0;i<N;i++){
+      x=x0+i*w; var v=i<V*L;
+      s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+(v?(Math.floor(i/L)%2?"#ddd":"#f1f1f1"):"#fff")+'" stroke="#999"'+(v?'':' stroke-dasharray="3 2"')+'/>';
+      s+='<text x="'+(x+w/2)+'" y="'+(y+20)+'" text-anchor="middle" font-family="Consolas,monospace" font-size="'+fs+'">'+i+'</text>';
+    }
+    var step=Math.max(1,Math.ceil(54/(L*w)));
+    for(k=0;k<V;k++){
+      x=x0+k*L*w;
+      s+='<rect x="'+x+'" y="'+y+'" width="'+(L*w)+'" height="'+h+'" fill="none" stroke="'+ACC+'" stroke-width="1.6"/>';
+      s+='<line x1="'+(x+5)+'" y1="78" x2="'+(x+5)+'" y2="59" stroke="#555" marker-end="url(#w2-a)"/>';
+      if(k%step===0){
+        s+='<text x="'+x+'" y="93" font-family="Consolas,monospace" font-size="13">'+hex(4096+k*L*E)+'</text>';
+        s+='<text x="'+x+'" y="18" font-size="13" fill="'+ACC+'">load '+(k+1)+'</text>';
+      }
+    }
+    if(R) s+='<text x="'+(x0+V*L*w)+'" y="18" font-size="13" fill="#555">tail</text>';
+    if(!N) s+='<text x="8" y="46" font-size="14" fill="#555">no elements</text>';
+    svg.innerHTML=s;
+    out.innerHTML='<div><code>for (; i + '+L+' &lt;= '+N+'; i += '+L+')</code> &nbsp; <b>'+V+'</b> vector iteration'+(V===1?'':'s')+', <b>'+R+'</b> in the tail</div>'
+      +'<div><code>a + 4</code>: 4 &times; '+E+' = <b>'+4*E+' bytes</b> &nbsp;&nbsp; <code>vp + 1</code>: '+L+' &times; '+E+' = <b>'+L*E+' bytes</b></div>';
+  }
+  root.addEventListener("input",draw); draw();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Conditional Vector Sum and Reductions</h3>
+<p class="in-el">SIMD lanes cannot branch independently, so conditional logic uses bitmasks instead of <code>if</code> statements. To sum only elements satisfying a condition:</p>
+<ul>
+<li class="in-el">Initialize a vector accumulator to zero and load $L$ consecutive elements.</li>
+<li class="in-el">Compare each lane against the threshold to build a mask: <code>0xFFFFFFFF</code> for 32-bit lanes that pass, and <code>0x00000000</code> otherwise.</li>
+<li class="in-el">Bitwise AND the mask with the loaded values to zero out non-matching lanes, then add lane-by-lane into the accumulator.</li>
+<li class="in-el">After the vector loop finishes, horizontally reduce the accumulator into one scalar and add the scalar tail.</li>
+</ul>
+<p class="in-el">When an instruction set provides greater-than but not greater-than-or-equal, rewrite integer bounds using $x \ge 128 \iff x \gt 127$:</p>
+<pre class="in-el"><code>mask = vec_cmpgt(curr, 127);
+kept = vec_and(curr, mask);
+acc = vec_add(acc, kept);</code></pre>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Check signedness carefully: the comparison must use unsigned semantics, or the inputs must stay within the signed-safe range so bit patterns are not misread as negative.</p>
+<p class="in-el">Keep <strong>vertical accumulation</strong> and <strong>horizontal reduction</strong> separate. Inside the loop, vertical accumulation maintains independent running totals per lane, such as $[3, 7, 2, 8]$. Only once the loop ends does horizontal reduction collapse those lanes into a single scalar: $3 + 7 + 2 + 8 = 20$.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not confuse vertical accumulation with horizontal reduction, and never combine a vector accumulator with a scalar tail before reducing the vector to a scalar.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Adjust the threshold $K$ below to trace how comparison masks, lane accumulators, horizontal reduction, and the scalar tail produce the final sum.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W3">
+<div id="w3" class="widget">
+<style>
+#w3{box-sizing:border-box;width:100%;max-width:720px;padding:8px 12px;border:1px solid #ccc;background:#fff;color:#000;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.25}
+#w3 *{box-sizing:border-box}
+#w3 .w3-ctl{display:flex;align-items:center;gap:8px;margin:0}
+#w3 .w3-ctl label{white-space:nowrap}
+#w3 .w3-ctl input[type=range]{flex:1 1 auto;min-width:80px;height:18px;margin:0;accent-color:#a86f1a}
+#w3 .w3-kval{font-family:Consolas,monospace;font-size:14px;min-width:36px;text-align:right}
+#w3 .w3-hint{margin:2px 0 3px;font-size:13px;font-style:italic;color:#555}
+#w3 svg{display:block}
+</style>
+<div class="w3-ctl">
+<label for="w3-k">Threshold K</label>
+<input id="w3-k" type="range" min="1" max="256" step="1" value="128">
+<span class="w3-kval" id="w3-kval">128</span>
+</div>
+<p class="w3-hint">Lanes with x &#8805; K keep their value; others become 0.</p>
+<svg id="w3-svg" role="img" aria-label="Conditional vector sum: comparison mask, vertical accumulation, horizontal reduction, scalar tail" shape-rendering="crispEdges"></svg>
+<script>
+(function(){
+"use strict";
+var X=[100,128,200,127,255,64,130,127,129,10];
+var ALL=0xFFFFFFFF;
+var ACC='#a86f1a';
+var root=document.getElementById('w3');
+var svg=document.getElementById('w3-svg');
+var slider=document.getElementById('w3-k');
+var kval=document.getElementById('w3-kval');
+var NS='http://www.w3.org/2000/svg';
+var cvx=document.createElement('canvas').getContext('2d');
+var lastW=-1,lastK=-1;
+
+function calc(K){
+  var m=X.map(function(x){return x>=K?ALL:0;});
+  var y=X.map(function(x,i){return x&m[i];});
+  var A=[0,0,0,0];
+  for(var v=0;v<2;v++){for(var j=0;j<4;j++){A[j]+=y[v*4+j];}}
+  var H=A[0]+A[1]+A[2]+A[3];
+  return{m:m,y:y,A:A,H:H,t0:y[8],t1:y[9],tail:y[8]+y[9],total:H+y[8]+y[9]};
+}
+function fnt(px,o){o=o||{};return (o.italic?'italic ':'')+(o.weight?o.weight+' ':'')+px+'px '+(o.mono?'Consolas, monospace':'"Times New Roman", Times, serif');}
+function tw(s,px,o){cvx.font=fnt(px,o);return cvx.measureText(s).width;}
+function el(n,a){var e=document.createElementNS(NS,n);for(var k in a){e.setAttribute(k,a[k]);}return e;}
+function txt(s,x,y,px,o){o=o||{};var t=el('text',{x:x,y:y,'font-size':px,'font-family':o.mono?'Consolas, monospace':'"Times New Roman", Times, serif',fill:o.fill||'#000'});if(o.italic)t.setAttribute('font-style','italic');if(o.weight)t.setAttribute('font-weight',o.weight);if(o.anchor)t.setAttribute('text-anchor',o.anchor);if(o.cls)t.setAttribute('class',o.cls);t.textContent=s;return t;}
+
+function render(){
+  var W=root.clientWidth-24;
+  if(W<260){W=260;}
+  var K=+slider.value;
+  if(W===lastW&&K===lastK){return;}
+  lastW=W;lastK=K;
+  var r=calc(K);
+  var narrow=W<560;
+  var fs=narrow?13:15;
+  var rowH=narrow?19:22;
+  var labelW=narrow?46:92;
+  var colW=(W-labelW)/4;
+  var laneX=function(i){return labelW+colW*(i+0.5);};
+  var hline=function(y,stroke){return el('line',{x1:0,y1:y,x2:W,y2:y,stroke:stroke,'stroke-width':1});};
+  var grey='#999';
+  var g=[];
+  var y=4;
+  var hy=y+11;
+  for(var i=0;i<4;i++){
+    g.push(txt(narrow?('L'+i):('lane '+i),laneX(i),hy,12,{anchor:'middle',italic:true,fill:'#555'}));
+  }
+  y=hy+6;
+  g.push(hline(y,'#ccc'));
+  var stLab=narrow?['x','x\u2265K','mask','y']:['x','x\u2265K','mask','y = x & mask'];
+  var rows=[];
+  [['V0',0],['V1',4]].forEach(function(gr){
+    var nm=gr[0],base=gr[1];
+    for(var s=0;s<4;s++){
+      var vals=[];
+      for(var L=0;L<4;L++){
+        var idx=base+L,ok=X[idx]>=K;
+        if(s===0)vals.push({s:String(X[idx]),fill:'#000',cls:'w3-x'});
+        else if(s===1)vals.push({s:ok?'1':'0',fill:ok?'#000':grey,cls:'w3-cmp'});
+        else if(s===2)vals.push({s:r.m[idx]?'ALL':'0',fill:r.m[idx]?'#000':grey,cls:'w3-mask'});
+        else vals.push({s:String(r.y[idx]),fill:r.y[idx]?'#000':grey,cls:'w3-y'});
+      }
+      rows.push({lab:(s===0?nm+' ':'')+stLab[s],vals:vals});
+    }
+    if(nm==='V0')rows.push({sep:'#ccc'});
+  });
+  rows.push({sep:'#bbb'});
+  rows.push({lab:narrow?'A':'A (lanes)',acc:true,vals:r.A.map(function(a){return{s:String(a),fill:ACC,weight:'bold',cls:'w3-acc'};})});
+  var rt=y;
+  rows.forEach(function(row){
+    if(row.sep){g.push(hline(rt,row.sep));return;}
+    if(row.acc){g.push(el('rect',{x:0,y:rt,width:W,height:rowH,fill:'#f2f2f2'}));}
+    var by=rt+rowH-6;
+    g.push(txt(row.lab,labelW-8,by,fs,{anchor:'end',italic:true,fill:row.acc?ACC:'#000',weight:row.acc?'bold':null}));
+    row.vals.forEach(function(v,L){
+      g.push(txt(v.s,laneX(L),by,fs,{anchor:'middle',fill:v.fill,weight:v.weight||null,cls:v.cls}));
+    });
+    rt+=rowH;
+  });
+  rt+=4;
+  g.push(hline(rt,'#ccc'));
+  rt+=4;
+  g.push(txt('H = '+r.A.join(' + ')+' = '+r.H,8,rt+fs,fs,{cls:'w3-h'}));
+  rt+=fs+6;
+  var tfs=narrow?11:13;
+  var tStr=narrow
+    ?('tail ['+X[8]+','+X[9]+'] -> ['+r.t0+','+r.t1+']  sum='+r.tail)
+    :('scalar tail: ['+X[8]+','+X[9]+'] & mask = ['+r.t0+','+r.t1+']   sum = '+r.tail);
+  g.push(txt(tStr,8,rt+tfs,tfs,{mono:true,fill:'#333'}));
+  rt+=tfs+8;
+  var totalStr='Total = '+r.H+' + '+r.tail+' = '+r.total;
+  var bw=tw(totalStr,fs,{weight:'bold'})+18;
+  var bh=fs+11;
+  var bx=Math.max(0,(W-bw)/2);
+  g.push(el('rect',{x:bx,y:rt,width:bw,height:bh,fill:'none',stroke:ACC,'stroke-width':1}));
+  g.push(txt(totalStr,bx+bw/2,rt+bh-7,fs,{anchor:'middle',weight:'bold',fill:ACC,cls:'w3-total'}));
+  var Hh=rt+bh+2;
+  svg.setAttribute('width',W);
+  svg.setAttribute('height',Hh);
+  svg.setAttribute('viewBox','0 0 '+W+' '+Hh);
+  while(svg.firstChild){svg.removeChild(svg.firstChild);}
+  g.forEach(function(n){svg.appendChild(n);});
+}
+
+function scheduleRender(){
+  if(render._p){return;}
+  render._p=true;
+  requestAnimationFrame(function(){render._p=false;render();});
+}
+slider.addEventListener('input',function(){
+  kval.textContent=slider.value;
+  lastK=-1;
+  render();
+});
+if(window.ResizeObserver){new ResizeObserver(scheduleRender).observe(root);}
+window.addEventListener('resize',scheduleRender);
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Exams supply Intel intrinsic documentation, so do not memorize intrinsic names; instead, practice reading each entry's register width, element type, arguments, operation, and return type directly from the specification.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q2">Check yourself: For $N = 10$, four lanes, and <code>uint32_t</code> elements, (1) how many vector iterations run, (2) how many scalar-tail elements remain, (3) how far does <code>p + 4</code> advance, and (4) how far does <code>vp + 1</code> advance if <code>vp</code> points to a four-element vector?</div>
+<div class="ans" data-q="q2"><p class="in-el">Two vector iterations ($\lfloor 10 / 4 \rfloor = 2$), two scalar-tail elements ($10 \bmod 4 = 2$), and 16 bytes for both <code>p + 4</code> ($4 \times 4 = 16$) and <code>vp + 1</code> ($1 \times 16 = 16$).</p></div>
+</div></section>
+<section class="beat pstart" id="S3"><div class="stage">
+<h2 class="in-el">Many Threads, Many Cores: OpenMP</h2>
+<p class="in-el">SIMD handles multiple data elements within one instruction, but what if the work consists of many independent tasks that should execute on different cores? OpenMP brings thread-level parallelism (MIMD) to shared-memory machines using a fork–join model:</p>
+<div class="dm in-el">$$\text{Serial} \rightarrow \text{Fork} \rightarrow \text{Parallel work} \rightarrow \text{Join}$$</div>
+<p class="in-el">One thread spawns a team upon entering a parallel region, and an implicit barrier at the end forces all threads to finish before serial execution resumes.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Two directives look similar but behave differently. With <code>#pragma omp parallel</code>, every thread executes the entire block. With <code>#pragma omp parallel for</code>, the runtime distributes loop iterations across the team so every iteration runs exactly once—never assume a particular thread-to-iteration assignment without an explicit schedule. Request $T$ threads via <code>omp_set_num_threads(T);</code> or a <code>num_threads(T)</code> clause. Inside the region, <code>tid = omp_get_thread_num();</code> returns a thread's ID in $0, \dots, nt-1$, while <code>nt = omp_get_num_threads();</code> returns the actual team size. Outside a parallel region, the thread count is $1$ and the thread ID is $0$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Manually splitting a loop</h3>
+<p class="in-el">Inside a plain <code>#pragma omp parallel</code> block, you partition $N$ iterations manually so every index executes once, even when $N$ is not divisible by $T$. Under <strong>interleaved</strong> partitioning, thread $t$ takes $t, t+T, t+2T, \dots$ for $i \lt N$:</p>
+<pre class="in-el"><code>for (int i = tid; i &lt; N; i += nt) {
+    work(i);
+}</code></pre>
+<p class="in-el">Under <strong>chunk</strong> partitioning, thread $t$ takes contiguous indices from $lo_t = \left\lfloor \frac{tN}{T} \right\rfloor$ up to $hi_t = \left\lfloor \frac{(t+1)N}{T} \right\rfloor$ (exclusive):</p>
+<pre class="in-el"><code>int lo = tid * N / nt;
+int hi = (tid + 1) * N / nt;
+for (int i = lo; i &lt; hi; i++) {
+    work(i);
+}</code></pre>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">For $N=10$ and $T=4$, both strategies cover all ten iterations without gaps or duplicates:</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Thread</th><th>Interleaved</th><th>Chunks</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>0, 4, 8</td><td>0, 1</td></tr>
+<tr><td>1</td><td>1, 5, 9</td><td>2, 3, 4</td></tr>
+<tr><td>2</td><td>2, 6</td><td>5, 6</td></tr>
+<tr><td>3</td><td>3, 7</td><td>7, 8, 9</td></tr>
+</tbody>
+</table></div>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not confuse thread ID (<code>tid</code>) with team size (<code>nt</code>), and never write <code>tid * (N / nt)</code> for chunk bounds: integer division truncates early and drops remainder iterations. For $N=10$ and $T=4$, <code>(tid + 1) * (10 / 4)</code> stops at $8$, silently skipping iterations $8$ and $9$.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Adjust the sliders for iterations $N$ and thread count $T$, then switch between Interleaved and Chunks to see how both cover every index when $N$ is not divisible by $T$.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W4">
+<div id="w4" class="widget">
+<style>
+#w4{box-sizing:border-box;max-width:720px;padding:8px 12px;border:1px solid #ccc;background:#fff;font-family:"Times New Roman",Times,serif;font-size:15px;color:#000}
+#w4 *{box-sizing:border-box}
+#w4 .w4-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+#w4 .w4-ctl{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+#w4 .w4-ctl input[type=range]{width:120px;margin:0;accent-color:#a86f1a}
+#w4 .w4-val{font-family:Consolas,monospace;font-size:14px;min-width:2ch}
+#w4 .w4-seg{display:inline-flex}
+#w4 .w4-seg button{font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.3;padding:3px 12px;border:1px solid #ccc;background:#fff;color:#000;cursor:pointer;margin-left:-1px}
+#w4 .w4-seg button:first-child{margin-left:0}
+#w4 .w4-seg button.w4-on{background:#a86f1a;border-color:#a86f1a;color:#fff}
+#w4 .w4-note{margin:6px 0 2px}
+#w4 svg{display:block}
+#w4 .w4-cov{margin-top:4px}
+@media (max-width:480px){
+  #w4 .w4-word{display:none}
+  #w4 .w4-ctl input[type=range]{width:88px}
+}
+</style>
+<div class="w4-controls">
+  <label class="w4-ctl"><span class="w4-word">Iterations </span><i>N</i><input id="w4-n" type="range" min="1" max="20" step="1" value="10" aria-label="Number of iterations N"><span class="w4-val" id="w4-nval">10</span></label>
+  <label class="w4-ctl"><span class="w4-word">Threads </span><i>T</i><input id="w4-t" type="range" min="1" max="8" step="1" value="4" aria-label="Thread count T"><span class="w4-val" id="w4-tval">4</span></label>
+  <span class="w4-seg" role="group" aria-label="Scheduling mode">
+    <button type="button" class="w4-on" data-mode="inter">Interleaved</button>
+    <button type="button" data-mode="chunk">Chunks</button>
+  </span>
+</div>
+<div class="w4-note">Lines link each index to its thread.</div>
+<svg id="w4-svg" role="img" aria-label="Iteration assignment per thread"></svg>
+<div class="w4-cov" id="w4-cov"></div>
+<script>
+(function(){
+"use strict";
+var root=document.getElementById("w4");
+var svg=document.getElementById("w4-svg");
+var nEl=document.getElementById("w4-n");
+var tEl=document.getElementById("w4-t");
+var nVal=document.getElementById("w4-nval");
+var tVal=document.getElementById("w4-tval");
+var covEl=document.getElementById("w4-cov");
+var segBtns=Array.prototype.slice.call(root.querySelectorAll(".w4-seg button"));
+var N=10,T=4,mode="inter",lastW=-1;
+
+function assigns(){
+  var rows=[],t,i,lo,hi,list;
+  if(mode==="inter"){
+    for(t=0;t<T;t++){list=[];for(i=t;i<N;i+=T)list.push(i);rows.push(list);}
+  }else{
+    for(t=0;t<T;t++){
+      lo=Math.floor((t*N)/T);
+      hi=Math.floor(((t+1)*N)/T);
+      list=[];
+      for(i=lo;i<hi;i++)list.push(i);
+      rows.push(list);
+    }
+  }
+  return rows;
+}
+
+function render(){
+  var W=root.clientWidth-24;
+  if(W<120)return;
+  lastW=W;
+  nVal.textContent=String(N);
+  tVal.textContent=String(T);
+  var narrow=W<420;
+  var labelCol=narrow?56:68;
+  var colW=(W-labelCol)/N;
+  var fs=Math.round(Math.min(11,Math.max(7.5,colW*0.62))*2)/2;
+  var labFs=narrow?10:11;
+  var rowH=narrow?18:20;
+  var chipH=narrow?14:16;
+  var arrY=1,arrH=22;
+  var rowsY=arrY+arrH+13;
+  var H=rowsY+T*rowH+3;
+  var rows=assigns();
+  var edges=[],i,t,k;
+  for(i=0;i<=N;i++)edges.push(Math.round(labelCol+i*colW));
+  var parts=[];
+  for(t=0;t<T;t++){
+    var chipTop=rowsY+t*rowH+((rowH-chipH)>>1);
+    for(k=0;k<rows[t].length;k++){
+      var idx=rows[t][k];
+      var lw=edges[idx+1]-edges[idx]-2;
+      var cx=edges[idx]+lw/2;
+      parts.push('<line x1="'+cx+'" y1="'+(arrY+arrH)+'" x2="'+cx+'" y2="'+chipTop+'" stroke="#a86f1a" stroke-width="1"/>');
+    }
+  }
+  for(i=0;i<N;i++){
+    var x=edges[i],w=edges[i+1]-x-2;
+    parts.push('<rect x="'+x+'" y="'+arrY+'" width="'+w+'" height="'+arrH+'" fill="#fff" stroke="#ccc" stroke-width="1"/>');
+    parts.push('<text class="w4-arr" x="'+(x+w/2)+'" y="'+(arrY+arrH/2+fs*0.36)+'" font-family="Consolas,monospace" font-size="'+fs+'" text-anchor="middle">'+i+'</text>');
+  }
+  for(t=0;t<T;t++){
+    var yc=rowsY+t*rowH+rowH/2;
+    var top2=rowsY+t*rowH+((rowH-chipH)>>1);
+    var g='<g data-t="'+t+'">';
+    g+='<text x="0" y="'+(yc+labFs*0.36)+'" font-family="Consolas,monospace" font-size="'+labFs+'" fill="'+(rows[t].length?"#000":"#999")+'">T'+t+'<tspan fill="#777"> of '+T+'</tspan></text>';
+    for(k=0;k<rows[t].length;k++){
+      var i2=rows[t][k];
+      var x2=edges[i2],w2=edges[i2+1]-x2-2;
+      g+='<rect x="'+x2+'" y="'+top2+'" width="'+w2+'" height="'+chipH+'" fill="#f2f2f2" stroke="#a86f1a" stroke-width="1"/>';
+      g+='<text class="w4-chip" data-i="'+i2+'" x="'+(x2+w2/2)+'" y="'+(top2+chipH/2+fs*0.36)+'" font-family="Consolas,monospace" font-size="'+fs+'" text-anchor="middle">'+i2+'</text>';
+    }
+    g+='</g>';
+    parts.push(g);
+  }
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);
+  svg.setAttribute("width",W);
+  svg.setAttribute("height",H);
+  svg.innerHTML=parts.join("");
+  var counts={};
+  for(t=0;t<T;t++)for(k=0;k<rows[t].length;k++)counts[rows[t][k]]=(counts[rows[t][k]]||0)+1;
+  var missed=[],dup=[];
+  for(i=0;i<N;i++){
+    if(!counts[i])missed.push(i);
+    else if(counts[i]>1)dup.push(i);
+  }
+  var msg="Coverage: "+(N-missed.length)+"/"+N;
+  if(!missed.length&&!dup.length){
+    msg+=" \u2014 none missed, none duplicated";
+  }else{
+    if(missed.length)msg+=" \u2014 missed: "+missed.join(", ");
+    if(dup.length)msg+=" \u2014 duplicated: "+dup.join(", ");
+  }
+  covEl.textContent=msg;
+}
+
+nEl.addEventListener("input",function(){N=parseInt(nEl.value,10)||1;render();});
+tEl.addEventListener("input",function(){T=parseInt(tEl.value,10)||1;render();});
+segBtns.forEach(function(b){
+  b.addEventListener("click",function(){
+    mode=b.getAttribute("data-mode");
+    segBtns.forEach(function(o){o.classList.toggle("w4-on",o===b);});
+    render();
+  });
+});
+if(typeof ResizeObserver==="function"){
+  new ResizeObserver(function(){
+    var W=root.clientWidth-24;
+    if(W>=120&&Math.abs(W-lastW)>=1)render();
+  }).observe(root);
+}
+window.addEventListener("resize",render);
+render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Shared and private variables</h3>
+<p class="in-el">OpenMP threads share one address space, and declaration scope sets the default sharing rule:</p>
+<ul>
+<li class="in-el">Variables declared <em>outside</em> the parallel region are <strong>shared</strong>.</li>
+<li class="in-el">Non-static automatic variables declared <em>inside</em> the parallel block are <strong>private</strong> to each thread.</li>
+<li class="in-el">A <code>parallel for</code> loop index is automatically <strong>private</strong>.</li>
+</ul>
+<pre class="in-el"><code>int new_val = f(a[i]);
+output[i] = new_val;</code></pre>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Here each thread computes its own private <code>new_val</code> and writes to a distinct element of shared <code>output</code>. Independent writes are race-free, though thread-management and memory overhead mean race-free parallelism still does not guarantee a speedup. What happens, however, when multiple threads must update the <em>same</em> shared accumulator?</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q3">For $N=10$ and $T=4$, which elements does thread 3 receive under chunk scheduling?</div>
+<div class="ans" data-q="q3"><p class="in-el">Using $lo_3 = \lfloor 30 / 4 \rfloor = 7$ and $hi_3 = \lfloor 40 / 4 \rfloor = 10$, thread 3 receives elements $7, 8, 9$.</p></div>
+</div></section>
+<section class="beat pstart" id="S4"><div class="stage">
+<h2 class="in-el">When Threads Collide: Data Races and Interleavings</h2>
+<p class="in-el">Four threads are executing simultaneously. What happens when two of them try to update the same variable?</p>
+<p class="in-el">When multiple threads access the same memory location, at least one access is a write, and the accesses are not properly synchronized, the program has a <strong>data race</strong>. A source-level increment like <code>x = x + 1;</code> is not indivisible; a non-atomic increment conceptually decomposes into three non-indivisible steps:</p>
+<div class="dm in-el">$$\text{Read } x \rightarrow \text{Add } 1 \rightarrow \text{Write } x$$</div>
+<p class="in-el">If two threads read the same old value before either writes, the second write overwrites the first and an update is lost.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Classifying Correctness</h3>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Classification</th><th>Example</th><th>Reason</th></tr>
+</thead>
+<tbody>
+<tr><td>Always correct</td><td>Independent writes to <code>output[i]</code></td><td>No conflicting accesses</td></tr>
+<tr><td>Sometimes correct</td><td>Unsynchronized <code>checksum += value;</code></td><td>Depends on interleaving</td></tr>
+<tr><td>Never correct</td><td>Multiplication reduction initialized to $0$</td><td>Zero stays $0$ when multiplied (assuming a nonzero required product)</td></tr>
+</tbody>
+</table></div>
+<p class="in-el">Correctness and performance are separate judgments:</p>
+<ul>
+<li class="in-el">A race-free parallel loop can be slower than serial on small workloads due to thread overhead.</li>
+<li class="in-el">A critical section on every iteration can be slower because of lock contention.</li>
+<li class="in-el">A reduction can beat serial on large workloads yet still lose on small ones.</li>
+<li class="in-el">A run that produces the right answer never proves a program race-free.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Never treat a source-level read-modify-write like <code>x = x + 1;</code> as atomic, and never take a passing test run as proof of correctness.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">All Possible Results</h3>
+<p class="in-el">Consider two threads, $T_0$ and $T_1$, executing <code>x = x + 1;</code> from $x = 0$. With one increment per thread, sequential execution yields $2$, while overlapping reads lose one update and yield $1$:</p>
+<div class="dm in-el">$$\boxed{\{1, 2\}}$$</div>
+<p class="in-el">With two increments per thread, each thread preserves its own program order, but operations across threads can interleave freely:</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Outcome</th><th>Interleaving idea</th><th>Final value</th></tr>
+</thead>
+<tbody>
+<tr><td>Minimum</td><td>Two updates are lost</td><td>$2$</td></tr>
+<tr><td>Middle</td><td>One update is lost</td><td>$3$</td></tr>
+<tr><td>Maximum</td><td>All updates complete sequentially</td><td>$4$</td></tr>
+</tbody>
+</table></div>
+<div class="dm in-el">$$\boxed{\text{Possible values} = \{2, 3, 4\}}$$</div>
+<p class="in-el">(under sequentially consistent load/add/store interleaving; actual unsynchronized data races have no portable guaranteed result).</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Let $R_i(v)$ denote thread $i$ reading $v$ and $W_i(v)$ writing $v$. Valid traces reach all three values:</p>
+<ul>
+<li class="in-el"><strong>Final $2$:</strong> $R_0(0), R_1(0), W_0(1), W_1(1), R_0(1), R_1(1), W_0(2), W_1(2)$.</li>
+<li class="in-el"><strong>Final $3$:</strong> $R_0(0), R_1(0), W_0(1), W_1(1), R_0(1), W_0(2), R_1(2), W_1(3)$.</li>
+<li class="in-el"><strong>Final $4$:</strong> $R_0(0), W_0(1), R_0(1), W_0(2), R_1(2), W_1(3), R_1(3), W_1(4)$.</li>
+</ul>
+<p class="in-el">Why is $1$ impossible? Every write stores at least $1$, and whichever thread performs the final write must already have finished its first increment, so its second read cannot see a value below $1$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Try switching between 1 and 2 increments per thread, and toggling between Unsynchronized and Critical Section modes, to compare all valid interleavings against indivisible updates.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W5">
+<div id="w5" class="widget">
+<style>
+#w5{box-sizing:border-box;max-width:720px;width:100%;border:1px solid #ccc;padding:8px 12px;font-family:"Times New Roman",Times,serif;font-size:15px;color:#000;background:#fff;line-height:1.4}
+#w5 .w5-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
+#w5 .w5-cap{color:#333}
+#w5 .w5-btn{font-family:"Times New Roman",Times,serif;font-size:15px;color:#000;background:#fff;border:1px solid #ccc;padding:1px 10px;cursor:pointer}
+#w5 .w5-btn.on{border-color:#a86f1a;color:#a86f1a;background:#eef0f2}
+#w5 .w5-vals{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
+#w5 .w5-note{color:#555;font-style:italic;margin-right:6px}
+#w5 .w5-fig{overflow-x:auto}
+#w5 svg{display:block;width:100%;min-width:560px;height:auto}
+</style>
+<div class="w5-row">
+  <span class="w5-cap">Increments per thread</span>
+  <button type="button" class="w5-btn on" data-kind="k" data-v="1">1</button>
+  <button type="button" class="w5-btn" data-kind="k" data-v="2">2</button>
+  <span class="w5-cap">Synchronization</span>
+  <button type="button" class="w5-btn on" data-kind="m" data-v="unsync">Unsynchronized</button>
+  <button type="button" class="w5-btn" data-kind="m" data-v="crit">Critical section</button>
+</div>
+<div class="w5-row">
+  <span class="w5-note">Select a value to see one representative interleaving.</span>
+  <span class="w5-vals" id="w5-values"></span>
+</div>
+<div class="w5-fig"><svg id="w5-svg" viewBox="0 0 696 240" role="img" aria-label="Interleaving explorer"></svg></div>
+<script>
+(function(){
+  var ACC="#a86f1a";
+  var svg=document.getElementById("w5-svg");
+  var valRow=document.getElementById("w5-values");
+  var state={k:2,mode:"unsync",sel:2,du:null,dc:null};
+
+  function enumerate(k,crit){
+    var traces={};
+    function dfs(x,p,pend,tr){
+      var t,np,npd;
+      if(p[0]===k&&p[1]===k){ if(!(x in traces)) traces[x]=tr.slice(); return; }
+      for(t=0;t<2;t++){
+        if(crit){
+          if(p[t]<k){
+            tr.push({op:"I",t:t,a:x,b:x+1});
+            np=[p[0],p[1]]; np[t]++;
+            dfs(x+1,np,pend,tr); tr.pop();
+          }
+        }else{
+          if(p[t]<k&&pend[t]===null){
+            tr.push({op:"R",t:t,a:x});
+            npd=[pend[0],pend[1]]; npd[t]=x;
+            dfs(x,p,npd,tr); tr.pop();
+          }else if(pend[t]!==null){
+            var wv=pend[t]+1;
+            tr.push({op:"W",t:t,a:pend[t],b:wv});
+            np=[p[0],p[1]]; np[t]++;
+            npd=[pend[0],pend[1]]; npd[t]=null;
+            dfs(wv,np,npd,tr); tr.pop();
+          }
+        }
+      }
+    }
+    dfs(0,[0,0],[null,null],[]);
+    var vals=Object.keys(traces).map(Number).sort(function(a,b){return a-b;});
+    return {vals:vals,traces:traces};
+  }
+
+  function box(cx,val,accent){
+    var s='<rect x="'+(cx-13)+'" y="104" width="26" height="22" fill="#fff" stroke="'+(accent?ACC:"#ccc")+'"/>';
+    s+='<text x="'+cx+'" y="119" text-anchor="middle" font-family="Consolas,monospace" font-size="13"'+(accent?' fill="'+ACC+'"':'')+'>'+val+'</text>';
+    return s;
+  }
+  function chip(cx,y,w,label,stroke){
+    var s='<rect x="'+(cx-w/2)+'" y="'+(y-13)+'" width="'+w+'" height="26" rx="3" fill="#fff" stroke="'+stroke+'"/>';
+    s+='<text x="'+cx+'" y="'+(y+4.5)+'" text-anchor="middle" font-family="Consolas,monospace" font-size="13">'+label+'</text>';
+    return s;
+  }
+
+  function draw(){
+    var crit=state.mode==="crit";
+    var cur=crit?state.dc:state.du;
+    var tr=cur.traces[String(state.sel)];
+    var slots=tr.length,sw=595/slots;
+    var s='<defs><marker id="w5arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#555"/></marker></defs>';
+    s+='<line x1="40" y1="55" x2="636" y2="55" stroke="#ccc"/>';
+    s+='<line x1="40" y1="175" x2="636" y2="175" stroke="#ccc"/>';
+    s+='<text x="8" y="60" font-style="italic">T0</text>';
+    s+='<text x="8" y="180" font-style="italic">T1</text>';
+    s+='<text x="30" y="119" text-anchor="end" font-style="italic">x</text>';
+    var i,op,cx,x=0,y;
+    for(i=0;i<tr.length;i++){
+      op=tr[i]; cx=40+(i+0.5)*sw; y=(op.t===0?55:175);
+      if(op.b!==undefined) x=op.b;
+      s+=box(cx,x,false);
+      if(op.op==="R"){
+        s+=chip(cx,y,46,"R:"+op.a,ACC);
+        s+='<line x1="'+cx+'" y1="'+(op.t===0?102:128)+'" x2="'+cx+'" y2="'+(op.t===0?71:159)+'" stroke="#555" marker-end="url(#w5arr)"/>';
+      }else if(op.op==="W"){
+        s+=chip(cx,y,46,"W:"+op.b,"#888");
+        s+='<line x1="'+cx+'" y1="'+(op.t===0?70:160)+'" x2="'+cx+'" y2="'+(op.t===0?100:128)+'" stroke="#555" marker-end="url(#w5arr)"/>';
+      }else{
+        s+=chip(cx,y,72,"INC "+op.a+"\u2192"+op.b,ACC);
+      }
+    }
+    var fx=667;
+    s+='<text x="'+fx+'" y="99" text-anchor="middle" font-style="italic" font-size="13" fill="#555">final</text>';
+    s+=box(fx,x,true);
+    var fu="{"+state.du.vals.join(", ")+"}",fc="{"+state.dc.vals.join(", ")+"}";
+    s+='<text x="8" y="224">Possible final values &#8212; Unsynchronized: <tspan font-family="Consolas,monospace" fill="'+(crit?"#000":ACC)+'">'+fu+'</tspan> &#183; Critical section: <tspan font-family="Consolas,monospace" fill="'+(crit?ACC:"#000")+'">'+fc+'</tspan></text>';
+    svg.innerHTML=s;
+  }
+
+  function refreshValOn(){
+    var bs=valRow.querySelectorAll("button"),i;
+    for(i=0;i<bs.length;i++){ bs[i].className="w5-btn"+(+bs[i].getAttribute("data-val")===state.sel?" on":""); }
+  }
+
+  function update(){
+    state.du=enumerate(state.k,false);
+    state.dc=enumerate(state.k,true);
+    var cur=state.mode==="crit"?state.dc:state.du;
+    if(cur.traces[String(state.sel)]===undefined) state.sel=cur.vals[0];
+    var h="",i;
+    for(i=0;i<cur.vals.length;i++){
+      h+='<button type="button" class="w5-btn'+(cur.vals[i]===state.sel?" on":"")+'" data-val="'+cur.vals[i]+'">x='+cur.vals[i]+'</button>';
+    }
+    valRow.innerHTML=h;
+    var bs=document.querySelectorAll("#w5 .w5-btn[data-kind]");
+    for(i=0;i<bs.length;i++){
+      var b=bs[i];
+      var key=b.getAttribute("data-kind")==="k"?String(state.k):state.mode;
+      b.className="w5-btn"+(key===b.getAttribute("data-v")?" on":"");
+    }
+    draw();
+  }
+
+  document.getElementById("w5").addEventListener("click",function(e){
+    var b=e.target&&e.target.closest?e.target.closest("button"):null;
+    if(!b) return;
+    var kind=b.getAttribute("data-kind");
+    if(kind==="k"){ state.k=+b.getAttribute("data-v"); update(); }
+    else if(kind==="m"){ state.mode=b.getAttribute("data-v"); update(); }
+    else if(b.hasAttribute("data-val")){ state.sel=+b.getAttribute("data-val"); draw(); refreshValOn(); }
+  });
+
+  update();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q4">Two threads each execute <code>x = x + 1;</code> twice, starting from $x = 0$. What are all possible final values?</div>
+<div class="ans" data-q="q4"><p class="in-el">$\{2, 3, 4\}$.</p></div>
+</div></section>
+<section class="beat pstart" id="S5"><div class="stage">
+<h2 class="in-el">Restoring Correctness: Critical Sections, Reductions and Locks</h2>
+<p class="in-el">If simultaneous updates can corrupt a result, how can we protect shared data without making the entire program serial? Synchronization restores correctness by controlling access to shared state, but every coordination point adds overhead. Choosing the right primitive balances safety against parallel speedup.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Accumulation Strategies in OpenMP</h3>
+<p class="in-el">Consider summing <code>compute(i)</code> across $N$ iterations. Three OpenMP patterns solve the data race with sharply different contention costs.</p>
+<pre class="in-el"><code>// 1. Critical inside loop
+#pragma omp parallel for
+for (int i = 0; i &lt; N; i++) {
+    int v = compute(i);
+    #pragma omp critical
+    sum += v;
+}
+
+// 2. Critical after local accumulation
+#pragma omp parallel
+{
+    int local_sum = 0;
+    #pragma omp for
+    for (int i = 0; i &lt; N; i++) {
+        local_sum += compute(i);
+    }
+    #pragma omp critical
+    sum += local_sum;
+}
+
+// 3. Reduction
+#pragma omp parallel for reduction(+:sum)
+for (int i = 0; i &lt; N; i++) {
+    sum += compute(i);
+}</code></pre>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Strategy 1 acquires the critical section on every iteration, causing heavy contention; it is correct only if all conflicting accesses use the same protection. Strategy 2 accumulates into a private <code>local_sum</code> so each thread enters the critical section once. Strategy 3 gives each thread a private copy initialized to the operator's identity ($0$ for addition, $1$ for multiplication) and combines them at the end, including the variable's initial value. If <code>sum</code> starts at $5$ and four threads compute totals of $10$, $20$, $30$, and $40$, OpenMP computes:</p>
+<div class="dm in-el">$$5 + 10 + 20 + 30 + 40 = 105$$</div>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Strategy</th><th>Synchronization Cost</th><th>Contention</th></tr>
+</thead>
+<tbody>
+<tr><td>Critical inside loop</td><td>Once per iteration</td><td>High</td></tr>
+<tr><td>Post-loop critical</td><td>Once per thread</td><td>Low</td></tr>
+<tr><td>Reduction</td><td>Runtime final combine</td><td>Minimal</td></tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Reduction is usually preferable, though thread overhead can still make small workloads slower than serial execution.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Never place expensive work like <code>compute(i)</code> inside <code>#pragma omp critical</code>, or the loop becomes serial. Also remember that a reduction's initial value participates in the result.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">RISC-V Atomic Instructions and Spinlocks</h3>
+<p class="in-el">Mutual exclusion relies on hardware atomics, which execute indivisibly from other threads' perspectives (though not necessarily in one clock cycle). Represent a lock $L$ with $L = 0$ (free) and $L = 1$ (held). A naive test-then-set fails because two threads can both read $0$ before either writes $1$. RISC-V provides two distinct lock mechanisms: <strong>AMOSWAP</strong> and <strong>Load-Reserved/Store-Conditional (LR/SC)</strong>.</p>
+<pre class="in-el"><code># AMOSWAP lock (address in a0)
+li t1, 1
+try:
+amoswap.w.aq t0, t1, (a0)
+bnez t0, try
+# ... critical section ...
+amoswap.w.rl x0, x0, (a0)
+
+# LR/SC lock (address in s1)
+li t2, 1
+try:
+lr.w.aq t1, (s1)
+bne t1, x0, try
+sc.w t0, t2, (s1)
+bnez t0, try
+# ... critical section ...
+amoswap.w.rl x0, x0, (s1)</code></pre>
+<p class="in-el"><code>amoswap.w.aq</code> atomically reads the old lock value into <code>t0</code> and writes $1$; a nonzero <code>t0</code> retries, while <code>t0 = 0</code> acquires the lock. The <code>.aq</code> (acquire) suffix prevents later memory operations from moving before acquisition, and <code>.rl</code> (release) prevents earlier memory operations from moving after release.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">LR/SC is an alternative strategy, not a wrapper around AMOSWAP. First, <code>lr.w.aq</code> loads the lock value into <code>t1</code> and sets a reservation on <code>(s1)</code>; a nonzero <code>t1</code> retries. Next, <code>sc.w</code> attempts to store $1$, writing $0$ to <code>t0</code> on success or a nonzero value on failure to retry.</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Mechanism</th><th>Acquisition Steps</th><th>Retry Condition</th></tr>
+</thead>
+<tbody>
+<tr><td>AMOSWAP</td><td>Atomic read-and-write</td><td>Old value nonzero</td></tr>
+<tr><td>LR/SC</td><td>Reservation load + conditional store</td><td>Lock nonzero or <code>sc.w</code> fails</td></tr>
+</tbody>
+</table></div>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Do not confuse a successful <code>lr.w</code> with acquiring the lock; only <code>sc.w</code> returning $0$ completes acquisition, and LR/SC never wraps AMOSWAP.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Deadlock</h3>
+<p class="in-el">When threads acquire multiple locks, circular waiting causes deadlock: if thread $T_0$ holds lock $A$ and waits for $B$ while thread $T_1$ holds $B$ and waits for $A$, neither can proceed. Prevent deadlock by establishing one global lock acquisition order so all threads acquire $A$ before $B$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q5">An <code>amoswap.w.aq</code> instruction returns the old lock value in <code>t0</code>. What does <code>t0 = 0</code> mean? What does <code>t0 = 1</code> mean? And in an LR/SC loop, what does a nonzero <code>sc.w</code> result mean?</div>
+<div class="ans" data-q="q5"><p class="in-el"><code>t0 = 0</code> means the lock was acquired; <code>t0 = 1</code> means the lock was already held so the thread must retry; a nonzero <code>sc.w</code> result means the conditional store failed and the thread must retry.</p></div>
+</div></section>
+<section class="beat pstart" id="S6"><div class="stage">
+<h2 class="in-el">Private Caches, Shared Memory: Coherence and False Sharing</h2>
+<p class="in-el">Two threads update completely different variables. Why can their performance still interfere with each other?</p>
+<p class="in-el">Each core has a private cache, yet all cores share one address space. Hardware must prevent stale reads from shared memory, and it maintains coherence across whole cache blocks rather than individual variables.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Write-Invalidate and Coherence Misses</h3>
+<p class="in-el">Under a <strong>write-invalidate</strong> protocol, writing to a shared block invalidates every other core's cached copy:</p>
+<ul>
+<li class="in-el">Both cores initially cache the same block.</li>
+<li class="in-el">Core 0 writes to that block.</li>
+<li class="in-el">The coherence protocol invalidates Core 1's copy.</li>
+<li class="in-el">Core 1 reads the block again.</li>
+<li class="in-el">Its invalidated copy triggers a <strong>coherence miss</strong>, forcing a fresh fetch.</li>
+</ul>
+<p class="in-el">Coherence misses extend the classic 3C cache miss model to four categories:</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr>
+<th>Miss</th>
+<th>Cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compulsory</td>
+<td>First access</td>
+</tr>
+<tr>
+<td>Capacity</td>
+<td>Working set exceeds cache capacity</td>
+</tr>
+<tr>
+<td>Conflict</td>
+<td>Set mapping prevents placement</td>
+</tr>
+<tr>
+<td>Coherence</td>
+<td>Another core invalidated the block</td>
+</tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">False Sharing</h3>
+<p class="in-el">Even when threads touch different variables, <strong>false sharing</strong> occurs if those variables occupy the same cache block and at least one thread writes:</p>
+<div class="dm in-el">$$\text{False sharing} = \text{different variables} + \text{same cache block} + \text{at least one writer}$$</div>
+<p class="in-el">Consider a 64-byte cache block storing 4-byte integers:</p>
+<div class="dm in-el">$$\frac{64\text{ bytes}}{4\text{ bytes/int}} = 16\text{ integers}$$</div>
+<p class="in-el">For a block-aligned array, <code>a[0]</code> through <code>a[15]</code> share block 0, and <code>a[16]</code> begins block 1. If Thread 0 writes <code>a[0]</code> and Thread 1 writes <code>a[1]</code>, the cores repeatedly invalidate each other's copies despite updating different variables. Using <code>a[16]</code> avoids this. In practice, <strong>padding</strong> and <strong>cache-block alignment</strong> isolate per-thread data.</p>
+<figure class="in-el">
+<svg aria-label="Static cache-block diagram showing Core 0 writing a[0], invalidating Core 1's cached copy of Block 0 containing a[0] through a[15], while a[16] begins Block 1." role="img" style="max-width:100%;height:auto;display:block;margin:1em auto;font-family:'Times New Roman',serif;" viewbox="0 0 640 205">
+<defs>
+<marker id="arrow-red" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#b00020"></path>
+</marker>
+<marker id="arrow-dark" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#222"></path>
+</marker>
+</defs>
+<!-- Core 0 -->
+<rect fill="#f9f9f9" height="62" rx="4" stroke="#222" stroke-width="1.5" width="180" x="40" y="14"></rect>
+<text fill="#111" font-size="15" font-weight="bold" text-anchor="middle" x="130" y="36">Core 0 (Private Cache)</text>
+<text fill="#111" font-size="14" text-anchor="middle" x="130" y="58">Block 0: writes a[0]</text>
+<!-- Core 1 -->
+<rect fill="#fdf2f2" height="62" rx="4" stroke="#b00020" stroke-width="1.5" width="180" x="420" y="14"></rect>
+<text fill="#111" font-size="15" font-weight="bold" text-anchor="middle" x="510" y="36">Core 1 (Private Cache)</text>
+<text fill="#b00020" font-size="14" text-anchor="middle" x="510" y="58">Block 0: INVALIDATED</text>
+<!-- Invalidation arrow -->
+<line marker-end="url(#arrow-red)" stroke="#b00020" stroke-width="1.8" x1="224" x2="414" y1="45" y2="45"></line>
+<text fill="#b00020" font-size="13" text-anchor="middle" x="320" y="36">write-invalidate</text>
+<!-- Connectors down to memory -->
+<line marker-end="url(#arrow-dark)" stroke="#222" stroke-dasharray="4,3" stroke-width="1.3" x1="130" x2="130" y1="76" y2="122"></line>
+<line marker-end="url(#arrow-dark)" stroke="#222" stroke-dasharray="4,3" stroke-width="1.3" x1="510" x2="210" y1="76" y2="122"></line>
+<text fill="#444" font-size="13" text-anchor="middle" x="392" y="108">writes a[1] (same block)</text>
+<!-- Memory: Block 0 (16 ints = 64 bytes) -->
+<rect fill="#fff" height="44" stroke="#222" stroke-width="1.5" width="400" x="40" y="128"></rect>
+<rect fill="#eef4fb" height="44" stroke="#222" stroke-width="1" width="90" x="40" y="128"></rect>
+<rect fill="#fdf2f2" height="44" stroke="#222" stroke-width="1" width="90" x="130" y="128"></rect>
+<rect fill="#fff" height="44" stroke="#222" stroke-width="1" width="90" x="350" y="128"></rect>
+<text fill="#111" font-size="14" text-anchor="middle" x="85" y="155">a[0]</text>
+<text fill="#111" font-size="14" text-anchor="middle" x="175" y="155">a[1]</text>
+<text fill="#555" font-size="14" text-anchor="middle" x="285" y="155">a[2] ... a[14]</text>
+<text fill="#111" font-size="14" text-anchor="middle" x="395" y="155">a[15]</text>
+<text fill="#111" font-size="14" font-weight="bold" text-anchor="middle" x="240" y="192">Block 0 (64 bytes = 16 ints)</text>
+<!-- Memory: Block 1 -->
+<rect fill="#f3f8f2" height="44" stroke="#2e6b34" stroke-width="1.5" width="144" x="456" y="128"></rect>
+<line stroke="#2e6b34" stroke-width="1" x1="536" x2="536" y1="128" y2="172"></line>
+<text fill="#111" font-size="14" text-anchor="middle" x="496" y="155">a[16]</text>
+<text fill="#555" font-size="14" text-anchor="middle" x="568" y="155">...</text>
+<text fill="#2e6b34" font-size="14" font-weight="bold" text-anchor="middle" x="528" y="192">Block 1 (separate)</text>
+</svg>
+</figure>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el">
+<strong>Pitfall</strong> Coherence operates on cache blocks, not individual variables, so different variables do not guarantee different blocks. <strong>False sharing is a performance problem, not necessarily a data race</strong>: it slows execution without producing wrong results.
+</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q6">A cache block is 64 bytes, and each integer is four bytes. Assuming a block-aligned array, which elements occupy the same block as <code>a[0]</code>? Would <code>a[16]</code> be in that block?</div>
+<div class="ans" data-q="q6"><p class="in-el"><code>a[0]</code> through <code>a[15]</code> occupy the same block; no, <code>a[16]</code> begins the next block.</p></div>
+</div></section>
+<section class="beat pstart" id="S7"><div class="stage">
+<h2 class="in-el">Beyond Shared Memory: MPI and Manager–Worker</h2>
+<p class="in-el">What happens when workers are no longer threads sharing one memory space, but independent processes running on different machines? Shared-memory parallelism stops at the boundary of a single machine. To scale further, <strong>MPI</strong> (Message Passing Interface) moves to distributed parallelism, where each process owns a private address space and communicates through explicit messages.</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>OpenMP</th>
+<th>MPI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Execution unit</td>
+<td>Threads</td>
+<td>Processes</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>Shared address space</td>
+<td>Separate address spaces</td>
+</tr>
+<tr>
+<td>Communication</td>
+<td>Shared variables</td>
+<td>Explicit messages</td>
+</tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">MPI preserves the <strong>SPMD</strong> model: every process runs the same program, branching on its unique <strong>rank</strong> in $0, \ldots, N - 1$, where $N$ is the total process count. Four primitives cover the fundamentals:</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr>
+<th>Primitive</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MPI_Comm_rank</code></td>
+<td>Obtain current process rank</td>
+</tr>
+<tr>
+<td><code>MPI_Comm_size</code></td>
+<td>Obtain total process count</td>
+</tr>
+<tr>
+<td><code>MPI_Send</code></td>
+<td>Send a message</td>
+</tr>
+<tr>
+<td><code>MPI_Recv</code></td>
+<td>Receive a message</td>
+</tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Manager–Worker Scheduling</h3>
+<p class="in-el">With $N = 8$ processes (ranks $0$ through $7$), rank $0$ can act as the <strong>manager</strong> and ranks $1$ through $7$ as <strong>workers</strong>. The manager dispatches tasks; whenever a worker finishes, it returns its result and receives the next available task, providing <strong>dynamic load balancing</strong>.</p>
+<svg aria-label="Manager-worker diagram showing Rank 0 dispatching tasks to worker ranks 1 through N minus 1" class="in-el" role="img" style="max-width:100%;height:auto;display:block;margin:1em auto;font-family:'Times New Roman',serif;" viewbox="0 0 560 185">
+<defs>
+<marker id="arrow-down" markerheight="6" markerwidth="6" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#222"></path>
+</marker>
+</defs>
+<rect fill="#f3f3f3" height="42" rx="4" stroke="#222" stroke-width="1.5" width="160" x="200" y="10"></rect>
+<text fill="#111" font-size="14" font-weight="bold" text-anchor="middle" x="280" y="29">Manager</text>
+<text fill="#333" font-size="12" text-anchor="middle" x="280" y="45">Rank 0</text>
+<line marker-end="url(#arrow-down)" marker-start="url(#arrow-down)" stroke="#222" stroke-width="1.3" x1="230" x2="90" y1="52" y2="125"></line>
+<line marker-end="url(#arrow-down)" marker-start="url(#arrow-down)" stroke="#222" stroke-width="1.3" x1="265" x2="225" y1="52" y2="125"></line>
+<line marker-end="url(#arrow-down)" marker-start="url(#arrow-down)" stroke="#222" stroke-width="1.3" x1="330" x2="470" y1="52" y2="125"></line>
+<text fill="#333" font-size="12" font-style="italic" text-anchor="middle" x="128" y="84">tasks / results</text>
+<text fill="#333" font-size="12" font-style="italic" text-anchor="middle" x="432" y="84">tasks / results</text>
+<rect fill="#fff" height="42" rx="4" stroke="#222" stroke-width="1.5" width="115" x="30" y="128"></rect>
+<text fill="#111" font-size="13" font-weight="bold" text-anchor="middle" x="87" y="147">Worker</text>
+<text fill="#333" font-size="12" text-anchor="middle" x="87" y="163">Rank 1</text>
+<rect fill="#fff" height="42" rx="4" stroke="#222" stroke-width="1.5" width="115" x="168" y="128"></rect>
+<text fill="#111" font-size="13" font-weight="bold" text-anchor="middle" x="225" y="147">Worker</text>
+<text fill="#333" font-size="12" text-anchor="middle" x="225" y="163">Rank 2</text>
+<text fill="#333" font-size="18" text-anchor="middle" x="348" y="154">...</text>
+<rect fill="#fff" height="42" rx="4" stroke="#222" stroke-width="1.5" width="115" x="415" y="128"></rect>
+<text fill="#111" font-size="13" font-weight="bold" text-anchor="middle" x="472" y="147">Worker</text>
+<text fill="#333" font-size="12" text-anchor="middle" x="472" y="163">Rank N-1</text>
+</svg>
+<p class="in-el">The manager is not a worker, so $N_{\text{workers}} = N - 1$. Ignoring communication and scheduling overhead, $M$ equal-duration tasks taking $t$ seconds each finish in</p>
+<div class="dm in-el">$$T = \left\lceil \frac{M}{N - 1} \right\rceil t.$$</div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">For $M = 28$, $N = 8$, and $t = 2$ seconds, $7$ workers yield</p>
+<div class="dm in-el">$$T = \left\lceil \frac{28}{7} \right\rceil \cdot 2 = 8\text{ seconds.}$$</div>
+<p class="in-el">When task durations differ, dynamic scheduling keeps workers busy, though a final long-running task can still determine completion time.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> The manager is not a worker: never divide by $N$ instead of $N - 1$, and never omit the ceiling. Do not apply this formula unless tasks have equal duration and communication overhead is negligible.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q7">A manager has four total processes available, including itself. There are ten equal tasks, each taking three seconds. Ignoring overhead, how long does the work take?</div>
+<div class="ans" data-q="q7"><p class="in-el">With one manager, $N_{\text{workers}} = 4 - 1 = 3$, so $$T = \left\lceil \frac{10}{3} \right\rceil \cdot 3 = 12\text{ seconds.}$$</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Connecting the Parallel Stack</h3>
+<p class="in-el">Every mechanism on this page solves a different layer of the same problem: SIMD distributes data across lanes, OpenMP distributes work across threads while synchronization and cache coherence protect shared state, and MPI distributes work across independent processes.</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Unit</th>
+<th>Memory</th>
+<th>Coordination</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SIMD</td>
+<td>Vector lanes</td>
+<td>Vector registers</td>
+<td>Masks, reductions</td>
+</tr>
+<tr>
+<td>OpenMP</td>
+<td>Threads</td>
+<td>Shared</td>
+<td>Sync, cache coherence</td>
+</tr>
+<tr>
+<td>MPI</td>
+<td>Processes</td>
+<td>Distributed</td>
+<td>Explicit messages</td>
+</tr>
+</tbody>
+</table></div>
+</div></section>
+<div class="tail"></div>
+</main>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const els = [...document.querySelectorAll(".in-el")], beats = [...document.querySelectorAll(".beat")];
+  const items = [...document.querySelectorAll(".ans")].map(a => ({ a, q: document.getElementById(a.dataset.q), y0: null, done: false }));
+  if (!reduce) document.documentElement.classList.add("m");
+  else { const s = document.createElement("style"); s.textContent = ".ans:not(.shown){visibility:hidden}"; document.head.append(s); }
+  // each block appears when it is reached, one after another in reading order
+  let next = 0;
+  const show = e => { if (e.classList.contains("on") || e.dataset.w) return; e.dataset.w = 1;
+    const now = performance.now(); next = Math.max(now, next + 110); if (next - now > 900) next = now + 900;
+    setTimeout(() => e.classList.add("on"), next - now); };
+  // question first: the answer keeps its place and appears after a further 28vh (24vh on phones) of scrolling
+  const tick = () => {
+    const H = innerHeight, need = H * (innerWidth <= 600 ? .24 : .28);
+    items.forEach(it => { if (it.done) return;
+      const q = it.q.getBoundingClientRect(), a = it.a.getBoundingClientRect();
+      const vis = Math.min(q.bottom, H) - Math.max(q.top, 0);
+      if (it.y0 === null && vis >= Math.min(q.height, H) * .5) it.y0 = scrollY;
+      if ((it.y0 !== null && scrollY - it.y0 >= need && a.top <= H * .62) || a.bottom < 0 ||
+          (it.y0 !== null && scrollY > 0 && scrollY + H >= document.documentElement.scrollHeight - 4)) { it.done = true; it.a.classList.add("shown"); } });
+    els.forEach(e => { if (e.dataset.w) return; const p = e.closest(".ans"); if (p && !p.classList.contains("shown")) return;
+      if (e.getBoundingClientRect().top < H * .88) show(e); });
+    beats.forEach(b => b.classList.toggle("past", b.getBoundingClientRect().bottom < H * .3));
+  };
+  let raf = 0; const ask = () => { raf = raf || requestAnimationFrame(() => { raf = 0; tick(); }); };
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); addEventListener("load", ask); tick();
+  document.addEventListener("focusin", e => { const x = e.target.closest(".in-el"); if (x) x.classList.add("on"); });
+  addEventListener("beforeprint", () => { items.forEach(i => { i.done = true; i.a.classList.add("shown"); }); els.forEach(e => e.classList.add("on")); });
+})();
+</script>
+</body>
+</html>
