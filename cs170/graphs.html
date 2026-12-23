@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS170 Final Review — Graphs</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'widget'
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
+<style>
+:root{--ink:#1d1d1b;--muted:#6b6a66;--paper:#faf9f6;--surface:#f1efe9;--accent:#a86f1a;--rule:rgba(0,0,0,.12);--serif:"Times New Roman",Times,serif;--ease:cubic-bezier(.22,1,.36,1)}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 19px/1.6 var(--serif);-webkit-font-smoothing:antialiased}
+main{padding:0 32px}
+a{color:var(--accent);text-underline-offset:3px}
+.beat{min-height:56svh;padding:9svh 0;display:flex;align-items:center;justify-content:center}
+.beat.pstart{padding-top:20svh}
+.beat.intro{min-height:92svh}
+.stage{width:100%;max-width:720px;min-width:0}
+.eyebrow{font-size:13px;line-height:1.2;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font:400 46px/1.12 var(--serif);margin:0 0 14px;letter-spacing:-.005em}
+h2:not(.wbox *){font:400 38px/1.15 var(--serif);margin:0 0 28px;letter-spacing:-.005em}
+h3:not(.wbox *){font:400 28px/1.25 var(--serif);margin:0 0 22px}
+.stage p:not(.wbox *){margin:0 0 22px}
+.stage p.eyebrow:not(.wbox *){margin:0 0 14px}
+.stage p.subtitle:not(.wbox *){color:var(--muted);margin-bottom:26px}
+.stage p.dl:not(.wbox *){font-size:17px;margin-bottom:44px}
+.toc{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+.toc li{margin:0;border-bottom:1px solid var(--rule)}
+.toc a{display:block;padding:11px 0;color:var(--ink);text-decoration:none}
+.toc a:hover{color:var(--accent)}
+.stage ul:not(.toc):not(.wbox *),.stage ol:not(.wbox *){margin:0 0 24px;padding-left:1.25em}
+.stage ul:not(.toc)>li:not(.wbox *),.stage ol>li:not(.wbox *){margin:0 0 14px}
+.stage li::marker{color:var(--accent)}
+.dm{margin:8px 0 26px;font-size:20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.dm mjx-container[display="true"]{margin:0!important}
+mjx-container{scrollbar-width:none}
+mjx-container::-webkit-scrollbar,.dm::-webkit-scrollbar{display:none}
+code,pre{font-family:Consolas,"Courier New",monospace;font-size:.84em}
+code{overflow-wrap:anywhere}
+pre:not(.wbox *){background:var(--surface);border-radius:14px;padding:24px 28px;margin:6px 0 26px;overflow-x:auto;line-height:1.6;font-size:16px}
+pre:not(.wbox *) code{font-size:1em;overflow-wrap:normal}
+.tbl{overflow-x:auto;margin:6px 0 26px}
+.tbl table{border-collapse:collapse;width:100%;font-size:17px}
+.tbl th,.tbl td{border-bottom:1px solid var(--rule);padding:12px 12px 12px 0;text-align:left;vertical-align:top}
+.tbl th{font-weight:400;color:var(--muted);font-size:15px}
+.pitfall{border-left:2px solid var(--accent);padding:2px 0 2px 24px;margin:34px 0 22px}
+.pitfall>:last-child,.pitfall p:last-child{margin-bottom:0!important}
+.pitfall>strong:first-child,.pitfall>p:first-child>strong:first-child{display:block;font-weight:400;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.prompt{background:var(--surface);border-radius:14px;padding:30px 34px;font-size:20px;line-height:1.55}
+.ans{margin-top:34px}
+.stage>:last-child:not(.wbox *),.ans>:last-child:not(.wbox *){margin-bottom:0!important}
+.wbox{margin:30px 0 0}
+.wbox>.widget>[id^="w"]{max-width:none!important;border:1px solid var(--rule)!important;border-radius:14px!important;padding:24px 26px!important;background:#fff!important}
+.wbox input{accent-color:var(--accent)}
+@media(max-width:600px){.wbox{margin-left:-14px;margin-right:-14px}}
+@media(min-width:900px){.wbox{margin-left:-50px;margin-right:-50px}.stage mjx-container[display="true"]>svg{max-width:100%;height:auto}}
+.tail{height:40svh}
+/* scroll reveal */
+.m .in-el{opacity:0;transform:translateY(14px);transition:opacity 520ms var(--ease),transform 520ms var(--ease)}
+.m .in-el.on{opacity:1;transform:none}
+.m .beat{transition:opacity 600ms var(--ease)}
+.m .beat.past{opacity:.72}
+.m .beat.past:hover,.m .beat.past:focus-within{opacity:1}
+@media(max-width:600px){
+ body{font-size:18px}main{padding:0 20px}
+ .beat{min-height:auto;padding:44px 0;align-items:flex-start}.beat.pstart{padding-top:110px}.beat.intro{padding-top:64px}
+ h1{font-size:34px}h2:not(.wbox *){font-size:30px}h3:not(.wbox *){font-size:24px}.dm{font-size:18px}
+ pre:not(.wbox *){padding:18px 16px;font-size:14px}.prompt{padding:22px 18px;font-size:18px}
+ .wbox>.widget>[id^="w"]{padding:14px 12px!important}
+ mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
+}
+@media print{.beat{min-height:0;padding:12px 0}.tail{display:none}}
+#w3svg{max-width:100%;height:auto}
+.stage mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.asm{background:var(--surface);border-radius:14px;padding:8px 28px;margin:6px 0 26px}
+.ar{display:grid;grid-template-columns:118px minmax(0,1fr);padding:18px 0;align-items:baseline}
+.ar+.ar{border-top:1px solid var(--rule)}
+.al{font-style:italic;color:var(--muted);font-size:18px}
+.asm pre:not(.wbox *){background:none;border-radius:0;padding:0;margin:0}
+.stage p.casep:not(.wbox *){margin:0 0 18px}
+.case+.case{margin-top:34px}
+.prompt .ql{display:block}
+.prompt pre:not(.wbox *){background:var(--paper);margin:16px 0;padding:16px 20px}
+.prompt pre:last-child{margin-bottom:0!important}
+@media(max-width:600px){.asm{padding:4px 18px}.ar{grid-template-columns:1fr;gap:8px;padding:14px 0}}
+</style>
+</head>
+<body>
+<main>
+<section class="beat intro"><div class="stage">
+<p class="eyebrow in-el">CS170 Final Review</p>
+<h1 class="in-el">Graphs</h1>
+<p class="subtitle in-el">DFS/BFS, Dijkstra, and Minimum Spanning Trees: from walking a graph to greedy optimality</p>
+<p class="dl in-el"><a download="" href="cs170-graphs.pdf">Download PDF</a> · <a href="./">All topics</a></p>
+<ul class="toc in-el"><li><a href="#S1">Foundations: Exam Rules, Representations &amp; Traversal</a></li><li><a href="#S2">Directed DFS, DAGs, SCCs &amp; 2-SAT</a></li><li><a href="#S3">Structural Traversal: Tree Hooks, Articulation &amp; Separators</a></li><li><a href="#S4">Weighted Shortest Paths: Dijkstra &amp; Bellman-Ford</a></li><li><a href="#S5">Coupled Constraints: Product-Graph Reductions</a></li><li><a href="#S6">Minimum Spanning Trees: Cut Property, Kruskal &amp; Prim</a></li><li><a href="#S7">Parallel Cuts: Boruvka &amp; Master Comparison</a></li></ul>
+</div></section>
+<section class="beat pstart" id="S1"><div class="stage">
+<h2 class="in-el">Foundations: Exam Rules, Representations &amp; Traversal</h2>
+<p class="in-el">How do we represent a massive graph and systematically explore everything reachable from a vertex? Anchor your review to the exact CS170 Fall 2026 graph scope: Lectures 5-7, Discussion 3, HW 3 (excluding Q5), HW 4, the MST half of Lecture 10, and HW 5 Q4 (Boruvka). Course grades are curved: quizzes on Thu 9/24, Thu 10/29, and Tue 12/1 (10%); Midterm 1 on Thu 10/1, 8-10pm (25%); Midterm 2 on Thu 11/5, 7-9pm (25%); Final on Tue 12/15, 3-6pm (35%); and participation (5%). Homework is optional and ungraded, discussions are optional but exam-relevant, and no cheat-sheet or calculator rules are stated.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Graph Representations</h3>
+<p class="in-el">A graph $G = (V, E)$ has $n = |V|$ vertices and $m = |E| \le n^2$ edges. In a directed graph, $\deg(v) = \text{in-deg}(v) + \text{out-deg}(v)$. Representation choice governs performance:</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr>
+<th>Representation</th>
+<th>Space</th>
+<th>Edge $(u,v)$?</th>
+<th>Neighbors</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Adjacency matrix</td>
+<td>$O(n^2)$</td>
+<td>$O(1)$</td>
+<td>$O(n)$</td>
+</tr>
+<tr>
+<td>Adjacency list</td>
+<td>$O(n+m)$</td>
+<td>$O(\deg u)$</td>
+<td>$O(\deg u)$</td>
+</tr>
+</tbody>
+</table></div>
+<p class="in-el">The adjacency-list bounds in the table are for undirected graphs; in a directed graph, checking whether $(u,v) \in E$ and iterating over $u$'s out-neighbors both take $O(\text{out-deg}(u))$, because only outgoing edges are stored.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Real graphs are sparse. At Facebook scale ($n = 2.91\text{B}$, averaging $338$ friends), $m \approx 500\text{B}$; an adjacency matrix requires roughly $1\text{M TB}$, whereas an adjacency list stays linear in $n + m$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">DFS and BFS Traversal</h3>
+<p class="in-el">On adjacency lists, both traversals run in $O(n + m)$ time. <strong>BFS</strong> uses a queue to explore layer by layer, giving unweighted shortest-path distances. <strong>DFS</strong> runs <code>dfs</code> across all vertices, calling <code>explore</code> on each unvisited vertex to assign component labels <code>ccnum</code> and discovery/finish timestamps <code>pre</code> and <code>post</code>. Those intervals encode the DFS tree:</p>
+<div class="dm in-el">$$u \text{ is an ancestor of } v \iff \text{pre}[u] \lt \text{pre}[v] \lt \text{post}[v] \lt \text{post}[u]$$</div>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Undirected DFS produces only tree edges and back edges—never forward or cross edges.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q1">Why does an undirected DFS never produce a cross edge between two explored subtrees?</div>
+<div class="ans" data-q="q1"><p class="in-el">If edge $\{u, v\}$ existed and $u$ finished before $v$ was visited, <code>explore(u)</code> would have traversed $\{u, v\}$ directly, making $v$ a descendant of $u$.</p></div>
+</div></section>
+<section class="beat pstart" id="S2"><div class="stage">
+<h2 class="in-el">Directed DFS, DAGs, SCCs &amp; 2-SAT</h2>
+<p class="in-el">When edges become one-way, how do DFS intervals expose cycles, valid task orders, and logical contradictions? Every directed edge $(u,v)$ leaves a distinct signature in the $[\text{pre}, \text{post}]$ intervals recorded during DFS, turning traversal into a direct test for cycles, ordering, and reachability.</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr>
+<th>Edge type</th>
+<th>Interval relation</th>
+<th>Relationship</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tree / Forward</td>
+<td>$\text{pre}(u) \lt \text{pre}(v) \lt \text{post}(v) \lt \text{post}(u)$</td>
+<td>$v$ is a descendant of $u$</td>
+</tr>
+<tr>
+<td>Back</td>
+<td>$\text{pre}(v) \lt \text{pre}(u) \lt \text{post}(u) \lt \text{post}(v)$</td>
+<td>$v$ is an ancestor of $u$</td>
+</tr>
+<tr>
+<td>Cross</td>
+<td>$\text{pre}(v) \lt \text{post}(v) \lt \text{pre}(u) \lt \text{post}(u)$</td>
+<td>Disjoint; $v$ finished earlier</td>
+</tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">One rule separates cycles from everything else: $(u,v)$ is a back edge if and only if $\text{post}(u) \lt \text{post}(v)$. Consequently, a directed graph is a DAG if and only if DFS finds no back edges. In a DAG, every edge $(u,v)$ satisfies $\text{post}(u) \gt \text{post}(v)$, so sorting vertices by <strong>decreasing</strong> $\text{post}$ produces a valid topological order in $O(n+m)$ time. Moreover, a DAG has a <em>unique</em> topological order if and only if it is semiconnected, which holds if and only if it contains a Hamiltonian path linking every consecutive pair in that order.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Strongly Connected Components &amp; Kosaraju</h3>
+<p class="in-el">Collapsing each strongly connected component (SCC) into one supernode always yields a <strong>meta-DAG</strong>. Defining $\text{finish}(C) = \max_{u \in C}\text{post}(u)$, every meta-edge $C \to C'$ satisfies $\text{finish}(C) \gt \text{finish}(C')$, so the vertex with maximum $\text{post}$ always lies in a source SCC.</p>
+<p class="in-el">Kosaraju's algorithm computes all SCCs in $O(n+m)$ time by reversing this observation: first run DFS on the reversed graph $G^R$ to record $\text{post}^R$, then run <code>explore</code> on $G$ in decreasing order of $\text{post}^R$. Because source SCCs of $G^R$ are sink SCCs of $G$, each top-level <code>explore</code> stays confined to a single component and outputs SCCs sink-first (reverse topological order).</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">On the 10-vertex graph from Discussion 3 (<code>A[1,6]</code> through <code>G[14,15]</code>), only the two back edges <code>D-&gt;C</code> ($11 \lt 20$) and <code>G-&gt;H</code> ($15 \lt 17$) close cycles, collapsing the graph into $5$ SCCs (<code>CJFD</code>, <code>GHI</code>, <code>A</code>, <code>E</code>, <code>B</code>) and $7$ meta-edges. Drag the clock slider $t \in [0, 20]$ and toggle the <code>Tree</code>, <code>Back</code>, and <code>Cross</code> checkboxes in <code>DFS on G</code> mode to isolate those back edges, then switch to <code>Meta-DAG</code> to view the collapsed components.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W1">
+<div id="w1" class="widget">
+<style>
+  #w1 { max-width: 720px; width: 100%; box-sizing: border-box; padding: 8px 12px; border: 1px solid #cccccc; background: #ffffff; color: #111111; font-family: "Times New Roman", Times, serif; font-size: 15px; line-height: 1.35; }
+  #w1 *, #w1 *::before, #w1 *::after { box-sizing: border-box; }
+  #w1 .w1-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 4px; }
+  #w1 .w1-seg { display: inline-flex; border: 1px solid #cccccc; border-radius: 3px; overflow: hidden; }
+  #w1 .w1-seg button { font-family: inherit; font-size: 14px; line-height: 1.2; padding: 3px 9px; border: 0; background: #ffffff; color: #111111; cursor: pointer; }
+  #w1 .w1-seg button + button { border-left: 1px solid #cccccc; }
+  #w1 .w1-seg button.w1-on { background: #a86f1a; color: #ffffff; }
+  #w1 .w1-seg button:focus-visible { outline: 2px solid #a86f1a; outline-offset: -2px; }
+  #w1 .w1-sl { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+  #w1 .w1-sl input[type=range] { width: 132px; margin: 0; accent-color: #a86f1a; }
+  #w1 .w1-tv { font-family: Consolas, monospace; font-size: 13px; }
+  #w1 .w1-tv.w1-off { opacity: 0.45; }
+  #w1 .w1-chk { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; }
+  #w1 .w1-chk label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
+  #w1 .w1-chk input { margin: 0; accent-color: #a86f1a; }
+  #w1 .w1-chk.w1-off { opacity: 0.4; }
+  #w1 .w1-sw { display: inline-block; width: 18px; height: 0; border-top: 2px solid #111111; }
+  #w1 .w1-sw-b { border-top: 2px dashed #a86f1a; }
+  #w1 .w1-sw-c { border-top: 2px dotted #888888; }
+  #w1 .w1-status { font-size: 13px; color: #333333; }
+  #w1 .w1-hint { font-size: 13px; color: #555555; margin-top: 2px; }
+  #w1 svg { display: block; width: 100%; height: auto; margin-top: 2px; }
+  #w1 svg text { font-family: "Times New Roman", Times, serif; }
+</style>
+<div class="w1-bar">
+  <div class="w1-seg" role="group" aria-label="Mode">
+    <button type="button" id="w1-m-dfs" class="w1-on" aria-pressed="true">DFS on G</button>
+    <button type="button" id="w1-m-meta" aria-pressed="false">Meta-DAG</button>
+  </div>
+  <label class="w1-sl">t = <span class="w1-tv" id="w1-tv">20</span>
+    <input type="range" id="w1-t" min="0" max="20" step="1" value="20" aria-label="Clock t">
+  </label>
+  <div class="w1-chk" id="w1-filters" role="group" aria-label="Edge types">
+    <label><input type="checkbox" id="w1-ct" checked><span class="w1-sw"></span>Tree</label>
+    <label><input type="checkbox" id="w1-cb" checked><span class="w1-sw w1-sw-b"></span>Back</label>
+    <label><input type="checkbox" id="w1-cc" checked><span class="w1-sw w1-sw-c"></span>Cross</label>
+  </div>
+</div>
+<div class="w1-status" id="w1-status"></div>
+<svg id="w1-svg" viewBox="0 0 694 254" role="img" aria-label="Directed DFS intervals and SCC meta-DAG"></svg>
+<div class="w1-hint" id="w1-hint"></div>
+<script>
+(function () {
+  'use strict';
+  var svg = document.getElementById('w1-svg');
+  var btnDfs = document.getElementById('w1-m-dfs');
+  var btnMeta = document.getElementById('w1-m-meta');
+  var slider = document.getElementById('w1-t');
+  var tOut = document.getElementById('w1-tv');
+  var cbTree = document.getElementById('w1-ct');
+  var cbBack = document.getElementById('w1-cb');
+  var cbCross = document.getElementById('w1-cc');
+  var filters = document.getElementById('w1-filters');
+  var statusEl = document.getElementById('w1-status');
+  var hintEl = document.getElementById('w1-hint');
+
+  var ACCENT = '#a86f1a';
+  var R = 14;
+
+  // Disc 3 graph; DFS from A, neighbours alphabetical
+  var V = {
+    A: { x: 350, y: 34,  pre: 1,  post: 6,  lx: -20, ly: -10, an: 'end' },
+    B: { x: 188, y: 100, pre: 2,  post: 3,  lx: -20, ly: 4,   an: 'end' },
+    E: { x: 263, y: 100, pre: 4,  post: 5,  lx: 20,  ly: 4,   an: 'start' },
+    C: { x: 495, y: 100, pre: 7,  post: 20, lx: 20,  ly: 4,   an: 'start' },
+    I: { x: 263, y: 156, pre: 13, post: 16, lx: -20, ly: 4,   an: 'end' },
+    D: { x: 451, y: 156, pre: 10, post: 11, lx: -20, ly: 4,   an: 'end' },
+    G: { x: 188, y: 212, pre: 14, post: 15, lx: 0,   ly: 32,  an: 'middle' },
+    H: { x: 350, y: 212, pre: 12, post: 17, lx: 0,   ly: 32,  an: 'middle' },
+    F: { x: 451, y: 212, pre: 9,  post: 18, lx: 0,   ly: 32,  an: 'middle' },
+    J: { x: 568, y: 212, pre: 8,  post: 19, lx: 0,   ly: 32,  an: 'middle' }
+  };
+  var ORDER = ['A', 'B', 'E', 'C', 'I', 'D', 'G', 'H', 'F', 'J'];
+
+  // at = clock when the edge is examined during DFS
+  var EDGES = [
+    { u: 'A', v: 'B', type: 'tree',  at: 2 },
+    { u: 'A', v: 'E', type: 'tree',  at: 4 },
+    { u: 'C', v: 'J', type: 'tree',  at: 8 },
+    { u: 'J', v: 'F', type: 'tree',  at: 9 },
+    { u: 'F', v: 'D', type: 'tree',  at: 10 },
+    { u: 'F', v: 'H', type: 'tree',  at: 12 },
+    { u: 'H', v: 'I', type: 'tree',  at: 13 },
+    { u: 'I', v: 'G', type: 'tree',  at: 14 },
+    { u: 'D', v: 'C', type: 'back',  at: 11, lbl: { t: '11<20', x: 467, y: 124, a: 'end' } },
+    { u: 'G', v: 'H', type: 'back',  at: 15, lbl: { t: '15<17', x: 269, y: 205, a: 'middle' } },
+    { u: 'G', v: 'B', type: 'cross', at: 15 },
+    { u: 'I', v: 'E', type: 'cross', at: 16 },
+    { u: 'H', v: 'A', type: 'cross', at: 17 },
+    { u: 'C', v: 'A', type: 'cross', at: 20 }
+  ];
+
+  // SCC meta-DAG: 5 supernodes with finish times 20, 17, 6, 5, 3
+  var SH = 40;
+  var SUPERS = [
+    { n: 'CJFD', fin: 20, x: 145, y: 128, w: 74, scc: true },
+    { n: 'GHI',  fin: 17, x: 305, y: 128, w: 60, scc: true },
+    { n: 'A',    fin: 6,  x: 550, y: 128, w: 54, scc: false },
+    { n: 'E',    fin: 5,  x: 428, y: 60,  w: 54, scc: false },
+    { n: 'B',    fin: 3,  x: 428, y: 206, w: 54, scc: false }
+  ];
+  var SMAP = {};
+  SUPERS.forEach(function (s) { SMAP[s.n] = s; });
+
+  var MEDGES = [
+    { u: 'CJFD', v: 'GHI', lx: 228, ly: 120 },
+    { u: 'GHI',  v: 'A',   lx: 429, ly: 120 },
+    { u: 'GHI',  v: 'E',   lx: 346, ly: 78 },
+    { u: 'GHI',  v: 'B',   lx: 350, ly: 190 },
+    { u: 'A',    v: 'E',   lx: 494, ly: 80 },
+    { u: 'A',    v: 'B',   lx: 496, ly: 190 }
+  ];
+  var MARC = { u: 'CJFD', v: 'A', lx: 350, ly: 34 };
+
+  function marker(id, color) {
+    return '<marker id="' + id + '" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="' + color + '"/></marker>';
+  }
+
+  function lineD(x1, y1, x2, y2, gap1, gap2) {
+    var dx = x2 - x1, dy = y2 - y1, L = Math.sqrt(dx * dx + dy * dy) || 1;
+    var ux = dx / L, uy = dy / L;
+    return 'M' + (x1 + ux * gap1).toFixed(1) + ' ' + (y1 + uy * gap1).toFixed(1) +
+           ' L' + (x2 - ux * gap2).toFixed(1) + ' ' + (y2 - uy * gap2).toFixed(1);
+  }
+
+  function boxHit(n, tx, ty) {
+    var dx = tx - n.x, dy = ty - n.y;
+    var s = Math.min((n.w / 2) / Math.abs(dx), (SH / 2) / Math.abs(dy));
+    return { x: n.x + dx * s, y: n.y + dy * s };
+  }
+
+  function metaD(a, b) {
+    var dx = b.x - a.x, dy = b.y - a.y, L = Math.sqrt(dx * dx + dy * dy) || 1;
+    var ux = dx / L, uy = dy / L;
+    var p1 = boxHit(a, b.x, b.y), p2 = boxHit(b, a.x, a.y);
+    return 'M' + (p1.x + ux * 1.5).toFixed(1) + ' ' + (p1.y + uy * 1.5).toFixed(1) +
+           ' L' + (p2.x - ux * 3).toFixed(1) + ' ' + (p2.y - uy * 3).toFixed(1);
+  }
+
+  function renderDfs() {
+    var t = parseInt(slider.value, 10);
+    var show = { tree: cbTree.checked, back: cbBack.checked, cross: cbCross.checked };
+    var s = '<defs>' + marker('w1-at', '#111111') + marker('w1-ab', ACCENT) + marker('w1-ac', '#888888') + '</defs>';
+
+    EDGES.forEach(function (e) {
+      if (t < e.at || !show[e.type]) return;
+      var a = V[e.u], b = V[e.v];
+      var d = lineD(a.x, a.y, b.x, b.y, R + 1, R + 4);
+      var st;
+      if (e.type === 'tree') st = 'stroke="#111111" stroke-width="1.5" marker-end="url(#w1-at)"';
+      else if (e.type === 'cross') st = 'stroke="#888888" stroke-width="1.6" stroke-dasharray="1.5 4" stroke-linecap="round" marker-end="url(#w1-ac)"';
+      else st = 'stroke="' + ACCENT + '" stroke-width="2.2" stroke-dasharray="7 4" marker-end="url(#w1-ab)"';
+      s += '<path d="' + d + '" fill="none" ' + st + ' data-e="' + e.u + '-' + e.v + '" data-type="' + e.type + '"/>';
+    });
+
+    EDGES.forEach(function (e) {
+      if (e.type !== 'back' || t < e.at || !show.back) return;
+      s += '<text data-bl="' + e.u + '-' + e.v + '" x="' + e.lbl.x + '" y="' + e.lbl.y + '" text-anchor="' + e.lbl.a + '" font-size="11" fill="' + ACCENT + '">' + e.lbl.t + '</text>';
+    });
+
+    var fin = 0, act = 0, un = 0;
+    ORDER.forEach(function (k) {
+      var v = V[k];
+      var state = t < v.pre ? 0 : (t < v.post ? 1 : 2);
+      if (state === 0) un++; else if (state === 1) act++; else fin++;
+      var fill, stroke, sw, tc;
+      if (state === 0) { fill = '#ffffff'; stroke = '#bbbbbb'; sw = 1.2; tc = '#aaaaaa'; }
+      else if (state === 1) { fill = '#ffffff'; stroke = ACCENT; sw = 2.6; tc = ACCENT; }
+      else { fill = '#f0f0f0'; stroke = '#333333'; sw = 1.4; tc = '#111111'; }
+      s += '<g data-v="' + k + '" data-state="' + state + '">';
+      s += '<circle cx="' + v.x + '" cy="' + v.y + '" r="' + R + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
+      s += '<text x="' + v.x + '" y="' + (v.y + 5.5) + '" text-anchor="middle" font-size="15" font-weight="700" fill="' + tc + '">' + k + '</text>';
+      if (state > 0) {
+        var iv = state === 1 ? '[' + v.pre + ',?]' : '[' + v.pre + ',' + v.post + ']';
+        var ic = state === 1 ? ACCENT : '#333333';
+        s += '<text data-iv="' + k + '" x="' + (v.x + v.lx) + '" y="' + (v.y + v.ly) + '" text-anchor="' + v.an + '" font-size="12.5" fill="' + ic + '">' + iv + '</text>';
+      }
+      s += '</g>';
+    });
+
+    svg.setAttribute('viewBox', '0 0 694 254');
+    svg.innerHTML = s;
+    tOut.textContent = String(t);
+    statusEl.textContent = 't = ' + t + ': ' + fin + ' finished, ' + act + ' on stack, ' + un + ' unvisited';
+    hintEl.textContent = 'Back edge u\u2192v: post(u) < post(v).';
+  }
+
+  function renderMeta() {
+    var s = '<defs>' + marker('w1-am', '#111111') + '</defs>';
+
+    MEDGES.forEach(function (e) {
+      s += '<path d="' + metaD(SMAP[e.u], SMAP[e.v]) + '" fill="none" stroke="#111111" stroke-width="1.6" marker-end="url(#w1-am)" data-me="' + e.u + '-' + e.v + '"/>';
+    });
+    s += '<path d="M145 106 C210 -20 490 -20 550 108" fill="none" stroke="#111111" stroke-width="1.6" marker-end="url(#w1-am)" data-me="' + MARC.u + '-' + MARC.v + '"/>';
+
+    MEDGES.concat([MARC]).forEach(function (e) {
+      var txt = SMAP[e.u].fin + '>' + SMAP[e.v].fin;
+      s += '<text data-ml="' + e.u + '-' + e.v + '" x="' + e.lx + '" y="' + e.ly + '" text-anchor="middle" font-size="11" fill="' + ACCENT + '">' + txt + '</text>';
+    });
+
+    SUPERS.forEach(function (n) {
+      var st = n.scc ? ACCENT : '#333333';
+      var sw = n.scc ? 2.2 : 1.4;
+      s += '<g data-s="' + n.n + '">';
+      s += '<rect x="' + (n.x - n.w / 2) + '" y="' + (n.y - SH / 2) + '" width="' + n.w + '" height="' + SH + '" rx="14" fill="#f0f0f0" stroke="' + st + '" stroke-width="' + sw + '"/>';
+      s += '<text x="' + n.x + '" y="' + (n.y - 3) + '" text-anchor="middle" font-size="15" font-weight="700" fill="' + (n.scc ? ACCENT : '#111111') + '">' + n.n + '</text>';
+      s += '<text x="' + n.x + '" y="' + (n.y + 12) + '" text-anchor="middle" font-size="11" fill="#444444">finish ' + n.fin + '</text>';
+      s += '</g>';
+    });
+
+    svg.setAttribute('viewBox', '0 0 694 254');
+    svg.innerHTML = s;
+    statusEl.textContent = 'Meta-DAG: 5 supernodes, 7 meta-edges; out-deg(B) = out-deg(E) = 0';
+    hintEl.textContent = 'Meta-edge C\u2192C\u2032: finish(C) > finish(C\u2032).';
+  }
+
+  var mode = 'dfs';
+  function render() {
+    if (mode === 'dfs') renderDfs(); else renderMeta();
+  }
+  function setMode(m) {
+    mode = m;
+    var dfs = m === 'dfs';
+    btnDfs.classList.toggle('w1-on', dfs);
+    btnMeta.classList.toggle('w1-on', !dfs);
+    btnDfs.setAttribute('aria-pressed', dfs ? 'true' : 'false');
+    btnMeta.setAttribute('aria-pressed', dfs ? 'false' : 'true');
+    slider.disabled = !dfs;
+    cbTree.disabled = cbBack.disabled = cbCross.disabled = !dfs;
+    filters.classList.toggle('w1-off', !dfs);
+    tOut.classList.toggle('w1-off', !dfs);
+    render();
+  }
+
+  btnDfs.addEventListener('click', function () { setMode('dfs'); });
+  btnMeta.addEventListener('click', function () { setMode('meta'); });
+  slider.addEventListener('input', render);
+  slider.addEventListener('change', render);
+  cbTree.addEventListener('change', render);
+  cbBack.addEventListener('change', render);
+  cbCross.addEventListener('change', render);
+
+  setMode('dfs');
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Edge counts also tightly constrain SCCs in any weakly connected $n$-vertex digraph:</p>
+<ul>
+<li class="in-el"><strong>$n-1$ edges:</strong> The underlying undirected graph is a tree with no cycles, forcing $n$ SCCs.</li>
+<li class="in-el"><strong>All undirected degrees equal $2$ ($n \ge 3$):</strong> The graph is one cycle, giving $1$ SCC if oriented consistently and $n$ SCCs otherwise ($n=5$ with $2$ SCCs is impossible).</li>
+<li class="in-el"><strong>$n$ edges with unique undirected cycle of length $c$:</strong> $n-c+1$ SCCs if that cycle is directed, else $n$ SCCs.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">2-SAT in Linear Time</h3>
+<p class="in-el">For $n$ Boolean variables and $m$ clauses $(\alpha \vee \beta)$, build the <strong>implication graph</strong> $G_I$ with $2n$ vertices and $2m$ edges: each clause $(\alpha \vee \beta)$ adds $\neg\alpha \to \beta$ and $\neg\beta \to \alpha$. The formula is satisfiable if and only if no variable $x$ shares an SCC with $\neg x$. To find a satisfying assignment in $O(n+m)$ time, run Kosaraju on $G_I$ and process SCCs sink-first (reverse topological order): whenever a component is unassigned, set its literals $\text{True}$ and their complements $\text{False}$, guaranteeing no $\text{True} \to \text{False}$ edge is ever created.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Watch three common reversals: topological sort orders vertices by <em>decreasing</em> $\text{post}$ (not increasing); Kosaraju runs DFS on $G^R$ first and then <code>explore</code> on $G$; and in 2-SAT, one-way reachability $x \to \neg x$ alone is not unsatisfiable—contradiction requires mutual reachability in the same SCC.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q2">In 2-SAT, if a path $x \rightsquigarrow \neg x$ exists in $G_I$ but no path $\neg x \rightsquigarrow x$ exists, is the formula unsatisfiable?</div>
+<div class="ans" data-q="q2"><p class="in-el">Not necessarily; that alone only forces $x = \text{False}$. Unsatisfiability requires some variable $y$ with paths $y \rightsquigarrow \neg y$ and $\neg y \rightsquigarrow y$ (same SCC).</p></div>
+</div></section>
+<section class="beat pstart" id="S3"><div class="stage">
+<h2 class="in-el">Structural Traversal: Tree Hooks, Articulation &amp; Separators</h2>
+<p class="in-el">What structural properties of trees and graphs can we extract in a single linear pass of DFS or BFS? Once timestamps and distances are in place, those same $O(|V|+|E|)$ traversals answer deeper connectivity questions with minimal bookkeeping.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Top-Down and Bottom-Up Tree Hooks</h3>
+<p class="in-el">On a rooted tree, DFS splits work into two hooks: <code>PreVisit</code> passes ancestor data <em>top-down</em> (e.g., max edge weight from the root), while <code>PostVisit</code> aggregates child results <em>bottom-up</em> (e.g., subtree sizes $s[v]$, longest downward paths, or max subtree edges). Together, they count all descendants at distance $\ge K$ for every vertex in $O(|V|)$ time: store the active root-to-$v$ path on a stack to read $v$'s $K$-th ancestor $a[v]$ in $O(1)$ time, then accumulate $d[a[v]] \mathrel{+}= s[v]$.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Walking up $K$ parent pointers per vertex takes $O(K|V|)$ time—quadratic when $K = \Theta(|V|)$—instead of $O(|V|)$. Maintain the recursion path stack for $O(1)$ ancestor access.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Low-Link, Bridges, and Cut Vertices</h3>
+<p class="in-el">In an undirected graph, back edges show whether a subtree can escape above its parent. Define <strong>low-link</strong> $\text{low}[v]$ as the smallest $\text{pre}$ time reachable from $v$'s subtree via at most one back edge (ignoring the tree edge to $v$'s parent):</p>
+<div class="dm in-el">$$\text{low}[v] = \min\Big(\text{pre}[v],\; \min_{c} \text{low}[c],\; \min_{\text{back }(v,w)} \text{pre}[w]\Big)$$</div>
+<p class="in-el">Computed bottom-up in $O(|V|+|E|)$, low-link identifies fragile structure:</p>
+<ul>
+<li class="in-el"><strong>Bridge:</strong> Tree edge $(p,v)$ is a bridge $\iff \text{low}[v] \gt \text{pre}[p]$.</li>
+<li class="in-el"><strong>Non-root cut vertex:</strong> $v$ is a cut vertex $\iff \exists c : \text{low}[c] \ge \text{pre}[v]$.</li>
+<li class="in-el"><strong>Root cut vertex:</strong> The DFS root is a cut vertex $\iff$ it has $\ge 2$ DFS children.</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q3">Why does the bridge condition use strict inequality $\text{low}[v] \gt \text{pre}[p]$, whereas the non-root cut-vertex condition uses $\text{low}[c] \ge \text{pre}[v]$?</div>
+<div class="ans" data-q="q3"><p class="in-el">Reaching back to $p$ itself still leaves $p$ as a bottleneck if $p$ is removed (cut vertex), whereas it provides an alternate path bypassing edge $(p,v)$ (not a bridge).</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Coloring, Centroids, and BFS Separators</h3>
+<ul>
+<li class="in-el"><strong>Bipartiteness &amp; coloring:</strong> A graph is bipartite $\iff$ it has no odd cycle, checked in $O(|V|+|E|)$ via DFS depth parity. With only a single odd cycle, deleting one cycle edge leaves a bipartite graph, so $\le 3$ colors suffice.</li>
+<li class="in-el"><strong>Tree centroid:</strong> Removing a centroid leaves every component of size $\le n/2$. Compute subtree sizes bottom-up, then greedily walk into the child of size $\gt n/2$ (non-unique: up to two adjacent centroids). Centroid decomposition recurses to $O(\log n)$ depth, counting distance-$K$ pairs in $O(n \log n)$ time.</li>
+<li class="in-el"><strong>BFS layer separator:</strong> For $u, v$ at distance $d = \text{dist}(u,v) \ge 2$, the layers $S_i = \{x : \text{dist}(u,x) = i\}$ ($1 \le i \le d-1$) are disjoint $u$-$v$ separators excluding $u$ and $v$. By pigeonhole, $\min_i |S_i| \le (n-2)/(d-1)$, found in $O(|V|+|E|)$ via one BFS from $u$.</li>
+</ul>
+</div></section>
+<section class="beat pstart" id="S4"><div class="stage">
+<h2 class="in-el">Weighted Shortest Paths: Dijkstra &amp; Bellman-Ford</h2>
+<p class="in-el">When edges carry weights, how does BFS generalize—and what breaks when weights turn negative? Unweighted BFS orders vertices by hop count using a FIFO queue. With non-negative weights $w(u,v) \ge 0$, fewest hops no longer means shortest, so Dijkstra's algorithm replaces the queue with a priority queue.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Dijkstra's Algorithm and the Cut Invariant</h3>
+<p class="in-el">Dijkstra maintains a finalized set $K$ (with exact distances $d(s,v)$) and an unfinalized set $U = V \setminus K$. Starting from $\text{dist}[s] = 0$ and $\text{dist}[v] = \infty$ ($v \neq s$), each step pops $v \in U$ minimizing $\text{dist}[v]$ via <code>DeleteMin</code>, adds $v$ to $K$, and relaxes each outgoing edge $(v,z)$:</p>
+<div class="dm in-el">$$\text{dist}[z] \leftarrow \min\bigl(\text{dist}[z],\, \text{dist}[v] + w(v,z)\bigr)$$</div>
+<p class="in-el">Any decrease triggers <code>DecreaseKey</code>. Correctness follows from the cut $(K, U)$: a shortest $s$-to-$v$ path must first cross from some $x \in K$ to $y \in U$. Since $(x,y)$ was relaxed when $x$ entered $K$, $\text{dist}[y] \le d(s,y)$, and non-negative weights guarantee the suffix from $y$ to $v$ cannot reduce length, giving $\text{dist}[v] \le \text{dist}[y] \le d(s,y) \le d(s,v)$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">On $\{s,A\}:5$, $\{s,B\}:1$, $\{A,B\}:3$, $\{A,C\}:1$, $\{B,C\}:6$, Dijkstra finalizes $s(0)$, $B(1)$, $A(4\text{ via }B)$, and $C(5\text{ via }A)$—showing that a direct edge like $\{s,A\}$ need not be shortest.</p>
+<p class="in-el">With $n$ <code>Insert</code>, $n$ <code>DeleteMin</code>, and $m$ <code>DecreaseKey</code> calls, the priority queue determines runtime (Fibonacci heap bounds are amortized):</p>
+<div class="tbl in-el"><table>
+<thead>
+<tr>
+<th>Queue</th>
+<th><code>DeleteMin</code></th>
+<th><code>DecreaseKey</code></th>
+<th>Total Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Array</td>
+<td>$O(n)$</td>
+<td>$O(1)$</td>
+<td>$O(n^2)$</td>
+</tr>
+<tr>
+<td>Binary heap</td>
+<td>$O(\log n)$</td>
+<td>$O(\log n)$</td>
+<td>$O((n+m)\log n)$</td>
+</tr>
+<tr>
+<td>Fibonacci heap</td>
+<td>$O(\log n)$</td>
+<td>$O(1)$</td>
+<td>$O(n\log n + m)$</td>
+</tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Move the step slider and edge-weight slider $w(A,B)$ in <code>Lec 7 Undirected</code> mode to test when $\{s,A\}$ wins, then flip the mode toggle to <code>Negative-Edge Directed</code> to see Dijkstra fail.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W2">
+<div id="w2" class="widget">
+<style>
+#w2 { max-width: 720px; width: 100%; padding: 8px 12px; border: 1px solid #ccc; box-sizing: border-box; background: #fff; color: #111; font-family: "Times New Roman", Times, serif; font-size: 15px; line-height: 1.3; }
+#w2 *, #w2 *::before, #w2 *::after { box-sizing: border-box; }
+#w2 .w2-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+#w2 .w2-modes { display: inline-flex; flex: 0 0 auto; }
+#w2 .w2-mode { font-family: inherit; font-size: 15px; line-height: 1.3; padding: 3px 9px; border: 1px solid #8a8a8a; background: #fff; color: #111; cursor: pointer; white-space: nowrap; }
+#w2 .w2-mode + .w2-mode { margin-left: -1px; }
+#w2 .w2-mode:hover { background: #ececec; }
+#w2 .w2-mode[aria-pressed="true"] { background: #a86f1a; border-color: #a86f1a; color: #fff; position: relative; }
+#w2 .w2-mode:focus-visible, #w2 .w2-slider input[type=range]:focus-visible { outline: 2px solid #a86f1a; outline-offset: 1px; }
+#w2 .w2-sliders { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; flex: 1 1 auto; min-width: 0; }
+#w2 .w2-slider { display: flex; align-items: center; gap: 6px; min-width: 0; }
+#w2 .w2-lab { white-space: nowrap; }
+#w2 .w2-lab b { color: #a86f1a; font-variant-numeric: tabular-nums; }
+#w2 .w2-slider input[type=range] { width: 104px; height: 18px; margin: 0; accent-color: #a86f1a; cursor: pointer; min-width: 0; }
+#w2 .w2-off { opacity: .4; }
+#w2 .w2-off input[type=range] { cursor: default; }
+#w2 .w2-cap { margin: 5px 0 3px; min-height: 20px; }
+#w2 .w2-main { display: flex; align-items: center; gap: 14px; }
+#w2 .w2-left { flex: 1 1 58%; min-width: 0; }
+#w2 .w2-right { flex: 1 1 38%; min-width: 0; }
+#w2 svg { display: block; width: 100%; height: auto; font-family: "Times New Roman", Times, serif; }
+#w2 table { width: 100%; border-collapse: collapse; border: 1px solid #ccc; font-size: 15px; line-height: 1.25; }
+#w2 th { font-size: 13px; font-weight: normal; color: #444; padding: 2px 4px 3px; border-bottom: 1px solid #ccc; text-align: center; white-space: nowrap; }
+#w2 td { padding: 2px 4px; height: 25px; text-align: center; border-bottom: 1px solid #e3e3e3; white-space: nowrap; }
+#w2 tbody tr:last-child td { border-bottom: 0; }
+#w2 td.w2-v { font-weight: bold; }
+#w2 .w2-chg { color: #a86f1a; font-weight: bold; }
+#w2 .w2-inf { color: #888; font-style: italic; }
+#w2 .w2-none { color: #999; }
+#w2 .w2-prev { color: #777; font-size: 13px; }
+#w2 .w2-pill { display: inline-block; min-width: 22px; height: 20px; line-height: 20px; padding: 0 5px; vertical-align: middle; font-size: 14px; text-align: center; }
+#w2 .w2-pill.w2-k { background: #a86f1a; color: #fff; }
+#w2 .w2-pill.w2-u { background: #fff; color: #666; border: 1px solid #b5b5b5; line-height: 18px; }
+@media (max-width: 660px) {
+  #w2 .w2-main { flex-direction: column; align-items: stretch; gap: 8px; }
+  #w2 .w2-left, #w2 .w2-right { flex: 0 0 auto; }
+  #w2 .w2-sliders { flex-basis: 100%; flex-wrap: nowrap; gap: 6px 12px; }
+  #w2 .w2-slider { flex: 1 1 0; }
+  #w2 .w2-slider input[type=range] { flex: 1 1 auto; width: auto; }
+}
+</style>
+<div class="w2-controls">
+  <div class="w2-modes" role="group" aria-label="Graph mode">
+    <button type="button" class="w2-mode" data-mode="lec7" aria-pressed="true">Lec 7 Undirected</button>
+    <button type="button" class="w2-mode" data-mode="neg" aria-pressed="false">Negative-Edge Directed</button>
+  </div>
+  <div class="w2-sliders">
+    <label class="w2-slider"><span class="w2-lab">step <i>k</i> = <b id="w2-kval">4</b></span><input id="w2-k" type="range" min="0" max="4" step="1" value="4"></label>
+    <label class="w2-slider" id="w2-wwrap"><span class="w2-lab"><i>w</i>(A,B) = <b id="w2-wval">3</b></span><input id="w2-w" type="range" min="1" max="7" step="1" value="3"></label>
+  </div>
+</div>
+<div class="w2-cap" id="w2-cap" aria-live="polite"></div>
+<div class="w2-main">
+  <div class="w2-left">
+    <svg id="w2-svg" viewBox="0 0 380 200" role="img" aria-label="Lec 7 undirected graph on s, A, B, C"></svg>
+  </div>
+  <div class="w2-right" id="w2-tbl"></div>
+</div>
+<script>
+(function () {
+  var INF = Infinity;
+  var root = document.getElementById('w2');
+  var svgEl = document.getElementById('w2-svg');
+  var tblEl = document.getElementById('w2-tbl');
+  var capEl = document.getElementById('w2-cap');
+  var kEl = document.getElementById('w2-k');
+  var wEl = document.getElementById('w2-w');
+  var wWrap = document.getElementById('w2-wwrap');
+  var kVal = document.getElementById('w2-kval');
+  var wVal = document.getElementById('w2-wval');
+  var btns = root.querySelectorAll('.w2-mode');
+
+  var state = { mode: 'lec7', k: 4, w: 3 };
+
+  var POS = {
+    lec7: { s: [50, 112], A: [185, 40], B: [185, 164], C: [320, 112] },
+    neg: { s: [58, 104], A: [262, 42], B: [262, 162] }
+  };
+
+  function copy(o) { var r = {}, key; for (key in o) { r[key] = o[key]; } return r; }
+  function ukey(a, b) { return a < b ? a + b : b + a; }
+  function dkey(a, b) { return a + '>' + b; }
+
+  function makeSnap(dist, prev, done, popped, relaxed, changed, blocked) {
+    return { dist: copy(dist), prev: copy(prev), done: copy(done), popped: popped, relaxed: relaxed || [], changed: changed || {}, blocked: blocked || [] };
+  }
+
+  function lec7Steps(w) {
+    var adj = {
+      s: [['A', 5], ['B', 1]],
+      A: [['s', 5], ['B', w], ['C', 1]],
+      B: [['s', 1], ['A', w], ['C', 6]],
+      C: [['A', 1], ['B', 6]]
+    };
+    var order = ['s', 'A', 'B', 'C'];
+    var dist = { s: 0, A: INF, B: INF, C: INF };
+    var prev = { s: null, A: null, B: null, C: null };
+    var done = { s: false, A: false, B: false, C: false };
+    var steps = [makeSnap(dist, prev, done, null, [], {})];
+    for (var st = 1; st <= 4; st++) {
+      var v = null, i;
+      for (i = 0; i < order.length; i++) {
+        var u = order[i];
+        if (!done[u] && (v === null || dist[u] < dist[v])) v = u;
+      }
+      var relaxed = [], changed = {};
+      if (v !== null) {
+        done[v] = true;
+        for (i = 0; i < adj[v].length; i++) {
+          var z = adj[v][i][0], wt = adj[v][i][1];
+          if (done[z]) continue;
+          if (dist[v] + wt < dist[z]) {
+            dist[z] = dist[v] + wt;
+            prev[z] = v;
+            changed[z] = true;
+            relaxed.push(ukey(v, z));
+          }
+        }
+      }
+      steps.push(makeSnap(dist, prev, done, v, relaxed, changed));
+    }
+    return steps;
+  }
+
+  function negDijkstra() {
+    var adj = { s: [['A', 5], ['B', 2]], A: [['B', -4]], B: [] };
+    var order = ['s', 'A', 'B'];
+    var dist = { s: 0, A: INF, B: INF };
+    var prev = { s: null, A: null, B: null };
+    var done = { s: false, A: false, B: false };
+    var steps = [makeSnap(dist, prev, done, null, [], {})];
+    for (var st = 1; st <= 3; st++) {
+      var v = null, i;
+      for (i = 0; i < order.length; i++) {
+        var u = order[i];
+        if (!done[u] && (v === null || dist[u] < dist[v])) v = u;
+      }
+      var relaxed = [], changed = {}, blocked = [];
+      if (v !== null) {
+        done[v] = true;
+        for (i = 0; i < adj[v].length; i++) {
+          var z = adj[v][i][0], wt = adj[v][i][1], nd = dist[v] + wt;
+          if (done[z]) {
+            if (nd < dist[z]) blocked.push(dkey(v, z));
+          } else if (nd < dist[z]) {
+            dist[z] = nd;
+            prev[z] = v;
+            changed[z] = true;
+            relaxed.push(dkey(v, z));
+          }
+        }
+      }
+      steps.push(makeSnap(dist, prev, done, v, relaxed, changed, blocked));
+    }
+    return steps;
+  }
+
+  function negBF() {
+    var edges = [['s', 'B', 2], ['A', 'B', -4], ['s', 'A', 5]];
+    var dist = { s: 0, A: INF, B: INF };
+    var steps = [{ dist: copy(dist), changed: {}, improved: [] }];
+    for (var r = 1; r <= 3; r++) {
+      var changed = {}, improved = [], i;
+      for (i = 0; i < edges.length; i++) {
+        var u = edges[i][0], v = edges[i][1], wt = edges[i][2];
+        if (dist[u] + wt < dist[v]) {
+          dist[v] = dist[u] + wt;
+          changed[v] = true;
+          improved.push(dkey(u, v));
+        }
+      }
+      steps.push({ dist: copy(dist), changed: changed, improved: improved });
+    }
+    return steps;
+  }
+
+  function fmtDist(d, changed) {
+    if (d === INF) return '<span class="w2-inf">inf</span>';
+    return changed ? '<b class="w2-chg">' + d + '</b>' : String(d);
+  }
+  function pill(fin) {
+    return fin ? '<span class="w2-pill w2-k">K</span>' : '<span class="w2-pill w2-u">U</span>';
+  }
+
+  function lec7Caption(steps, k) {
+    var st = steps[k];
+    if (k === 0) return 'start: dist[s] = 0, all others inf';
+    if (k === 1) return 'pop s (0): relax A to 5, B to 1';
+    if (k === 2) {
+      if (st.changed.A) return 'pop B (1): decrease A 5 to ' + st.dist.A + ' via B; C to 7';
+      return 'pop B (1): A stays 5; C to 7 via B';
+    }
+    if (k === 3) return 'pop A (' + st.dist.A + '): decrease C 7 to ' + st.dist.C + ' via A';
+    return 'done: A = ' + st.dist.A + ' via ' + st.prev.A + ', C = ' + st.dist.C + ' via ' + st.prev.C;
+  }
+
+  function negCaption(k) {
+    if (k === 0) return 'start: dist[s] = 0; BF runs n - 1 = 2 rounds';
+    if (k === 1) return 'pop s (0): A = 5, B = 2; BF round 1 agrees';
+    if (k === 2) return 'pop B (2) locked; BF round 2: B = 1 via A';
+    return 'pop A (5): A->B gives 1 < 2, but B is locked';
+  }
+
+  function buildSvg(mode, nodeList, edgeDefs, done, active, popped) {
+    var pos = POS[mode];
+    var cx = 0, cy = 0, i;
+    for (i = 0; i < nodeList.length; i++) { cx += pos[nodeList[i]][0]; cy += pos[nodeList[i]][1]; }
+    cx /= nodeList.length; cy /= nodeList.length;
+    var eh = '', nh = '';
+    for (i = 0; i < edgeDefs.length; i++) {
+      var u = edgeDefs[i][0], v = edgeDefs[i][1], wt = edgeDefs[i][2];
+      var p1 = pos[u], p2 = pos[v];
+      var key = mode === 'lec7' ? ukey(u, v) : dkey(u, v);
+      var act = !!active[key];
+      var dx = p2[0] - p1[0], dy = p2[1] - p1[1], len = Math.sqrt(dx * dx + dy * dy);
+      var ux = dx / len, uy = dy / len;
+      var ex = p2[0], ey = p2[1];
+      if (mode === 'neg') { ex = p2[0] - ux * 19; ey = p2[1] - uy * 19; }
+      var col = act ? '#a86f1a' : '#555';
+      var sw = act ? 3 : 1.5;
+      eh += '<line x1="' + p1[0] + '" y1="' + p1[1] + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" stroke="' + col + '" stroke-width="' + sw + '"' + (mode === 'neg' ? ' marker-end="url(#' + (act ? 'w2-arr-a' : 'w2-arr') + ')"' : '') + '/>';
+      var mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
+      var nx = -uy, ny = ux;
+      var dot = (mx - cx) * nx + (my - cy) * ny;
+      if (Math.abs(dot) < 1e-6) { if (nx < 0) { nx = -nx; ny = -ny; } }
+      else if (dot < 0) { nx = -nx; ny = -ny; }
+      var lx = mx + nx * 17, ly = my + ny * 17;
+      eh += '<text class="w2-wt" x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" dy="0.35em" text-anchor="middle" font-size="15" ' + (act ? 'font-weight="bold" fill="#a86f1a"' : 'fill="#222"') + '>' + wt + '</text>';
+    }
+    for (i = 0; i < nodeList.length; i++) {
+      var nm = nodeList[i], p = pos[nm], fin = !!done[nm];
+      if (popped !== null && nm === popped) {
+        nh += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="22.5" fill="none" stroke="#a86f1a" stroke-width="1.5"/>';
+      }
+      nh += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="18" fill="' + (fin ? '#a86f1a' : '#fff') + '" stroke="' + (fin ? '#a86f1a' : '#444') + '" stroke-width="1.5"/>';
+      nh += '<text class="w2-nl" x="' + p[0] + '" y="' + p[1] + '" dy="0.35em" text-anchor="middle" font-size="15" font-weight="bold" fill="' + (fin ? '#fff' : '#111') + '">' + nm + '</text>';
+    }
+    var defs = '<defs>' +
+      '<marker id="w2-arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#555"/></marker>' +
+      '<marker id="w2-arr-a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#a86f1a"/></marker>' +
+      '</defs>';
+    return defs + '<g>' + eh + '</g><g>' + nh + '</g>';
+  }
+
+  function render() {
+    var mode = state.mode, w = state.w, i;
+    var maxK = mode === 'neg' ? 3 : 4;
+    if (state.k > maxK) state.k = maxK;
+    var k = state.k;
+
+    for (i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-mode') === mode ? 'true' : 'false');
+    }
+    kEl.max = String(maxK);
+    kEl.value = String(k);
+    kVal.textContent = String(k);
+    var wOff = mode === 'neg';
+    wEl.disabled = wOff;
+    wWrap.className = 'w2-slider' + (wOff ? ' w2-off' : '');
+    wEl.value = String(w);
+    wVal.textContent = String(w);
+
+    var cap, rows, html, active = {}, doneFlags, popped, edgeDefs, nodeList;
+
+    if (mode === 'lec7') {
+      var steps = lec7Steps(w);
+      var st = steps[k];
+      cap = lec7Caption(steps, k);
+      st.relaxed.forEach(function (key) { active[key] = true; });
+      doneFlags = st.done; popped = st.popped;
+      edgeDefs = [['s', 'A', 5], ['s', 'B', 1], ['A', 'B', w], ['A', 'C', 1], ['B', 'C', 6]];
+      nodeList = ['s', 'A', 'B', 'C'];
+      rows = ['s', 'B', 'A', 'C'];
+      html = '<table><thead><tr><th>v</th><th>dist[v]</th><th>prev[v]</th><th>K/U</th></tr></thead><tbody>';
+      rows.forEach(function (v) {
+        var ch = !!st.changed[v];
+        var dc = fmtDist(st.dist[v], ch);
+        var pc = st.prev[v] === null ? '<span class="w2-none">-</span>' : (ch ? '<b class="w2-chg">' + st.prev[v] + '</b>' : st.prev[v]);
+        html += '<tr><td class="w2-v">' + v + '</td><td>' + dc + '</td><td>' + pc + '</td><td>' + pill(st.done[v]) + '</td></tr>';
+      });
+      html += '</tbody></table>';
+      svgEl.setAttribute('aria-label', 'Lec 7 undirected graph on s, A, B, C with edge weights');
+    } else {
+      var dSteps = negDijkstra(), bSteps = negBF();
+      var ds = dSteps[k], bs = bSteps[k];
+      cap = negCaption(k);
+      ds.relaxed.forEach(function (key) { active[key] = true; });
+      ds.blocked.forEach(function (key) { active[key] = true; });
+      bs.improved.forEach(function (key) { active[key] = true; });
+      doneFlags = ds.done; popped = ds.popped;
+      edgeDefs = [['s', 'A', 5], ['s', 'B', 2], ['A', 'B', -4]];
+      nodeList = ['s', 'A', 'B'];
+      rows = ['s', 'B', 'A'];
+      html = '<table><thead><tr><th>v</th><th>Dijkstra</th><th>Bellman-Ford</th><th>K/U</th></tr></thead><tbody>';
+      rows.forEach(function (v) {
+        var dc = fmtDist(ds.dist[v], !!ds.changed[v]);
+        if (ds.prev[v] !== null) dc += ' <span class="w2-prev">(' + ds.prev[v] + ')</span>';
+        var bc = fmtDist(bs.dist[v], !!bs.changed[v]);
+        html += '<tr><td class="w2-v">' + v + '</td><td>' + dc + '</td><td>' + bc + '</td><td>' + pill(ds.done[v]) + '</td></tr>';
+      });
+      html += '</tbody></table>';
+      svgEl.setAttribute('aria-label', 'Directed graph: s to A weight 5, s to B weight 2, A to B weight minus 4');
+    }
+
+    capEl.textContent = cap;
+    tblEl.innerHTML = html;
+    svgEl.innerHTML = buildSvg(mode, nodeList, edgeDefs, doneFlags, active, popped);
+  }
+
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener('click', function () {
+      state.mode = this.getAttribute('data-mode');
+      render();
+    });
+  }
+  kEl.addEventListener('input', function () { state.k = parseInt(kEl.value, 10); render(); });
+  wEl.addEventListener('input', function () { state.w = parseInt(wEl.value, 10); render(); });
+
+  render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Dijkstra fails on negative edges because an unfinalized path can later undercut a vertex already locked into $K$. Direct edges need not be shortest, and reachable negative-weight cycles make shortest paths ill-defined (driving weights to $-\infty$); shortest paths are well-defined whenever every reachable cycle has non-negative total weight.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Surviving Negative Weights: Bellman-Ford</h3>
+<p class="in-el">To handle negative edges, Bellman-Ford drops greedy finalization and relies on the safe operation <code>update(u,v)</code>, setting $\text{dist}[v] \leftarrow \min(\text{dist}[v], \text{dist}[u] + w(u,v))$. Because every finite estimate comes from a real walk from $s$, the invariant $\text{dist}[v] \ge d(s,v)$ holds under any update order.</p>
+<p class="in-el">Running $n-1$ full rounds over all $m$ edges takes $O(nm)$ time. By induction, after $k$ rounds $\text{dist}[v]$ is at most the weight of the shortest $s$-to-$v$ path using at most $k$ edges. Since removing non-negative cycles leaves a simple shortest path of at most $n-1$ edges, $n-1$ rounds suffice.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q4">Why are $n-1$ rounds of Bellman-Ford guaranteed to suffice when all cycles have positive total weight?</div>
+<div class="ans" data-q="q4"><p class="in-el">Any shortest path can be made simple without increasing weight, so it uses at most $n-1$ edges; round $k$ locks in all shortest paths of at most $k$ edges.</p></div>
+</div></section>
+<section class="beat pstart" id="S5"><div class="stage">
+<h2 class="in-el">Coupled Constraints: Product-Graph Reductions</h2>
+<p class="in-el">When two agents must coordinate without colliding, why does running Dijkstra twice fail—and how do we fix it without changing Dijkstra? Coupling breaks greedy routing: Agent 1's shortest path can block Agent 2's best parallel options.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">In the Road Trip counterexample ($r = 1000$), take edges $v_B \to v_1(100)$, $v_1 \to v_3(100)$, $v_B \to v_2(1)$, $v_2 \to v_3(1)$, $v_3 \to v_C(1)$, $v_2 \to v_4(100)$, and $v_4 \to v_C(100)$. Sending Car 1 along the shortest path $v_B \to v_2 \to v_3 \to v_C$ ($3 + 3r$) blocks $v_2$ on day 1 and $v_3$ on day 2. Car 2's best response waits a day at $v_B$ and repeats that path ($3 + 4r$), totaling $6 + 7r = 7006$. Disjoint routes via $(v_1, v_3)$ and $(v_2, v_4)$ avoid waiting and cost $402 + 6r = 6402$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Adjust the daily fee slider $r$ (or click <code>r = 1000</code>) and flip the strategy toggle between <strong>Sequential Dijkstra</strong> and <strong>Disjoint Optimal</strong> to inspect the crossover at $r = 396$.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W3">
+<div id="w3" class="widget">
+<style>
+#w3 { max-width: 720px; padding: 8px 12px; border: 1px solid #ccc; box-sizing: border-box; background: #fff; color: #000; font-family: "Times New Roman", Times, serif; font-size: 15px; line-height: 1.3; }
+#w3 *, #w3 *::before, #w3 *::after { box-sizing: border-box; }
+#w3 .w3-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 6px; }
+#w3 .w3-seg { display: flex; }
+#w3 .w3-tbtn { font-family: inherit; font-size: 15px; line-height: 1.25; padding: 2px 9px; border: 1px solid #999; background: #fff; color: #000; cursor: pointer; white-space: nowrap; }
+#w3 .w3-tbtn + .w3-tbtn { margin-left: -1px; }
+#w3 .w3-tbtn:hover { background: #f0f0f0; }
+#w3 .w3-tbtn.w3-on { background: #a86f1a; border-color: #a86f1a; color: #fff; position: relative; }
+#w3 .w3-tbtn:focus-visible, #w3 .w3-pre:focus-visible, #w3 #w3-r:focus-visible { outline: 2px solid #a86f1a; outline-offset: 1px; }
+#w3 .w3-fee { display: flex; align-items: center; gap: 6px; flex: 1 1 250px; min-width: 0; }
+#w3 .w3-fee label { white-space: nowrap; }
+#w3 #w3-r { flex: 1 1 60px; min-width: 50px; margin: 0; accent-color: #a86f1a; height: 18px; cursor: pointer; }
+#w3 .w3-rval { display: inline-block; min-width: 38px; text-align: right; font-variant-numeric: tabular-nums; }
+#w3 .w3-pre { font-family: inherit; font-size: 15px; line-height: 1.25; padding: 2px 8px; border: 1px solid #999; background: #fff; color: #000; cursor: pointer; white-space: nowrap; }
+#w3 .w3-pre:hover { background: #f0f0f0; }
+#w3 .w3-main { display: flex; gap: 10px; align-items: flex-start; }
+#w3 .w3-left { flex: 0 0 62%; min-width: 0; }
+#w3 .w3-side { flex: 1 1 0; min-width: 0; }
+#w3 svg { font-family: "Times New Roman", Times, serif; }
+#w3 #w3-graph, #w3 #w3-chart { display: block; width: 100%; height: auto; }
+#w3 #w3-chart { margin-top: 4px; }
+#w3 .w3-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin-top: 2px; font-size: 13px; line-height: 1.3; color: #333; }
+#w3 .w3-li { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+#w3 .w3-li svg { display: block; flex: none; }
+#w3 .w3-rrow { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; line-height: 21px; white-space: nowrap; }
+#w3 .w3-rrow b { font-variant-numeric: tabular-nums; }
+#w3 .w3-acc { color: #a86f1a; }
+#w3 .w3-mut { color: #555; }
+#w3 sub { font-size: 0.72em; line-height: 0; }
+#w3 .w3-msg { margin-top: 4px; font-size: 15px; line-height: 1.3; color: #333; }
+@media (max-width: 600px) {
+  #w3 .w3-main { flex-direction: column; align-items: stretch; }
+  #w3 .w3-left, #w3 .w3-side { flex: 0 0 auto; }
+}
+</style>
+<div class="w3-ctl">
+  <div class="w3-seg" role="group" aria-label="Strategy">
+    <button type="button" id="w3-seq" class="w3-tbtn" aria-pressed="false">Sequential Dijkstra</button>
+    <button type="button" id="w3-opt" class="w3-tbtn w3-on" aria-pressed="true">Disjoint Optimal</button>
+  </div>
+  <div class="w3-fee">
+    <label for="w3-r">Daily fee r</label>
+    <input type="range" id="w3-r" min="0" max="1500" step="10" value="1000">
+    <span class="w3-rval" id="w3-rval">1000</span>
+    <button type="button" class="w3-pre" id="w3-pre">r = 1000</button>
+  </div>
+</div>
+<div class="w3-main">
+  <div class="w3-left">
+    <svg id="w3-graph" viewBox="0 0 380 200" role="img" aria-label="Road trip graph with car 1 and car 2 routes">
+      <g stroke="#c9c9c9" stroke-width="1.5" fill="none">
+        <line x1="40" y1="100" x2="128" y2="30"/>
+        <line x1="128" y1="30" x2="232" y2="30"/>
+        <line x1="232" y1="30" x2="340" y2="100"/>
+        <line x1="40" y1="100" x2="128" y2="170"/>
+        <line x1="128" y1="170" x2="232" y2="170"/>
+        <line x1="232" y1="170" x2="340" y2="100"/>
+        <line x1="128" y1="170" x2="232" y2="30"/>
+      </g>
+      <polyline id="w3-p2" fill="none" stroke="#000" stroke-width="2.6" stroke-dasharray="6.5 4" stroke-linejoin="round" points=""/>
+      <polyline id="w3-p1" fill="none" stroke="#a86f1a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points=""/>
+      <g font-size="12.5" fill="#333" text-anchor="middle">
+        <text x="76" y="59">100</text>
+        <text x="180" y="23">100</text>
+        <text x="293" y="58">1</text>
+        <text x="76" y="149">1</text>
+        <text x="180" y="190">100</text>
+        <text x="293" y="150">100</text>
+        <text x="192" y="112">1</text>
+      </g>
+      <g fill="#fff" stroke="#333" stroke-width="1.2">
+        <circle cx="40" cy="100" r="16"/>
+        <circle cx="128" cy="30" r="16"/>
+        <circle cx="128" cy="170" r="16"/>
+        <circle cx="232" cy="30" r="16"/>
+        <circle cx="232" cy="170" r="16"/>
+        <circle cx="340" cy="100" r="16"/>
+      </g>
+      <g font-size="13" fill="#000" text-anchor="middle">
+        <text x="40" y="104"><tspan font-style="italic">v</tspan><tspan font-size="9.5" dy="3">B</tspan></text>
+        <text x="128" y="34"><tspan font-style="italic">v</tspan><tspan font-size="9.5" dy="3">1</tspan></text>
+        <text x="128" y="174"><tspan font-style="italic">v</tspan><tspan font-size="9.5" dy="3">2</tspan></text>
+        <text x="232" y="34"><tspan font-style="italic">v</tspan><tspan font-size="9.5" dy="3">3</tspan></text>
+        <text x="232" y="174"><tspan font-style="italic">v</tspan><tspan font-size="9.5" dy="3">4</tspan></text>
+        <text x="340" y="104"><tspan font-style="italic">v</tspan><tspan font-size="9.5" dy="3">C</tspan></text>
+      </g>
+    </svg>
+    <div class="w3-legend">
+      <span class="w3-li"><svg width="22" height="8" viewBox="0 0 22 8" aria-hidden="true"><line x1="1" y1="4" x2="21" y2="4" stroke="#a86f1a" stroke-width="3" stroke-linecap="round"/></svg>Car 1</span>
+      <span class="w3-li"><svg width="22" height="8" viewBox="0 0 22 8" aria-hidden="true"><line x1="1" y1="4" x2="21" y2="4" stroke="#000" stroke-width="2.6" stroke-dasharray="6 4"/></svg><span id="w3-c2">Car 2 (disjoint routes)</span></span>
+    </div>
+  </div>
+  <div class="w3-side">
+    <div class="w3-rrow"><span>C<sub>seq</sub>(r) = 6 + 7r =</span><b id="w3-cseq">7006</b></div>
+    <div class="w3-rrow w3-acc"><span>C<sub>opt</sub>(r) = 402 + 6r =</span><b id="w3-copt">6402</b></div>
+    <div class="w3-rrow"><span>&Delta;(r) = C<sub>seq</sub> - C<sub>opt</sub> =</span><b id="w3-delta" class="w3-acc">+604</b></div>
+    <svg id="w3-chart" viewBox="0 0 260 130" role="img" aria-label="Cost lines versus daily fee with crossover at r = 396"></svg>
+    <div class="w3-msg w3-acc" id="w3-msg">r &gt; 396: disjoint saves 604.</div>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('w3');
+  if (!root) return;
+
+  var RATE_MAX = 1500, CROSS_R = 396;
+  var G = { vB: [40, 100], v1: [128, 30], v2: [128, 170], v3: [232, 30], v4: [232, 170], vC: [340, 100] };
+  var state = { r: 1000, strat: 'opt' };
+
+  function $(id) { return document.getElementById(id); }
+  var el = {
+    seq: $('w3-seq'), opt: $('w3-opt'), range: $('w3-r'), rval: $('w3-rval'), pre: $('w3-pre'),
+    cseq: $('w3-cseq'), copt: $('w3-copt'), delta: $('w3-delta'), msg: $('w3-msg'),
+    p1: $('w3-p1'), p2: $('w3-p2'), c2: $('w3-c2'), chart: $('w3-chart')
+  };
+
+  var X0 = 36, X1 = 254, Y0 = 6, Y1 = 96, YMAX = 11000;
+  function cx(rr) { return X0 + (rr / RATE_MAX) * (X1 - X0); }
+  function cy(c) { return Y0 + (1 - c / YMAX) * (Y1 - Y0); }
+  function fx(n) { return n.toFixed(2); }
+  var xc = cx(CROSS_R), yc = cy(6 + 7 * CROSS_R);
+
+  el.chart.innerHTML =
+    '<line x1="' + X0 + '" y1="' + Y0 + '" x2="' + X0 + '" y2="' + Y1 + '" stroke="#999" stroke-width="1"/>' +
+    '<line x1="' + X0 + '" y1="' + Y1 + '" x2="' + X1 + '" y2="' + Y1 + '" stroke="#999" stroke-width="1"/>' +
+    '<line x1="' + fx(xc) + '" y1="' + fx(yc) + '" x2="' + fx(xc) + '" y2="' + Y1 + '" stroke="#a86f1a" stroke-width="1" stroke-dasharray="2 3" opacity="0.55"/>' +
+    '<line x1="' + X0 + '" y1="' + fx(cy(6)) + '" x2="' + X1 + '" y2="' + fx(cy(6 + 7 * RATE_MAX)) + '" stroke="#000" stroke-width="1.8"/>' +
+    '<line x1="' + X0 + '" y1="' + fx(cy(402)) + '" x2="' + X1 + '" y2="' + fx(cy(402 + 6 * RATE_MAX)) + '" stroke="#a86f1a" stroke-width="1.8"/>' +
+    '<line id="w3-mk" x1="0" y1="' + Y0 + '" x2="0" y2="' + Y1 + '" stroke="#888" stroke-width="1" stroke-dasharray="3 2"/>' +
+    '<circle cx="' + fx(xc) + '" cy="' + fx(yc) + '" r="3.4" fill="#fff" stroke="#a86f1a" stroke-width="1.6"/>' +
+    '<rect x="' + X0 + '" y="114" width="' + (X1 - X0) + '" height="10" fill="#f5f5f5" stroke="#ccc" stroke-width="1"/>' +
+    '<rect id="w3-bar" x="' + X0 + '" y="115" width="0" height="8" fill="#a86f1a"/>' +
+    '<line x1="' + fx(xc) + '" y1="113.5" x2="' + fx(xc) + '" y2="126" stroke="#333" stroke-width="1"/>' +
+    '<g font-size="10.5" fill="#666" text-anchor="end"><text x="30" y="10">11k</text><text x="30" y="100">0</text></g>' +
+    '<g font-size="11.5" fill="#444" text-anchor="middle"><text x="' + X0 + '" y="110">0</text><text x="' + fx(xc) + '" y="110" fill="#a86f1a" font-weight="bold">396</text><text x="255" y="110" text-anchor="end">1500</text></g>' +
+    '<text x="30" y="123" font-size="12" fill="#333" text-anchor="end" font-style="italic" font-weight="bold">&Delta;</text>' +
+    '<circle id="w3-ds" cx="0" cy="0" r="3.2" fill="#000" stroke="#fff" stroke-width="0.9"/>' +
+    '<circle id="w3-do" cx="0" cy="0" r="3.2" fill="#a86f1a" stroke="#fff" stroke-width="0.9"/>';
+
+  var mk = $('w3-mk'), bar = $('w3-bar'), ds = $('w3-ds'), dop = $('w3-do');
+
+  function offsetPath(pts, off) {
+    var out = [];
+    for (var i = 0; i < pts.length; i++) {
+      var nx = 0, ny = 0, k = 0, a, b, l;
+      if (i > 0) {
+        a = pts[i - 1]; b = pts[i];
+        l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        nx += (b[1] - a[1]) / l; ny += -(b[0] - a[0]) / l; k++;
+      }
+      if (i < pts.length - 1) {
+        a = pts[i]; b = pts[i + 1];
+        l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        nx += (b[1] - a[1]) / l; ny += -(b[0] - a[0]) / l; k++;
+      }
+      nx /= k; ny /= k;
+      var s = off / Math.max(nx * nx + ny * ny, 0.25);
+      out.push([pts[i][0] + nx * s, pts[i][1] + ny * s]);
+    }
+    return out;
+  }
+  function ptsStr(pts) {
+    return pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+  }
+
+  function render() {
+    var r = state.r;
+    var cseq = 6 + 7 * r;
+    var copt = 402 + 6 * r;
+    var diff = cseq - copt;
+
+    el.rval.textContent = String(r);
+    el.cseq.textContent = String(cseq);
+    el.copt.textContent = String(copt);
+    el.delta.textContent = (diff > 0 ? '+' : '') + diff;
+    el.delta.className = diff > 0 ? 'w3-acc' : '';
+
+    if (diff > 0) {
+      el.msg.textContent = 'r > 396: disjoint saves ' + diff + '.';
+      el.msg.className = 'w3-msg w3-acc';
+    } else if (diff < 0) {
+      el.msg.textContent = 'r < 396: sequential saves ' + (-diff) + '.';
+      el.msg.className = 'w3-msg';
+    } else {
+      el.msg.textContent = 'r = 396: strategies tie.';
+      el.msg.className = 'w3-msg w3-mut';
+    }
+
+    var seq = state.strat === 'seq';
+    var r1 = seq ? ['vB', 'v2', 'v3', 'vC'] : ['vB', 'v1', 'v3', 'vC'];
+    var r2 = seq ? ['vB', 'v2', 'v3', 'vC'] : ['vB', 'v2', 'v4', 'vC'];
+    var p1 = r1.map(function (k) { return G[k]; });
+    var p2 = r2.map(function (k) { return G[k]; });
+    if (seq) p2 = offsetPath(p2, 5);
+    el.p1.setAttribute('points', ptsStr(p1));
+    el.p2.setAttribute('points', ptsStr(p2));
+    el.c2.textContent = seq ? 'Car 2 (waits 1 day at vB)' : 'Car 2 (disjoint routes)';
+
+    var xr = cx(r);
+    mk.setAttribute('x1', fx(xr));
+    mk.setAttribute('x2', fx(xr));
+    ds.setAttribute('cx', fx(xr));
+    ds.setAttribute('cy', fx(cy(cseq)));
+    dop.setAttribute('cx', fx(xr));
+    dop.setAttribute('cy', fx(cy(copt)));
+    if (r >= CROSS_R) {
+      bar.setAttribute('x', fx(xc));
+      bar.setAttribute('width', fx(Math.max(0, xr - xc)));
+      bar.setAttribute('fill', '#a86f1a');
+    } else {
+      bar.setAttribute('x', fx(xr));
+      bar.setAttribute('width', fx(Math.max(0, xc - xr)));
+      bar.setAttribute('fill', '#333');
+    }
+  }
+
+  function setStrat(s) {
+    state.strat = s;
+    var seq = s === 'seq';
+    el.seq.className = 'w3-tbtn' + (seq ? ' w3-on' : '');
+    el.opt.className = 'w3-tbtn' + (seq ? '' : ' w3-on');
+    el.seq.setAttribute('aria-pressed', seq ? 'true' : 'false');
+    el.opt.setAttribute('aria-pressed', seq ? 'false' : 'true');
+    render();
+  }
+
+  el.seq.addEventListener('click', function () { setStrat('seq'); });
+  el.opt.addEventListener('click', function () { setStrat('opt'); });
+  el.range.addEventListener('input', function () {
+    var v = parseInt(el.range.value, 10);
+    if (!isFinite(v)) v = 0;
+    state.r = Math.max(0, Math.min(RATE_MAX, Math.round(v / 10) * 10));
+    render();
+  });
+  el.pre.addEventListener('click', function () {
+    state.r = 1000;
+    el.range.value = '1000';
+    render();
+  });
+
+  render();
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> Running Dijkstra sequentially for Car 1 then Car 2 is not optimal under coupling constraints: whenever $r \gt 396$, saving one car-day beats paying $396$ extra in road tolls.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">The Product Graph $G'$</h3>
+<p class="in-el">Instead of modifying Dijkstra, encode both cars' positions as states $(v_1, v_2)$ in a product graph $G'$, excluding forbidden collisions $(v, v)$ for $v \notin \{v_B, v_C\}$. A single shortest path from $(v_B, v_B)$ to $(v_C, v_C)$ finds the joint optimum across three non-negative daily transitions:</p>
+<ul>
+<li class="in-el"><strong>Both drive:</strong> $c_1 + c_2 + 2r$.</li>
+<li class="in-el"><strong>One waits:</strong> $c_i + 2r$ (the waiting car is not at $v_C$).</li>
+<li class="in-el"><strong>One at $v_C$:</strong> $c_i + r$ (only the active car pays $r$).</li>
+</ul>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">$G'$ has $O(n^2)$ vertices and $O(m^2 + nm) \subseteq O(n^2 m)$ edges. Since $\log(n^2) = \Theta(\log n)$, Dijkstra runs in $O((m^2 + nm + n^2)\log n)$ (binary heap) or $O(m^2 + nm + n^2\log n)$ (Fibonacci heap), or the looser official bounds $O(n^2 m \log n)$ and $O(n^2 m + n^2\log n)$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q5">Why does the product graph $G'$ have $O(m^2 + nm)$ transitions rather than only $O(m^2)$?</div>
+<div class="ans" data-q="q5"><p class="in-el">Both-drive moves contribute $\sum_{(u_1,u_2)} (\deg u_1)(\deg u_2) = (2m)^2 = O(m^2)$ edges, while moves where only one car drives (the other waits or is already at $v_C$) add $O(nm)$ more; both terms are bounded by the coarser $O(n^2 m)$.</p></div>
+</div></section>
+<section class="beat pstart" id="S6"><div class="stage">
+<h2 class="in-el">Minimum Spanning Trees: Cut Property, Kruskal &amp; Prim</h2>
+<p class="in-el">Instead of shortest paths from one source, how do we connect every vertex globally at minimum total edge weight? Given a connected, undirected graph $G = (V, E)$ with $n = |V|$ vertices, $m = |E|$ edges, and edge weights $w(e)$, a <strong>spanning tree</strong> connects all $n$ vertices with no cycles and always contains exactly $n - 1$ edges. A <strong>minimum spanning tree (MST)</strong> minimizes the total weight $\sum_{e \in T} w(e)$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">The Cut Property</h3>
+<p class="in-el">Every MST algorithm relies on one exchange argument. Suppose $X \subseteq T$ for some MST $T$, and let $(S, V \setminus S)$ be a cut that <em>no edge of $X$ crosses</em>. If $e$ is a lightest edge crossing $(S, V \setminus S)$, then $X \cup \{e\} \subseteq T'$ for some MST $T'$.</p>
+<p class="in-el">To verify this, assume $e \notin T$. Adding $e$ to $T$ creates a unique cycle that crosses $(S, V \setminus S)$ at $e$, so it must cross back via some other edge $e' \in T \setminus X$. Because $e$ is a lightest crossing edge, $w(e) \le w(e')$. Swapping them produces</p>
+<div class="dm in-el">$$T' = T \cup \{e\} \setminus \{e'\},$$</div>
+<p class="in-el">which remains a spanning tree with $w(T') \le w(T)$. Hence $T'$ is an MST containing $X \cup \{e\}$. When all edge weights are distinct, $w(e) \lt w(e')$ strictly, so $e$ must belong to <em>every</em> MST and the MST is unique.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<aside class="pitfall in-el"><strong>Pitfall</strong> The Cut Property requires that no edge of $X$ already crosses $(S, V \setminus S)$. If one does, adding a lightest crossing edge can form a cycle with $X$. Also, equal edge weights break uniqueness: distinct MSTs can share the same minimum weight.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Kruskal and Fast Prim</h3>
+<p class="in-el">Both classic algorithms build $X$ one safe edge at a time, differing only in which cut they choose.</p>
+<ul>
+<li class="in-el"><strong>Kruskal's algorithm</strong> sorts all edges by ascending weight and scans them once, adding $e = (u, v)$ whenever <code>find(u) != find(v)</code>. Each accepted edge is the lightest edge leaving $u$'s current component, satisfying the Cut Property. Backing the components with Union-Find using union-by-rank and path compression gives <code>makeSet</code> in $O(1)$ and <code>find</code>/<code>union</code> in $O(\log n)$, for $O((m + n) \log n)$ total time—or $O(m \log n)$ on connected graphs.</li>
+<li class="in-el"><strong>Fast Prim's algorithm</strong> grows a single tree $S$ from a start vertex, storing vertices outside $S$ in a priority queue $Q$ keyed on the lightest <em>single edge</em> into $S$. Popping the minimum-key vertex $v$ adds it to $S$ and updates every neighbor $z \in Q$:</li>
+</ul>
+<div class="dm in-el">$$\text{dist}[z] \leftarrow \min(\text{dist}[z], w(v, z)).$$</div>
+<div class="tbl in-el"><table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Cut Choice</th>
+<th>Data Structure</th>
+<th>Runtime</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kruskal</td>
+<td>Lightest edge across components</td>
+<td>Sorted edges + Union-Find</td>
+<td>$O((m + n) \log n)$</td>
+</tr>
+<tr>
+<td>Fast Prim</td>
+<td>Lightest edge leaving tree $S$</td>
+<td>Binary heap</td>
+<td>$O((m + n) \log n)$</td>
+</tr>
+<tr>
+<td>Fast Prim</td>
+<td>Lightest edge leaving tree $S$</td>
+<td>Fibonacci heap</td>
+<td>$O(m + n \log n)$</td>
+</tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">With a Fibonacci heap, Fast Prim beats Kruskal on dense graphs where $m \gg n \log n$.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> Prim keys each vertex $z \in Q$ on the single edge weight $w(v, z)$, not Dijkstra's cumulative path cost $\text{dist}[v] + w(v, z)$. Minimizing distance from a source does not minimize total tree weight.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Comparing Both on the 9-Vertex Graph</h3>
+<p class="in-el">On the 9-vertex weighted graph (<code>AB4</code> through <code>HI7</code>), Kruskal selects <code>GH1</code>, <code>CI2</code>, <code>FG2</code>, <code>AB4</code>, <code>CF4</code>, <code>CD7</code>, <code>AH8</code>, and <code>DE9</code> for total cost $37$, far below the $67$-cost non-optimal spanning tree. Starting Fast Prim from <code>A</code> yields final <code>dist</code> values <code>A0 B4 C8 D7 E9 F4 G2 H1 I2</code> and <code>prev</code> pointers <code>A- B:A C:B D:C E:D F:C G:F H:G I:C</code>, picking <code>BC8</code> over <code>AH8</code> while still achieving cost $37$.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">Use the mode toggle to switch between <code>Kruskal</code>, <code>Fast Prim (from A)</code>, and <code>Slide Tree (67)</code>, and drag the step slider $k \in [0, 8]$ to watch how each algorithm's cuts assemble a cost-$37$ MST.</p>
+<div class="wbox in-el"><div class="widget" data-widget="W4">
+<div id="w4" class="widget">
+<style>
+  #w4 { max-width: 720px; width: 100%; box-sizing: border-box; padding: 8px 12px; border: 1px solid #cccccc; background: #ffffff; color: #111111; font-family: "Times New Roman", Times, serif; font-size: 15px; line-height: 1.35; }
+  #w4 *, #w4 *::before, #w4 *::after { box-sizing: border-box; }
+  #w4 .w4-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-bottom: 2px; }
+  #w4 .w4-seg { display: inline-flex; max-width: 100%; border: 1px solid #cccccc; border-radius: 3px; overflow: hidden; }
+  #w4 .w4-seg button { font-family: inherit; font-size: 13.5px; line-height: 1.2; padding: 3px 8px; border: 0; background: #ffffff; color: #111111; cursor: pointer; white-space: nowrap; }
+  #w4 .w4-seg button + button { border-left: 1px solid #cccccc; }
+  #w4 .w4-seg button.w4-on { background: #a86f1a; color: #ffffff; }
+  #w4 .w4-seg button:focus-visible { outline: 2px solid #a86f1a; outline-offset: -2px; }
+  #w4 .w4-sl { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; white-space: nowrap; }
+  #w4 .w4-sl input[type=range] { width: 140px; max-width: 100%; margin: 0; accent-color: #a86f1a; }
+  #w4 .w4-tv { font-family: Consolas, monospace; font-size: 13px; }
+  #w4 .w4-off { opacity: 0.45; }
+  #w4 svg { display: block; width: 100%; height: auto; }
+  #w4 svg text { font-family: "Times New Roman", Times, serif; }
+  #w4 .w4-strip { margin-top: 3px; font-size: 13.5px; line-height: 1.35; }
+  #w4 .w4-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 12px; }
+  #w4 .w4-w { font-weight: 700; color: #a86f1a; }
+  #w4 .w4-mono { font-family: Consolas, monospace; font-size: 12.5px; }
+  #w4 .w4-hint { font-size: 13px; color: #555555; margin-top: 2px; }
+</style>
+<div class="w4-bar">
+  <div class="w4-seg" role="group" aria-label="Mode">
+    <button type="button" id="w4-m-kruskal" aria-pressed="false">Kruskal</button>
+    <button type="button" id="w4-m-prim" class="w4-on" aria-pressed="true">Fast Prim (from A)</button>
+    <button type="button" id="w4-m-slide" aria-pressed="false">Slide Tree (67)</button>
+  </div>
+  <label class="w4-sl" id="w4-slwrap">
+    k = <span class="w4-tv" id="w4-kv">8</span>
+    <input type="range" id="w4-k" min="0" max="8" step="1" value="8" aria-label="Step k">
+  </label>
+</div>
+<svg id="w4-svg" viewBox="0 0 694 248" role="img" aria-label="Lec 10 nine-vertex weighted graph with MST edges"></svg>
+<div class="w4-strip">
+  <div class="w4-row">
+    <span class="w4-w" id="w4-w"></span>
+    <span id="w4-step"></span>
+    <span id="w4-cut"></span>
+    <span class="w4-mono" id="w4-dist"></span>
+  </div>
+  <div class="w4-row w4-mono" id="w4-tree"></div>
+</div>
+<div class="w4-hint" id="w4-hint"></div>
+<script>
+(function () {
+  'use strict';
+  var root = document.getElementById('w4');
+  var svg = document.getElementById('w4-svg');
+  var btnK = document.getElementById('w4-m-kruskal');
+  var btnP = document.getElementById('w4-m-prim');
+  var btnS = document.getElementById('w4-m-slide');
+  var slider = document.getElementById('w4-k');
+  var kv = document.getElementById('w4-kv');
+  var slWrap = document.getElementById('w4-slwrap');
+  var wEl = document.getElementById('w4-w');
+  var stepEl = document.getElementById('w4-step');
+  var cutEl = document.getElementById('w4-cut');
+  var distEl = document.getElementById('w4-dist');
+  var treeEl = document.getElementById('w4-tree');
+  var hintEl = document.getElementById('w4-hint');
+
+  var ACCENT = '#a86f1a';
+  var R = 13;
+
+  // Lec 10 9-vertex graph layout: A left; B,C,D top; H,G,F bottom; I centre; E right
+  var V = {
+    A: { x: 65.4,  y: 124 },
+    B: { x: 215.0, y: 31  },
+    C: { x: 364.6, y: 31  },
+    D: { x: 496.6, y: 31  },
+    E: { x: 628.6, y: 124 },
+    F: { x: 496.6, y: 217 },
+    G: { x: 364.6, y: 217 },
+    H: { x: 215.0, y: 217 },
+    I: { x: 294.2, y: 124 }
+  };
+  var VKEYS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
+
+  // all 14 weighted edges; key = endpoints in alphabetical order; (lx, ly) = weight label anchor
+  var EDGES = [
+    { key: 'AB', u: 'A', v: 'B', w: 4,  lx: 116,   ly: 60  },
+    { key: 'AH', u: 'A', v: 'H', w: 8,  lx: 116,   ly: 190 },
+    { key: 'BC', u: 'B', v: 'C', w: 8,  lx: 289.8, ly: 21  },
+    { key: 'BH', u: 'B', v: 'H', w: 11, lx: 189,   ly: 128 },
+    { key: 'CD', u: 'C', v: 'D', w: 7,  lx: 430.6, ly: 21  },
+    { key: 'CI', u: 'C', v: 'I', w: 2,  lx: 353,   ly: 83  },
+    { key: 'CF', u: 'C', v: 'F', w: 4,  lx: 459,   ly: 124 },
+    { key: 'DE', u: 'D', v: 'E', w: 9,  lx: 587,   ly: 66  },
+    { key: 'DF', u: 'D', v: 'F', w: 14, lx: 524,   ly: 128 },
+    { key: 'EF', u: 'E', v: 'F', w: 10, lx: 587,   ly: 186 },
+    { key: 'FG', u: 'F', v: 'G', w: 2,  lx: 430.6, ly: 237 },
+    { key: 'GH', u: 'G', v: 'H', w: 1,  lx: 289.8, ly: 237 },
+    { key: 'GI', u: 'G', v: 'I', w: 6,  lx: 356,   ly: 176 },
+    { key: 'HI', u: 'H', v: 'I', w: 7,  lx: 253,   ly: 146 }
+  ];
+  var EMAP = {};
+  EDGES.forEach(function (e) { EMAP[e.key] = e; });
+
+  // slide spanning tree (not an MST), listed in slide order
+  var SLIDE = [
+    { key: 'AB', name: 'AB4' }, { key: 'BC', name: 'BC8' },
+    { key: 'CD', name: 'CD7' }, { key: 'DF', name: 'DF14' },
+    { key: 'EF', name: 'EF10' }, { key: 'BH', name: 'BH11' },
+    { key: 'HI', name: 'HI7' }, { key: 'GI', name: 'IG6' }
+  ];
+
+  function ekey(a, b) { return a < b ? a + b : b + a; }
+
+  // Kruskal: sort by weight then name, add if acyclic; record the cut side (component of u)
+  function kruskalSteps() {
+    var par = {};
+    VKEYS.forEach(function (k) { par[k] = k; });
+    function find(x) { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; }
+    var sorted = EDGES.slice().sort(function (a, b) { return a.w - b.w || (a.key < b.key ? -1 : 1); });
+    var steps = [];
+    sorted.forEach(function (e) {
+      var ru = find(e.u), rv = find(e.v);
+      if (ru === rv) return;
+      var S = VKEYS.filter(function (x) { return find(x) === ru; });
+      steps.push({ key: e.key, S: S });
+      par[ru] = rv;
+    });
+    return steps;
+  }
+
+  // Fast Prim from A: dist[z] <- min(dist[z], w(v,z)); ties broken alphabetically
+  function primRun() {
+    var dist = {}, prev = {}, inTree = {};
+    VKEYS.forEach(function (k) { dist[k] = k === 'A' ? 0 : Infinity; prev[k] = null; inTree[k] = false; });
+    var adj = {};
+    VKEYS.forEach(function (k) { adj[k] = []; });
+    EDGES.forEach(function (e) { adj[e.u].push(e); adj[e.v].push(e); });
+    var steps = [], snaps = [];
+    for (var it = 0; it < VKEYS.length; it++) {
+      var z = null;
+      VKEYS.forEach(function (k) { if (!inTree[k] && (z === null || dist[k] < dist[z])) z = k; });
+      if (z !== 'A') {
+        steps.push({ key: ekey(prev[z], z), S: VKEYS.filter(function (k) { return inTree[k]; }) });
+      }
+      inTree[z] = true;
+      adj[z].forEach(function (e) {
+        var y = e.u === z ? e.v : e.u;
+        if (!inTree[y] && e.w < dist[y]) { dist[y] = e.w; prev[y] = z; }
+      });
+      var snap = {};
+      VKEYS.forEach(function (k) { snap[k] = dist[k]; });
+      snaps.push(snap);
+    }
+    return { steps: steps, snaps: snaps };
+  }
+
+  var KS = kruskalSteps();
+  var PR = primRun();
+  var PS = PR.steps, PSN = PR.snaps;
+
+  function wt(key) { return EMAP[key].w; }
+  function nameOf(key, mode) {
+    if (mode === 'slide' && key === 'GI') return 'IG6';
+    return key + EMAP[key].w;
+  }
+
+  function seg(e) {
+    var a = V[e.u], b = V[e.v];
+    var dx = b.x - a.x, dy = b.y - a.y, L = Math.sqrt(dx * dx + dy * dy);
+    var ux = dx / L, uy = dy / L, g = R + 1.5;
+    return 'M' + (a.x + ux * g).toFixed(1) + ' ' + (a.y + uy * g).toFixed(1) +
+           ' L' + (b.x - ux * g).toFixed(1) + ' ' + (b.y - uy * g).toFixed(1);
+  }
+
+  // keepout boxes around weight labels so the cut loop never draws through a label
+  var LABELS = EDGES.map(function (e) {
+    var hw = 3.7 * String(e.w).length + 2.5;
+    return { x1: e.lx - hw, x2: e.lx + hw, y1: e.ly - 13, y2: e.ly + 6 };
+  });
+  function inLabel(x, y) {
+    for (var i = 0; i < LABELS.length; i++) {
+      var b = LABELS[i];
+      if (x > b.x1 && x < b.x2 && y > b.y1 && y < b.y2) return true;
+    }
+    for (i = 0; i < VKEYS.length; i++) {
+      var v = V[VKEYS[i]], dx = x - v.x, dy = y - v.y, rr = R + 3.5;
+      if (dx * dx + dy * dy < rr * rr) return true;
+    }
+    return false;
+  }
+
+  // dashed cut loop = convex hull of the S-vertex discs, with gaps at weight labels
+  function hullPath(keys) {
+    var pts = [], rad = R + 7;
+    keys.forEach(function (k) {
+      var v = V[k];
+      for (var i = 0; i < 28; i++) {
+        var a = Math.PI * 2 * i / 28;
+        pts.push([v.x + rad * Math.cos(a), v.y + rad * Math.sin(a)]);
+      }
+    });
+    pts.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    function cross(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
+    var lo = [], up = [], i, p;
+    for (i = 0; i < pts.length; i++) {
+      p = pts[i];
+      while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop();
+      lo.push(p);
+    }
+    for (i = pts.length - 1; i >= 0; i--) {
+      p = pts[i];
+      while (up.length >= 2 && cross(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop();
+      up.push(p);
+    }
+    lo.pop(); up.pop();
+    var h = lo.concat(up), dens = [];
+    for (i = 0; i < h.length; i++) {
+      var a = h[i], b = h[(i + 1) % h.length];
+      var dx = b[0] - a[0], dy = b[1] - a[1];
+      var n = Math.max(1, Math.ceil(Math.sqrt(dx * dx + dy * dy) / 2.5));
+      for (var j = 0; j < n; j++) {
+        var x = a[0] + dx * j / n, y = a[1] + dy * j / n;
+        dens.push([x, y, !inLabel(x, y)]);
+      }
+    }
+    function ft(p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }
+    var start = -1;
+    for (i = 0; i < dens.length; i++) { if (!dens[i][2]) { start = i; break; } }
+    if (start < 0) return 'M' + dens.map(ft).join(' L') + ' Z';
+    var d = '', run = [];
+    function flush() {
+      if (run.length >= 2) d += 'M' + run.map(ft).join(' L');
+      run = [];
+    }
+    for (i = 0; i <= dens.length; i++) {
+      p = dens[(start + i) % dens.length];
+      if (i < dens.length && p[2]) run.push(p); else flush();
+    }
+    return d;
+  }
+
+  var mode = 'prim';
+
+  function render() {
+    var k = parseInt(slider.value, 10);
+    var sel = [], cur = null, S = null, W = 0, i;
+    var stepTxt = '', cutTxt = '', distTxt = '', treeNames = [];
+
+    if (mode === 'kruskal') {
+      for (i = 0; i < k; i++) { sel.push(KS[i].key); W += wt(KS[i].key); }
+      if (k > 0) {
+        cur = KS[k - 1].key; S = KS[k - 1].S;
+        stepTxt = 'step ' + k + ': ' + nameOf(cur, mode);
+        cutTxt = 'cut S = {' + S.join(',') + '}';
+      } else {
+        stepTxt = 'step 0: no edge yet';
+      }
+      treeNames = sel.map(function (x) { return nameOf(x, mode); });
+    } else if (mode === 'prim') {
+      for (i = 0; i < k; i++) { sel.push(PS[i].key); W += wt(PS[i].key); }
+      if (k > 0) {
+        cur = PS[k - 1].key; S = PS[k - 1].S;
+        stepTxt = 'step ' + k + ': ' + nameOf(cur, mode);
+        cutTxt = 'cut S = {' + S.join(',') + '}';
+      } else {
+        S = ['A'];
+        stepTxt = 'step 0: start at A';
+        cutTxt = 'cut S = {A}';
+      }
+      treeNames = sel.map(function (x) { return nameOf(x, mode); });
+      var snap = PSN[k];
+      distTxt = 'dist: ' + VKEYS.map(function (x) { return x + (snap[x] === Infinity ? '-' : snap[x]); }).join(' ');
+    } else {
+      SLIDE.forEach(function (sd) { sel.push(sd.key); W += wt(sd.key); });
+      S = VKEYS.slice();
+      stepTxt = 'slide tree: 8 edges';
+      treeNames = SLIDE.map(function (sd) { return sd.name; });
+    }
+
+    var selSet = {};
+    sel.forEach(function (x) { selSet[x] = true; });
+    var inS = {};
+    (S || []).forEach(function (x) { inS[x] = true; });
+
+    var s = '';
+    if (S && mode !== 'slide') {
+      s += '<path class="w4-hull" data-hull="1" d="' + hullPath(S) + '" fill="none" stroke="' + ACCENT + '" stroke-width="1.5" stroke-dasharray="6 4" stroke-linejoin="round"/>';
+    }
+    EDGES.forEach(function (e) {
+      var st = e.key === cur ? 'cur' : (selSet[e.key] ? 'sel' : 'off');
+      var d = seg(e);
+      if (st === 'cur') {
+        s += '<path d="' + d + '" fill="none" stroke="' + ACCENT + '" stroke-opacity="0.22" stroke-width="11" stroke-linecap="round"/>';
+        s += '<path class="w4-edge" data-edge="' + nameOf(e.key, mode) + '" data-status="cur" d="' + d + '" fill="none" stroke="' + ACCENT + '" stroke-width="4" stroke-linecap="round"/>';
+      } else if (st === 'sel') {
+        s += '<path class="w4-edge" data-edge="' + nameOf(e.key, mode) + '" data-status="sel" d="' + d + '" fill="none" stroke="' + ACCENT + '" stroke-width="3" stroke-linecap="round"/>';
+      } else {
+        s += '<path class="w4-edge" data-edge="' + nameOf(e.key, mode) + '" data-status="off" d="' + d + '" fill="none" stroke="#c8c8c8" stroke-width="1.6" stroke-linecap="round"/>';
+      }
+    });
+    VKEYS.forEach(function (key) {
+      var v = V[key], on = !!inS[key];
+      s += '<g data-v="' + key + '" data-in="' + (on ? 1 : 0) + '">';
+      s += '<circle cx="' + v.x + '" cy="' + v.y + '" r="' + R + '" fill="' + (on ? ACCENT : '#ffffff') + '" stroke="' + (on ? ACCENT : '#444444') + '" stroke-width="1.4"/>';
+      s += '<text x="' + v.x + '" y="' + (v.y + 5) + '" text-anchor="middle" font-size="15" font-weight="700" fill="' + (on ? '#ffffff' : '#111111') + '">' + key + '</text>';
+      s += '</g>';
+    });
+    EDGES.forEach(function (e) {
+      var on = e.key === cur || selSet[e.key];
+      s += '<text class="w4-wt" data-wt="' + e.key + '" x="' + e.lx + '" y="' + e.ly + '" text-anchor="middle" font-size="13"' +
+           (on ? ' font-weight="700"' : '') + ' fill="' + (on ? ACCENT : '#222222') + '" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">' + e.w + '</text>';
+    });
+    svg.innerHTML = s;
+
+    wEl.textContent = 'W = ' + W;
+    stepEl.textContent = stepTxt;
+    cutEl.textContent = cutTxt;
+    cutEl.style.display = cutTxt ? '' : 'none';
+    distEl.textContent = distTxt;
+    distEl.style.display = distTxt ? '' : 'none';
+    treeEl.textContent = 'tree: ' + (treeNames.length ? treeNames.join(', ') : 'none');
+    hintEl.textContent = mode === 'slide'
+      ? 'Slide tree: cost 67; the MST costs 37.'
+      : 'Dashed loop = cut (S, V-S); highlighted edge = lightest edge across it.';
+    kv.textContent = mode === 'slide' ? '\u2013' : String(k);
+    root.setAttribute('data-mode', mode);
+    root.setAttribute('data-k', mode === 'slide' ? 'slide' : String(k));
+  }
+
+  function setMode(m) {
+    mode = m;
+    btnK.classList.toggle('w4-on', m === 'kruskal');
+    btnP.classList.toggle('w4-on', m === 'prim');
+    btnS.classList.toggle('w4-on', m === 'slide');
+    btnK.setAttribute('aria-pressed', m === 'kruskal' ? 'true' : 'false');
+    btnP.setAttribute('aria-pressed', m === 'prim' ? 'true' : 'false');
+    btnS.setAttribute('aria-pressed', m === 'slide' ? 'true' : 'false');
+    var sl = m === 'slide';
+    slider.disabled = sl;
+    slWrap.classList.toggle('w4-off', sl);
+    render();
+  }
+
+  btnK.addEventListener('click', function () { setMode('kruskal'); });
+  btnP.addEventListener('click', function () { setMode('prim'); });
+  btnS.addEventListener('click', function () { setMode('slide'); });
+  slider.addEventListener('input', render);
+  slider.addEventListener('change', render);
+
+  setMode('prim');
+})();
+</script>
+</div>
+
+</div></div>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q6">In the 9-vertex graph, why does Kruskal pick <code>AH8</code> while fast Prim from <code>A</code> picks <code>BC8</code>, yet both achieve cost $37$?</div>
+<div class="ans" data-q="q6"><p class="in-el">Both edges have weight $8$ and cross valid cuts with tied minimum weight, demonstrating that non-distinct edge weights can produce multiple valid MSTs of equal total weight.</p></div>
+</div></section>
+<section class="beat pstart" id="S7"><div class="stage">
+<h2 class="in-el">Parallel Cuts: Boruvka &amp; Master Comparison</h2>
+<p class="in-el">Can we apply the Cut Property to every component simultaneously—and how do all graph algorithms compare at exam time? Assuming distinct edge weights, <strong>Boruvka's algorithm</strong> starts with $|V|$ single-vertex components and runs parallel rounds until one tree remains. Each round, every component $S_i$ picks its lightest outgoing edge $e_i$ and adds it to $T$. Because the MST is unique, the Cut Property guarantees every $e_i$ belongs to it, so no cycles form.</p>
+</div></section>
+<section class="beat"><div class="stage">
+<p class="in-el">With $k$ components, each edge touches $2$ components and can be picked at most twice. Thus at least $k/2$ distinct edges are added per round, leaving at most $k/2$ components. Halving from $|V|$ to $1$ takes at most $\log_2 |V|$ rounds; scanning all edges takes $O(|E|)$ per round, giving $O(|E| \log |V|)$ total time—and every round is parallelizable.</p>
+<aside class="pitfall in-el"><strong>Pitfall</strong> A round with $k$ components adds at least $k/2$ new edges, not $k$: two components can pick the same lightest bridge between them.</aside>
+</div></section>
+<section class="beat"><div class="stage">
+<div class="prompt in-el" id="q7">Suppose a graph has $k=16$ components at the start of a Boruvka round. What is the minimum number of new edges added in that round, and the maximum number of components remaining?</div>
+<div class="ans" data-q="q7"><p class="in-el">At least $16/2 = 8$ new edges are added, leaving at most $16 - 8 = 8$ components.</p></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Master Comparison</h3>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Traversal</th><th>Structure</th><th>Time</th><th>Best For</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>BFS</strong></td><td>Queue</td><td>$O(|V|+|E|)$</td><td>Unweighted shortest paths, layers, bipartiteness</td></tr>
+<tr><td><strong>DFS</strong></td><td>Stack</td><td>$O(|V|+|E|)$</td><td>$\text{pre}/\text{post}$, DAGs, topo sort, SCCs, bridges</td></tr>
+</tbody>
+</table></div>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>Weighted</th><th>Weights</th><th>Time</th><th>Key / Rule</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Dijkstra</strong></td><td>$w \ge 0$</td><td>$O((|V|+|E|)\log |V|)$</td><td>Path $d(u)+w(u,v)$</td></tr>
+<tr><td><strong>Bellman-Ford</strong></td><td>Any real (no neg. cycles)</td><td>$O(|V||E|)$</td><td>$|V|-1$ passes (+1 to detect)</td></tr>
+<tr><td><strong>Prim</strong></td><td>Any real</td><td>$O((|V|+|E|)\log |V|)$</td><td>Edge $w(u,v)$</td></tr>
+</tbody>
+</table></div>
+<div class="tbl in-el"><table>
+<thead>
+<tr><th>MST</th><th>Strategy</th><th>Time</th><th>Strength</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Kruskal</strong></td><td>Sort + Union-Find</td><td>$O(|E|\log |V|)$</td><td>Global edge order</td></tr>
+<tr><td><strong>Prim</strong></td><td>Grow one tree</td><td>$O((|V|+|E|)\log |V|)$</td><td>Binary-heap growth</td></tr>
+<tr><td><strong>Boruvka</strong></td><td>All cuts at once</td><td>$O(|E|\log |V|)$</td><td>Parallel rounds</td></tr>
+</tbody>
+</table></div>
+</div></section>
+<section class="beat"><div class="stage">
+<h3 class="in-el">Exam-Trap Checklist</h3>
+<ul>
+<li class="in-el"><strong>Negative edges:</strong> Dijkstra fails even without negative cycles; use Bellman-Ford.</li>
+<li class="in-el"><strong>Shortest-path tree vs. MST:</strong> Minimizing root-to-vertex distances differs from minimizing total tree weight.</li>
+<li class="in-el"><strong>Directed vs. undirected:</strong> MST algorithms require undirected graphs; SCCs and topo sort require directed graphs.</li>
+<li class="in-el"><strong>Equal weights in Boruvka:</strong> Ties can form cycles unless broken consistently (e.g., by edge ID).</li>
+</ul>
+</div></section>
+<div class="tail"></div>
+</main>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const els = [...document.querySelectorAll(".in-el")], beats = [...document.querySelectorAll(".beat")];
+  const items = [...document.querySelectorAll(".ans")].map(a => ({ a, q: document.getElementById(a.dataset.q), y0: null, done: false }));
+  if (!reduce) document.documentElement.classList.add("m");
+  else { const s = document.createElement("style"); s.textContent = ".ans:not(.shown){visibility:hidden}"; document.head.append(s); }
+  // each block appears when it is reached, one after another in reading order
+  let next = 0;
+  const show = e => { if (e.classList.contains("on") || e.dataset.w) return; e.dataset.w = 1;
+    const now = performance.now(); next = Math.max(now, next + 110); if (next - now > 900) next = now + 900;
+    setTimeout(() => e.classList.add("on"), next - now); };
+  // question first: the answer keeps its place and appears after a further 28vh (24vh on phones) of scrolling
+  const tick = () => {
+    const H = innerHeight, need = H * (innerWidth <= 600 ? .24 : .28);
+    items.forEach(it => { if (it.done) return;
+      const q = it.q.getBoundingClientRect(), a = it.a.getBoundingClientRect();
+      const vis = Math.min(q.bottom, H) - Math.max(q.top, 0);
+      if (it.y0 === null && vis >= Math.min(q.height, H) * .5) it.y0 = scrollY;
+      if ((it.y0 !== null && scrollY - it.y0 >= need && a.top <= H * .62) || a.bottom < 0 ||
+          (it.y0 !== null && scrollY > 0 && scrollY + H >= document.documentElement.scrollHeight - 4)) { it.done = true; it.a.classList.add("shown"); } });
+    els.forEach(e => { if (e.dataset.w) return; const p = e.closest(".ans"); if (p && !p.classList.contains("shown")) return;
+      if (e.getBoundingClientRect().top < H * .88) show(e); });
+    beats.forEach(b => b.classList.toggle("past", b.getBoundingClientRect().bottom < H * .3));
+  };
+  let raf = 0; const ask = () => { raf = raf || requestAnimationFrame(() => { raf = 0; tick(); }); };
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); addEventListener("load", ask); tick();
+  document.addEventListener("focusin", e => { const x = e.target.closest(".in-el"); if (x) x.classList.add("on"); });
+  addEventListener("beforeprint", () => { items.forEach(i => { i.done = true; i.a.classList.add("shown"); }); els.forEach(e => e.classList.add("on")); });
+})();
+</script>
+</body>
+</html>
